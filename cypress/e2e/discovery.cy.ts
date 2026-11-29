@@ -1,4 +1,4 @@
-import { API, LIBRARY, games } from '../support/fixtures'
+import { API, LIBRARY, games, paged } from '../support/fixtures'
 
 describe('Explicit random scope and daily Home source', () => {
 	beforeEach(() => { cy.login('Admin'); cy.mockApiRoutes() })
@@ -30,12 +30,15 @@ describe('Explicit random scope and daily Home source', () => {
 		let requests = 0; cy.intercept(`${API}/collection/random-game`, request => { requests++; request.reply(games[0]) })
 		cy.visit(LIBRARY); cy.wait('@getGames'); cy.get('.gdb-header__random').click(); cy.get('dialog.gdb-random-sheet .gdb-sheet__head button').click(); cy.then(() => expect(requests).to.equal(0))
 	})
-	it('daily recommendations keep their server metadata and full-source route', () => {
+	it('daily recommendations show the same bounded picks in Home and View all', () => {
 		const row = { id: 'daily', title: 'Today', enabled: true, source: { kind: 'recommendations', recommendations: { includedStatusIds: [], excludedStatusIds: [] } }, presentation: 'covers', previewCount: 2, highlightFirst: false }
+		const picks = games.slice(0, row.previewCount)
 		cy.intercept('GET', `${API}/home/config`, { version: 1, revision: 1, rows: [row] })
-		cy.intercept('POST', `${API}/home/rows/resolve`, [{ rowId: 'daily', state: 'ready', totalMatches: 3, returnedCount: 2, hasMore: true, recommendationDay: '2026-11-25', serverTime: '2026-11-25T12:00:00Z', refreshAt: '2026-11-26T00:00:00Z', items: games.slice(0, 2) }]).as('dailyRows')
-		cy.intercept('GET', `${API}/home/rows/daily/games*`, { data: games, page: 1, pageSize: 28, totalCount: 3, totalPages: 1 }).as('fullDaily')
-		cy.visit('/#/'); cy.wait('@dailyRows'); cy.get('.gdb-home-shelf').should('contain.text', 'Refreshes daily at 00:00 UTC'); cy.get('.gdb-home-shelf .gdb-home-game').should('have.length', 2)
-		cy.get('.gdb-home-shelf').contains('button', /^View all$/).click(); cy.wait('@fullDaily'); cy.url().should('include', '/library/rows/daily'); cy.get('.gdb-row-library__games .game-card').should('have.length', 3)
+		cy.intercept('POST', `${API}/home/rows/resolve`, [{ rowId: 'daily', state: 'ready', totalMatches: picks.length, returnedCount: picks.length, hasMore: false, recommendationDay: '2026-11-25', serverTime: '2026-11-25T12:00:00Z', refreshAt: '2026-11-26T00:00:00Z', items: picks }]).as('dailyRows')
+		cy.intercept('GET', `${API}/home/rows/daily/games*`, paged(picks, { pageSize: 28 })).as('fullDaily')
+		cy.visit('/#/'); cy.wait('@dailyRows'); cy.get('.gdb-home-shelf').should('contain.text', 'Up to six picks, fixed until 00:00 UTC')
+		cy.get('.gdb-home-shelf .gdb-home-game').should('have.length', picks.length).each(($game, index) => expect($game).to.contain.text(picks[index].name))
+		cy.get('.gdb-home-shelf').contains('button', /^View all$/).click(); cy.wait('@fullDaily'); cy.url().should('include', '/library/rows/daily')
+		cy.get('.gdb-row-library__games .game-card').should('have.length', picks.length).each(($game, index) => expect($game).to.contain.text(picks[index].name))
 	})
 })
