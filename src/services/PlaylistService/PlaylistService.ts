@@ -8,6 +8,7 @@ const BASE = environment.apiRoutes.playlists
 export const getPlaylists = (signal?: AbortSignal) => customFetch<PlaylistSummary[]>(BASE.base, { method: 'GET', baseURL: environment.baseUrl, ...(signal ? { signal } : {}) })
 export const getPlaylistById = (id: number, signal?: AbortSignal) => customFetch<Playlist>(BASE.byId(id), { method: 'GET', baseURL: environment.baseUrl, ...(signal ? { signal } : {}) })
 export const createPlaylist = (data: PlaylistCreateDto) => customFetch<Playlist>(BASE.create, { method: 'POST', body: data, baseURL: environment.baseUrl }).then(collectionChanged)
+export const duplicatePlaylist = (id: number, name: string) => customFetch<Playlist>(BASE.duplicate(id), { method: 'POST', body: { name }, baseURL: environment.baseUrl }).then(collectionChanged)
 export const updatePlaylist = (id: number, data: PlaylistUpdateDto) => customFetch<Playlist>(BASE.update(id), { method: 'PUT', body: data, baseURL: environment.baseUrl }).then(collectionChanged)
 export const deletePlaylist = (id: number) => customFetch<void>(BASE.delete(id), { method: 'DELETE', baseURL: environment.baseUrl }).then(collectionChanged)
 export const reorderPlaylists = (orderedIds: number[]) => customFetch<void>(BASE.reorder, { method: 'POST', body: { orderedIds }, baseURL: environment.baseUrl }).then(collectionChanged)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type HTMLInputTypeAttribute, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Game, GameUpdateDto } from '@/models/api/Game'
+import type { Game, GameUpdateDto, ManualCompletion } from '@/models/api/Game'
 import { useAppSelector } from '@/store/hooks'
 import { gameEditorDraft, gameEditorPatch, invalidGameEditorFields, type GameEditorDraft } from '@/utils/gameEditor'
 import { gameResearchLink } from '@/utils/gameResearchLinks'
@@ -243,6 +243,25 @@ export const CollectionGameEditor = ({
 								{input('started', t('gallery.detail.startDate'), 'date')}
 								{input('finished', t('gallery.detail.finishDate'), 'date')}
 							</div>
+							<div className='gdb-form-grid'>
+								{base.current.manualCompletion == null ? <label className='gdb-check-label'>
+									<input name='isManuallyCompleted' type='checkbox' checked={draft.manualCompletion !== 'none'} onChange={event => update('manualCompletion', event.target.checked ? (draft.steamAppId ? 'completed' : 'full') : 'none')} />
+									{t('gallery.detail.manualCompleted')}
+								</label> : <label>
+									{t('gallery.detail.manualCompleted')}
+									<select name='manualCompletion' value={draft.manualCompletion} aria-describedby={`manual-completion-help-${game.id}`} onChange={event => update('manualCompletion', event.target.value as ManualCompletion)}>
+										<option value='none'>{t('gallery.detail.manualCompletionNone')}</option>
+										<option value='completed'>{t('gallery.detail.manualCompletionCompleted')}</option>
+										<option value='full'>{t('gallery.detail.manualCompletionFull')}</option>
+									</select>
+									<small id={`manual-completion-help-${game.id}`} className='gdb-hint'>{t('gallery.detail.manualCompletionHelp')}</small>
+								</label>}
+								<label className='gdb-check-label'>
+									<input name='favorite' type='checkbox' checked={draft.favorite} onChange={(event) => update('favorite', event.target.checked)} />
+									{t('home.filters.favorite')}
+									<CollectionIcon name='star' />
+								</label>
+							</div>
 							{people.length > 0 && <fieldset className='gdb-editor-people'>
 								<legend>{t('gallery.detail.people')}</legend>
 								{people.map((value) => (
@@ -273,17 +292,6 @@ export const CollectionGameEditor = ({
 								{t('gallery.detail.notes')}
 								<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
 							</label>
-							<div className='gdb-form-grid'>
-								<label className='gdb-check-label'>
-									<input name='favorite' type='checkbox' checked={draft.favorite} onChange={(event) => update('favorite', event.target.checked)} />
-									{t('home.filters.favorite')}
-									<CollectionIcon name='star' />
-								</label>
-								<label className='gdb-check-label'>
-									<input name='isManuallyCompleted' type='checkbox' checked={draft.isManuallyCompleted} onChange={(event) => update('isManuallyCompleted', event.target.checked)} />
-									{t('gallery.detail.manualCompleted')}
-								</label>
-							</div>
 						</>
 					) : section === 'game' ? (
 						<>

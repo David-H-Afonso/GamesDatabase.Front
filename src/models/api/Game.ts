@@ -1,5 +1,7 @@
 import type { NameSearch } from './NameSearch'
 
+export type ManualCompletion = 'none' | 'completed' | 'full'
+
 // Main Game interface
 export interface Game {
 	comment?: string
@@ -52,6 +54,7 @@ export interface Game {
 	manualPlaytimeMinutes?: number | null
 	manualPlaytimeIsAdditive?: boolean
 	isManuallyCompleted?: boolean
+	manualCompletion?: ManualCompletion
 }
 
 // DTOs for create and update operations
@@ -83,9 +86,10 @@ export interface GameCreateDto {
 	manualPlaytimeMinutes?: number
 	manualPlaytimeIsAdditive?: boolean
 	isManuallyCompleted?: boolean
+	manualCompletion?: ManualCompletion
 }
 
-type NonNullableGamePatchKeys = 'name' | 'statusId' | 'favorite' | 'isManuallyCompleted' | 'playWithIds' | 'manualPlaytimeIsAdditive'
+type NonNullableGamePatchKeys = 'name' | 'statusId' | 'favorite' | 'isManuallyCompleted' | 'manualCompletion' | 'playWithIds' | 'manualPlaytimeIsAdditive'
 export type GameUpdateDto = Partial<Pick<GameCreateDto, NonNullableGamePatchKeys>> & {
 	[K in Exclude<keyof GameCreateDto, NonNullableGamePatchKeys | 'creationRequestId'>]?: GameCreateDto[K] | null
 } & { id?: number }

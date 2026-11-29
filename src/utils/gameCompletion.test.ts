@@ -29,6 +29,13 @@ describe('shared completion policy', () => {
 		expect(isGameCompleted(manualSteam)).toBe(true)
 		expect(isGameFullyCompleted(manualSteam)).toBe(false)
 	})
+	it('distinguishes explicit manual 100% from Steam-verified 100%', () => {
+		const marked = { ...game, manualCompletion: 'full' as const, steamAppId: 1, steamAchievementsUnlocked: 1, steamAchievementsTotal: 2 }
+		expect(isGameFullyCompleted(marked)).toBe(true)
+		expect(completionLabelKey(marked)).toBe('game.card.fullManual')
+		expect(completionLabelKey({ ...marked, steamAchievementsUnlocked: 2 })).toBe('game.card.full')
+		expect(isGameFullyCompleted({ ...game, manualCompletion: 'completed', isManuallyCompleted: true })).toBe(false)
+	})
 	it('trusts an explicit server false rather than a stale local counter', () => {
 		const server = { ...game, steamAchievementsUnlocked: 2, steamAchievementsTotal: 2, isCompleted: false, isFullyCompleted: false }
 		expect(isGameCompleted(server)).toBe(false)

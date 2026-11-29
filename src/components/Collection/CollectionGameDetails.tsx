@@ -16,7 +16,7 @@ import { SampleBadge } from './SampleBadge'
 import { GameArtwork } from './GameArtwork'
 import { CollectionGameEditor, type GameEditorSection } from './CollectionGameEditor'
 import { effectivePlaytime, formatCollectionDate, formatCollectionNumber, playtimeSourceKey } from '@/utils/collectionFormatting'
-import { isGameCompleted, isGameFullyCompleted } from '@/utils/gameCompletion'
+import { gameManualCompletion, isGameCompleted, isGameFullyCompleted } from '@/utils/gameCompletion'
 import type { GameEditorDraft } from '@/utils/gameEditor'
 import { gameResearchLink } from '@/utils/gameResearchLinks'
 import { GameResearchLink } from './GameResearchLink'
@@ -287,7 +287,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 									{fact(t('gallery.statCopy.started'), formatCollectionDate(game.started, i18n.language), 'personal', 'started')}
 									{fact(t('gallery.statCopy.finished'), formatCollectionDate(game.finished, i18n.language), 'personal', 'finished')}
 									{fact(t('gallery.detail.manualTime'), (game.manualPlaytimeMinutes ?? 0) > 0 ? hours(game.manualPlaytimeMinutes! / 60) : t('gallery.detail.useSteam'), 'personal', 'manualHours')}
-									{fact(t('gallery.detail.manualCompleted'), t(game.isManuallyCompleted ? 'gallery.rules.yes' : 'gallery.rules.no'), 'personal')}
+									{fact(t('gallery.detail.manualCompleted'), t(({ none: 'gallery.detail.manualCompletionNone', completed: 'gallery.detail.manualCompletionCompleted', full: 'gallery.detail.manualCompletionFull' } as const)[gameManualCompletion(game)]), 'personal')}
 								</dl>
 							</section>
 							{game.comment && (

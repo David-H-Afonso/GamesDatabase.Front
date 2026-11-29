@@ -47,14 +47,11 @@ const playlistSlice = createSlice({
 			.addCase(addPlaylistItemThunk.fulfilled, (state, action) => { if (state.currentPlaylist?.id === action.meta.arg.id) state.currentPlaylist = action.payload })
 			.addCase(removePlaylistItemThunk.fulfilled, (state, action) => { if (state.currentPlaylist?.id === action.meta.arg.id) state.currentPlaylist = action.payload })
 			.addCase(reorderPlaylistItemsThunk.fulfilled, (state, action) => {
-				if (!state.currentPlaylist || state.currentPlaylist.id !== action.meta.arg.id) { state.reordering = false; return }
-				state.currentPlaylist.items = action.payload
-					.map((id, position) => {
-						const item = state.currentPlaylist!.items.find(candidate => candidate.id === id)
-						return item ? { ...item, position } : null
-					})
-					.filter(Boolean) as typeof state.currentPlaylist.items
 				state.reordering = false
+				if (state.currentPlaylist?.id !== action.meta.arg.id) return
+				const items = new Map(state.currentPlaylist.items.map(item => [item.id, item]))
+				if (items.size !== action.payload.length || action.payload.some(id => !items.has(id))) return
+				state.currentPlaylist.items = action.payload.map((id, position) => ({ ...items.get(id)!, position }))
 			})
 			.addCase(importPlaylistThunk.fulfilled, (state, action) => { state.playlists.push(action.payload) })
 			.addCase(reorderPlaylistItemsThunk.pending, (state) => { state.reordering = true; state.error = null })

@@ -25,7 +25,10 @@
 .playlist-library__group-heading{display:flex;align-items:center;min-height:44px;color:var(--gdb-secondary)}
 .playlist-library__group-toggle{display:flex;align-items:center;gap:7px;flex:1;min-width:0;min-height:44px;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
 .playlist-library__group-toggle strong{min-width:0;flex:1;font:500 12px/1.4 var(--gdb-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.playlist-library__group-toggle>svg{width:14px;height:14px}
+.playlist-library__group-toggle>svg{width:14px;height:14px;color:var(--playlist-folder-color,inherit)}
+.playlist-folder-color{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.playlist-folder-color label{display:flex;flex-direction:column;gap:7px}
+.playlist-folder-color label>input[type=color]{width:64px;min-height:44px;padding:4px;cursor:pointer}
 .playlist-library__chevron{display:inline-flex;align-items:center;justify-content:center;width:12px;flex:0 0 12px;line-height:1;font-size:15px;color:var(--gdb-quiet);transition:transform .16s ease}
 .playlist-library__chevron.is-open{transform:rotate(90deg)}
 .playlist-library__count{font:450 10px/1.5 var(--gdb-body);color:var(--gdb-quiet);font-variant-numeric:tabular-nums}
@@ -44,7 +47,7 @@
 .playlist-library__select>svg{width:16px;height:16px}
 .playlist-library__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:1;min-width:0;overflow:hidden;overflow-wrap:normal;font:450 12px/1.5 var(--gdb-body)}
 .playlist-library__select>small{font:450 10px/1.5 var(--gdb-body);color:var(--gdb-quiet);font-variant-numeric:tabular-nums}
-.playlist-library__grip{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:8px;border:0;border-radius:4px;background:transparent;color:var(--gdb-secondary);touch-action:none;cursor:grab!important}
+.playlist-library .playlist-library__grip{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:8px;border:0;border-radius:4px;background:transparent;color:var(--gdb-secondary);touch-action:none;cursor:grab!important}
 .playlist-library__checkbox{display:grid;place-items:center;width:32px;flex:0 0 32px}
 .playlist-library__checkbox input{height:20px;width:20px;accent-color:var(--gdb-accent)}
 .playlist-library__row:has(.gdb-playlist-order-controls){flex-wrap:wrap}

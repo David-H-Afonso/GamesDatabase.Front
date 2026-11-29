@@ -27,6 +27,8 @@ import { useDailyRecommendationsRefresh } from '@/hooks/useDailyRecommendationsR
 import { SampleBadge } from './SampleBadge'
 import { CollectionRail } from './CollectionRail'
 
+const dailyPickLimit = 6
+
 const moveRow = (rows: HomeRow[], id: string, delta: number) => {
 	const result = [...rows], index = result.findIndex(row => row.id === id), next = index + delta
 	if (index >= 0 && next >= 0 && next < result.length) [result[index], result[next]] = [result[next], result[index]]
@@ -78,11 +80,16 @@ export default function CollectionHome() {
 		try { const saved = await saveHomeConfig(draft); config.replaceData(current => current && current.revision > saved.revision ? current : saved); setDraft(null) } catch (error) { setSaveError(true); setConflict(isCollectionConflict(error)) } finally { setSaving(false) }
 	}
 	const customRow = () => { setChoosingTemplate(false); setRowDraft({ id: `row-${crypto.randomUUID()}`, enabled: true, source: lists[0] ? { kind: 'playlist', playlistId: lists[0].id } : { kind: 'filter', rules: blankPlaylistRules() }, presentation: 'covers', previewCount: 12, highlightFirst: true }) }
-	const editRow = (row?: HomeRow) => { if (row) setRowDraft(structuredClone(row)); else setChoosingTemplate(true) }
+	const editRow = (row?: HomeRow) => {
+		if (!row) { setChoosingTemplate(true); return }
+		const next = structuredClone(row)
+		if (next.source.kind === 'recommendations') next.previewCount = Math.min(next.previewCount, dailyPickLimit)
+		setRowDraft(next)
+	}
 	const changeSource = (kind: HomeSource['kind']) => {
 		if (!rowDraft) return
 		const source: HomeSource = kind === 'playlist' ? { kind, playlistId: lists[0]?.id ?? 0 } : kind === 'view' ? { kind, viewId: views[0]?.id ?? 0 } : kind === 'filter' ? { kind, rules: blankPlaylistRules() } : kind === 'recommendations' ? { kind, recommendations: { includedStatusIds: [], excludedStatusIds: [] } } : { kind }
-		setRowDraft({ ...rowDraft, source })
+		setRowDraft({ ...rowDraft, source, previewCount: kind === 'recommendations' ? Math.min(rowDraft.previewCount, dailyPickLimit) : rowDraft.previewCount })
 	}
 	const saveRow = (event: FormEvent) => {
 		event.preventDefault(); event.stopPropagation()
@@ -150,7 +157,7 @@ export default function CollectionHome() {
 				{rowDraft.source.kind === 'view' && <label>{t('gallery.home.viewLabel')}<select value={rowDraft.source.viewId} onChange={event => setRowDraft({ ...rowDraft, source: { kind: 'view', viewId: Number(event.target.value) } })} required>{!views.some(view => rowDraft.source.kind === 'view' && view.id === rowDraft.source.viewId) && <option value={rowDraft.source.viewId}>{t('gallery.home.unavailable')}</option>}{views.map(view => <option key={view.id} value={view.id}>{view.name}</option>)}</select></label>}
 				{rowDraft.source.kind === 'filter' && <div className='gdb-home-filter-summary'><p>{describePlaylistRules(rowDraft.source.rules, t)}</p><button type='button' className='gdb-button' onClick={() => rowDraft.source.kind === 'filter' && setFilterDraft(structuredClone(rowDraft.source.rules))}><CollectionIcon name='filter' />{t('gallery.home.filterRules')}</button></div>}
 				{rowDraft.source.kind === 'recommendations' && <><p className='gdb-hint'>{t('gallery.discovery.daily')}</p><RecommendationFiltersFields value={rowDraft.source.recommendations} onChange={recommendations => setRowDraft({ ...rowDraft, source: { kind: 'recommendations', recommendations } })} /></>}
-				<label>{t('gallery.home.titleLabel')}<input maxLength={120} value={rowDraft.title ?? ''} placeholder={t('gallery.home.titlePlaceholder')} onChange={event => setRowDraft({ ...rowDraft, title: event.target.value })} /></label>{rowDraft.source.kind !== 'summary' && <div className='gdb-form-grid'><label>{t('gallery.home.presentation')}<select value={rowDraft.presentation} onChange={event => setRowDraft({ ...rowDraft, presentation: event.target.value as HomeRow['presentation'] })}><option value='covers'>Covers</option><option value='cards'>Cards</option><option value='row'>Row</option></select></label><label>{t('gallery.home.previewCount')}<input type='number' min={1} max={24} step={1} required value={rowDraft.previewCount} onChange={event => setRowDraft({ ...rowDraft, previewCount: Number(event.target.value) })} /></label></div>}{rowDraft.source.kind === 'playingNow' && <label className='gdb-check-label'><input type='checkbox' checked={rowDraft.highlightFirst} onChange={event => setRowDraft({ ...rowDraft, highlightFirst: event.target.checked })} />{t('gallery.home.highlight')}</label>}
+				<label>{t('gallery.home.titleLabel')}<input maxLength={120} value={rowDraft.title ?? ''} placeholder={t('gallery.home.titlePlaceholder')} onChange={event => setRowDraft({ ...rowDraft, title: event.target.value })} /></label>{rowDraft.source.kind !== 'summary' && <div className='gdb-form-grid'><label>{t('gallery.home.presentation')}<select value={rowDraft.presentation} onChange={event => setRowDraft({ ...rowDraft, presentation: event.target.value as HomeRow['presentation'] })}><option value='covers'>Covers</option><option value='cards'>Cards</option><option value='row'>Row</option></select></label><label>{t('gallery.home.previewCount')}<input type='number' min={1} max={rowDraft.source.kind === 'recommendations' ? dailyPickLimit : 24} step={1} required value={rowDraft.previewCount} onChange={event => setRowDraft({ ...rowDraft, previewCount: Number(event.target.value) })} /></label></div>}{rowDraft.source.kind === 'playingNow' && <label className='gdb-check-label'><input type='checkbox' checked={rowDraft.highlightFirst} onChange={event => setRowDraft({ ...rowDraft, highlightFirst: event.target.checked })} />{t('gallery.home.highlight')}</label>}
 			</form>}
 		</CollectionSheet>
 		<CollectionSheet open={Boolean(filterDraft)} onClose={() => setFilterDraft(null)} title={t('gallery.rules.filterTitle')} wide footer={<><button type='button' className='gdb-button' onClick={() => setFilterDraft(null)}>{t('gallery.common.cancel')}</button><button type='submit' form='gdb-home-filter-form' className='gdb-button gdb-button--primary'>{t('gallery.rules.useFilters')}<CollectionIcon name='check' /></button></>}>

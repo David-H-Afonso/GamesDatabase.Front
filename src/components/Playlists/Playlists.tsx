@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
-import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from 'react-i18next'
@@ -14,10 +14,11 @@ import { getGames } from '@/services/GamesService/GamesService'
 import { ConfirmDialog, Modal, OptimizedImage } from '@/components/elements'
 import { GameCard } from '@/components/elements/GameCard/GameCard'
 import type { Game } from '@/models/api/Game'
-import type { Playlist, PlaylistCreateDto, PlaylistItem, PlaylistTransfer } from '@/models/api/Playlist'
+import type { Playlist, PlaylistCreateDto, PlaylistItem, PlaylistSummary, PlaylistTransfer } from '@/models/api/Playlist'
 import './Playlists.scss'
 import PlaylistLibrary from './PlaylistLibrary'
 import { PlaylistForm } from './PlaylistForm'
+import { PlaylistDuplicateDialog } from './PlaylistDuplicateDialog'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { GameArtwork } from '@/components/Collection/GameArtwork'
@@ -71,6 +72,7 @@ const SortableGame = ({
 	cardStyle,
 	canReorder,
 	isDropTarget,
+	statusRank,
 	onRemove,
 	onGameUpdated,
 	onMoveUp,
@@ -80,16 +82,17 @@ const SortableGame = ({
 	cardStyle: 'card' | 'row' | 'cover'
 	canReorder: boolean
 	isDropTarget: boolean
+	statusRank: number
 	onRemove: () => void
 	onGameUpdated: (game: Game) => void
 	onMoveUp?: () => void
 	onMoveDown?: () => void
 }) => {
 	const { t } = useTranslation()
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: `item-${item.id}`, disabled: !canReorder })
+	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: `item-${item.id}`, data: { statusRank }, disabled: !canReorder })
 	const toolbar = (
 		<div className='playlist-game__toolbar'>
-			<button className='playlist-drag-handle' type='button' disabled={!canReorder} aria-label={`${t('playlists.dragToReorder')}: ${item.game.name}`} {...attributes} {...listeners}>
+			<button ref={setActivatorNodeRef} className='playlist-drag-handle' type='button' disabled={!canReorder} aria-label={`${t('playlists.dragToReorder')}: ${item.game.name}`} {...attributes} {...listeners}>
 				<Grip />
 			</button>
 			<span className='playlist-game__position'>{item.position + 1}</span>
@@ -147,6 +150,7 @@ export default function Playlists() {
 		importPlaylist,
 	} = usePlaylists()
 	const cardStyle = useAppSelector((state) => state.theme.cardStyle ?? 'card')
+	const ownerId = useAppSelector(state => state.auth.user?.id)
 	const statusOptions = useAppSelector((state) => state.gameStatus.activeStatuses)
 	const [pendingGame, setPendingGame] = useState<Game | null>(null)
 	const [addStatusId, setAddStatusId] = useState<number | null>(null)
@@ -155,6 +159,7 @@ export default function Playlists() {
 	const routePlaylistId = routeId && Number.isInteger(Number(routeId)) ? Number(routeId) : null
 	const [selectedId, setSelectedId] = useState<number | null>(routePlaylistId)
 	const [editor, setEditor] = useState<'create' | 'edit' | null>(null)
+	const [duplicate, setDuplicate] = useState<(Pick<PlaylistSummary, 'id' | 'name'> & { ownerId: number }) | null>(null)
 	const [deleteId, setDeleteId] = useState<number | null>(null)
 	const [deleting, setDeleting] = useState(false)
 	const deletePending = useRef(false)
@@ -175,6 +180,7 @@ export default function Playlists() {
 	const createdDraft = useRef<Playlist | null>(null)
 	const [activeGameId, setActiveGameId] = useState<number | null>(null)
 	const [overGameId, setOverGameId] = useState<number | null>(null)
+	const orderPending = useRef(false)
 	const searchRef = useRef<HTMLDivElement>(null)
 	const menuRef = useRef<HTMLDivElement>(null)
 	const menuPanelRef = useRef<HTMLDivElement>(null)
@@ -315,6 +321,7 @@ export default function Playlists() {
 
 	const selectedGameIds = useMemo(() => new Set(currentPlaylist?.items.map((item) => item.gameId) ?? []), [currentPlaylist])
 	const selectedSummary = playlists.find((item) => item.id === selectedId)
+	const openDuplicate = (playlist: Pick<PlaylistSummary, 'id' | 'name'>) => { if (ownerId) setDuplicate({ id: playlist.id, name: playlist.name, ownerId }) }
 	const groupName = groups.data?.find((group) => group.id === selectedSummary?.groupId)?.name
 	const displayItems = useMemo(() => {
 		const items = currentPlaylist?.items ?? []
@@ -327,6 +334,10 @@ export default function Playlists() {
 					: (effectivePlaytime(b.game) ?? -1) - (effectivePlaytime(a.game) ?? -1)
 		)
 	}, [currentPlaylist, displayOrder])
+	const rules = currentPlaylist?.isAutomatic ? currentPlaylist.rules : undefined
+	const priority = rules?.groupByStatus ? (rules.statusPriorityIds?.length ? rules.statusPriorityIds : rules.statusIds) : []
+	const statusRank = (item: PlaylistItem) => priority.indexOf(item.game.statusId)
+	const canReorder = displayOrder === 'position' && !reordering && displayItems.length > 1
 	useDisplayedGames(playlistMatchesRoute ? displayItems.map(item => item.game) : [], `playlist:${selectedId}:${displayOrder}`, loading || !playlistMatchesRoute)
 	const allowedStatuses = statusOptions.filter((status) => (!currentPlaylist?.rules?.statusIds.length || currentPlaylist.rules.statusIds.includes(status.id)) && (!currentPlaylist?.rules?.playingNow || status.statusType === 'Playing'))
 	const performAdd = async (game: Game, statusId?: number) => {
@@ -364,17 +375,16 @@ export default function Playlists() {
 		await changeGameOrder(from, to)
 	}
 	const changeGameOrder = async (from: number, to: number) => {
-		if (!currentPlaylist || reordering || from < 0 || to < 0 || to >= currentPlaylist.items.length) return
+		if (!currentPlaylist || !canReorder || orderPending.current || from < 0 || to < 0 || to >= currentPlaylist.items.length) return
+		if (statusRank(currentPlaylist.items[from]) !== statusRank(currentPlaylist.items[to])) return
 		const ids = currentPlaylist.items.map((item) => item.id)
-		const ordered = arrayMove(ids, from, to)
-		const previous = currentPlaylist
-		const optimistic = { ...currentPlaylist, items: ordered.map((id, position) => ({ ...currentPlaylist.items.find((item) => item.id === id)!, position })) }
-		dispatch(setCurrentPlaylist(optimistic))
+		orderPending.current = true
 		try {
-			await reorderItems(currentPlaylist.id, ordered)
-			if (currentPlaylist.isAutomatic) await fetchById(currentPlaylist.id)
+			await reorderItems(currentPlaylist.id, arrayMove(ids, from, to))
 		} catch {
-			dispatch(setCurrentPlaylist(previous))
+			// Confirmed order stays visible; the thunk exposes the rejected write.
+		} finally {
+			orderPending.current = false
 		}
 	}
 	const handleGameUpdated = (updatedGame: Game) => {
@@ -490,6 +500,7 @@ export default function Playlists() {
 						onRefresh={fetchAll}
 						onReorder={reorder}
 						onEdit={id => { setEditRequest(id); setSelectedId(id); navigate(`/playlists/${id}`) }}
+						onDuplicate={openDuplicate}
 					/>
 				</div>
 				<section className='playlist-detail'>
@@ -532,6 +543,9 @@ export default function Playlists() {
 											<button type='button' className='gdb-text-button' onClick={() => setEditor('edit')}>
 												<CollectionIcon name='edit' />
 												{t('gallery.playlist.edit')}
+											</button>
+											<button type='button' className='gdb-text-button' onClick={event => { event.currentTarget.focus(); openDuplicate(currentPlaylist) }}>
+												<CollectionIcon name='copy' />{t('gallery.playlist.duplicate')}
 											</button>
 											{currentPlaylist.isAutomatic && (
 												<button type='button' className='gdb-text-button' onClick={() => setEditor('edit')}>
@@ -593,6 +607,7 @@ export default function Playlists() {
 								</div>
 							</div>
 							{playlistError && <p role='alert' className='gdb-error'>{t('gallery.common.saveError')}</p>}
+							{displayItems.length > 1 && (displayOrder !== 'position' || priority.length > 0) && <p className='playlist-order-hint gdb-hint'>{t(displayOrder !== 'position' ? 'gallery.playlist.orderRequired' : 'gallery.playlist.groupOrderRequired')}</p>}
 							{transferError && !importOpen && <p role='alert' className='gdb-error'>{t('playlists.transferError')}</p>}
 							{addError && !pendingGame && (
 								<p role='alert' className='playlist-import__error'>
@@ -607,13 +622,13 @@ export default function Playlists() {
 							)}
 							<DndContext
 								sensors={sensors}
-								collisionDetection={closestCenter}
-								modifiers={cardStyle === 'row' ? [restrictToVerticalAxis, restrictToParentElement] : []}
+								collisionDetection={args => closestCenter({ ...args, droppableContainers: args.droppableContainers.filter(container => container.data.current?.statusRank === args.active.data.current?.statusRank) })}
+								modifiers={cardStyle === 'row' ? [restrictToVerticalAxis] : []}
 								onDragStart={handleDragStart}
 								onDragCancel={handleDragCancel}
 								onDragOver={({ over }) => setOverGameId(over ? Number(String(over.id).replace('item-', '')) : null)}
 								onDragEnd={handleGameDrag}>
-								<SortableContext items={currentPlaylist.items.map((item) => `item-${item.id}`)} strategy={cardStyle === 'row' ? verticalListSortingStrategy : rectSortingStrategy}>
+								<SortableContext items={displayItems.map((item) => `item-${item.id}`)} strategy={cardStyle === 'row' ? verticalListSortingStrategy : rectSortingStrategy}>
 									<div className={`playlist-games playlist-games--${cardStyle}`}>
 										{cardStyle === 'row' && (
 											<div className='gdb-row-heading'>
@@ -631,19 +646,20 @@ export default function Playlists() {
 												key={item.id}
 												item={item}
 												cardStyle={cardStyle}
-												canReorder={displayOrder === 'position' && !reordering}
+												canReorder={canReorder}
+												statusRank={statusRank(item)}
 												isDropTarget={overGameId === item.id && activeGameId !== item.id}
 												onRemove={() => { void removeItem(currentPlaylist.id, item.id).catch(() => { /* The rejected thunk leaves membership unchanged and renders playlistError. */ }) }}
 												onGameUpdated={handleGameUpdated}
 												onMoveUp={
-													index > 0 && !reordering
+													canReorder && index > 0 && statusRank(displayItems[index - 1]) === statusRank(item)
 														? () => {
 																void changeGameOrder(index, index - 1)
 															}
 														: undefined
 												}
 												onMoveDown={
-													index < currentPlaylist.items.length - 1 && !reordering
+													canReorder && index < displayItems.length - 1 && statusRank(displayItems[index + 1]) === statusRank(item)
 														? () => {
 																void changeGameOrder(index, index + 1)
 															}
@@ -703,6 +719,13 @@ export default function Playlists() {
 				</section>
 			</div>
 			{menuPanel}
+			{duplicate && duplicate.ownerId === ownerId && <PlaylistDuplicateDialog key={duplicate.id} source={duplicate} onClose={() => setDuplicate(null)} onCreated={copy => {
+				setDuplicate(null)
+				dispatch(setCurrentPlaylist(copy))
+				setSelectedId(copy.id)
+				navigate(`/playlists/${copy.id}`)
+				void fetchAll().catch(() => { /* Keep the confirmed copy available if refreshing the sidebar fails. */ })
+			}} />}
 			<CollectionSheet open={addOpen} onClose={() => setAddOpen(false)} title={t('playlists.addPlaceholder')} subtitle={currentPlaylist?.name} className='gdb-playlist-add-sheet'>
 				<div className='playlist-search-area' ref={searchRef}>
 					<label className='playlist-search'>

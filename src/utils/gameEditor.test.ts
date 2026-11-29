@@ -20,6 +20,15 @@ describe('Gallery game editor dirty patches', () => {
 		const game = createGame({ manualPlaytimeMinutes: 90, steamPlaytimeForever: 120, story: 20 })
 		expect(gameEditorPatch(game, { ...gameEditorDraft(game), manualPlaytimeIsAdditive: true })).toEqual({ manualPlaytimeIsAdditive: true })
 	})
+	it('sets and clears either explicit manual level without writing achievement totals', () => {
+		const linked = createGame({ steamAppId: 100, steamAchievementsUnlocked: 2, manualCompletion: 'completed' })
+		const draft = gameEditorDraft(linked)
+		expect(gameEditorPatch(linked, draft)).toEqual({})
+		expect(gameEditorPatch(linked, { ...draft, manualCompletion: 'full' })).toEqual({ manualCompletion: 'full' })
+		expect(gameEditorPatch(linked, { ...draft, manualCompletion: 'none' })).toEqual({ manualCompletion: 'none' })
+		const legacy = createGame({ steamAppId: 100, isManuallyCompleted: true })
+		expect(gameEditorPatch(legacy, { ...gameEditorDraft(legacy), manualCompletion: 'none' })).toEqual({ isManuallyCompleted: false })
+	})
 	it('preserves independent artwork roles and only changes play-with membership, not selection order', () => {
 		const game = createGame({ playWithIds: [1, 2], hero: 'horizontal', cover: 'vertical' })
 		expect(gameEditorPatch(game, { ...gameEditorDraft(game), playWithIds: [2, 1] })).toEqual({})

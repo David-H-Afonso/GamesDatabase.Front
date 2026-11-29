@@ -105,6 +105,7 @@ export const apiRoutes = {
 		preview: '/playlists/preview',
 		byId: (id: number) => `/playlists/${id}`,
 		create: '/playlists',
+		duplicate: (id: number) => `/playlists/${id}/duplicate`,
 		update: (id: number) => `/playlists/${id}`,
 		delete: (id: number) => `/playlists/${id}`,
 		reorder: '/playlists/reorder',

@@ -1,16 +1,17 @@
-import type { Game, GameUpdateDto } from '@/models/api/Game'
+import type { Game, GameUpdateDto, ManualCompletion } from '@/models/api/Game'
+import { gameManualCompletion } from './gameCompletion'
 
 const textFields = ['name', 'developer', 'comment', 'released', 'started', 'finished', 'hero', 'cover', 'logo', 'keyStoreUrl', 'criticProvider'] as const
 const numberFields = ['grade', 'critic', 'story', 'completion', 'platformId', 'playedStatusId', 'steamAppId'] as const
 type TextField = typeof textFields[number]
 type NumberField = typeof numberFields[number]
-export type GameEditorDraft = Record<TextField | NumberField | 'manualHours' | 'manualMinutes', string> & { statusId: number; favorite: boolean; isManuallyCompleted: boolean; manualPlaytimeIsAdditive: boolean; playWithIds: number[]; isCheaperByKey: string }
+export type GameEditorDraft = Record<TextField | NumberField | 'manualHours' | 'manualMinutes', string> & { statusId: number; favorite: boolean; manualCompletion: ManualCompletion; manualPlaytimeIsAdditive: boolean; playWithIds: number[]; isCheaperByKey: string }
 
 export const gameEditorDraft = (game: Game): GameEditorDraft => {
 	const values = Object.fromEntries([...textFields, ...numberFields].map(field => [field, game[field] == null ? '' : String(game[field])])) as Record<TextField | NumberField, string>
 	for (const field of ['released', 'started', 'finished'] as const) values[field] = values[field].slice(0, 10)
 	const manual = (game.manualPlaytimeMinutes ?? 0) > 0 ? game.manualPlaytimeMinutes : null
-	return { ...values, statusId: game.statusId, favorite: game.favorite, isManuallyCompleted: game.isManuallyCompleted ?? false, manualPlaytimeIsAdditive: game.manualPlaytimeIsAdditive ?? false, playWithIds: [...(game.playWithIds ?? [])], isCheaperByKey: game.isCheaperByKey == null ? '' : String(game.isCheaperByKey), manualHours: manual == null ? '' : String(Math.floor(manual / 60)), manualMinutes: manual == null ? '' : String(manual % 60) }
+	return { ...values, statusId: game.statusId, favorite: game.favorite, manualCompletion: gameManualCompletion(game), manualPlaytimeIsAdditive: game.manualPlaytimeIsAdditive ?? false, playWithIds: [...(game.playWithIds ?? [])], isCheaperByKey: game.isCheaperByKey == null ? '' : String(game.isCheaperByKey), manualHours: manual == null ? '' : String(Math.floor(manual / 60)), manualMinutes: manual == null ? '' : String(manual % 60) }
 }
 
 /** Only changed fields are sent. Clearing manual time or setting zero restores automatic Steam. */
@@ -18,7 +19,11 @@ export const gameEditorPatch = (base: Game, draft: GameEditorDraft): GameUpdateD
 	const before = gameEditorDraft(base), patch: Record<string, unknown> = {}
 	for (const field of textFields) if (draft[field] !== before[field]) patch[field] = field === 'name' ? draft[field].trim() : draft[field].trim() || null
 	for (const field of numberFields) if (draft[field] !== before[field]) patch[field] = draft[field] === '' ? null : Number(draft[field])
-	for (const field of ['statusId', 'favorite', 'isManuallyCompleted', 'manualPlaytimeIsAdditive'] as const) if (draft[field] !== before[field]) patch[field] = draft[field]
+	for (const field of ['statusId', 'favorite', 'manualPlaytimeIsAdditive'] as const) if (draft[field] !== before[field]) patch[field] = draft[field]
+	if (draft.manualCompletion !== before.manualCompletion) {
+		if (base.manualCompletion == null) patch.isManuallyCompleted = draft.manualCompletion !== 'none'
+		else patch.manualCompletion = draft.manualCompletion
+	}
 	if (draft.isCheaperByKey !== before.isCheaperByKey) patch.isCheaperByKey = draft.isCheaperByKey === '' ? null : draft.isCheaperByKey === 'true'
 	if (JSON.stringify([...draft.playWithIds].sort((a, b) => a - b)) !== JSON.stringify([...before.playWithIds].sort((a, b) => a - b))) patch.playWithIds = [...draft.playWithIds]
 	if (draft.manualHours !== before.manualHours || draft.manualMinutes !== before.manualMinutes) patch.manualPlaytimeMinutes = Number(draft.manualHours || 0) * 60 + Number(draft.manualMinutes || 0) || null

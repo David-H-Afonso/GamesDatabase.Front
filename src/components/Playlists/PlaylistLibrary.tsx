@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -38,6 +38,7 @@ function PlaylistRow({
 	orderControls,
 	onMove,
 	onEdit,
+	onDuplicate,
 	onMoveUp,
 	onMoveDown,
 }: {
@@ -51,6 +52,7 @@ function PlaylistRow({
 	orderControls?: React.ReactNode
 	onMove?: () => void
 	onEdit?: () => void
+	onDuplicate?: () => void
 	onMoveUp?: () => void
 	onMoveDown?: () => void
 }) {
@@ -87,6 +89,7 @@ function PlaylistRow({
 			{!overlay && !selecting && <CollectionMenu label={`${t('playlists.options')}: ${playlist.name}`} className='playlist-library__item-actions'>
 				{close => <>
 					{onEdit && <button type='button' onClick={() => { close(); onEdit() }}><CollectionIcon name='edit' />{t('gallery.playlist.edit')}</button>}
+					{onDuplicate && <button type='button' onClick={() => { close(); onDuplicate() }}><CollectionIcon name='copy' />{t('gallery.playlist.duplicate')}</button>}
 					<button type='button' onClick={() => { close(); onMove?.() }}><CollectionIcon name='folder' />{t('gallery.playlist.move')}</button>
 					<button type='button' disabled={!onMoveUp} onClick={() => { close(); onMoveUp?.() }}><CollectionIcon name='up' />{t('common.moveUp')}</button>
 					<button type='button' disabled={!onMoveDown} onClick={() => { close(); onMoveDown?.() }}><CollectionIcon name='down' />{t('common.moveDown')}</button>
@@ -134,7 +137,7 @@ function GroupSection({
 				setNodeRef(node)
 				sortable.setNodeRef(node)
 			}}
-			style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }}
+			style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition, '--playlist-folder-color': group.color || undefined } as CSSProperties}
 			className={`playlist-library__group${isOver ? ' is-over' : ''}${sortable.isDragging ? ' is-folder-dragging' : ''}`}>
 			<div className='playlist-library__group-heading'>
 				<button type='button' className='playlist-library__group-toggle' onClick={onToggle} aria-expanded={!collapsed} aria-controls={`playlist-group-${group.id}`}>
@@ -215,13 +218,14 @@ interface LibraryProps {
 	onRefresh: () => Promise<unknown>
 	onReorder: (ids: number[]) => Promise<unknown>
 	onEdit?: (id: number) => void
+	onDuplicate?: (playlist: PlaylistSummary) => void
 }
 export default function PlaylistLibrary(props: LibraryProps) {
 	const userId = useAppSelector((state) => state.auth.user?.id)
 	return <PlaylistLibraryContent key={userId ?? 'anonymous'} {...props} />
 }
 
-function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, onCreate, onImport, onSelect, onRefresh, onReorder, onEdit }: LibraryProps) {
+function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, onCreate, onImport, onSelect, onRefresh, onReorder, onEdit, onDuplicate }: LibraryProps) {
 	const { t } = useTranslation()
 	const [params, setParams] = useSearchParams(),
 		focusedFolder = Number(params.get('folder')) || null
@@ -239,6 +243,8 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 	const [activeId, setActiveId] = useState<number | null>(null)
 	const [editor, setEditor] = useState<PlaylistGroup | 'new' | null>(null)
 	const [name, setName] = useState('')
+	const [color, setColor] = useState<string | null>(null)
+	const groupSaving = useRef(false)
 	const [deleting, setDeleting] = useState<PlaylistGroup | null>(null)
 	const [moving, setMoving] = useState(false)
 	const [error, setError] = useState<string | null>(null)
@@ -353,6 +359,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 	const openEditor = (group: PlaylistGroup | 'new') => {
 		setEditor(group)
 		setName(group === 'new' ? '' : group.name)
+		setColor(group === 'new' ? null : group.color ?? null)
 		setError(null)
 	}
 	const finishDrag = async ({ active, over }: DragEndEvent) => {
@@ -601,6 +608,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 													onCheck={() => setCheckedIds((ids) => (ids.includes(playlist.id) ? ids.filter((id) => id !== playlist.id) : [...ids, playlist.id]))}
 													onSelect={() => onSelect(playlist.id)}
 													onEdit={onEdit ? () => onEdit(playlist.id) : undefined}
+													onDuplicate={onDuplicate ? () => onDuplicate(playlist) : undefined}
 													onMove={() => { setDirectMove(playlist.id); setDirectDestination(String(playlist.groupId ?? '')); setDirectError(false) }}
 													onMoveUp={!query && !moving && members.indexOf(playlist) > 0 ? () => { void moveList(playlist.id, -1) } : undefined}
 													onMoveDown={!query && !moving && members.indexOf(playlist) < members.length - 1 ? () => { void moveList(playlist.id, 1) } : undefined}
@@ -646,30 +654,37 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 					{directError && <p className='gdb-error' role='alert'>{t('playlists.groupSaveError')}</p>}
 				</form>
 			</CollectionSheet>
-			<Modal isOpen={editor !== null} onClose={() => setEditor(null)} title={editor === 'new' ? t('playlists.newGroup') : t('common.edit')} maxWidth='420px'>
+			<Modal isOpen={editor !== null} onClose={() => setEditor(null)} closeDisabled={moving} title={editor === 'new' ? t('playlists.newGroup') : t('common.edit')} maxWidth='420px'>
 				<form
 					className='playlist-form'
 					onSubmit={async (event) => {
 						event.preventDefault()
-						if (moving || !name.trim()) return
+						if (moving || groupSaving.current || !editor || !name.trim()) return
+						groupSaving.current = true
 						setMoving(true)
+						setError(null)
 						try {
-							await savePlaylistGroup(name, editor && editor !== 'new' ? editor.id : undefined)
-							setGroups(await getPlaylistGroups())
+							const saved = await savePlaylistGroup(name.trim(), editor === 'new' ? undefined : editor.id, color)
+							setGroups(current => current.some(group => group.id === saved.id) ? current.map(group => group.id === saved.id ? saved : group) : [...current, saved])
 							setEditor(null)
 						} catch {
 							setError(t('playlists.groupSaveError'))
 						} finally {
+							groupSaving.current = false
 							setMoving(false)
 						}
 					}}>
 					<label>
 						{t('playlists.groupName')}
-						<input value={name} maxLength={150} onChange={(event) => setName(event.target.value)} placeholder={t('playlists.groupExample')} required autoFocus />
+						<input value={name} maxLength={150} onChange={(event) => setName(event.target.value)} placeholder={t('playlists.groupExample')} disabled={moving} required autoFocus />
 					</label>
+					<div className='playlist-folder-color'>
+						<label>{t('gallery.playlist.folderColor')}<input type='color' value={color ?? '#6d86b8'} onChange={event => setColor(event.target.value)} disabled={moving} /></label>
+						<button type='button' className='gdb-button' disabled={moving || color === null} onClick={() => setColor(null)}>{t('gallery.playlist.folderUseDefaultColor')}</button>
+					</div>
 					{error && <p role='alert'>{error}</p>}
 					<div className='playlist-form__actions'>
-						<button type='button' className='playlist-button playlist-button--quiet' onClick={() => setEditor(null)}>
+						<button type='button' className='playlist-button playlist-button--quiet' disabled={moving} onClick={() => setEditor(null)}>
 							{t('common.cancel')}
 						</button>
 						<button type='submit' className='playlist-button playlist-button--primary' disabled={moving}>

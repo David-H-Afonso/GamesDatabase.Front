@@ -55,14 +55,16 @@
 .playlist-game.is-drop-target{outline:2px solid var(--gdb-accent);outline-offset:5px;border-radius:8px}
 .playlist-game__toolbar{position:absolute;z-index:6;top:9px;left:9px;display:flex;align-items:center;gap:0;min-height:44px;padding:0 2px;border:1px solid var(--gdb-line);border-radius:8px;background:var(--gdb-surface);color:var(--gdb-text);box-shadow:0 3px 12px #0003}
 .playlist-game__toolbar>button,.playlist-drag-handle{display:grid;place-items:center;min-height:44px;min-width:44px;margin:0;padding:6px;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer}
-.playlist-drag-handle{touch-action:none;cursor:grab}
+.playlist-game .playlist-drag-handle{touch-action:none;cursor:grab}
 .playlist-drag-handle:active{cursor:grabbing}
 .playlist-game__toolbar svg{height:18px;width:18px}
 .playlist-game__position{min-width:22px;font:450 12px/1.5 var(--gdb-body);text-align:center;color:var(--gdb-secondary)}
-.playlist-game--row{padding-right:44px}
+.playlist-game--row{padding-inline-end:88px}
 .playlist-game--row>.playlist-game__toolbar{left:auto;right:0;top:50%;transform:translateY(-50%);padding:0;border:0;background:transparent;box-shadow:none}
-.playlist-game--row>.playlist-game__toolbar>:is(.playlist-drag-handle,.playlist-game__position){display:none}
-.playlist-games--row>.gdb-row-heading{margin-right:44px}
+.playlist-game--row>.playlist-game__toolbar>.playlist-game__position{display:none}
+.playlist-game--row .playlist-drag-handle:disabled{opacity:.42;cursor:default}
+.playlist-games--row>.gdb-row-heading{margin-inline-end:88px}
+.playlist-order-hint{margin-bottom:12px!important}
 .playlist-games--row>.gdb-row-heading,.gallery-app .playlist-games--row .gdb-game-row{grid-template-columns:44px minmax(100px,1fr) 70px 70px 48px 48px 48px 36px;gap:10px}
 .playlist-capacity{font:450 12px/1.6 var(--gdb-body);color:var(--gdb-secondary);margin:0 0 18px!important}
 .playlist-search-area{position:relative;min-width:0}
@@ -86,6 +88,7 @@
 .gdb-playlist-editor .playlist-form__actions{position:sticky;bottom:-24px;z-index:5;display:flex;flex-wrap:wrap;min-width:0;gap:12px;margin:8px -24px -24px;padding:20px 24px;border-top:1px solid var(--gdb-subtle-line);background:var(--gdb-surface)}
 .gdb-playlist-editor .playlist-form__actions>button{flex:1 1 0;min-width:0;min-height:44px;font:550 14px/1.35 var(--gdb-body);padding:10px 16px;gap:9px;white-space:normal;overflow-wrap:anywhere}
 @media(hover:hover) and (pointer:fine){.playlist-menu__panel>button:hover,.playlist-search-results>button:not(:disabled):hover{background:var(--gdb-raised)}.playlist-game__toolbar{opacity:0;pointer-events:none;transition:opacity .15s}.playlist-game:hover>.playlist-game__toolbar,.playlist-game:focus-within>.playlist-game__toolbar,.playlist-game:has([aria-expanded=true])>.playlist-game__toolbar{opacity:1;pointer-events:auto}}
+.playlist-game--row>.playlist-game__toolbar{opacity:1;pointer-events:auto;gap:0}
 @media(min-width:1180px){.playlist-games--card{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}}
 @media(max-width:1250px){.playlists-layout{grid-template-columns:210px minmax(0,1fr);gap:26px}.playlists-sidebar{padding-right:15px}.playlist-hero{grid-template-columns:minmax(0,1fr) 190px;gap:22px}.playlist-hero h1{font-size:35px}.gdb-playlist-collage{height:130px}.playlist-games--cover{grid-template-columns:repeat(4,minmax(0,1fr))}.playlist-games--row>.gdb-row-heading,.gallery-app .playlist-games--row .gdb-game-row{grid-template-columns:40px minmax(90px,1fr) 62px 62px 45px 45px 45px 36px;gap:8px}}
 @media(max-width:1050px){.playlists-layout{grid-template-columns:190px minmax(0,1fr);gap:22px}.playlist-hero{grid-template-columns:minmax(0,1fr) 160px;gap:18px;min-height:166px}.playlist-hero h1{font-size:32px}.playlist-hero p{font-size:13px}.gdb-playlist-collage{height:115px}.playlist-games--cover{gap:24px 15px}.playlist-games--row .gdb-game-row__duration,.playlist-games--row>.gdb-row-heading>span:nth-child(2){display:none}.playlist-games--row>.gdb-row-heading,.gallery-app .playlist-games--row .gdb-game-row{grid-template-columns:40px minmax(80px,1fr) 62px 45px 45px 45px 36px;gap:8px}}
@@ -130,6 +133,8 @@
   .playlist-games--row>.gdb-row-heading{display:none}
   .gallery-app .playlist-games--row .gdb-game-row{grid-template-columns:44px minmax(0,1fr) 72px;gap:12px;padding:13px 0}
   .playlist-game__toolbar{gap:3px}
+  .playlist-game--row{padding-inline-end:44px;min-height:88px}
+  .playlist-game--row>.playlist-game__toolbar{flex-direction:column;gap:0}
   .playlist-display-order{order:5;width:100%;font-size:14px}
   .playlist-display-order>select{font-size:16px}
   .gdb-playlist-editor>.gdb-sheet__body{padding:22px 20px}

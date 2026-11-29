@@ -28,7 +28,7 @@ export interface PlaylistSummary {
 	updatedAt: string
 }
 
-export interface PlaylistGroup { id: number; name: string; sortOrder: number }
+export interface PlaylistGroup { id: number; name: string; sortOrder: number; color?: string | null }
 
 export interface Playlist extends PlaylistSummary {
 	createdAt: string
