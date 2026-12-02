@@ -59,6 +59,50 @@ describe('automatic information is a reviewed sparse update', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' })); await screen.findByText('Team Cherry'); await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
 		expect(await screen.findByRole('alert')).toHaveTextContent('game changed'); expect(close).not.toHaveBeenCalled(); expect(screen.getByRole('checkbox', { name: 'Developer' })).toBeChecked(); expect(screen.getByRole('button', { name: 'Save selected fields' })).toBeDisabled()
 	})
+	it('refreshes an expired server review and requires a fresh selection for changed proposals', async () => {
+		const steam = { source: 'steam', steamAppId: 100, name: 'Selected edition', url: 'https://store.steampowered.com/app/100/' }
+		const proposedCritic = { field: 'critic', current: null, value: 91, criticProvider: 'Metacritic', source: 'steam', url: steam.url }
+		const updatedCritic = { ...proposedCritic, criticProvider: 'OpenCritic', source: 'dekudeals', url: 'https://www.dekudeals.com/items/selected-edition' }
+		const old = { ...preview, matches: [steam], fields: [...preview.fields, proposedCritic] }
+		const renewed = { ...old, token: 'fresh-fixture-review', fields: [...preview.fields, updatedCritic, { field: 'name', current: game.name, value: 'New fixture name', source: 'steam', url: steam.url }] }
+		mocks.preview.mockResolvedValueOnce({ ...old, token: null, fields: [] }).mockResolvedValueOnce(old).mockResolvedValueOnce(renewed)
+		mocks.apply.mockRejectedValueOnce(Object.assign(new Error('Fixture expired'), { status: 409, code: 'metadataReviewExpired' }))
+		const close = vi.fn()
+		renderWithProviders(<GameMetadataSheet game={game} onClose={close} />)
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await userEvent.click(await screen.findByRole('button', { name: /Selected edition/ }))
+		await userEvent.click(await screen.findByRole('checkbox', { name: 'Release date' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
+		expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('metadata.reviewExpired'))
+		expect(screen.getByRole('checkbox', { name: 'Critic rating' })).toBeChecked()
+		await userEvent.click(screen.getByRole('button', { name: 'Refresh review' }))
+		expect(await screen.findByText('91 /100 · OpenCritic')).toBeInTheDocument()
+		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...lookup, steamAppId: 100 }, expect.any(AbortSignal))
+		expect(screen.getByRole('checkbox', { name: 'Developer' })).toBeChecked()
+		expect(screen.getByRole('checkbox', { name: 'Release date' })).not.toBeChecked()
+		expect(screen.getByRole('checkbox', { name: 'Critic rating' })).not.toBeChecked()
+		expect(screen.getByRole('checkbox', { name: i18n.t('metadata.fields.name') })).not.toBeChecked()
+		expect(mocks.apply).toHaveBeenCalledOnce()
+		expect(close).not.toHaveBeenCalled()
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Critic rating' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
+		await waitFor(() => expect(close).toHaveBeenCalledOnce())
+		expect(mocks.apply).toHaveBeenLastCalledWith(51, renewed.token, ['developer', 'critic'], expect.any(AbortSignal))
+	})
+	it('shows the localized renewal action at the expiry deadline without making a write', async () => {
+		await i18n.changeLanguage('es')
+		vi.useFakeTimers()
+		try {
+			mocks.preview.mockResolvedValueOnce({ ...preview, reviewExpiresInSeconds: 600 })
+			renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+			await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Buscar información' })) })
+			expect(screen.getByRole('button', { name: 'Guardar campos seleccionados' })).toBeEnabled()
+			act(() => { vi.advanceTimersByTime(600_000) })
+			expect(screen.getByRole('alert')).toHaveTextContent('Esta revisión ha caducado.')
+			expect(screen.getByRole('button', { name: 'Actualizar revisión' })).toBeEnabled()
+			expect(mocks.apply).not.toHaveBeenCalled()
+		} finally { vi.useRealTimers() }
+	})
 	it('empty or failed sources never become a success or invented duration', async () => {
 		mocks.preview.mockResolvedValue({ ...preview, token: null, fields: [], notices: ['durationUnavailable', 'noChanges'] }); renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' })); expect(await screen.findByText(i18n.t('metadata.durationUnavailable'))).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Save selected fields' })).toBeDisabled(); expect(mocks.apply).not.toHaveBeenCalled()

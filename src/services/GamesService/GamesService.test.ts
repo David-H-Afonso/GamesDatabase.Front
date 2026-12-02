@@ -10,11 +10,11 @@ const mockFetch = vi.mocked(customFetch)
 describe('GamesService', () => {
 	beforeEach(() => vi.clearAllMocks())
 
-	it('getGames calls GET with query params', async () => {
+	it('getGames calls GET with query params and a bounded response time', async () => {
 		const pagedResult = { items: [], totalCount: 0, page: 1, pageSize: 50 }
 		mockFetch.mockResolvedValue(pagedResult)
 		const result = await getGames({ page: 2, pageSize: 25 })
-		expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/games'), expect.objectContaining({ method: 'GET' }))
+		expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/games'), expect.objectContaining({ method: 'GET', params: { page: 2, pageSize: 25 }, timeout: 15_000 }))
 		expect(result).toEqual(pagedResult)
 	})
 

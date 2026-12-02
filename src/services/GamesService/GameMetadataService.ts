@@ -27,6 +27,7 @@ const criticEvidence = (candidate: MetadataCandidate, reviewVersion?: number) =>
 export const previewGameMetadata = async (id: number, lookup: MetadataLookup, signal?: AbortSignal) => {
 	const data = await customFetch<MetadataPreview>(environment.apiRoutes.games.metadataPreview(id), { method: 'POST', body: lookup, signal, timeout: 30000 })
 	if (!data || data.overwrite !== lookup.overwrite || data.reviewVersion != null && ![1, 2].includes(data.reviewVersion) || !Array.isArray(data.fields) || !Array.isArray(data.matches) || !Array.isArray(data.notices) || data.fields.length > 9 || data.matches.length > 12
+		|| data.reviewExpiresInSeconds != null && (!Number.isSafeInteger(data.reviewExpiresInSeconds) || data.reviewExpiresInSeconds <= 0 || data.reviewExpiresInSeconds > 3600)
 		|| data.fields.some(candidate => !candidate || !fields.has(candidate.field) || candidate.value === null || !scalar(candidate.value) || !scalar(candidate.current) || !sources.includes(candidate.source) || typeof candidate.url !== 'string'
 			|| artworkOnlySources.has(candidate.source) && !['logo', 'hero', 'cover'].includes(candidate.field)
 			|| !criticEvidence(candidate, data.reviewVersion) || candidate.unchanged != null && typeof candidate.unchanged !== 'boolean' || candidate.unchanged === true && candidate.current !== candidate.value

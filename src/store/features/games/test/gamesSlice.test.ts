@@ -250,6 +250,19 @@ describe('gamesSlice — extraReducers', () => {
 		expect(next.error).toBe('fetch error')
 	})
 
+	it('keeps the newest search when a superseded response or cancellation arrives late', () => {
+		const earlierQuery = { search: 'earlier fixture' }, latestQuery = { search: 'latest fixture' }
+		const games = [makeGame({ name: 'Latest fixture' })]
+		const earlier = gamesReducer(state, fetchGames.pending('earlier', earlierQuery))
+		const loading = gamesReducer(earlier, fetchGames.pending('latest', latestQuery))
+		const cancelled = fetchGames.rejected(new DOMException('Superseded search', 'AbortError'), 'earlier', earlierQuery)
+		expect(gamesReducer(loading, cancelled)).toBe(loading)
+		const loaded = gamesReducer(loading, fetchGames.fulfilled(makePagedResult(games), 'latest', latestQuery))
+		const stale = fetchGames.fulfilled(makePagedResult([makeGame({ name: 'Earlier fixture' })]), 'earlier', earlierQuery)
+		expect(gamesReducer(loaded, stale).games).toEqual(games)
+		expect(loaded.lastAppliedFilters).toEqual(latestQuery)
+	})
+
 	it('createGame.fulfilled prepends game and invalidates cache', () => {
 		const game = makeGame({ id: 99 })
 		const action = createGame.fulfilled(game, '', {} as any)

@@ -120,16 +120,16 @@ const HomeComponent = () => {
 
 	// An unavailable saved view stays unavailable; never silently show the whole library.
 	useEffect(() => {
-		if (!token || invalidView) return
+		if (!token || invalidView || needsRefresh) return
 		const controller = new AbortController()
 		setViewError(null)
 		void refreshGames(query, controller.signal).catch(() => { if (!controller.signal.aborted) setViewError(t('gallery.common.loadError')) })
 		return () => controller.abort()
-	}, [query, refreshGames, token, invalidView, t, collectionRevision, readRevision])
+	}, [query, refreshGames, token, invalidView, t, collectionRevision, readRevision, needsRefresh])
 	useEffect(() => {
-		if (!needsRefresh || invalidView) return
-		dispatch(clearGamesRefresh()); void refreshGames(query).catch(() => setViewError(t('gallery.common.loadError')))
-	}, [needsRefresh, dispatch, refreshGames, query, invalidView, t])
+		// Consume the refresh request through the cancellable reader above.
+		if (needsRefresh && token && !invalidView) dispatch(clearGamesRefresh())
+	}, [needsRefresh, dispatch, token, invalidView])
 	const chooseView = (name: string) => {
 		dispatch(setViewMode(name)); setFilters({ ...filters, page: 1 }); setSelectedGames([])
 		const view = publicGameViews.find(value => value.name === name)
@@ -179,7 +179,6 @@ const HomeComponent = () => {
 			} else {
 				await deleteGameById(target.id)
 			}
-			await refreshGames(query)
 		} catch (err) {
 			deleteError = err
 			console.error('Error deleting games', err)
@@ -232,7 +231,6 @@ const HomeComponent = () => {
 			setToast({ message: t('home.bulkUpdateSuccess', { updated: bulkResult.updatedCount, total: bulkResult.totalRequested }), type: 'success' })
 			setSelectedGames([])
 			setBulkEditOpen(false)
-			await refreshGames(query)
 		} catch (err) {
 			console.error('Error bulk editing games', err)
 			throw err

@@ -120,9 +120,10 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 							style={{ '--gdb-status-color': gameStatusColor || '#81958c' } as CSSProperties}
 							onClick={(event) => edit('status', event)}
 							disabled={!onFieldUpdate}
+							title={game.statusName}
 							aria-expanded={editor === 'status'}>
 							<i aria-hidden='true' />
-							{game.statusName}
+							<span className='game-cover-view__status-label'>{game.statusName}</span>
 						</button>
 					)}
 				</div>

@@ -18,6 +18,36 @@ describe('Library list journeys', () => {
 		cy.get('.gdb-library-results .game-card').should('have.length', 1); cy.contains('.gdb-library-results', 'Hollow Knight').should('not.exist')
 		cy.get('#search-input').clear(); cy.wait('@gamesSearch'); cy.get('.gdb-library-results .game-card').should('have.length', 3)
 	})
+	it('keeps loading cards in their columns and lets a stalled search be retried', () => {
+		const query = 'restory'
+		let attempts = 0
+		cy.viewport(1273, 911)
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, request => {
+			const search = new URL(request.url).searchParams.get('nameSearchJson')
+			if (!search?.includes(query)) { request.alias = 'initialGames'; request.reply(paged(games)); return }
+			const data = paged([{ ...games[0], name: 'Restory fixture' }])
+			if (++attempts === 1) request.reply({ body: data, delay: 60_000 })
+			else { request.alias = 'retriedSearch'; request.reply(data) }
+		})
+		cy.visit(LIBRARY, { onBeforeLoad: win => win.localStorage.setItem('cardStyle', 'card') })
+		cy.wait('@initialGames')
+		cy.get('.gdb-library-results .game-card').should('have.length', games.length)
+		cy.clock(Date.now(), ['setTimeout', 'clearTimeout'])
+		cy.get('#search-input').type(query, { delay: 0 })
+		cy.tick(500)
+		cy.get('.gdb-library-results .gc-skeleton--card').should(cards => {
+			expect(cards.length).to.be.greaterThan(1)
+			const first = cards[0].getBoundingClientRect(), second = cards[1].getBoundingClientRect()
+			expect(first.right).to.be.lessThan(second.left)
+		})
+		cy.tick(15_001)
+		cy.get('.gdb-library-error').should('be.visible')
+		cy.get('.gdb-library-results .gc-skeleton').should('not.exist')
+		cy.get('.gdb-library-error').contains('button', /^Try again$/).click()
+		cy.wait('@retriedSearch')
+		cy.get('.gdb-library-results .game-card').should('have.length', 1).and('contain.text', 'Restory fixture')
+		cy.get('.gdb-library-error').should('not.exist')
+	})
 	it('sorting requests the selected real sort field', () => {
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, request => { if (new URL(request.url).searchParams.get('sortBy') === 'grade') request.alias = 'gradeSort'; request.reply(paged(games)) })
 		cy.visit(LIBRARY); cy.get('#sort-select').select('grade'); cy.wait('@gradeSort').its('request.url').should('include', 'sortBy=grade')

@@ -1,8 +1,12 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
+import { server } from '@/test/mocks/server'
+import { environment } from '@/environments'
 import type { RootState } from '@/store'
 import { invalidateCollection } from '@/services/CollectionService/collectionEvents'
+import { triggerGamesRefresh } from '@/store/features/games/gamesSlice'
 
 vi.mock('react-i18next', () => {
 	const translation = {
@@ -182,6 +186,7 @@ const defaultState: Partial<RootState> = {
 describe('HomeComponent', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		server.use(http.get(`${environment.baseUrl}${environment.apiRoutes.games.summary}`, () => HttpResponse.json({ totalGames: 3, byStatus: [] })))
 		currentGames = mockGames
 		currentError = null
 		currentPagination = mockPagination
@@ -302,6 +307,7 @@ describe('HomeComponent', () => {
 		renderWithProviders(<HomeComponent />, {
 			preloadedState: {
 				...defaultState,
+				auth: { user: { id: 1, username: 'Refresh fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
 				theme: { ...defaultState.theme!, viewMode: 'goty2025' },
 				games: {
 					...defaultState.games!,
@@ -312,8 +318,27 @@ describe('HomeComponent', () => {
 		})
 
 		await waitFor(() => {
-			expect(mockRefreshGames).toHaveBeenCalledWith({ page: 1, pageSize: 50, viewName: 'goty2025' })
+			expect(mockRefreshGames).toHaveBeenCalledExactlyOnceWith({ page: 1, pageSize: 50, viewName: 'goty2025' }, expect.any(AbortSignal))
 		})
+	})
+
+	it('cancels a superseded mutation refresh when the Library search changes', async () => {
+		let rejectEarlier!: (error: Error) => void
+		const earlier = new Promise((_, reject) => { rejectEarlier = reject })
+		mockRefreshGames.mockResolvedValueOnce(undefined).mockReturnValueOnce(earlier)
+		const HomeComponent = await loadHomeComponent(), user = userEvent.setup()
+		const { store } = renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Search fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
+		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(1))
+		const initialSignal = mockRefreshGames.mock.calls[0][1] as AbortSignal
+		act(() => { store.dispatch(triggerGamesRefresh()); invalidateCollection() })
+		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
+		expect(initialSignal.aborted).toBe(true)
+		const refreshSignal = mockRefreshGames.mock.calls[1][1] as AbortSignal
+		await user.click(screen.getByTestId('search-trigger'))
+		expect(refreshSignal.aborted).toBe(true)
+		expect(mockRefreshGames).toHaveBeenLastCalledWith(expect.objectContaining({ nameSearch: expect.objectContaining({ includeTerms: ['test'] }) }), expect.any(AbortSignal))
+		await act(async () => { rejectEarlier(new Error('Late failure')) })
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 	})
 
 	it('deletes a game after confirming in the dialog', async () => {
@@ -365,9 +390,10 @@ describe('HomeComponent', () => {
 		mockDeleteGameById.mockImplementation(async (id: number) => {
 			deleteOrder.push(id)
 			if (id === 1) throw new Error('database is busy')
+			invalidateCollection()
 		})
 		const HomeComponent = await loadHomeComponent()
-		renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
+		renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Delete fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
 
 		await user.click(screen.getByTestId('select-1'))
 		await user.click(screen.getByTestId('select-2'))
@@ -375,7 +401,8 @@ describe('HomeComponent', () => {
 		await user.click(screen.getByTestId('confirm-ok'))
 
 		await waitFor(() => expect(deleteOrder).toEqual([1, 2]))
-		expect(mockRefreshGames).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }))
+		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
+		expect(mockRefreshGames).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal))
 		expect(screen.getByRole('status')).toHaveTextContent('Some selected games could not be deleted.')
 		try { expect(log).toHaveBeenCalledExactlyOnceWith('Error deleting game 1', expect.objectContaining({ message: 'database is busy' })) } finally { log.mockRestore() }
 	})

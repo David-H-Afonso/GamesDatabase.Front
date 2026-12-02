@@ -4,6 +4,7 @@ import type { Game, GameCreateDto, GameUpdateDto, GameQueryParameters, PagedResu
 import { invalidateCollection, collectionChanged } from '@/services/CollectionService/collectionEvents'
 
 const BASE = environment.apiRoutes.games.base
+const LIST_TIMEOUT_MS = 15_000
 
 /**
  * Fetch paged games with optional query parameters (filter, sort, page, etc.).
@@ -15,6 +16,7 @@ export const getGames = async (params?: GameQueryParameters, signal?: AbortSigna
 		method: 'GET',
 		params: params ? { ...flat, ...(nameSearch ? { nameSearchJson: JSON.stringify(nameSearch) } : {}) } : undefined,
 		signal,
+		timeout: LIST_TIMEOUT_MS,
 		baseURL: environment.baseUrl,
 	})
 }
