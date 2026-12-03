@@ -20,6 +20,8 @@ each user.
 - **Steam and metadata.** Import from Steam, track achievements and review catalog
   information from Steam and Wikidata, critic ratings and HLTB estimates via Deku
   Deals. Autofill batches keep running in the background while you use the app.
+- **Artwork review.** Request higher-quality logos and covers, preview the
+  suggested images, and decide which fields to apply.
 - **Your setup.** Choose from 13 themes and English or Spanish. Manage users and
   catalogs, and import or export your library with CSV, JSON and ZIP tools.
 

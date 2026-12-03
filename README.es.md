@@ -23,6 +23,8 @@ servidor, con una biblioteca independiente para cada usuario.
   logros y revisa datos de Steam y Wikidata, críticas y estimaciones de HLTB a través
   de Deku Deals. El autorrellenado por lotes continúa en segundo plano mientras
   utilizas la aplicación.
+- **Revisión de imágenes.** Pide logotipos y carátulas de mayor calidad, previsualiza
+  las sugerencias y elige qué campos aplicar.
 - **A tu gusto.** Elige entre 13 temas e interfaz en español o inglés. Administra
   usuarios y catálogos, e importa o exporta tu biblioteca con las herramientas
   CSV, JSON y ZIP.

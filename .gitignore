@@ -58,11 +58,14 @@ ELECTRON_*.md
 .env
 .env.*
 !.env.example
-.env.local
-.env.production
+!.env.*.example
+*.casaos.local.yml
+*.casaos.local.yaml
 
 # Testing
-coverage/
+.vite/
+/artifacts/
+playwright-report/
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
