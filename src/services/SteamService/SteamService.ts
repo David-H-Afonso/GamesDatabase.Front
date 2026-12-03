@@ -1,7 +1,7 @@
 import { environment } from '@/environments'
 import { customFetch } from '@/utils/customFetch/customFetch'
 import { collectionChanged } from '@/services/CollectionService/collectionEvents'
-import type { SteamArtwork } from '@/models/api/SteamArtwork'
+import type { GameArtworkRole, SteamArtwork } from '@/models/api/SteamArtwork'
 
 const base = environment.apiRoutes.steam
 
@@ -384,9 +384,9 @@ class SteamService {
 		return customFetch<SteamAppMetadata>(base.appMetadata(appId))
 	}
 
-	async getAppArtwork(appId: number, signal?: AbortSignal): Promise<SteamArtwork> {
+	async getAppArtwork(appId: number, signal?: AbortSignal, role?: GameArtworkRole): Promise<SteamArtwork> {
 		if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 2147483647) throw new RangeError('Invalid Steam App ID')
-		const result = await customFetch<SteamArtwork>(base.appArtwork(appId), { signal, timeout: 15000 })
+		const result = await customFetch<SteamArtwork>(base.appArtwork(appId), { signal, timeout: 15000, ...(role ? { params: { role } } : {}) })
 		if (!result || typeof result !== 'object' || Array.isArray(result) || (['logoUrl', 'heroUrl', 'coverUrl'] as const).some(key => {
 			const value = result[key]
 			return value != null && typeof value !== 'string'

@@ -55,9 +55,11 @@ juego no tiene año/plataforma. Wikidata usa JSON acotado y alias publicados; un
 búsqueda sensible a puntuación tiene una alternativa de descubrimiento por palabras,
 no una selección aproximada. Los errores se muestran como fuente no disponible.
 
-Las imágenes priorizan Steam y después SteamGridDB opcional, páginas públicas de
-LaunchBox y recursos oficiales/Wikimedia verificados. Logo, hero horizontal y
-carátula vertical se comprueban por separado, con bytes y dimensiones reales.
+El Hero prioriza Steam. Para el logo y la portada se comparan originales verificados
+de la misma edición, incluidos LaunchBox y recursos oficiales/Wikimedia. El logo
+prioriza la transparencia y los píxeles visibles. Una portada externa más grande
+debe coincidir con el arte publicado por Steam si está disponible. Las vistas
+previas muestran las dimensiones de las imágenes cargadas.
 No se reutiliza una carátula como logo o hero. También funciona con exclusivos de
 consola. LaunchBox y las fuentes oficiales no necesitan clave; el administrador
 puede configurar `STEAMGRIDDB_API_KEY` solo en la API, nunca en el frontend.

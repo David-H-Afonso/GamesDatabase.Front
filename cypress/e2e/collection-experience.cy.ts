@@ -40,7 +40,7 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		// consistent instead of racing an unlinked card against a linked read.
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('linkedGames')
 		cy.intercept('GET', `${API}/games/1`, linked).as('linkedDetail')
-		cy.intercept('GET', `${API}/steam/app/100/artwork`, { heroUrl: `${Cypress.config('baseUrl')}/logo.png?steam-fixture` }).as('artwork')
+		cy.intercept({ method: 'GET', pathname: '/api/steam/app/100/artwork', query: { role: 'hero' } }, { heroUrl: `${Cypress.config('baseUrl')}/logo.png?steam-fixture` }).as('artwork')
 		let saves = 0; cy.intercept('PUT', `${API}/games/1`, request => { saves++; request.reply(linked) })
 		cy.visit(LIBRARY); cy.wait('@linkedGames').its('response.body.data.0.steamAppId').should('eq', 100); openFirstGame(); cy.wait('@linkedDetail').its('response.body.steamAppId').should('eq', 100); cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click(); cy.get('dialog.gdb-game-editor').contains('button', /^Artwork$/).click()
 		cy.get('input[name="steamAppId"]').should('have.attr', 'readonly'); cy.contains('button', 'Refresh hero from Steam').click(); cy.wait('@artwork')
@@ -60,7 +60,7 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.intercept('GET', panorama, image(3840, 1240))
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('linkedGames')
 		cy.intercept('GET', `${API}/games/1`, linked)
-		cy.intercept('GET', `${API}/steam/app/100/artwork`, {
+		cy.intercept({ method: 'GET', pathname: '/api/steam/app/100/artwork', query: { role: 'hero' } }, {
 			heroUrl: store, heroOptions: [{ kind: 'store', url: store }, { kind: 'panorama', url: panorama }],
 		}).as('artwork')
 		let saves = 0

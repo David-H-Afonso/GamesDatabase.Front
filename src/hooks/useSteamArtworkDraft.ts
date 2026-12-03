@@ -27,7 +27,7 @@ export const useSteamArtworkDraft = (draft: GameEditorDraft, onCandidate: (role:
 			for (let attempt = 0; attempt < (role === 'logo' ? 3 : 1); attempt++) {
 				if (!isCurrent()) return
 				try {
-					const assets = optionUrl ? null : await steamService.getAppArtwork(appId, controller.signal)
+					const assets = optionUrl ? null : await steamService.getAppArtwork(appId, controller.signal, role)
 					if (!isCurrent()) return
 					if (role === 'hero' && assets?.heroOptions?.length === 2) {
 						const [store, panorama] = assets.heroOptions

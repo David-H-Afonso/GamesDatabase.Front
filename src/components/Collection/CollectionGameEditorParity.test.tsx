@@ -227,7 +227,7 @@ describe('one editor — migrated fields and safe Steam artwork', () => {
 		setup(); await tab('Artwork'); await userEvent.click(ui().getByRole('button', { name: 'Unlock to edit the Steam App ID' }))
 		fireEvent.change(ui().getByLabelText('Steam App ID'), { target: { value: '100' } })
 		await userEvent.click(ui().getByRole('button', { name: refreshName('hero') }))
-		await waitFor(() => expect(mocks.assets).toHaveBeenCalledWith(100, expect.any(AbortSignal)))
+		await waitFor(() => expect(mocks.assets).toHaveBeenCalledWith(100, expect.any(AbortSignal), 'hero'))
 	})
 	it('keeps three independent research queries, the effective critic provider and HLTB reachable', async () => {
 		setup(); await tab('Artwork')

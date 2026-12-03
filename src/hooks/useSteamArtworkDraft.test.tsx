@@ -31,7 +31,7 @@ describe('Steam artwork draft request lifetime', () => {
 		rerender({ ...draft, steamAppId: '200' })
 		expect(oldSignal.aborted).toBe(true); expect(result.current.loading).toBeNull()
 		act(() => { void result.current.refresh('hero') })
-		expect(mocks.assets).toHaveBeenLastCalledWith(200, expect.any(AbortSignal))
+		expect(mocks.assets).toHaveBeenLastCalledWith(200, expect.any(AbortSignal), 'hero')
 		await act(async () => old.resolve({ heroUrl: 'https://cdn.test/stale.jpg' }))
 		expect(result.current.loading).toBe('hero'); expect(apply).not.toHaveBeenCalled(); expect(mocks.preload).not.toHaveBeenCalled()
 		await act(async () => fresh.resolve(candidate))

@@ -126,7 +126,7 @@ export const CollectionGameEditor = ({
 		return <div className='gdb-editor-artwork-field' key={role} aria-busy={artwork.loading === role}>
 			{input(role, label, 'text', { disabled: Boolean(artwork.loading) })}
 			<div className='gdb-editor-artwork-result'>
-				<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions={role === 'hero'} />
+				<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions />
 				<div className='gdb-editor-artwork-actions'>
 					<button type='button' className='gdb-text-button' disabled={!validAppId || artwork.loading !== null && artwork.loading !== role} aria-disabled={artwork.loading === role || undefined} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
 						<CollectionIcon name='refresh' />{artwork.loading === role ? t('gallery.detail.checkingArtwork') : t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}

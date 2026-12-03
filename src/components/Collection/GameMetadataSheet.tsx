@@ -113,7 +113,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 					const item = version === 'current' ? candidate.current : candidate.value
 					return <div key={version} className={isArtworkField(candidate.field) ? 'gdb-metadata-artwork-value' : undefined}>
 						{isArtworkField(candidate.field) ? <>
-							<GameArtworkPreview role={candidate.field} value={typeof item === 'string' ? item : ''} label={t(`metadata.fields.${candidate.field}`)} name={game.name} caption={t(`metadata.${version}Image`, { role: t(`metadata.fields.${candidate.field}`) })} imageAlt={t(`metadata.${version}ImageAlt`, { role: t(`metadata.fields.${candidate.field}`), name: game.name })} showDimensions={candidate.field === 'hero'} />
+							<GameArtworkPreview role={candidate.field} value={typeof item === 'string' ? item : ''} label={t(`metadata.fields.${candidate.field}`)} name={game.name} caption={t(`metadata.${version}Image`, { role: t(`metadata.fields.${candidate.field}`) })} imageAlt={t(`metadata.${version}ImageAlt`, { role: t(`metadata.fields.${candidate.field}`), name: game.name })} showDimensions />
 							{typeof item === 'string' && item.trim() && <details className='gdb-metadata-artwork-url'><summary>{t('metadata.imageUrl')}</summary><code>{item}</code></details>}
 						</> : <><small>{t(`metadata.${version}`)}</small><span>{value(item, candidate.field)}{candidate.field === 'critic' && item != null && <> /100 · {version === 'suggested' ? candidate.criticProvider ?? 'Metacritic' : candidate.currentCriticProvider ?? t('metadata.accountDefault')}</>}</span></>}
 					</div>

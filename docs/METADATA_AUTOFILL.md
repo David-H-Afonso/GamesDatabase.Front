@@ -53,9 +53,10 @@ has no year/platform. Wikidata uses bounded entity JSON and published aliases;
 punctuation-sensitive searches have one keyword-discovery fallback, not fuzzy selection.
 Provider errors are shown as unavailable, not as proof that no game exists.
 
-Artwork uses Steam first, then optional SteamGridDB, public LaunchBox pages and
-verified official/Wikimedia resources. Logo, horizontal hero and portrait cover
-are checked separately, including the actual image bytes and dimensions. A cover
+Hero prefers Steam. Logo and portrait cover compare verified originals from the
+matching edition, including public LaunchBox and official/Wikimedia resources.
+Logos favor transparency and visible pixels. A larger third-party cover must match
+the published Steam art when available. Previews show the loaded dimensions. A cover
 is not reused as a logo or hero. This works for console-only games too. LaunchBox
 and official sources need no key; an administrator may configure the backend-only
 `STEAMGRIDDB_API_KEY` for SteamGridDB. No key belongs in frontend settings.

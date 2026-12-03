@@ -12,6 +12,13 @@ describe('Steam artwork read-only contract', () => {
 		expect(await steamService.getAppArtwork(100, signal)).toEqual(candidates)
 		expect(customFetch).toHaveBeenCalledExactlyOnceWith('/steam/app/100/artwork', { signal, timeout: 15000 })
 	})
+	it('scopes an explicit quality lookup to the requested artwork role', async () => {
+		const signal = new AbortController().signal
+		const artwork = { coverUrl: 'https://cdn.test/cover.jpg' }
+		vi.mocked(customFetch).mockResolvedValue(artwork)
+		expect(await steamService.getAppArtwork(100, signal, 'cover')).toEqual(artwork)
+		expect(customFetch).toHaveBeenCalledExactlyOnceWith('/steam/app/100/artwork', { signal, timeout: 15000, params: { role: 'cover' } })
+	})
 	it('retains the two published Hero choices alongside the recommended Hero', async () => {
 		const store = 'https://cdn.test/hash/capsule_616x353_2x.jpg?t=123', panorama = 'https://cdn.test/hash/library_hero_2x.jpg?t=123'
 		const candidates = { heroUrl: store, heroOptions: [{ kind: 'store', url: store }, { kind: 'panorama', url: panorama }] }
