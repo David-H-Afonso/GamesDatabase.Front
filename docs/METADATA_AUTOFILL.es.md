@@ -19,6 +19,12 @@ caché analizada de 24 horas. Se respetan bloqueos, pausas y límites de proveed
 Un dato ausente nunca autoriza vaciar un campo. Confirmar un valor que ya coincide
 no inventa una fecha de edición ni una entrada de historial.
 
+Cuando Steam publica una cabecera o cápsula de tienda 2×, el autorrellenado
+individual y por lotes la prioriza para el Hero. La revisión muestra las
+dimensiones cargadas del Hero actual y del propuesto. Para comparar el arte de
+la tienda con la panorámica de la biblioteca de Steam, usa **Editar ficha →
+Imágenes → Actualizar hero desde Steam** antes de guardar.
+
 ### Procedencia de la crítica
 
 El orden es **Metacritic de la edición Steam → Metacritic publicado en Deku Deals →

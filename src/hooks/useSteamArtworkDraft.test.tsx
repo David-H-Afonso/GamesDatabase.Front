@@ -10,6 +10,10 @@ vi.mock('@/services/SteamService/SteamService', () => ({ steamService: { getAppA
 vi.mock('@/utils/artworkImage', async importOriginal => ({ ...await importOriginal<typeof import('@/utils/artworkImage')>(), preloadArtwork: mocks.preload }))
 const draft = gameEditorDraft(createGame({ steamAppId: 100, hero: 'https://cdn.test/old.jpg' }))
 const candidate: SteamArtwork = { heroUrl: 'https://cdn.test/content-hash/header.jpg' }
+const options: NonNullable<SteamArtwork['heroOptions']> = [
+	{ kind: 'store', url: 'https://cdn.test/store.jpg' },
+	{ kind: 'panorama', url: 'https://cdn.test/panorama.jpg' },
+]
 const deferred = <T,>() => {
 	let resolve!: (value: T) => void
 	const promise = new Promise<T>(done => { resolve = done })
@@ -54,6 +58,26 @@ describe('Steam artwork draft request lifetime', () => {
 		expect((mocks.preload.mock.calls[0][1] as AbortSignal).aborted).toBe(true)
 		await act(async () => validation.resolve(true))
 		expect(apply).not.toHaveBeenCalled()
+	})
+	it('binds choices to the requested App ID and cancels validation when it changes', async () => {
+		mocks.assets.mockResolvedValue({ ...candidate, heroOptions: options })
+		const validation = deferred<boolean>(), apply = vi.fn()
+		mocks.preload.mockReturnValue(validation.promise)
+		const { result, rerender } = renderHook(value => useSteamArtworkDraft(value, apply), { initialProps: draft })
+		await act(async () => result.current.refresh('hero'))
+		expect(result.current.heroOptions).toEqual(options)
+		expect(mocks.preload).not.toHaveBeenCalled()
+		expect(apply).not.toHaveBeenCalled()
+		const chooseFromPreviousApp = result.current.chooseHero
+		act(() => { void result.current.chooseHero(options[1].url) })
+		const signal = mocks.preload.mock.calls[0][1] as AbortSignal
+		rerender({ ...draft, steamAppId: '200' })
+		expect(signal.aborted).toBe(true)
+		expect(result.current.heroOptions).toEqual([])
+		await act(async () => validation.resolve(true))
+		await act(async () => chooseFromPreviousApp(options[0].url))
+		expect(apply).not.toHaveBeenCalled()
+		expect(mocks.preload).toHaveBeenCalledOnce()
 	})
 	it('guards against same-tick duplicate or different-role requests before React rerenders', async () => {
 		const response = deferred<SteamArtwork>()

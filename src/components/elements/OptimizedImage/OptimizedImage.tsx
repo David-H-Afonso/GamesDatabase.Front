@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, memo } from 'react'
+import { useState, useEffect, useRef, memo, type SyntheticEvent } from 'react'
 import './OptimizedImage.scss'
 
 interface OptimizedImageProps {
@@ -10,7 +10,7 @@ interface OptimizedImageProps {
 	quality?: 'low' | 'medium' | 'high'
 	loading?: 'lazy' | 'eager'
 	fetchPriority?: 'high' | 'low' | 'auto'
-	onLoad?: () => void
+	onLoad?: (image: HTMLImageElement) => void
 	onError?: () => void
 	imageUnavailableText?: string
 }
@@ -128,9 +128,9 @@ const OptimizedImage: React.FC<OptimizedImageProps> = (props) => {
 		}
 	}, [optimizedSrc, src])
 
-	const handleLoad = () => {
+	const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
 		setIsLoaded(true)
-		onLoad?.()
+		onLoad?.(event.currentTarget)
 	}
 
 	const handleError = () => {

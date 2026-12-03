@@ -102,7 +102,7 @@
 .gdb-editor-artwork-result{display:flex;align-items:flex-start;gap:18px;min-width:0}
 .gdb-editor-artwork-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:0}
 .gdb-editor-artwork-actions>.gdb-text-button{padding:0;gap:7px;font-size:12px;text-align:left;justify-content:flex-start;white-space:normal}
-.gdb-editor-artwork-actions>.gdb-text-button:disabled{opacity:.5;cursor:not-allowed}
+.gdb-editor-artwork-actions>.gdb-text-button:is(:disabled,[aria-disabled=true]){opacity:.5;cursor:not-allowed}
 .gdb-editor-artwork-actions>.gdb-error{margin:0;font-size:12px;line-height:1.6}
 .gdb-editor-artwork-preview{flex:0 0 auto;width:96px;max-width:45%;margin:0}
 .gdb-editor-artwork-preview--hero{width:240px}
@@ -115,6 +115,15 @@
 .gdb-editor-artwork-preview--logo .gdb-editor-artwork-preview__frame img{padding:8px}
 .gdb-editor-artwork-preview__frame>p{margin:0;padding:8px;text-align:center;font:450 11px/1.5 var(--gdb-body);color:var(--gdb-secondary);overflow-wrap:anywhere}
 .gdb-editor-artwork-preview>figcaption{margin-top:6px;color:var(--gdb-secondary);font:450 11px/1.5 var(--gdb-body)}
+.gdb-editor-artwork-preview__dimensions{display:block;font-variant-numeric:tabular-nums}
+.gdb-editor-hero-options{min-width:0;margin:0;padding:12px;border:1px solid var(--gdb-subtle-line);border-radius:8px}
+.gdb-editor-hero-options>legend{padding:0 6px;color:var(--gdb-text);font:600 13px/1.5 var(--gdb-body)}
+.gdb-editor-hero-options>.gdb-hint{margin:0 0 10px}
+.gdb-editor-hero-options__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.gdb-editor-hero-option{display:grid;gap:8px;align-content:start;min-width:0}
+.gdb-editor-hero-option>.gdb-editor-artwork-preview{width:100%;max-width:none}
+.gdb-editor-hero-option>.gdb-button{min-height:44px;white-space:normal}
+.gdb-editor-hero-option>.gdb-button[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .gdb-editor-panel>.gdb-form-grid:has(.gdb-editor-field){align-items:end}
 .gdb-editor-panel :is(input,textarea,select)[aria-invalid=true]{border-color:var(--error);outline:1px solid var(--error)}
 .gdb-editor-people,.gdb-editor-manual{min-width:0;margin:0;padding:15px;border:1px solid var(--gdb-subtle-line);border-radius:8px}

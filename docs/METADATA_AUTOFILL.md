@@ -18,6 +18,11 @@ populated. For review v2 it requests fresh Deku data instead of reusing its pars
 information never means clearing a field. Confirming an already-matching value
 does not manufacture an edit timestamp or history entry.
 
+When Steam publishes a 2× store header or capsule, the single-game and batch
+lookups prefer it for Hero. The review shows the loaded dimensions of the current
+and suggested Hero. To compare the store artwork with Steam's Library panorama,
+use **Edit game → Artwork → Refresh hero from Steam** before saving.
+
 ### Critic provenance
 
 The order is **Steam-edition Metacritic → Metacritic published by Deku Deals →

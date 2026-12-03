@@ -185,6 +185,22 @@ describe('automatic information is a reviewed sparse update', () => {
 		await userEvent.click(screen.getByRole('checkbox', { name: 'Logo' })); await userEvent.click(screen.getByRole('checkbox', { name: 'Cover' })); await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
 		await waitFor(() => expect(mocks.apply).toHaveBeenCalledWith(51, preview.token, ['hero'], expect.any(AbortSignal))); expect(close).toHaveBeenCalledOnce()
 	})
+	it('shows the decoded resolutions of the current and suggested Hero before approval', async () => {
+		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [{ field: 'hero', current: '/sample-artwork/amber-hero.svg', value: '/sample-artwork/harbor-hero.svg', source: 'steam', url: 'https://store.steampowered.com/app/100/' }] })
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		const previous = within(await screen.findByRole('figure', { name: 'Current Hero' }))
+		const proposed = within(screen.getByRole('figure', { name: 'Suggested Hero' }))
+		const load = (image: HTMLElement, width: number, height: number) => {
+			Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } })
+			fireEvent.load(image)
+		}
+		load(previous.getByRole('img'), 460, 215)
+		load(proposed.getByRole('img'), 1232, 706)
+		expect(previous.getByText('460 × 215 px')).toBeVisible()
+		expect(proposed.getByText('1232 × 706 px')).toBeVisible()
+		expect(mocks.apply).not.toHaveBeenCalled()
+	})
 	it('localizes the current/proposed artwork names and alt text in Spanish', async () => {
 		await i18n.changeLanguage('es'); mocks.preview.mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: '/sample-artwork/amber-logo.svg', value: '/sample-artwork/harbor-logo.svg', source: 'steam', url: 'https://store.steampowered.com/app/100/' }] })
 		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />); await userEvent.click(screen.getByRole('button', { name: 'Buscar información' }))

@@ -387,10 +387,14 @@ class SteamService {
 	async getAppArtwork(appId: number, signal?: AbortSignal): Promise<SteamArtwork> {
 		if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 2147483647) throw new RangeError('Invalid Steam App ID')
 		const result = await customFetch<SteamArtwork>(base.appArtwork(appId), { signal, timeout: 15000 })
-		if (!result || typeof result !== 'object' || Array.isArray(result) || ['logoUrl', 'heroUrl', 'coverUrl'].some(key => {
-			const value = result[key as keyof SteamArtwork]
+		if (!result || typeof result !== 'object' || Array.isArray(result) || (['logoUrl', 'heroUrl', 'coverUrl'] as const).some(key => {
+			const value = result[key]
 			return value != null && typeof value !== 'string'
 		})) throw new Error('Invalid artwork response')
+		const options = result.heroOptions
+		if (options != null && (!Array.isArray(options) || options.length !== 2 || !options.every((option, index) =>
+			option && option.kind === (index === 0 ? 'store' : 'panorama') && typeof option.url === 'string'
+		))) throw new Error('Invalid artwork response')
 		return result
 	}
 }

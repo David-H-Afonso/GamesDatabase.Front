@@ -46,4 +46,43 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.get('input[name="steamAppId"]').should('have.attr', 'readonly'); cy.contains('button', 'Refresh hero from Steam').click(); cy.wait('@artwork')
 		cy.get('.gdb-editor-artwork-preview--hero img').should('have.attr', 'src').and('include', 'steam-fixture'); cy.then(() => expect(saves).to.equal(0))
 	})
+	it('compares Steam Hero designs at their loaded resolutions and saves only the chosen Hero', () => {
+		cy.viewport(390, 844)
+		const origin = Cypress.config('baseUrl')
+		const original = `${origin}/logo.png?original-hero`
+		const store = `${origin}/fixture-store-hero.svg`, panorama = `${origin}/fixture-panorama-hero.svg`
+		const linked = { ...firstGame, steamAppId: 100, hero: original }
+		const image = (width: number, height: number) => ({
+			headers: { 'content-type': 'image/svg+xml' },
+			body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="navy"/></svg>`,
+		})
+		cy.intercept('GET', store, image(1232, 706))
+		cy.intercept('GET', panorama, image(3840, 1240))
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('linkedGames')
+		cy.intercept('GET', `${API}/games/1`, linked)
+		cy.intercept('GET', `${API}/steam/app/100/artwork`, {
+			heroUrl: store, heroOptions: [{ kind: 'store', url: store }, { kind: 'panorama', url: panorama }],
+		}).as('artwork')
+		let saves = 0
+		cy.intercept('PUT', `${API}/games/1`, request => { saves++; request.reply({ ...linked, ...request.body }) }).as('chosenHero')
+
+		cy.visit(LIBRARY)
+		cy.wait('@linkedGames')
+		openFirstGame()
+		cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click()
+		cy.get('dialog.gdb-game-editor').contains('button', /^Artwork$/).click()
+		cy.contains('button', 'Refresh hero from Steam').click()
+		cy.wait('@artwork')
+		cy.get('dialog.gdb-game-editor input[name="hero"]').should('have.value', original)
+		cy.get('.gdb-editor-hero-options__grid').should($grid => {
+			expect($grid[0].scrollWidth).to.be.at.most($grid[0].clientWidth)
+		}).and('contain.text', '1232 × 706 px').and('contain.text', '3840 × 1240 px')
+		cy.contains('button', 'Use Library panorama').click().should('have.attr', 'aria-pressed', 'true')
+		cy.get('dialog.gdb-game-editor input[name="hero"]').should('have.value', panorama)
+		cy.contains('button', 'Use Store artwork').click().should('have.attr', 'aria-pressed', 'true')
+		cy.get('dialog.gdb-game-editor input[name="hero"]').should('have.value', store)
+		cy.then(() => expect(saves).to.equal(0))
+		cy.get('dialog.gdb-game-editor').contains('button', /^Save changes$/).click()
+		cy.wait('@chosenHero').its('request.body').should('deep.equal', { hero: store })
+	})
 })

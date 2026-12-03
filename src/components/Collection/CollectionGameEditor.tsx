@@ -126,14 +126,33 @@ export const CollectionGameEditor = ({
 		return <div className='gdb-editor-artwork-field' key={role} aria-busy={artwork.loading === role}>
 			{input(role, label, 'text', { disabled: Boolean(artwork.loading) })}
 			<div className='gdb-editor-artwork-result'>
-				<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} />
+				<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions={role === 'hero'} />
 				<div className='gdb-editor-artwork-actions'>
-					<button type='button' className='gdb-text-button' disabled={!validAppId || Boolean(artwork.loading)} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
+					<button type='button' className='gdb-text-button' disabled={!validAppId || artwork.loading !== null && artwork.loading !== role} aria-disabled={artwork.loading === role || undefined} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
 						<CollectionIcon name='refresh' />{artwork.loading === role ? t('gallery.detail.checkingArtwork') : t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}
 					</button>
 					{artwork.failed === role && <p className='gdb-error' role='alert'>{t('gallery.detail.artworkFailed', { role: label })}</p>}
 				</div>
 			</div>
+			{role === 'hero' && artwork.heroOptions.length > 0 && (
+				<fieldset className='gdb-editor-hero-options'>
+					<legend>{t('gallery.detail.steamHeroOptions')}</legend>
+					<p className='gdb-hint' role='status'>{t('gallery.detail.steamHeroOptionsHelp')}</p>
+					<div className='gdb-editor-hero-options__grid'>
+						{artwork.heroOptions.map(option => {
+							const design = t(`gallery.detail.steamHeroStyles.${option.kind}`)
+							const selected = draft.hero === option.url
+							return <div className='gdb-editor-hero-option' key={option.kind}>
+								<GameArtworkPreview role='hero' value={option.url} label={design} name={draft.name} caption={design} showDimensions />
+								<button type='button' className={`gdb-button${selected ? ' gdb-button--primary' : ''}`} aria-pressed={selected}
+									aria-disabled={Boolean(artwork.loading) || undefined} onClick={() => { void artwork.chooseHero(option.url) }}>
+									{t('gallery.detail.steamHeroUse', { design })}{selected && <CollectionIcon name='check' />}
+								</button>
+							</div>
+						})}
+					</div>
+				</fieldset>
+			)}
 		</div>
 	}
 	const catalog = (key: 'platformId' | 'playedStatusId', label: string, values: Array<{ id: number; name: string }>) => (
