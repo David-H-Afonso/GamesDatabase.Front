@@ -5,7 +5,8 @@
 }
 .gdb-metadata-sheet .gdb-sheet__footer { flex-wrap: wrap; gap: 10px; .gdb-button--primary { margin-left: auto; } }
 .gdb-metadata-sheet .gdb-hint { margin-block: 0 18px; }
-.gdb-metadata-mode { border: 1px solid var(--gdb-line); border-radius: 8px; padding: 18px; margin-bottom: 22px; legend { padding-inline: 6px; font-size: 14px; } .gdb-form & label { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 44px; font-weight: 450; cursor: pointer; } input { width: 20px; height: 20px; accent-color: var(--gdb-accent); } }
+.gdb-metadata-mode, .gdb-metadata-artwork-source { border: 1px solid var(--gdb-line); border-radius: 8px; padding: 18px; margin-bottom: 22px; legend { padding-inline: 6px; font-size: 14px; } label { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 44px; font-weight: 450; cursor: pointer; } input { width: 20px; height: 20px; accent-color: var(--gdb-accent); } }
+.gdb-metadata-artwork-source .gdb-hint { margin: 8px 0 0; }
 .gdb-metadata-identities { margin-block: 20px; summary { cursor: pointer; min-height: 44px; color: var(--gdb-secondary); } > div { display: grid; gap: 8px; } .gdb-button { justify-content: space-between; text-align: left; } b { display: block; font-size: 14px; font-weight: 550; } small { display: block; color: var(--gdb-secondary); margin-top: 4px; } }
 .gdb-metadata-fields { border: 0; padding: 0; margin: 24px 0 0; legend { font: 550 22px var(--gdb-display); margin-bottom: 15px; } }
 .gdb-metadata-field {
