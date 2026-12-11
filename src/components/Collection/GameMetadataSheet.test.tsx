@@ -43,6 +43,14 @@ describe('automatic information is a reviewed sparse update', () => {
 		await screen.findByText('Team Cherry')
 		expect(mocks.preview).toHaveBeenCalledWith(51, { ...lookup, overwrite: true }, expect.any(AbortSignal))
 	})
+	it('leaves artwork-source selection automatic in batch review', async () => {
+		const { artworkProvider: _manualArtworkProvider, ...automaticLookup } = lookup
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} jobReview={{ jobId: 'fixture-job', overwrite: false, position: 1, total: 1 }} />)
+		expect(screen.queryByRole('group', { name: 'Artwork source' })).not.toBeInTheDocument()
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await screen.findByText('Team Cherry')
+		expect(mocks.preview).toHaveBeenCalledWith(51, { ...automaticLookup, bestMatch: true }, expect.any(AbortSignal))
+	})
 	it('invalidates an image review when the source changes, then searches only the newly selected source', async () => {
 		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: null, value: '/sample-artwork/harbor-logo.svg', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100' }] }).mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: null, value: '/sample-artwork/amber-logo.svg', source: 'dekudeals', url: 'https://www.dekudeals.com/items/hollow-knight' }] })
 		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
@@ -97,7 +105,8 @@ describe('automatic information is a reviewed sparse update', () => {
 	})
 	it('overwrite is an explicit lookup setting, not permission to clear absent fields', async () => {
 		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />); await userEvent.click(screen.getByRole('radio', { name: 'Replace existing fields' })); await userEvent.click(screen.getByRole('checkbox', { name: 'Include artwork' })); await userEvent.click(screen.getByRole('button', { name: 'Look up information' })); await screen.findByText('Team Cherry')
-		expect(mocks.preview).toHaveBeenCalledWith(51, { ...lookup, overwrite: true, includeArtwork: false }, expect.any(AbortSignal))
+		const { artworkProvider: _manualArtworkProvider, ...withoutArtworkProvider } = lookup
+		expect(mocks.preview).toHaveBeenCalledWith(51, { ...withoutArtworkProvider, overwrite: true, includeArtwork: false }, expect.any(AbortSignal))
 	})
 	it('a stale save stays open with its selections and requires a new review', async () => {
 		mocks.apply.mockRejectedValue(Object.assign(new Error('Fixture conflict'), { status: 409 })); const close = vi.fn(); renderWithProviders(<GameMetadataSheet game={game} onClose={close} />)

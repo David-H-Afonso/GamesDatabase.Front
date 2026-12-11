@@ -53,10 +53,10 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		const previouslySelected = (keepSelection || reviewRefreshed) && preview
 			? preview.fields.filter(candidate => selected.includes(candidate.field))
 			: null
-		const selectedArtworkProvider = identity?.source === 'steamgriddb' ? 'steamgriddb'
+		const selectedArtworkProvider = jobReview ? undefined : identity?.source === 'steamgriddb' ? 'steamgriddb'
 			: identity?.source === 'launchbox' ? 'launchbox'
 				: identity?.source === 'nintendo' ? 'official' : artworkProvider
-		if (selectedArtworkProvider !== artworkProvider) setArtworkProvider(selectedArtworkProvider)
+		if (selectedArtworkProvider && selectedArtworkProvider !== artworkProvider) setArtworkProvider(selectedArtworkProvider)
 		if (identity?.source === 'steam' && identity.steamAppId) {
 			identities.current = { steamAppId: identity.steamAppId }
 			setArtworkAppId(identity.steamAppId)
@@ -72,7 +72,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		submitting.current = true; phase.current = 'lookup'; const controller = new AbortController(); request.current?.abort(); request.current = controller
 		setBusy(true); setError(null)
 		try {
-			const result = await previewGameMetadata(game.id, { overwrite, includeArtwork: artwork, includeDurations: durations, includeCritic: critic, reviewVersion: 2, ...(jobReview ? { bestMatch: true } : {}), artworkProvider: selectedArtworkProvider, ...identities.current }, controller.signal)
+			const result = await previewGameMetadata(game.id, { overwrite, includeArtwork: artwork, includeDurations: durations, includeCritic: critic, reviewVersion: 2, ...(jobReview ? { bestMatch: true } : {}), ...(!jobReview && artwork && selectedArtworkProvider ? { artworkProvider: selectedArtworkProvider } : {}), ...identities.current }, controller.signal)
 			if (!controller.signal.aborted) {
 				setPreview(result)
 				setSelected(result.fields.filter(field => !previouslySelected || previouslySelected.some(previous => sameSuggestion(previous, field))).map(field => field.field))
@@ -123,7 +123,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	</>}>
 		{jobReview && <div className='gdb-metadata-review-nav'><button type='button' className='gdb-text-button' disabled={busy || !jobReview.previous} onClick={jobReview.previous}><CollectionIcon name='back' />{t('metadata.jobs.previousChoice')}</button><span>{t('metadata.jobs.choicePosition', { position: jobReview.position, total: jobReview.total })}</span><button type='button' className='gdb-text-button' disabled={busy || !jobReview.next} onClick={jobReview.next}>{t('metadata.jobs.nextChoice')}<CollectionIcon name='arrow' /></button></div>}
 		{(error || expired && phase.current !== 'save') && <div className='gdb-error' role='alert'><p>{t(error === 'lookup' ? 'metadata.lookupFailed' : error === 'save' ? 'metadata.saveFailed' : expired ? 'metadata.reviewExpired' : 'metadata.conflict')}</p>{error === 'conflict' && !expired && <button type='button' className='gdb-text-button' disabled={busy} onClick={() => { void lookup(undefined, true) }}>{t('metadata.lookup')}</button>}</div>}
-		{artwork && <fieldset className='gdb-metadata-artwork-source'>
+		{artwork && !jobReview && <fieldset className='gdb-metadata-artwork-source'>
 			<legend>{t('metadata.artworkSource')}</legend>
 			{artworkAppId !== null && <label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='steam' checked={artworkProvider === 'steam'} disabled={busy} onChange={() => changeArtworkProvider('steam')} />{t('metadata.artworkSteam')}</label>}
 			<label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='steamgriddb' checked={artworkProvider === 'steamgriddb'} disabled={busy} onChange={() => changeArtworkProvider('steamgriddb')} />{t('metadata.artworkSteamGridDb')}</label>

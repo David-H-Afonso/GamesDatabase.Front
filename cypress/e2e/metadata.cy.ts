@@ -28,7 +28,7 @@ describe('Reviewed automatic information', () => {
 	})
 	it('explicit lookup shows provenance and applies only the checked sparse fields', () => {
 		let current = firstGame
-		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => { expect(request.body).to.deep.equal({ overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2 }); request.reply(preview) }).as('lookup')
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => { expect(request.body).to.deep.equal({ overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2, artworkProvider: 'steamgriddb' }); request.reply(preview) }).as('lookup')
 		cy.intercept('POST', `${API}/games/1/metadata/apply`, request => { expect(request.body).to.deep.equal({ token: preview.token, fields: ['developer'] }); current = { ...firstGame, developer: 'Verified studio' }; request.reply({ game: current, appliedFields: ['developer'] }) }).as('applyMetadata')
 		cy.intercept('GET', `${API}/games/1`, request => request.reply(current))
 		openLookup(); cy.contains('button', /^Look up information$/).click(); cy.wait('@lookup'); cy.contains('.gdb-metadata-field', 'Verified studio').should('be.visible')
@@ -39,7 +39,7 @@ describe('Reviewed automatic information', () => {
 			{ field: 'story', value: 24, current: null, source: 'dekudeals', url: 'https://www.dekudeals.com/items/hades', sourceHours: 23.5 },
 			{ field: 'completion', value: 96, current: null, source: 'dekudeals', url: 'https://www.dekudeals.com/items/hades', sourceHours: 95.5 },
 		]
-		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => { expect(request.body).to.deep.equal({ overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2 }); request.reply({ ...preview, notices: [], fields: [...preview.fields, ...durationFields] }) }).as('durationLookup')
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => { expect(request.body).to.deep.equal({ overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2, artworkProvider: 'steamgriddb' }); request.reply({ ...preview, notices: [], fields: [...preview.fields, ...durationFields] }) }).as('durationLookup')
 		cy.intercept('POST', `${API}/games/1/metadata/apply`, request => { expect(request.body).to.deep.equal({ token: preview.token, fields: ['story'] }); request.reply({ game: { ...firstGame, story: 24 }, appliedFields: ['story'] }) }).as('durationApply')
 		openLookup(); cy.findByRole('checkbox', { name: 'Include story and completionist estimates' }).should('be.checked'); cy.contains('button', /^Look up information$/).click(); cy.wait('@durationLookup')
 		cy.get('dialog.gdb-metadata-sheet .gdb-metadata-field > label input').uncheck()
@@ -109,7 +109,7 @@ describe('Reviewed automatic information', () => {
 	it('shows provider failures rather than hiding them as an empty search', () => {
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, { ...preview, token: null, fields: [], notices: ['wikidataUnavailable', 'artworkSourceUnavailable'] }).as('providerFailure')
 		openLookup(); cy.contains('button', /^Look up information$/).click(); cy.wait('@providerFailure')
-		cy.get('dialog.gdb-metadata-sheet').should('contain.text', 'Wikidata could not be checked').and('contain.text', 'An artwork source could not be checked')
+		cy.get('dialog.gdb-metadata-sheet').should('contain.text', 'Wikidata could not be checked').and('contain.text', 'The selected artwork source could not be checked')
 		cy.contains('button', /^Save selected fields$/).should('be.disabled')
 	})
 })
