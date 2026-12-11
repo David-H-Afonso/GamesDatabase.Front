@@ -23,6 +23,7 @@ export const apiRoutes = {
 		delete: (id: number) => `/games/${id}`,
 		metadataPreview: (id: number) => `/games/${id}/metadata/preview`,
 		metadataApply: (id: number) => `/games/${id}/metadata/apply`,
+		metadataArtworkPreferences: (id: number) => `/games/${id}/metadata/artwork-preferences`,
 	},
 
 	/** Game Status endpoints */

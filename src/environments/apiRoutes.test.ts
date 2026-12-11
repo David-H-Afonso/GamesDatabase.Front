@@ -32,6 +32,7 @@ describe('apiRoutes — static endpoints', () => {
 describe('apiRoutes — dynamic builders', () => {
 	it('games.byId(5) returns /games/5', () => expect(apiRoutes.games.byId(5)).toBe('/games/5'))
 	it('games.update(10) returns /games/10', () => expect(apiRoutes.games.update(10)).toBe('/games/10'))
+	it('games.metadataArtworkPreferences(10) returns the metadata preference route', () => expect(apiRoutes.games.metadataArtworkPreferences(10)).toBe('/games/10/metadata/artwork-preferences'))
 	it('games.delete(7) returns /games/7', () => expect(apiRoutes.games.delete(7)).toBe('/games/7'))
 
 	it('gameStatus.byId(3) returns /gamestatus/3', () => expect(apiRoutes.gameStatus.byId(3)).toBe('/gamestatus/3'))

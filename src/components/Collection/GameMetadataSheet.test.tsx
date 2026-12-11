@@ -6,14 +6,19 @@ import { createGame } from '@/test/factories'
 import i18n from '@/i18n'
 import { GameMetadataSheet } from './GameMetadataSheet'
 
-const mocks = vi.hoisted(() => ({ preview: vi.fn(), apply: vi.fn() }))
-vi.mock('@/services/GamesService/GameMetadataService', () => ({ previewGameMetadata: mocks.preview, applyGameMetadata: mocks.apply }))
+const mocks = vi.hoisted(() => ({ preview: vi.fn(), apply: vi.fn(), preference: vi.fn() }))
+vi.mock('@/services/GamesService/GameMetadataService', () => ({
+	previewGameMetadata: mocks.preview, applyGameMetadata: mocks.apply, setMetadataArtworkPreference: mocks.preference,
+}))
 const game = createGame({ id: 51, name: 'Hollow Knight' })
 const preview = { overwrite: false, token: 'fixture-review-not-authentication', matches: [], notices: ['durationUnavailable'], fields: [{ field: 'developer', current: null, value: 'Team Cherry', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }, { field: 'released', current: null, value: '2017-02-24', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }] }
 const lookup = { overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2, artworkProvider: 'steamgriddb' }
+const optionA = { assetId: '111', role: 'logo' as const, steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/icon/aaaaaaaaaaaaaaaa.png', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/900', width: 512, height: 512, selectionToken: 'signed-artwork-option-a' }
+const optionB = { ...optionA, assetId: '112', value: 'https://cdn2.steamgriddb.com/icon/bbbbbbbbbbbbbbbb.png', selectionToken: 'signed-artwork-option-b' }
 describe('automatic information is a reviewed sparse update', () => {
 	beforeEach(async () => {
 		vi.clearAllMocks(); await i18n.changeLanguage('en'); mocks.preview.mockResolvedValue(preview)
+		mocks.preference.mockResolvedValue(true)
 		mocks.apply.mockImplementation(async (id, _token, fields: string[]) => {
 			const reviewed = await mocks.preview.mock.results.at(-1)!.value
 			const chosen = reviewed.fields.filter((candidate: { field: string }) => fields.includes(candidate.field))
@@ -27,21 +32,39 @@ describe('automatic information is a reviewed sparse update', () => {
 	})
 	it('offers SteamGridDB and official catalogs without making up a Steam App ID', async () => {
 		renderWithProviders(<GameMetadataSheet game={{ ...game, steamAppId: undefined }} onClose={vi.fn()} />)
-		expect(screen.queryByRole('radio', { name: /Steam — official assets/ })).not.toBeInTheDocument()
-		expect(screen.getByRole('radio', { name: 'SteamGridDB — community artwork' })).toBeChecked()
-		await userEvent.click(screen.getByRole('radio', { name: 'Deku Deals and official catalogs' }))
+		const source = screen.getByRole('combobox', { name: 'Artwork source' })
+		expect(screen.queryByRole('option', { name: 'Steam' })).not.toBeInTheDocument()
+		expect(source).toHaveValue('steamgriddb')
+		await userEvent.selectOptions(source, 'official')
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByText('Team Cherry')
 		expect(mocks.preview).toHaveBeenCalledWith(51, { ...lookup, artworkProvider: 'official' }, expect.any(AbortSignal))
 	})
 	it('lets linked games explicitly choose Steam or SteamGridDB before replacing artwork', async () => {
 		renderWithProviders(<GameMetadataSheet game={{ ...game, steamAppId: 367520 }} onClose={vi.fn()} />)
-		expect(screen.getByRole('radio', { name: 'Steam — official assets for this App ID' })).toBeChecked()
-		await userEvent.click(screen.getByRole('radio', { name: 'SteamGridDB — community artwork' }))
+		const source = screen.getByRole('combobox', { name: 'Artwork source' })
+		expect(source).toHaveValue('steam')
+		expect(screen.getByRole('option', { name: 'Steam' })).toBeInTheDocument()
+		await userEvent.selectOptions(source, 'steamgriddb')
 		await userEvent.click(screen.getByRole('radio', { name: 'Replace existing fields' }))
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByText('Team Cherry')
 		expect(mocks.preview).toHaveBeenCalledWith(51, { ...lookup, overwrite: true }, expect.any(AbortSignal))
+	})
+	it('scopes image roles independently and omits source and roles when images are disabled', async () => {
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Logo' }))
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Cover' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await screen.findByText('Team Cherry')
+		expect(mocks.preview).toHaveBeenCalledWith(51, { ...lookup, artworkRoles: ['hero'] }, expect.any(AbortSignal))
+		await userEvent.click(screen.getByRole('button', { name: 'Change lookup settings' }))
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Include artwork' }))
+		expect(screen.queryByRole('group', { name: 'Artwork roles' })).not.toBeInTheDocument()
+		const { artworkProvider: _provider, ...withoutProvider } = lookup
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await screen.findByText('Team Cherry')
+		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...withoutProvider, includeArtwork: false }, expect.any(AbortSignal))
 	})
 	it('leaves artwork-source selection automatic in batch review', async () => {
 		const { artworkProvider: _manualArtworkProvider, ...automaticLookup } = lookup
@@ -56,12 +79,28 @@ describe('automatic information is a reviewed sparse update', () => {
 		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByRole('figure', { name: 'Suggested Logo' })
-		await userEvent.click(screen.getByRole('radio', { name: 'Deku Deals and official catalogs' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Change source' }))
 		expect(screen.queryByRole('figure', { name: 'Suggested Logo' })).not.toBeInTheDocument()
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Artwork source' }), 'official')
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByRole('figure', { name: 'Suggested Logo' })
 		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...lookup, artworkProvider: 'official' }, expect.any(AbortSignal))
 		expect(mocks.apply).not.toHaveBeenCalled()
+	})
+	it('preserves selected non-artwork fields when changing the image source from review', async () => {
+		const developer = { field: 'developer', current: null, value: 'Team Cherry', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }
+		const logo = { field: 'logo', current: game.logo, value: '/sample-artwork/harbor-logo.svg', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100' }
+		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [developer, logo] }).mockResolvedValueOnce({ ...preview, fields: [developer, { ...logo, value: '/sample-artwork/amber-logo.svg', source: 'nintendo', url: 'https://www.nintendo.com/us/store/products/verified-game-switch-2/' }] })
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await screen.findByRole('figure', { name: 'Suggested Logo' })
+		await userEvent.click(screen.getByRole('button', { name: 'Change source' }))
+		expect(screen.queryByRole('figure', { name: 'Suggested Logo' })).not.toBeInTheDocument()
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Artwork source' }), 'official')
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await screen.findByRole('link', { name: 'Source: Nintendo' })
+		expect(screen.getByRole('checkbox', { name: 'Developer' })).toBeChecked()
+		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...lookup, artworkProvider: 'official' }, expect.any(AbortSignal))
 	})
 	it('makes Steam available after choosing a Steam identity, but still requires an explicit source change', async () => {
 		const steam = { source: 'steam', steamAppId: 100, name: 'Linked edition', url: 'https://store.steampowered.com/app/100/' }
@@ -71,8 +110,12 @@ describe('automatic information is a reviewed sparse update', () => {
 		renderWithProviders(<GameMetadataSheet game={{ ...game, steamAppId: undefined }} onClose={vi.fn()} />)
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await userEvent.click(await screen.findByRole('button', { name: /Linked edition/ }))
-		expect(screen.getByRole('radio', { name: 'Steam — official assets for this App ID' })).toBeInTheDocument()
-		await userEvent.click(screen.getByRole('radio', { name: 'Steam — official assets for this App ID' }))
+		await screen.findByText(i18n.t('metadata.durationUnavailable'))
+		await userEvent.click(screen.getByRole('button', { name: 'Change lookup settings' }))
+		expect(screen.getByRole('option', { name: 'Steam' })).toBeInTheDocument()
+		const source = screen.getByRole('combobox', { name: 'Artwork source' })
+		expect(source).toHaveValue('steamgriddb')
+		await userEvent.selectOptions(source, 'steam')
 		expect(screen.queryByRole('button', { name: 'Look up information' })).toBeInTheDocument()
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByText('Team Cherry')
@@ -238,6 +281,46 @@ describe('automatic information is a reviewed sparse update', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' })); await screen.findByRole('figure', { name: 'Current Hero' }); expect(mocks.apply).not.toHaveBeenCalled()
 		await userEvent.click(screen.getByRole('checkbox', { name: 'Logo' })); await userEvent.click(screen.getByRole('checkbox', { name: 'Cover' })); await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
 		await waitFor(() => expect(mocks.apply).toHaveBeenCalledWith(51, preview.token, ['hero'], expect.any(AbortSignal))); expect(close).toHaveBeenCalledOnce()
+	})
+	it('requires Use this, keeps a chosen candidate through navigation, and persists dismiss/undo separately from Save', async () => {
+		const reviewed = {
+			...preview, notices: [], fields: [{ field: 'logo', current: 'https://cdn.test/saved-logo.png', value: optionA.value, source: 'steamgriddb', url: optionA.url }],
+			artworkOptions: { logo: [optionA, optionB] },
+		}
+		mocks.preview.mockResolvedValueOnce(reviewed)
+		mocks.apply.mockResolvedValueOnce({ game: { ...game, logo: optionB.value }, appliedFields: ['logo'] })
+		const close = vi.fn()
+		renderWithProviders(<GameMetadataSheet game={game} onClose={close} />)
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		const logo = await screen.findByRole('checkbox', { name: 'Logo' })
+		expect(logo).not.toBeChecked()
+		expect(logo).toBeDisabled()
+		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', optionA.value)
+		expect(mocks.apply).not.toHaveBeenCalled()
+
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', optionB.value)
+		expect(mocks.apply).not.toHaveBeenCalled()
+		await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
+		expect(logo).toBeChecked()
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		expect(screen.getByRole('figure', { name: 'Selected to save — Logo' })).toBeVisible()
+		expect(mocks.apply).not.toHaveBeenCalled()
+
+		await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Don’t show again' }))
+		await waitFor(() => expect(mocks.preference).toHaveBeenCalledWith(51, optionB.selectionToken, true))
+		expect(logo).not.toBeChecked()
+		expect(logo).toBeDisabled()
+		expect(mocks.apply).not.toHaveBeenCalled()
+		await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+		await waitFor(() => expect(mocks.preference).toHaveBeenLastCalledWith(51, optionB.selectionToken, false))
+		expect(mocks.apply).not.toHaveBeenCalled()
+
+		await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
+		await waitFor(() => expect(mocks.apply).toHaveBeenCalledWith(51, preview.token, ['logo'], expect.any(AbortSignal), { logo: optionB.assetId }))
+		expect(close).toHaveBeenCalledOnce()
 	})
 	it('shows the decoded resolutions of the current and suggested Hero before approval', async () => {
 		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [{ field: 'hero', current: '/sample-artwork/amber-hero.svg', value: '/sample-artwork/harbor-hero.svg', source: 'steam', url: 'https://store.steampowered.com/app/100/' }] })

@@ -92,7 +92,7 @@ export interface GameCreateDto {
 type NonNullableGamePatchKeys = 'name' | 'statusId' | 'favorite' | 'isManuallyCompleted' | 'manualCompletion' | 'playWithIds' | 'manualPlaytimeIsAdditive'
 export type GameUpdateDto = Partial<Pick<GameCreateDto, NonNullableGamePatchKeys>> & {
 	[K in Exclude<keyof GameCreateDto, NonNullableGamePatchKeys | 'creationRequestId'>]?: GameCreateDto[K] | null
-} & { id?: number }
+} & { id?: number; artworkChoiceTokens?: Partial<Record<'logo' | 'hero' | 'cover', string>> }
 
 export interface BulkUpdateGameDto {
 	gameIds: number[]

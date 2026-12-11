@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Game } from '@/models/api/Game'
-import type { MetadataArtworkProvider, MetadataCandidate, MetadataField, MetadataIdentity, MetadataPreview } from '@/models/api/GameMetadata'
+import type { MetadataArtworkOption, MetadataArtworkProvider, MetadataArtworkRole, MetadataCandidate, MetadataField, MetadataIdentity, MetadataPreview } from '@/models/api/GameMetadata'
 import { applyGameMetadata, previewGameMetadata } from '@/services/GamesService/GameMetadataService'
 import { metadataCriticUrl, metadataSourceUrl } from '@/utils/gameMetadataLinks'
 import { confirmedMetadataReceipt } from '@/utils/gameMetadataReceipts'
@@ -10,6 +10,7 @@ import { formatCollectionDate, formatCollectionNumber } from '@/utils/collection
 import { CollectionSheet } from './CollectionSheet'
 import { CollectionIcon } from './CollectionIcon'
 import { GameArtworkPreview } from './GameArtworkPreview'
+import { GameArtworkAlternatives } from './GameArtworkAlternatives'
 import './GameMetadataSheet.scss'
 import { applyMetadataJobReview } from '@/services/GamesService/MetadataAutofillJobService'
 
@@ -29,6 +30,8 @@ interface JobReview { jobId: string; overwrite: boolean; position: number; total
 export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; onClose: () => void; jobReview?: JobReview }) => {
 	const { t, i18n } = useTranslation()
 	const [overwrite, setOverwrite] = useState(jobReview?.overwrite ?? false), [artwork, setArtwork] = useState(true), [preview, setPreview] = useState<MetadataPreview | null>(null), [selected, setSelected] = useState<MetadataField[]>([])
+	const [artworkRoles, setArtworkRoles] = useState<Record<MetadataArtworkRole, boolean>>({ logo: true, hero: true, cover: true })
+	const [selectedArtworkAssets, setSelectedArtworkAssets] = useState<Partial<Record<MetadataArtworkRole, string>>>({})
 	const [artworkProvider, setArtworkProvider] = useState<MetadataArtworkProvider>(() => validSteamAppId(game.steamAppId) ? 'steam' : 'steamgriddb')
 	const [artworkAppId, setArtworkAppId] = useState<number | null>(() => validSteamAppId(game.steamAppId) ? game.steamAppId : null)
 	const [durations, setDurations] = useState(true)
@@ -42,6 +45,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const request = useRef<AbortController | null>(null), submitting = useRef(false)
 	const phase = useRef<'lookup' | 'save' | null>(null)
 	const identities = useRef<Pick<MetadataIdentity, 'steamAppId' | 'wikidataId' | 'dekuDealsSlug' | 'launchBoxId' | 'steamGridDbId'>>({})
+	const preserveSelection = useRef<MetadataCandidate[] | null>(null)
 	useEffect(() => () => request.current?.abort(), [])
 	useEffect(() => {
 		if (!reviewToken || reviewDeadline === null) return
@@ -50,9 +54,11 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	}, [reviewDeadline, reviewToken])
 	const lookup = async (identity?: MetadataIdentity, keepSelection = false) => {
 		if (submitting.current) return
-		const previouslySelected = (keepSelection || reviewRefreshed) && preview
+		const previousArtworkSelections = selectedArtworkAssets
+		const previouslySelected = preserveSelection.current ?? ((keepSelection || reviewRefreshed) && preview
 			? preview.fields.filter(candidate => selected.includes(candidate.field))
-			: null
+			: null)
+		preserveSelection.current = null
 		const selectedArtworkProvider = jobReview ? undefined : identity?.source === 'steamgriddb' ? 'steamgriddb'
 			: identity?.source === 'launchbox' ? 'launchbox'
 				: identity?.source === 'nintendo' ? 'official' : artworkProvider
@@ -72,10 +78,28 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		submitting.current = true; phase.current = 'lookup'; const controller = new AbortController(); request.current?.abort(); request.current = controller
 		setBusy(true); setError(null)
 		try {
-			const result = await previewGameMetadata(game.id, { overwrite, includeArtwork: artwork, includeDurations: durations, includeCritic: critic, reviewVersion: 2, ...(jobReview ? { bestMatch: true } : {}), ...(!jobReview && artwork && selectedArtworkProvider ? { artworkProvider: selectedArtworkProvider } : {}), ...identities.current }, controller.signal)
+			const selectedRoles: MetadataArtworkRole[] = jobReview ? ['logo', 'hero', 'cover'] : (['logo', 'hero', 'cover'] as const).filter(role => artworkRoles[role])
+			const includeArtwork = artwork && selectedRoles.length > 0
+			const result = await previewGameMetadata(game.id, {
+				overwrite, includeArtwork, includeDurations: durations, includeCritic: critic, reviewVersion: 2,
+				...(jobReview ? { bestMatch: true } : {}),
+				...(!jobReview && includeArtwork && selectedArtworkProvider ? { artworkProvider: selectedArtworkProvider } : {}),
+				...(includeArtwork && selectedRoles.length < 3 ? { artworkRoles: selectedRoles } : {}),
+				...identities.current,
+			}, controller.signal)
 			if (!controller.signal.aborted) {
 				setPreview(result)
-				setSelected(result.fields.filter(field => !previouslySelected || previouslySelected.some(previous => sameSuggestion(previous, field))).map(field => field.field))
+				const restoredArtworkSelections = Object.fromEntries(
+					Object.entries(previousArtworkSelections).filter(([role, assetId]) =>
+						assetId && result.artworkOptions?.[role as MetadataArtworkRole]?.some(option => option.assetId === assetId))
+				) as Partial<Record<MetadataArtworkRole, string>>
+				setSelectedArtworkAssets(restoredArtworkSelections)
+				setSelected(result.fields.filter(candidate => {
+					const previous = previouslySelected?.find(item => sameSuggestion(item, candidate))
+					if (previouslySelected) return Boolean(previous) && (!isArtworkField(candidate.field)
+						|| !result.artworkOptions?.[candidate.field]?.length || Boolean(restoredArtworkSelections[candidate.field]))
+					return !isArtworkField(candidate.field) || !result.artworkOptions?.[candidate.field]?.length
+				}).map(candidate => candidate.field))
 				setReviewDeadline(result.token ? Date.now() + (result.reviewExpiresInSeconds ?? legacyReviewLifetimeSeconds) * 1000 : null)
 				setExpiredToken(null)
 				setReviewRefreshed(previouslySelected !== null)
@@ -83,13 +107,20 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		} catch { if (!controller.signal.aborted) setError('lookup') }
 		finally { if (request.current === controller) { submitting.current = false; phase.current = null; setBusy(false) } }
 	}
+	const returnToSettings = () => {
+		if (preview) {
+			const keep = preview.fields.filter(candidate => !isArtworkField(candidate.field) && selected.includes(candidate.field))
+			preserveSelection.current = preview.fields.length ? keep : null
+			setSelected(keep.map(candidate => candidate.field))
+		}
+		request.current?.abort()
+		setPreview(null); setSelectedArtworkAssets({}); setReviewDeadline(null); setExpiredToken(null); setReviewRefreshed(false); setError(null)
+	}
 	const changeArtworkProvider = (provider: MetadataArtworkProvider) => {
 		if (provider === artworkProvider) return
 		setArtworkProvider(provider)
 		identities.current = { ...identities.current, launchBoxId: undefined, steamGridDbId: undefined }
-		if (preview) {
-			setPreview(null); setSelected([]); setReviewDeadline(null); setExpiredToken(null); setReviewRefreshed(false); setError(null)
-		}
+		if (preview) returnToSettings()
 	}
 	const save = async () => {
 		if (submitting.current || !preview?.token || !selected.length) return
@@ -97,8 +128,19 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		submitting.current = true; phase.current = 'save'; const controller = new AbortController(); request.current = controller
 		setBusy(true); setError(null)
 		try {
-			const receipt = jobReview ? await applyMetadataJobReview(jobReview.jobId, game.id, preview.token, selected, controller.signal) : await applyGameMetadata(game.id, preview.token, selected, controller.signal)
-			if (!confirmedMetadataReceipt(receipt, game.id, preview.fields.filter(candidate => selected.includes(candidate.field)))) throw new Error('Invalid metadata save receipt')
+			const artworkChoices = Object.fromEntries(Object.entries(selectedArtworkAssets).filter(([field, assetId]) => selected.includes(field as MetadataArtworkRole) && assetId)) as Partial<Record<MetadataArtworkRole, string>>
+			const receipt = jobReview ? await applyMetadataJobReview(jobReview.jobId, game.id, preview.token, selected, controller.signal)
+				: Object.keys(artworkChoices).length
+					? await applyGameMetadata(game.id, preview.token, selected, controller.signal, artworkChoices)
+					: await applyGameMetadata(game.id, preview.token, selected, controller.signal)
+			const receiptFields = preview.fields.filter(candidate => selected.includes(candidate.field)).map(candidate => {
+				if (!isArtworkField(candidate.field)) return candidate
+				const selectedAssetId = artworkChoices[candidate.field]
+				if (!selectedAssetId) return candidate
+				const option = preview.artworkOptions?.[candidate.field]?.find(item => item.assetId === selectedAssetId)
+				return option ? { ...candidate, value: option.value, source: option.source, url: option.url } : candidate
+			})
+			if (!confirmedMetadataReceipt(receipt, game.id, receiptFields)) throw new Error('Invalid metadata save receipt')
 			if (!controller.signal.aborted) { invalidateCollection(); onClose() }
 		} catch (reason) {
 			if (!controller.signal.aborted) {
@@ -113,31 +155,71 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const value = (item: string | number | null, field: MetadataField) => item == null || item === '' ? t('metadata.empty') : field === 'released' && typeof item === 'string' ? formatCollectionDate(item, i18n.language) : typeof item === 'number' ? ['story', 'completion'].includes(field) ? t('metadata.hours', { hours: formatCollectionNumber(item, i18n.language, 0) }) : formatCollectionNumber(item, i18n.language, 0) : item
 	const sourceName = (source: string, field?: MetadataField, provider?: string | null) => source === 'steam' ? 'Steam' : source === 'dekudeals' ? field === 'critic' && provider ? t('metadata.criticViaDeku', { provider }) : field === 'story' || field === 'completion' ? t('metadata.durationSource') : 'Deku Deals' : ({ wikidata: 'Wikidata', steamgriddb: 'SteamGridDB', launchbox: 'LaunchBox', nintendo: 'Nintendo' }[source] ?? source)
 	const sourceUrl = metadataSourceUrl
+	const selectArtworkOption = (role: MetadataArtworkRole, option: MetadataArtworkOption) => {
+		setSelectedArtworkAssets(current => ({ ...current, [role]: option.assetId }))
+		setSelected(current => current.includes(role) ? current : [...current, role])
+	}
+	const dismissArtworkOption = (role: MetadataArtworkRole, option: MetadataArtworkOption) => {
+		setSelectedArtworkAssets(current => current[role] === option.assetId ? { ...current, [role]: undefined } : current)
+		if (selectedArtworkAssets[role] === option.assetId) setSelected(current => current.filter(field => field !== role))
+	}
 	return <CollectionSheet open onClose={cancel} closeDisabled={busy && phase.current === 'save'} title={t('metadata.title')} subtitle={game.name} wide className='gdb-metadata-sheet' footer={<>
 		<button type='button' className='gdb-button' disabled={busy && phase.current === 'save'} onClick={cancel}>{t(jobReview ? 'metadata.jobs.backToResults' : 'metadata.cancel')}</button>
-		{preview ? <>
-			<button type='button' className='gdb-text-button' disabled={busy} onClick={() => { setPreview(null); setError(null); setReviewDeadline(null); setExpiredToken(null); setReviewRefreshed(false) }}>{t('metadata.back')}</button>
+			{preview ? <>
+			<button type='button' className='gdb-text-button' disabled={busy} onClick={returnToSettings}>{t('metadata.back')}</button>
 			{expired && phase.current !== 'save' ? <button type='button' className='gdb-button gdb-button--primary' disabled={busy} onClick={() => { void lookup(undefined, true) }}>{t(busy ? 'metadata.looking' : 'metadata.refreshReview')}<CollectionIcon name='refresh' /></button> :
 				<button type='button' className='gdb-button gdb-button--primary' disabled={busy || !preview.token || !selected.length || error === 'conflict' || error === 'lookup'} onClick={() => { void save() }}>{t('metadata.save')}<CollectionIcon name='check' /></button>}
 		</> : <button type='button' className='gdb-button gdb-button--primary' disabled={busy} onClick={() => { void lookup() }}>{t(busy ? 'metadata.looking' : 'metadata.lookup')}<CollectionIcon name='search' /></button>}
 	</>}>
 		{jobReview && <div className='gdb-metadata-review-nav'><button type='button' className='gdb-text-button' disabled={busy || !jobReview.previous} onClick={jobReview.previous}><CollectionIcon name='back' />{t('metadata.jobs.previousChoice')}</button><span>{t('metadata.jobs.choicePosition', { position: jobReview.position, total: jobReview.total })}</span><button type='button' className='gdb-text-button' disabled={busy || !jobReview.next} onClick={jobReview.next}>{t('metadata.jobs.nextChoice')}<CollectionIcon name='arrow' /></button></div>}
 		{(error || expired && phase.current !== 'save') && <div className='gdb-error' role='alert'><p>{t(error === 'lookup' ? 'metadata.lookupFailed' : error === 'save' ? 'metadata.saveFailed' : expired ? 'metadata.reviewExpired' : 'metadata.conflict')}</p>{error === 'conflict' && !expired && <button type='button' className='gdb-text-button' disabled={busy} onClick={() => { void lookup(undefined, true) }}>{t('metadata.lookup')}</button>}</div>}
-		{artwork && !jobReview && <fieldset className='gdb-metadata-artwork-source'>
-			<legend>{t('metadata.artworkSource')}</legend>
-			{artworkAppId !== null && <label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='steam' checked={artworkProvider === 'steam'} disabled={busy} onChange={() => changeArtworkProvider('steam')} />{t('metadata.artworkSteam')}</label>}
-			<label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='steamgriddb' checked={artworkProvider === 'steamgriddb'} disabled={busy} onChange={() => changeArtworkProvider('steamgriddb')} />{t('metadata.artworkSteamGridDb')}</label>
-			<label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='launchbox' checked={artworkProvider === 'launchbox'} disabled={busy} onChange={() => changeArtworkProvider('launchbox')} />{t('metadata.artworkLaunchBox')}</label>
-			<label><input type='radio' name={`metadata-artwork-source-${game.id}`} value='official' checked={artworkProvider === 'official'} disabled={busy} onChange={() => changeArtworkProvider('official')} />{t('metadata.artworkOfficial')}</label>
-			<p className='gdb-hint' role='note'>{t('metadata.artworkSourceHelp')}</p>
-		</fieldset>}
-		{!preview ? <div className='gdb-form'><p className='gdb-hint'>{t('metadata.sourceOrder')}</p><fieldset className='gdb-metadata-mode'><legend>{t('metadata.mode')}</legend><label><input type='radio' name='metadata-mode' checked={!overwrite} disabled={busy} onChange={() => setOverwrite(false)} />{t('metadata.emptyOnly')}</label><label><input type='radio' name='metadata-mode' checked={overwrite} disabled={busy} onChange={() => setOverwrite(true)} />{t('metadata.overwrite')}</label></fieldset>{overwrite && <p className='gdb-hint'>{t('metadata.replaceRefresh')}</p>}<label className='gdb-check-label'><input type='checkbox' checked={critic} disabled={busy} onChange={event => setCritic(event.target.checked)} />{t('metadata.includeCritic')}</label><label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label><label className='gdb-check-label'><input type='checkbox' checked={durations} disabled={busy} onChange={event => setDurations(event.target.checked)} />{t('metadata.includeDurations')}</label><p className='gdb-hint'>{t('metadata.durationPrivacy')}</p></div> : <>
+		{!preview ? <div className='gdb-form'>
+			<p className='gdb-hint'>{t('metadata.sourceOrder')}</p>
+			<fieldset className='gdb-metadata-mode'><legend>{t('metadata.mode')}</legend>
+				<label><input type='radio' name='metadata-mode' checked={!overwrite} disabled={busy} onChange={() => setOverwrite(false)} />{t('metadata.emptyOnly')}</label>
+				<label><input type='radio' name='metadata-mode' checked={overwrite} disabled={busy} onChange={() => setOverwrite(true)} />{t('metadata.overwrite')}</label>
+			</fieldset>
+			{overwrite && <p className='gdb-hint'>{t('metadata.replaceRefresh')}</p>}
+			<label className='gdb-check-label'><input type='checkbox' checked={critic} disabled={busy} onChange={event => setCritic(event.target.checked)} />{t('metadata.includeCritic')}</label>
+			<div className='gdb-metadata-artwork-row'>
+				<label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label>
+				{artwork && !jobReview && <label className='gdb-metadata-artwork-source'>
+					<span>{t('metadata.artworkSource')}</span>
+					<select aria-label={t('metadata.artworkSource')} value={artworkProvider} disabled={busy}
+						onChange={event => changeArtworkProvider(event.target.value as MetadataArtworkProvider)}>
+						{artworkAppId !== null && <option value='steam'>{t('metadata.artworkSteamShort')}</option>}
+						<option value='steamgriddb'>{t('metadata.artworkSteamGridDbShort')}</option>
+						<option value='launchbox'>{t('metadata.artworkLaunchBox')}</option>
+						<option value='official'>{t('metadata.artworkOfficialShort')}</option>
+					</select>
+				</label>}
+			</div>
+			{artwork && !jobReview && <div className='gdb-metadata-artwork-roles' role='group' aria-label={t('metadata.artworkRoles')}>
+				{(['logo', 'hero', 'cover'] as const).map(role => <label key={role}>
+					<input type='checkbox' checked={artworkRoles[role]} disabled={busy}
+						onChange={event => setArtworkRoles(current => ({ ...current, [role]: event.target.checked }))} />
+					{t(`metadata.fields.${role}`)}
+				</label>)}
+			</div>}
+			<label className='gdb-check-label'><input type='checkbox' checked={durations} disabled={busy} onChange={event => setDurations(event.target.checked)} />{t('metadata.includeDurations')}</label>
+			<p className='gdb-hint'>{t('metadata.durationPrivacy')}</p>
+		</div> : <>
 			{reviewRefreshed && preview.fields.length > 0 && <p className='gdb-hint' role='status'>{t('metadata.reviewRefreshed')}</p>}
 			{preview.notices.map(notice => <p key={notice} className='gdb-hint'>{t(`metadata.${notice}`, { defaultValue: t('metadata.noChanges') })}</p>)}
-			{preview.matches.length > 0 && <details className='gdb-metadata-identities' open={!preview.fields.length || preview.notices.some(notice => notice.startsWith('choose') || notice === 'editionMismatch')}><summary>{t('metadata.identity')}</summary><div>{preview.matches.map(identity => <button type='button' className='gdb-button' key={identity.url} disabled={busy || game.steamAppId != null && identity.steamAppId != null && game.steamAppId !== identity.steamAppId} onClick={() => { void lookup(identity) }}><span><b>{identity.name}</b><small>{[identity.steamGridDbId ? `${sourceName(identity.source)} #${identity.steamGridDbId}` : sourceName(identity.source), identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small></span><CollectionIcon name='arrow' /></button>)}</div></details>}
-			{preview.fields.length > 0 && <fieldset className='gdb-metadata-fields'><legend>{t('metadata.review')}</legend>{preview.fields.map(candidate => <div className='gdb-metadata-field' key={candidate.field}>
-				<label><input type='checkbox' checked={selected.includes(candidate.field)} disabled={busy} onChange={event => setSelected(current => event.target.checked ? [...new Set([...current, candidate.field])] : current.filter(field => field !== candidate.field))} /><b>{t(`metadata.fields.${candidate.field}`)}</b></label>
+			{preview.matches.length > 0 && <details className='gdb-metadata-identities' open={!preview.fields.length || preview.notices.some(notice => notice.startsWith('choose') || notice === 'editionMismatch')}><summary>{t('metadata.identity')}</summary><div>{preview.matches.map(identity => <button type='button' className='gdb-button' key={identity.url} disabled={busy || game.steamAppId != null && identity.steamAppId != null && game.steamAppId !== identity.steamAppId} onClick={() => { void lookup(identity, preview.fields.length > 0) }}><span><b>{identity.name}</b><small>{[identity.steamGridDbId ? `${sourceName(identity.source)} #${identity.steamGridDbId}` : sourceName(identity.source), identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small></span><CollectionIcon name='arrow' /></button>)}</div></details>}
+			{preview.fields.length > 0 && <fieldset className='gdb-metadata-fields'><legend>{t('metadata.review')}</legend>{preview.fields.map(candidate => {
+				const artworkOptions = isArtworkField(candidate.field) ? preview.artworkOptions?.[candidate.field] ?? [] : []
+				const chosenAssetId = isArtworkField(candidate.field) ? selectedArtworkAssets[candidate.field] : undefined
+				return <div className='gdb-metadata-field' key={candidate.field}>
+				<label><input type='checkbox' checked={selected.includes(candidate.field)} disabled={busy || Boolean(artworkOptions.length && !chosenAssetId)} onChange={event => setSelected(current => event.target.checked ? [...new Set([...current, candidate.field])] : current.filter(field => field !== candidate.field))} /><b>{t(`metadata.fields.${candidate.field}`)}</b></label>
+				{isArtworkField(candidate.field) && <button type='button' className='gdb-text-button gdb-metadata-change-artwork' disabled={busy} onClick={returnToSettings}>{t('metadata.changeArtworkSource')}</button>}
 				{(['current', 'suggested'] as const).map(version => {
+					if (isArtworkField(candidate.field) && artworkOptions.length > 0) return version === 'current' ? null : <GameArtworkAlternatives
+						key={`${candidate.field}:${preview.token ?? 'legacy'}`} gameId={game.id} name={game.name} role={candidate.field}
+						currentValue={typeof candidate.current === 'string' ? candidate.current : ''}
+						options={artworkOptions} selectedAssetId={chosenAssetId} selectedLabel='metadata.artworkSelectedToSave'
+						onUse={option => selectArtworkOption(candidate.field as MetadataArtworkRole, option)}
+						onDismiss={option => dismissArtworkOption(candidate.field as MetadataArtworkRole, option)} />
 					const item = version === 'current' ? candidate.current : candidate.value
 					return <div key={version} className={isArtworkField(candidate.field) ? 'gdb-metadata-artwork-value' : undefined}>
 						{isArtworkField(candidate.field) ? <>
@@ -150,9 +232,9 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 				{candidate.criticScope === 'listed-platform' && <p className='gdb-metadata-duration-note'>{t('metadata.criticPlatformScope')}</p>}
 				{candidate.unchanged && <p className='gdb-metadata-duration-note'>{t('metadata.alreadyMatches')}</p>}
 				{/* Explicit native-link tab stops also work with WebKit's restricted link-tabbing policy. */}
-				<a href={sourceUrl(candidate.url)} tabIndex={sourceUrl(candidate.url) ? 0 : undefined} target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: sourceName(candidate.source, candidate.field, candidate.criticProvider) })}<CollectionIcon name='external' /></a>
+				{!(isArtworkField(candidate.field) && artworkOptions.length > 0) && <a href={sourceUrl(candidate.url)} tabIndex={sourceUrl(candidate.url) ? 0 : undefined} target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: sourceName(candidate.source, candidate.field, candidate.criticProvider) })}<CollectionIcon name='external' /></a>}
 				{candidate.criticUrl && metadataCriticUrl(candidate.criticProvider, candidate.criticUrl) && <a href={candidate.criticUrl} tabIndex={0} target='_blank' rel='noopener noreferrer'>{t('metadata.providerPage', { provider: candidate.criticProvider })}<CollectionIcon name='external' /></a>}
-			</div>)}</fieldset>}
+			</div>})}</fieldset>}
 		</>}
 	</CollectionSheet>
 }

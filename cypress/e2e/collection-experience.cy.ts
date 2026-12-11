@@ -85,4 +85,69 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.get('dialog.gdb-game-editor').contains('button', /^Save changes$/).click()
 		cy.wait('@chosenHero').its('request.body').should('deep.equal', { hero: store })
 	})
+	it('keeps SteamGridDB comparison inside Edit → Artwork and saves only the selected draft', () => {
+		cy.viewport(390, 844)
+		const origin = Cypress.config('baseUrl')
+		const linked = { ...firstGame, steamAppId: 100, hero: `${origin}/sample-artwork/amber-hero.svg` }
+		const sourceUrl = 'https://www.steamgriddb.com/game/900'
+		const options = [
+			{ assetId: '501', role: 'hero', steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/hero/cccccccccccccccc.png', source: 'steamgriddb', url: sourceUrl, width: 460, height: 215, selectionToken: 'fixture-editor-choice-501' },
+			{ assetId: '502', role: 'hero', steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/hero/dddddddddddddddd.png', source: 'steamgriddb', url: sourceUrl, width: 460, height: 215, selectionToken: 'fixture-editor-choice-502' },
+		]
+		const image = { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="100%" height="100%" fill="#254f60"/></svg>' }
+		cy.intercept('GET', linked.hero, image)
+		cy.intercept('GET', options[0].value, image); cy.intercept('GET', options[1].value, image)
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('linkedGames')
+		cy.intercept('GET', `${API}/games/1`, linked)
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => {
+			expect(request.body).to.deep.equal({ overwrite: true, includeArtwork: true, includeDurations: false, includeCritic: false, reviewVersion: 2, artworkProvider: 'steamgriddb', artworkRoles: ['hero'], steamAppId: 100 })
+			request.reply({
+				overwrite: true, reviewVersion: 2, token: 'fixture-editor-review',
+				fields: [{ field: 'hero', current: linked.hero, value: options[0].value, source: 'steamgriddb', url: sourceUrl }],
+				artworkOptions: { hero: options }, matches: [], notices: [],
+			})
+		}).as('editorArtworkLookup')
+		let saves = 0
+		cy.intercept('PUT', `${API}/games/1`, request => {
+			saves++
+			expect(request.body).to.deep.equal({ hero: options[1].value, artworkChoiceTokens: { hero: options[1].selectionToken } })
+			request.reply({ ...linked, ...request.body })
+		}).as('editorSave')
+
+		cy.visit(LIBRARY); cy.wait('@linkedGames'); openFirstGame()
+		cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click()
+		cy.get('dialog.gdb-game-editor').contains('button', /^Artwork$/).click()
+		const heroField = () => cy.get('.gdb-editor-artwork-field').filter(':has(input[name="hero"])')
+		const trigger = () => heroField().contains('button', /^Search alternatives…$/)
+		trigger().focus().click()
+		cy.wait('@editorArtworkLookup')
+		cy.get('dialog.gdb-game-editor [aria-label="Compare Hero alternatives"]').scrollIntoView().should('be.visible').and('contain.text', 'Candidate 1 of 2')
+		cy.get('dialog.gdb-game-editor figure[aria-label="Current Hero"]').should('have.attr', 'data-state', 'loaded')
+		cy.get('dialog.gdb-game-editor figure[aria-label="Suggested Hero"]').should('have.attr', 'data-state', 'loaded')
+		cy.window().then(win => {
+			const figures = Array.from(win.document.querySelectorAll('dialog.gdb-game-editor .gdb-artwork-comparison__previews > figure'))
+			expect(figures).to.have.length(2)
+			const [current, suggested] = figures.map(figure => figure.getBoundingClientRect())
+			expect(suggested.left).to.be.at.least(0)
+			expect(suggested.right).to.be.at.most(win.innerWidth)
+			expect(suggested.top).to.be.greaterThan(current.bottom)
+			const suggestedFrame = figures[1].querySelector('.gdb-editor-artwork-preview__frame')!.getBoundingClientRect()
+			expect(suggestedFrame.width).to.be.greaterThan(200)
+			expect(suggestedFrame.height).to.be.greaterThan(100)
+		})
+		cy.get('input[name="hero"]').should('have.value', linked.hero)
+		cy.screenshot('editor-sgdb-mobile', { capture: 'viewport' })
+		cy.get('dialog.gdb-game-editor').contains('button', /^Next$/).click()
+		cy.get('dialog.gdb-game-editor [aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.get('dialog.gdb-game-editor').contains('button', /^Use this$/).click()
+		cy.get('dialog.gdb-game-editor').contains('button', /^Previous$/).click()
+		cy.get('input[name="hero"]').should('have.value', options[1].value)
+		cy.get('dialog.gdb-game-editor [aria-label="Selected in draft — Hero"]').should('be.visible')
+		cy.then(() => expect(saves).to.equal(0))
+		cy.get('dialog.gdb-game-editor').contains('button', /^Back to images$/).click()
+		trigger().should('have.focus')
+		cy.get('input[name="hero"]').should('have.value', options[1].value)
+		cy.get('dialog.gdb-game-editor').contains('button', /^Save changes$/).click(); cy.wait('@editorSave')
+		cy.get('dialog.gdb-game-editor').should('not.exist')
+	})
 })

@@ -1,8 +1,8 @@
-import { API, LIBRARY, firstGame } from '../support/fixtures'
+import { API, LIBRARY, firstGame, games, paged } from '../support/fixtures'
 
 const preview = { overwrite: false, token: 'fixture-review-not-authentication', matches: [], notices: ['durationUnavailable'], fields: [{ field: 'developer', value: 'Verified studio', current: null, source: 'steam', url: 'https://store.steampowered.com/app/100/' }, { field: 'released', value: '2024-02-29', current: null, source: 'steam', url: 'https://store.steampowered.com/app/100/' }] }
-const openLookup = () => {
-	cy.visit(LIBRARY); cy.wait('@getGames'); cy.get('.game-cover-view__options-trigger').first().focus().should('have.css', 'pointer-events', 'auto').click()
+const openLookup = (path = LIBRARY) => {
+	cy.visit(path); cy.wait('@getGames'); cy.get('.game-cover-view__options-trigger').first().focus().should('have.css', 'pointer-events', 'auto').click()
 	cy.contains('button', /^Fill information automatically$/).click(); cy.get('dialog.gdb-metadata-sheet[open]').should('be.visible')
 }
 describe('Reviewed automatic information', () => {
@@ -71,7 +71,7 @@ describe('Reviewed automatic information', () => {
 		const name = 'The Legend of Zelda: Ocarina of Time'
 		cy.viewport(390, 844)
 		cy.fixture('games.json').then(result => {
-			const data = result.data.map((game: { id: number }) => game.id === 1 ? { ...game, name, released: null, platformId: null, platformName: null } : game)
+			const data = result.data.map((game: { id: number }) => game.id === 1 ? { ...game, name, released: null, platformId: null, platformName: null, steamAppId: null } : game)
 			cy.intercept('GET', /\/api\/games(\?.*)?$/, { ...result, data }).as('getGames')
 			cy.intercept('GET', `${API}/games/1`, data[0])
 		})
@@ -92,6 +92,8 @@ describe('Reviewed automatic information', () => {
 		cy.get('dialog.gdb-game-sheet[open]').find('button[aria-label="Game options"]').click()
 		cy.contains('button', /^Fill information automatically$/).click()
 		cy.get('dialog.gdb-metadata-sheet[open]').should('be.visible')
+		cy.get('select[aria-label="Artwork source"]').find('option[value="steam"]').should('not.exist')
+		cy.get('select[aria-label="Artwork source"]').find('option[value="steamgriddb"]').should('exist')
 		cy.contains('button', /^Look up information$/).click(); cy.wait('@editionLookup')
 		cy.findByRole('button', { name: /1998 · Nintendo 64/ }).should('be.visible')
 		cy.get('.gdb-metadata-sheet .gdb-sheet__body').then(body => expect(body[0].scrollWidth).to.be.at.most(body[0].clientWidth + 1))
@@ -104,6 +106,80 @@ describe('Reviewed automatic information', () => {
 		cy.screenshot('metadata-three-roles-mobile', { capture: 'viewport' })
 		cy.viewport(1280, 800); cy.screenshot('metadata-three-roles-desktop', { capture: 'viewport' })
 		cy.then(() => { expect(saves).to.equal(0); expect(lookups).to.equal(2) })
+		cy.get('dialog.gdb-metadata-sheet').contains('button', /^Cancel$/).click()
+	})
+	it('compares and selects a SteamGridDB artwork candidate without saving during navigation or preference changes', () => {
+		const origin = Cypress.config('baseUrl')
+		const linked = { ...firstGame, steamAppId: 100, hero: `${origin}/sample-artwork/amber-hero.svg` }
+		const sourceUrl = 'https://www.steamgriddb.com/game/900'
+		const options = [
+			{ assetId: '401', role: 'hero', steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png', source: 'steamgriddb', url: sourceUrl, width: 460, height: 215, selectionToken: 'fixture-artwork-choice-401' },
+			{ assetId: '402', role: 'hero', steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/hero/bbbbbbbbbbbbbbbb.png', source: 'steamgriddb', url: sourceUrl, width: 460, height: 215, selectionToken: 'fixture-artwork-choice-402' },
+		]
+		const image = { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="100%" height="100%" fill="#7540a8"/></svg>' }
+		cy.intercept('GET', options[0].value, image); cy.intercept('GET', options[1].value, image)
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
+		cy.intercept('GET', `${API}/games/1`, linked)
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => {
+			expect(request.body).to.deep.equal({ overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2, artworkProvider: 'steamgriddb' })
+			request.reply({
+				...preview, reviewVersion: 2, fields: [{ field: 'hero', current: linked.hero, value: options[0].value, source: 'steamgriddb', url: sourceUrl }],
+				artworkOptions: { hero: options }, matches: [{ source: 'steamgriddb', steamGridDbId: 900, name: linked.name, url: sourceUrl }], notices: [],
+			})
+		}).as('artworkLookup')
+		let saves = 0, preferences = 0
+		cy.intercept('PUT', `${API}/games/1/metadata/artwork-preferences`, request => {
+			preferences++
+			expect(request.body).to.deep.equal({ token: options[1].selectionToken, dismissed: preferences === 1 })
+			request.reply({ dismissed: request.body.dismissed })
+		}).as('artworkPreference')
+		cy.intercept('POST', `${API}/games/1/metadata/apply`, request => {
+			saves++
+			expect(request.body).to.deep.equal({ token: preview.token, fields: ['hero'], artworkChoices: { hero: options[1].assetId } })
+			request.reply({ game: { ...linked, hero: options[1].value }, appliedFields: ['hero'], unchangedFields: [] })
+		}).as('artworkApply')
+
+		openLookup()
+		cy.viewport(390, 844)
+		cy.get('select[aria-label="Artwork source"]').find('option[value="steam"]').should('exist')
+		cy.get('select[aria-label="Artwork source"]').select('steamgriddb')
+		cy.contains('button', /^Look up information$/).click(); cy.wait('@artworkLookup')
+		cy.get('[aria-label="Compare Hero alternatives"]').should('be.visible').and('contain.text', 'Candidate 1 of 2')
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[0].value)
+		cy.get('[aria-label="Suggested Hero"] img').should($image => expect(($image[0] as HTMLImageElement).naturalWidth).to.equal(460))
+		cy.screenshot('metadata-sgdb-mobile', { capture: 'viewport' })
+		cy.contains('button', /^Next$/).click()
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.screenshot('metadata-sgdb-mobile-next', { capture: 'viewport' })
+		cy.contains('button', /^Use this$/).click()
+		cy.contains('button', /^Previous$/).click()
+		cy.get('.gdb-artwork-comparison__selected').should('contain.text', 'Selected to save — Hero')
+		cy.contains('button', /^Next$/).click()
+		cy.get('.gdb-artwork-comparison__actions button').last().click(); cy.wait('@artworkPreference')
+		cy.get('.gdb-metadata-field input[type="checkbox"]').should('not.be.checked')
+		cy.get('.gdb-artwork-comparison__selected').should('not.exist')
+		cy.get('.gdb-artwork-comparison__undo button').click(); cy.wait('@artworkPreference')
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.then(() => { expect(preferences).to.equal(2); expect(saves).to.equal(0) })
+		cy.contains('button', /^Use this$/).click()
+		cy.contains('button', /^Save selected fields$/).click(); cy.wait('@artworkApply')
+		cy.get('dialog.gdb-metadata-sheet').should('not.exist')
+
+		cy.viewport(1280, 720)
+		cy.on('window:before:load', win => { win.localStorage.setItem('theme', 'light') })
+		openLookup('/#/library?visualTheme=light')
+		cy.viewport(1440, 900)
+		cy.get('html').should('have.attr', 'data-theme', 'light')
+		cy.get('select[aria-label="Artwork source"]').select('steamgriddb')
+		cy.contains('button', /^Look up information$/).click(); cy.wait('@artworkLookup')
+		cy.get('[aria-label="Compare Hero alternatives"]').should('be.visible')
+		cy.get('.gdb-metadata-sheet .gdb-sheet__body').then(body => expect(body[0].scrollWidth).to.be.at.most(body[0].clientWidth + 1))
+		cy.window().then(win => {
+			expect(win.innerWidth).to.equal(1440)
+			expect(win.innerHeight).to.equal(900)
+			expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth)
+		})
+		cy.screenshot('metadata-sgdb-desktop-light', { capture: 'viewport' })
 		cy.get('dialog.gdb-metadata-sheet').contains('button', /^Cancel$/).click()
 	})
 	it('shows provider failures rather than hiding them as an empty search', () => {

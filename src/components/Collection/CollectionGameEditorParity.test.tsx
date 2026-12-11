@@ -10,9 +10,12 @@ import type { SteamArtwork } from '@/models/api/SteamArtwork'
 import i18n from '@/i18n'
 import { CollectionGameEditor } from './CollectionGameEditor'
 
-const mocks = vi.hoisted(() => ({ assets: vi.fn(), preload: vi.fn(), sync: vi.fn() }))
+const mocks = vi.hoisted(() => ({ assets: vi.fn(), preload: vi.fn(), sync: vi.fn(), metadataPreview: vi.fn(), preference: vi.fn() }))
 vi.mock('@/services/SteamService/SteamService', () => ({ steamService: { getAppArtwork: mocks.assets, syncGame: mocks.sync } }))
 vi.mock('@/utils/artworkImage', async importOriginal => ({ ...await importOriginal<typeof import('@/utils/artworkImage')>(), preloadArtwork: mocks.preload }))
+vi.mock('@/services/GamesService/GameMetadataService', () => ({
+	previewGameMetadata: mocks.metadataPreview, setMetadataArtworkPreference: mocks.preference,
+}))
 
 const game = createGame({ id: 501, name: 'Dark Souls', platformId: 2, platformName: 'Steam', statusId: 1, statusName: 'Playing', playedStatusId: 1, playedStatusName: 'Finished', playWithIds: [1], playWithNames: ['Solo'], released: '2011-09-22', started: '2023-01-01', finished: '2023-03-01', critic: 89, grade: 95, story: 40, completion: 80, score: 1.78, logo: 'https://cdn.test/original-logo.jpg', hero: 'https://cdn.test/original-hero.jpg', cover: 'https://cdn.test/original-cover.jpg', comment: 'Excellent game', manualPlaytimeMinutes: 150, steamAppId: 570, isCheaperByKey: true, keyStoreUrl: 'https://store.test/key' })
 const base = createTestStore().getState()
@@ -23,6 +26,8 @@ const state = {
 	gamePlayWith: { ...base.gamePlayWith, playWithOptions: [createGamePlayWith({ id: 1, name: 'Solo' }), createGamePlayWith({ id: 2, name: 'Partner' })] },
 }
 const candidate: SteamArtwork = { logoUrl: 'https://cdn.test/new-logo.jpg', heroUrl: 'https://cdn.test/content-hash/header.jpg', coverUrl: 'https://cdn.test/content-hash/library_600x900.jpg' }
+const alternativeA = { assetId: '211', role: 'hero' as const, steamGridDbId: 901, value: 'https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/901', width: 460, height: 215, selectionToken: 'signed-editor-hero-a' }
+const alternativeB = { ...alternativeA, assetId: '212', value: 'https://cdn2.steamgriddb.com/hero/bbbbbbbbbbbbbbbb.png', selectionToken: 'signed-editor-hero-b' }
 const setup = (item: Game = game) => {
 	const save = vi.fn().mockResolvedValue(undefined), close = vi.fn()
 	const Host = () => { const [open, setOpen] = useState(true); return <><button type='button' onClick={() => setOpen(true)}>Open editor</button>{open && <CollectionGameEditor game={item} onSave={save} onClose={() => { close(); setOpen(false) }} />}</> }
@@ -34,7 +39,7 @@ const tab = (name: string) => userEvent.click(ui().getByRole('tab', { name }))
 const refreshName = (role: string) => i18n.t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)
 
 describe('one editor — migrated fields and safe Steam artwork', () => {
-	beforeEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('en'); mocks.assets.mockResolvedValue(candidate); mocks.preload.mockResolvedValue(true) })
+	beforeEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('en'); mocks.assets.mockResolvedValue(candidate); mocks.preload.mockResolvedValue(true); mocks.preference.mockResolvedValue(true) })
 	it('keeps the personal fields, catalogs, companions, prices and artwork editable in their real tabs', async () => {
 		setup()
 		for (const label of ['Status', 'Played']) expect(ui().getByLabelText(label, { exact: true })).toBeInTheDocument()
@@ -130,6 +135,38 @@ describe('one editor — migrated fields and safe Steam artwork', () => {
 		await userEvent.click(ui().getByRole('button', { name: 'Save changes' }))
 		await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith({ hero: store }))
 		expect(mocks.assets).toHaveBeenCalledOnce()
+	})
+	it('compares SteamGridDB alternatives in the image panel and saves only the chosen draft with its server token', async () => {
+		const { save } = setup()
+		mocks.metadataPreview.mockResolvedValueOnce({
+			overwrite: true, reviewVersion: 2, token: 'fixture-editor-review',
+			fields: [{ field: 'hero', current: game.hero, value: alternativeA.value, source: 'steamgriddb', url: alternativeA.url }],
+			artworkOptions: { hero: [alternativeA, alternativeB] }, matches: [], notices: [],
+		})
+		await tab('Artwork')
+		const trigger = ui().getAllByRole('button', { name: 'Search alternatives…' })[1]
+		await userEvent.click(trigger)
+		await ui().findByRole('heading', { name: 'Hero alternatives' })
+		expect(document.querySelectorAll('dialog[open]')).toHaveLength(1)
+		expect(mocks.metadataPreview).toHaveBeenCalledWith(501, expect.objectContaining({
+			overwrite: true, includeArtwork: true, includeDurations: false, includeCritic: false,
+			reviewVersion: 2, artworkProvider: 'steamgriddb', artworkRoles: ['hero'], steamAppId: 570,
+		}), expect.any(AbortSignal))
+		expect(ui().getByLabelText('Hero image')).toHaveValue(game.hero)
+		await userEvent.click(ui().getByRole('button', { name: 'Next' }))
+		expect(within(ui().getByRole('figure', { name: 'Suggested Hero' })).getByRole('img')).toHaveAttribute('src', alternativeB.value)
+		await userEvent.click(ui().getByRole('button', { name: 'Use this' }))
+		expect(ui().getByLabelText('Hero image')).toHaveValue(alternativeB.value)
+		await userEvent.click(ui().getByRole('button', { name: 'Next' }))
+		expect(ui().getByRole('figure', { name: 'Selected in draft — Hero' })).toBeVisible()
+		expect(save).not.toHaveBeenCalled(); expect(mocks.sync).not.toHaveBeenCalled()
+		await userEvent.click(ui().getByRole('button', { name: 'Back to images' }))
+		await waitFor(() => expect(ui().getAllByRole('button', { name: 'Search alternatives…' })[1]).toHaveFocus())
+		await userEvent.click(ui().getByRole('button', { name: 'Save changes' }))
+		await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith({
+			hero: alternativeB.value, artworkChoiceTokens: { hero: alternativeB.selectionToken },
+		}))
+		expect(mocks.preference).not.toHaveBeenCalled(); expect(mocks.sync).not.toHaveBeenCalled()
 	})
 	it('keeps a fetched image and unrelated comment entirely cancellable', async () => {
 		const { save, close } = setup()

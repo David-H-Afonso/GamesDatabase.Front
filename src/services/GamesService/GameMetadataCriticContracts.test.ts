@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { customFetch } from '@/utils/customFetch'
-import { applyGameMetadata, previewGameMetadata } from './GameMetadataService'
+import { applyGameMetadata, previewGameMetadata, setMetadataArtworkPreference } from './GameMetadataService'
 
 vi.mock('@/utils/customFetch', () => ({ customFetch: vi.fn() }))
 const request = vi.mocked(customFetch)
@@ -59,5 +59,41 @@ describe('critic provenance transport contracts, not live-source proof', () => {
 			request.mockResolvedValueOnce({ ...preview, matches: [{ ...identity, ...overrides }] })
 			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
 		}
+	})
+	it('accepts only signed, role-matched SteamGridDB candidates with their canonical source edition', async () => {
+		const option = {
+			assetId: '12345', role: 'logo', steamGridDbId: 123, value: 'https://cdn2.steamgriddb.com/icon/abcdef0123456789.png',
+			source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/123', width: 512, height: 512, selectionToken: 'signed-artwork-choice',
+		}
+		const reviewed = { ...preview, fields: [{ field: 'logo', current: null, value: option.value, source: 'steamgriddb', url: option.url }], artworkOptions: { logo: [option] } }
+		request.mockResolvedValueOnce(reviewed)
+		expect(await previewGameMetadata(51, lookup)).toBe(reviewed)
+		for (const overrides of [
+			{ assetId: '0' }, { role: 'hero' }, { source: 'launchbox' }, { steamGridDbId: 0 },
+			{ url: 'https://www.steamgriddb.com/game/124' }, { value: 'https://cdn2.steamgriddb.com/hero/abcdef0123456789.png' },
+			{ value: 'https://images.evil.invalid/icon/abcdef0123456789.png' }, { selectionToken: '' }, { width: -1 },
+		]) {
+			request.mockResolvedValueOnce({ ...reviewed, artworkOptions: { logo: [{ ...option, ...overrides }] } })
+			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
+		}
+	})
+	it('sends an asset ID rather than an arbitrary image URL when applying an artwork review', async () => {
+		const signal = new AbortController().signal
+		request.mockResolvedValue({ game: {}, appliedFields: ['logo'] })
+		await applyGameMetadata(51, preview.token, ['logo'], signal, { logo: '12345' })
+		expect(request).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/51/metadata/apply'), {
+			method: 'POST', body: { token: preview.token, fields: ['logo'], artworkChoices: { logo: '12345' } }, signal, timeout: 30000,
+		})
+	})
+	it('uses the account-scoped artwork preference route and confirms both hide and undo writes', async () => {
+		request.mockResolvedValueOnce({ dismissed: true }).mockResolvedValueOnce({ dismissed: false })
+		expect(await setMetadataArtworkPreference(51, 'signed-artwork-choice', true)).toBe(true)
+		expect(await setMetadataArtworkPreference(51, 'signed-artwork-choice', false)).toBe(false)
+		expect(request).toHaveBeenNthCalledWith(1, expect.stringContaining('/51/metadata/artwork-preferences'), {
+			method: 'PUT', body: { token: 'signed-artwork-choice', dismissed: true }, signal: undefined, timeout: 15000,
+		})
+		expect(request).toHaveBeenNthCalledWith(2, expect.stringContaining('/51/metadata/artwork-preferences'), {
+			method: 'PUT', body: { token: 'signed-artwork-choice', dismissed: false }, signal: undefined, timeout: 15000,
+		})
 	})
 })

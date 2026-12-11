@@ -8,8 +8,10 @@ import { CollectionSheet } from './CollectionSheet'
 import { CollectionIcon } from './CollectionIcon'
 import { GameResearchLink } from './GameResearchLink'
 import { GameArtworkPreview } from './GameArtworkPreview'
+import { GameArtworkAlternativeSearch } from './GameArtworkAlternativeSearch'
 import { useSteamArtworkDraft } from '@/hooks/useSteamArtworkDraft'
 import type { GameArtworkRole } from '@/models/api/SteamArtwork'
+import type { MetadataArtworkOption } from '@/models/api/GameMetadata'
 
 export type GameEditorSection = 'personal' | 'game' | 'media' | 'studio'
 const sections: GameEditorSection[] = ['personal', 'game', 'media', 'studio']
@@ -44,8 +46,13 @@ export const CollectionGameEditor = ({
 		[invalid, setInvalid] = useState<Array<keyof GameEditorDraft>>([])
 	const [steamIdLocked, setSteamIdLocked] = useState(game.steamAppId != null)
 	const [artworkRevision, setArtworkRevision] = useState<Record<GameArtworkRole, number>>({ logo: 0, hero: 0, cover: 0 })
+	const [artworkSearchRole, setArtworkSearchRole] = useState<GameArtworkRole | null>(null)
+	const [selectedArtworkOptions, setSelectedArtworkOptions] = useState<Partial<Record<GameArtworkRole, MetadataArtworkOption>>>({})
+	const alternativeTriggers = useRef<Record<GameArtworkRole, HTMLButtonElement | null>>({ logo: null, hero: null, cover: null })
+	const returnFocusRole = useRef<GameArtworkRole | null>(null)
 	const artwork = useSteamArtworkDraft(draft, (role, url) => {
 		setDraft(current => ({ ...current, [role]: url }))
+		setSelectedArtworkOptions(current => ({ ...current, [role]: undefined }))
 		setArtworkRevision(current => ({ ...current, [role]: current[role] + 1 }))
 	})
 	const validAppId = Number.isSafeInteger(Number(draft.steamAppId)) && Number(draft.steamAppId) > 0 && Number(draft.steamAppId) <= 2147483647
@@ -74,8 +81,15 @@ export const CollectionGameEditor = ({
 			pendingFocus.current = undefined
 		}
 	}, [section, invalid])
+	useEffect(() => {
+		if (!artworkSearchRole && returnFocusRole.current) {
+			alternativeTriggers.current[returnFocusRole.current]?.focus({ preventScroll: true })
+			returnFocusRole.current = null
+		}
+	}, [artworkSearchRole])
 	const update = <K extends keyof GameEditorDraft>(key: K, value: GameEditorDraft[K]) => {
 		setDraft((current) => ({ ...current, [key]: value }))
+		if (key === 'logo' || key === 'hero' || key === 'cover') setSelectedArtworkOptions(current => ({ ...current, [key]: undefined }))
 		setInvalid((current) => current.filter((field) => field !== key))
 	}
 	const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -94,7 +108,12 @@ export const CollectionGameEditor = ({
 		setError(false)
 		try {
 			const patch = gameEditorPatch(base.current, draft)
-			if (Object.keys(patch).length) await onSave(patch)
+			const artworkChoiceTokens = Object.fromEntries((['logo', 'hero', 'cover'] as const)
+				.filter(role => Object.prototype.hasOwnProperty.call(patch, role)
+					&& selectedArtworkOptions[role]?.selectionToken && draft[role] === selectedArtworkOptions[role]?.value)
+				.map(role => [role, selectedArtworkOptions[role]!.selectionToken!]))
+			const payload = Object.keys(artworkChoiceTokens).length ? { ...patch, artworkChoiceTokens } : patch
+			if (Object.keys(patch).length) await onSave(payload)
 			onClose()
 		} catch {
 			setError(true)
@@ -124,17 +143,37 @@ export const CollectionGameEditor = ({
 	const artworkField = (role: GameArtworkRole) => {
 		const label = t(`game.details.field${role[0].toUpperCase()}${role.slice(1)}`)
 		return <div className='gdb-editor-artwork-field' key={role} aria-busy={artwork.loading === role}>
-			{input(role, label, 'text', { disabled: Boolean(artwork.loading) })}
-			<div className='gdb-editor-artwork-result'>
-				<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions />
-				<div className='gdb-editor-artwork-actions'>
-					<button type='button' className='gdb-text-button' disabled={!validAppId || artwork.loading !== null && artwork.loading !== role} aria-disabled={artwork.loading === role || undefined} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
-						<CollectionIcon name='refresh' />{artwork.loading === role ? t('gallery.detail.checkingArtwork') : t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}
-					</button>
-					{artwork.failed === role && <p className='gdb-error' role='alert'>{t('gallery.detail.artworkFailed', { role: label })}</p>}
-				</div>
-			</div>
-			{role === 'hero' && artwork.heroOptions.length > 0 && (
+			{input(role, label, 'text', { disabled: Boolean(artwork.loading) || artworkSearchRole === role })}
+			{artworkSearchRole === role ? <GameArtworkAlternativeSearch
+				game={base.current} role={role} currentValue={base.current[role] ?? ''}
+				selectedAssetId={selectedArtworkOptions[role]?.assetId} selectedLabel='metadata.artworkSelectedInDraft'
+				onUse={option => {
+					setDraft(current => ({ ...current, [role]: option.value }))
+					setSelectedArtworkOptions(current => ({ ...current, [role]: option }))
+					setArtworkRevision(current => ({ ...current, [role]: current[role] + 1 }))
+				}}
+				onDismiss={option => {
+					if (selectedArtworkOptions[role]?.assetId !== option.assetId) return
+					setDraft(current => ({ ...current, [role]: base.current[role] ?? '' }))
+					setSelectedArtworkOptions(current => ({ ...current, [role]: undefined }))
+					setArtworkRevision(current => ({ ...current, [role]: current[role] + 1 }))
+				}}
+				onReturn={() => { returnFocusRole.current = role; setArtworkSearchRole(null) }} />
+				: <>
+					<div className='gdb-editor-artwork-result'>
+						<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions />
+						<div className='gdb-editor-artwork-actions'>
+							<button type='button' className='gdb-text-button' disabled={!validAppId || artwork.loading !== null && artwork.loading !== role} aria-disabled={artwork.loading === role || undefined} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
+								<CollectionIcon name='refresh' />{artwork.loading === role ? t('gallery.detail.checkingArtwork') : t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}
+							</button>
+							<button type='button' className='gdb-text-button' ref={element => { alternativeTriggers.current[role] = element }}
+								disabled={Boolean(artwork.loading) || artworkSearchRole !== null}
+								onClick={() => setArtworkSearchRole(role)}>{t('metadata.searchArtworkAlternatives')}</button>
+							{artwork.failed === role && <p className='gdb-error' role='alert'>{t('gallery.detail.artworkFailed', { role: label })}</p>}
+						</div>
+					</div>
+				</>}
+			{artworkSearchRole !== role && role === 'hero' && artwork.heroOptions.length > 0 && (
 				<fieldset className='gdb-editor-hero-options'>
 					<legend>{t('gallery.detail.steamHeroOptions')}</legend>
 					<p className='gdb-hint' role='status'>{t('gallery.detail.steamHeroOptionsHelp')}</p>

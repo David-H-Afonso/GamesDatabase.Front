@@ -1,7 +1,7 @@
 import { environment } from '@/environments'
 import { customFetch } from '@/utils/customFetch'
 import type { Game } from '@/models/api/Game'
-import type { MetadataCandidate, MetadataField, MetadataLookup, MetadataPreview } from '@/models/api/GameMetadata'
+import type { MetadataArtworkOption, MetadataArtworkRole, MetadataCandidate, MetadataField, MetadataLookup, MetadataPreview } from '@/models/api/GameMetadata'
 import { metadataCriticUrl } from '@/utils/gameMetadataLinks'
 
 const fields = new Set<MetadataField>(['name', 'released', 'developer', 'critic', 'logo', 'hero', 'cover', 'story', 'completion'])
@@ -9,6 +9,20 @@ const scalar = (value: unknown) => value === null || typeof value === 'string' |
 const sources = ['steam', 'wikidata', 'dekudeals', 'steamgriddb', 'launchbox', 'nintendo']
 const artworkOnlySources = new Set(['steamgriddb', 'launchbox', 'nintendo'])
 const criticProviders = ['Metacritic', 'OpenCritic', 'SteamDB']
+const artworkRoles = new Set<MetadataArtworkRole>(['logo', 'hero', 'cover'])
+const validArtworkOption = (option: MetadataArtworkOption, role: MetadataArtworkRole) => {
+	if (!option || option.role !== role || option.source !== 'steamgriddb'
+		|| !/^[1-9]\d{0,9}$/.test(option.assetId) || !Number.isSafeInteger(option.steamGridDbId) || Number(option.steamGridDbId) <= 0
+		|| option.url !== `https://www.steamgriddb.com/game/${option.steamGridDbId}`
+		|| typeof option.value !== 'string' || typeof option.selectionToken !== 'string' || !option.selectionToken.trim() || option.selectionToken.length > 65536
+		|| option.width != null && (!Number.isSafeInteger(option.width) || option.width <= 0 || option.width > 10000)
+		|| option.height != null && (!Number.isSafeInteger(option.height) || option.height <= 0 || option.height > 10000)) return false
+	try {
+		const image = new URL(option.value)
+		return image.protocol === 'https:' && ['cdn.steamgriddb.com', 'cdn2.steamgriddb.com'].includes(image.hostname)
+			&& new RegExp(`^/${role === 'logo' ? 'icon' : role === 'hero' ? 'hero' : 'grid'}/[a-f0-9]+\\.(?:png|jpe?g|webp)$`, 'i').test(image.pathname)
+	} catch { return false }
+}
 const criticEvidence = (candidate: MetadataCandidate, reviewVersion?: number) => {
 	if (candidate.field !== 'critic') return true
 	const provider = candidate.criticProvider ?? (candidate.source === 'steam' && reviewVersion !== 2 ? 'Metacritic' : undefined)
@@ -42,10 +56,26 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 			|| identity.steamGridDbId != null && (identity.source !== 'steamgriddb' || !Number.isSafeInteger(identity.steamGridDbId) || Number(identity.steamGridDbId) <= 0 || identity.url !== `https://www.steamgriddb.com/game/${identity.steamGridDbId}`)
 			|| identity.source === 'steamgriddb' && identity.steamGridDbId == null
 			|| identity.source === 'dekudeals' && (typeof identity.dekuDealsSlug !== 'string' || identity.dekuDealsSlug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) || identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
+		|| data.artworkOptions != null && (typeof data.artworkOptions !== 'object' || Array.isArray(data.artworkOptions)
+			|| Object.entries(data.artworkOptions).some(([role, options]) => !artworkRoles.has(role as MetadataArtworkRole)
+				|| !Array.isArray(options) || options.length > 5
+				|| options.some(option => !validArtworkOption(option, role as MetadataArtworkRole))
+				|| new Set(options.map(option => option.assetId)).size !== options.length))
 		|| data.notices.some(notice => typeof notice !== 'string')) throw new Error('Invalid metadata preview')
 	// Older APIs may ignore newly added scope switches. Never reselect a group
 	// that the user explicitly unchecked, even if a legacy response includes it.
 	const selected = data.fields.filter(candidate => !(candidate.field === 'critic' && lookup.includeCritic === false || ['story', 'completion'].includes(candidate.field) && lookup.includeDurations === false || ['logo', 'hero', 'cover'].includes(candidate.field) && !lookup.includeArtwork))
 	return selected.length === data.fields.length ? data : { ...data, fields: selected }
 }
-export const applyGameMetadata = (id: number, token: string, fields: MetadataField[], signal?: AbortSignal) => customFetch<{ game: Game; appliedFields: MetadataField[]; unchangedFields?: MetadataField[] }>(environment.apiRoutes.games.metadataApply(id), { method: 'POST', body: { token, fields }, signal, timeout: 30000 })
+export const applyGameMetadata = (id: number, token: string, fields: MetadataField[], signal?: AbortSignal, artworkChoices?: Partial<Record<MetadataArtworkRole, string>>) =>
+	customFetch<{ game: Game; appliedFields: MetadataField[]; unchangedFields?: MetadataField[] }>(environment.apiRoutes.games.metadataApply(id), {
+		method: 'POST', body: { token, fields, ...(artworkChoices && Object.keys(artworkChoices).length ? { artworkChoices } : {}) }, signal, timeout: 30000
+	})
+
+export const setMetadataArtworkPreference = async (id: number, token: string, dismissed: boolean, signal?: AbortSignal) => {
+	const result = await customFetch<{ dismissed: boolean }>(environment.apiRoutes.games.metadataArtworkPreferences(id), {
+		method: 'PUT', body: { token, dismissed }, signal, timeout: 15000
+	})
+	if (!result || result.dismissed !== dismissed) throw new Error('Invalid artwork preference response')
+	return result.dismissed
+}
