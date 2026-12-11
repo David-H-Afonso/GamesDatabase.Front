@@ -41,6 +41,8 @@ export const GameArtworkAlternatives = ({
 	const sourceUrl = active && metadataSourceUrl(active.url)
 	const steamHeroStyle = active?.assetId === 'steam-hero-store' ? 'store'
 		: active?.assetId === 'steam-hero-panorama' ? 'panorama' : null
+	const suggestedCaption = steamHeroStyle ? t(`gallery.detail.steamHeroStyles.${steamHeroStyle}`)
+		: active?.assetId.startsWith('wordmark-') ? t('metadata.artworkWordmark') : t('metadata.suggestedImage', { role: roleLabel })
 	const setPreference = async (option: MetadataArtworkOption, dismissed: boolean) => {
 		if (!option.selectionToken || preferenceRequest.current) return
 		preferenceRequest.current = true
@@ -73,7 +75,7 @@ export const GameArtworkAlternatives = ({
 				caption={t('metadata.currentImage', { role: roleLabel })}
 				imageAlt={t('metadata.currentImageAlt', { role: roleLabel, name })} showDimensions />
 			<GameArtworkPreview role={role} value={active?.value ?? ''} label={roleLabel} name={name}
-				caption={steamHeroStyle ? t(`gallery.detail.steamHeroStyles.${steamHeroStyle}`) : t('metadata.suggestedImage', { role: roleLabel })}
+				caption={suggestedCaption}
 				imageAlt={t('metadata.suggestedImageAlt', { role: roleLabel, name })} showDimensions />
 		</div>
 

@@ -17,13 +17,24 @@
 .gdb-form .gdb-metadata-artwork-row > .gdb-check-label { margin: 0; font-weight: 600; }
 .gdb-form .gdb-metadata-artwork-source {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	flex: 1 1 260px;
+	grid-template-columns: auto minmax(0, 10.5rem);
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
 	color: var(--gdb-secondary);
 }
-.gdb-form .gdb-metadata-artwork-source > select { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+.gdb-metadata-sheet .gdb-form .gdb-metadata-artwork .gdb-metadata-artwork-source > select {
+	appearance: auto;
+	min-height: 36px;
+	padding: 4px 8px;
+	font-size: 13px;
+}
+.gdb-metadata-artwork-role { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gdb-metadata-artwork .gdb-artwork-settings-action { min-height: 36px; padding: 4px 8px; font-size: 12px; }
+.gdb-metadata-artwork .gdb-artwork-settings-action[aria-pressed='true'] {
+	border-color: var(--gdb-accent);
+	background: var(--gdb-accent-soft);
+	color: var(--gdb-accent);
+}
 .gdb-metadata-artwork-roles {
 	display: flex;
 	flex-wrap: wrap;
@@ -31,7 +42,7 @@
 	margin-top: 6px;
 	border-top: 1px solid var(--gdb-line);
 }
-.gdb-form .gdb-metadata-artwork-roles > label {
+.gdb-form .gdb-metadata-artwork-roles label {
 	display: inline-flex;
 	flex-direction: row;
 	align-items: center;
@@ -39,7 +50,7 @@
 	min-height: 44px;
 	cursor: pointer;
 }
-.gdb-metadata-artwork :is(input, select):focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: 3px; }
+.gdb-metadata-artwork :is(input, select, button):focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: 3px; }
 .gdb-metadata-identities { margin-block: 20px; summary { cursor: pointer; min-height: 44px; color: var(--gdb-secondary); } > div { display: grid; gap: 8px; } .gdb-button { justify-content: space-between; text-align: left; } b { display: block; font-size: 14px; font-weight: 550; } small { display: block; color: var(--gdb-secondary); margin-top: 4px; } }
 .gdb-metadata-fields { border: 0; padding: 0; margin: 24px 0 0; legend { font: 550 22px var(--gdb-display); margin-bottom: 15px; } }
 .gdb-metadata-field {
@@ -66,7 +77,7 @@
 	.gdb-metadata-mode label { font-size: 16px; }
 	.gdb-metadata-field > div span { font-size: 16px; }
 	.gdb-metadata-field > a { font-size: 14px; }
-	.gdb-form .gdb-metadata-artwork-source { flex-basis: 100%; }
-	.gdb-form .gdb-metadata-artwork-source > select { font-size: 16px; }
+	.gdb-metadata-sheet .gdb-form .gdb-metadata-artwork .gdb-metadata-artwork-source > select { min-height: 44px; font-size: 16px; }
+	.gdb-metadata-artwork .gdb-artwork-settings-action { min-height: 44px; }
 	.gdb-metadata-sheet .gdb-sheet__footer > .gdb-text-button { width: 100%; order: 3; }
 }

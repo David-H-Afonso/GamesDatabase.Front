@@ -32,11 +32,15 @@ const validArtworkOption = (option: MetadataArtworkOption, role: MetadataArtwork
 			return option.assetId === `${option.source}-${role}-default` && option.steamGridDbId == null
 				&& Boolean(metadataSourceUrl(option.url)) && new URL(option.url).hostname === artworkCatalogHosts[option.source]
 		}
-		return option.source === 'steamgriddb' && /^[1-9]\d{0,9}$/.test(option.assetId)
+		const wordmark = role === 'logo' && /^wordmark-[1-9]\d{0,9}$/.test(option.assetId)
+		const imagePath = wordmark ? /^\/logo\/[a-f0-9]+\.(?:png|jpe?g|webp)$/i
+			: role === 'logo' ? /^\/icon\/[a-f0-9]+\.(?:png|jpe?g|webp|ico)$/i
+				: new RegExp(`^/${role === 'hero' ? 'hero' : 'grid'}/[a-f0-9]+\\.(?:png|jpe?g|webp)$`, 'i')
+		return option.source === 'steamgriddb' && (wordmark || /^[1-9]\d{0,9}$/.test(option.assetId))
 			&& Number.isSafeInteger(option.steamGridDbId) && Number(option.steamGridDbId) > 0
 			&& option.url === `https://www.steamgriddb.com/game/${option.steamGridDbId}`
 			&& ['cdn.steamgriddb.com', 'cdn2.steamgriddb.com'].includes(image.hostname)
-			&& new RegExp(`^/${role === 'logo' ? 'icon' : role === 'hero' ? 'hero' : 'grid'}/[a-f0-9]+\\.(?:png|jpe?g|webp)$`, 'i').test(image.pathname)
+			&& imagePath.test(image.pathname)
 	} catch { return false }
 }
 const criticEvidence = (candidate: MetadataCandidate, reviewVersion?: number) => {
@@ -74,7 +78,7 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 			|| identity.source === 'dekudeals' && (typeof identity.dekuDealsSlug !== 'string' || identity.dekuDealsSlug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) || identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
 		|| data.artworkOptions != null && (typeof data.artworkOptions !== 'object' || Array.isArray(data.artworkOptions)
 			|| Object.entries(data.artworkOptions).some(([role, options]) => !artworkRoles.has(role as MetadataArtworkRole)
-				|| !Array.isArray(options) || options.length > 12
+				|| !Array.isArray(options) || options.length > (role === 'logo' ? 40 : 20)
 				|| options.some(option => !validArtworkOption(option, role as MetadataArtworkRole))
 				|| new Set(options.map(option => option.assetId)).size !== options.length))
 		|| data.notices.some(notice => typeof notice !== 'string')) throw new Error('Invalid metadata preview')

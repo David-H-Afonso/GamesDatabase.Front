@@ -17,6 +17,7 @@ import { applyMetadataJobReview } from '@/services/GamesService/MetadataAutofill
 const isArtworkField = (field: MetadataField): field is 'logo' | 'hero' | 'cover' => field === 'logo' || field === 'hero' || field === 'cover'
 const validSteamAppId = (value: number | null | undefined): value is number => Number.isSafeInteger(value) && Number(value) > 0 && Number(value) <= 2147483647
 const legacyReviewLifetimeSeconds = 600
+type SingleArtworkProvider = Exclude<MetadataArtworkProvider, 'all'>
 const sameSuggestion = (previous: MetadataCandidate, fresh: MetadataCandidate) =>
 	previous.field === fresh.field && previous.current === fresh.current && previous.value === fresh.value
 	&& previous.source === fresh.source && previous.url === fresh.url
@@ -34,6 +35,8 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const [selectedArtworkAssets, setSelectedArtworkAssets] = useState<Partial<Record<MetadataArtworkRole, string>>>({})
 	const [artworkProvider, setArtworkProvider] = useState<MetadataArtworkProvider>(() => validSteamAppId(game.steamAppId) ? 'steam' : 'steamgriddb')
 	const [artworkAppId, setArtworkAppId] = useState<number | null>(() => validSteamAppId(game.steamAppId) ? game.steamAppId : null)
+	const [multipleSources, setMultipleSources] = useState<SingleArtworkProvider[] | null>(null)
+	const [wordmarks, setWordmarks] = useState(false)
 	const [durations, setDurations] = useState(true)
 	const [critic, setCritic] = useState(true)
 	const [busy, setBusy] = useState(false), [error, setError] = useState<'lookup' | 'save' | 'conflict' | null>(null)
@@ -46,6 +49,17 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const phase = useRef<'lookup' | 'save' | null>(null)
 	const identities = useRef<Pick<MetadataIdentity, 'steamAppId' | 'wikidataId' | 'dekuDealsSlug' | 'launchBoxId' | 'steamGridDbId'>>({})
 	const preserveSelection = useRef<MetadataCandidate[] | null>(null)
+	const artworkSourceSelect = useRef<HTMLSelectElement>(null)
+	const sourceOptions = ([
+		{ id: 'steam', label: t('metadata.artworkSteamShort') },
+		{ id: 'steamgriddb', label: t('metadata.artworkSteamGridDbShort') },
+		{ id: 'launchbox', label: t('metadata.artworkLaunchBox') },
+		{ id: 'official', label: t('metadata.artworkOfficialShort') },
+	] satisfies { id: SingleArtworkProvider; label: string }[]).filter(option => option.id !== 'steam' || artworkAppId !== null)
+	const availableSources = sourceOptions.map(option => option.id)
+	const chosenSources = availableSources.filter(provider => multipleSources?.includes(provider) ?? true)
+	const activeSources = chosenSources.length ? chosenSources : availableSources
+	const canIncludeWordmarks = artworkProvider === 'steamgriddb' || artworkProvider === 'all' && activeSources.includes('steamgriddb')
 	useEffect(() => () => request.current?.abort(), [])
 	useEffect(() => {
 		if (!reviewToken || reviewDeadline === null) return
@@ -84,6 +98,9 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 				overwrite, includeArtwork, includeDurations: durations, includeCritic: critic, reviewVersion: 2,
 				...(jobReview ? { bestMatch: true } : {}),
 				...(!jobReview && includeArtwork && selectedArtworkProvider ? { artworkProvider: selectedArtworkProvider } : {}),
+				...(includeArtwork && selectedArtworkProvider === 'all' ? { artworkProviders: activeSources } : {}),
+				...(includeArtwork && selectedRoles.includes('logo') && canIncludeWordmarks && wordmarks
+					&& (selectedArtworkProvider === 'all' || selectedArtworkProvider === 'steamgriddb') ? { includeArtworkWordmarks: true } : {}),
 				...(includeArtwork && selectedRoles.length < 3 ? { artworkRoles: selectedRoles } : {}),
 				...identities.current,
 			}, controller.signal)
@@ -122,6 +139,8 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		identities.current = { ...identities.current, launchBoxId: undefined, steamGridDbId: undefined }
 		if (preview) returnToSettings()
 	}
+	const toggleArtworkSource = (provider: SingleArtworkProvider) =>
+		setMultipleSources(activeSources.includes(provider) ? activeSources.filter(item => item !== provider) : [...activeSources, provider])
 	const save = async () => {
 		if (submitting.current || !preview?.token || !selected.length) return
 		if (expired || reviewDeadline !== null && reviewDeadline <= Date.now()) { setExpiredToken(preview.token); return }
@@ -185,23 +204,32 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 				<div className='gdb-metadata-artwork-row'>
 					<label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label>
 					{artwork && !jobReview && <label className='gdb-metadata-artwork-source'>
-						<span>{t('metadata.artworkSource')}</span>
-						<select aria-label={t('metadata.artworkSource')} value={artworkProvider} disabled={busy}
+						<span>{t('metadata.artworkSourceShort')}</span>
+						<select ref={artworkSourceSelect} aria-label={t('metadata.artworkSource')} value={artworkProvider} disabled={busy}
 							onChange={event => changeArtworkProvider(event.target.value as MetadataArtworkProvider)}>
-							{artworkAppId !== null && <option value='steam'>{t('metadata.artworkSteamShort')}</option>}
-							<option value='steamgriddb'>{t('metadata.artworkSteamGridDbShort')}</option>
-							<option value='launchbox'>{t('metadata.artworkLaunchBox')}</option>
-							<option value='official'>{t('metadata.artworkOfficialShort')}</option>
+							{sourceOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
 							<option value='all'>{t('metadata.artworkMultipleSources')}</option>
 						</select>
 					</label>}
+					{artwork && !jobReview && artworkProvider !== 'all' && <button type='button' className='gdb-text-button gdb-artwork-settings-action'
+						disabled={busy} onClick={() => { changeArtworkProvider('all'); artworkSourceSelect.current?.focus() }}>{t('metadata.artworkMultipleSources')}</button>}
 				</div>
+				{artwork && !jobReview && artworkProvider === 'all' && <div className='gdb-metadata-artwork-roles' role='group' aria-label={t('metadata.artworkMultipleSources')}>
+					{sourceOptions.map(option => <label key={option.id}>
+						<input type='checkbox' checked={activeSources.includes(option.id)} disabled={busy || activeSources.length === 1 && activeSources[0] === option.id}
+							onChange={() => toggleArtworkSource(option.id)} />
+						{option.label}
+					</label>)}
+				</div>}
 				{artwork && !jobReview && <div className='gdb-metadata-artwork-roles' role='group' aria-label={t('metadata.artworkRoles')}>
-					{(['logo', 'hero', 'cover'] as const).map(role => <label key={role}>
+					{(['logo', 'hero', 'cover'] as const).map(role => <div key={role} className='gdb-metadata-artwork-role'><label>
 						<input type='checkbox' checked={artworkRoles[role]} disabled={busy}
 							onChange={event => setArtworkRoles(current => ({ ...current, [role]: event.target.checked }))} />
 						{t(`metadata.fields.${role}`)}
-					</label>)}
+					</label>
+						{role === 'logo' && canIncludeWordmarks && <button type='button' className='gdb-button gdb-artwork-settings-action' aria-pressed={wordmarks}
+							disabled={busy || !artworkRoles.logo} onClick={() => setWordmarks(value => !value)}>{t('metadata.artworkIncludeWordmarks')}</button>}
+					</div>)}
 				</div>}
 			</div>
 			<label className='gdb-check-label'><input type='checkbox' checked={durations} disabled={busy} onChange={event => setDurations(event.target.checked)} />{t('metadata.includeDurations')}</label>

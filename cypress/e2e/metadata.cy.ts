@@ -165,9 +165,10 @@ describe('Reviewed automatic information', () => {
 		}
 		const community = {
 			assetId: '901', role: 'logo', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100', steamGridDbId: 100,
-			value: 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.png', selectionToken: 'signed-community',
+			value: 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.ico', selectionToken: 'signed-community',
 		}
-		for (const { value } of [steam, community]) {
+		const wordmark = { ...community, assetId: 'wordmark-901', value: 'https://cdn2.steamgriddb.com/logo/bbbbbbbb.png', selectionToken: 'signed-wordmark' }
+		for (const { value } of [steam, community, wordmark]) {
 			cy.intercept('GET', value, { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7651a5"/></svg>' })
 		}
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
@@ -175,12 +176,26 @@ describe('Reviewed automatic information', () => {
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, {
 			...preview, reviewVersion: 2, notices: [],
 			fields: [{ field: 'logo', current: null, value: community.value, source: community.source, url: community.url }],
-			artworkOptions: { logo: [community, steam] },
+			artworkOptions: { logo: [community, steam, wordmark] },
 		}).as('multiSourceLookup')
 		openLookup()
-		cy.findByRole('combobox', { name: 'Artwork source' }).select('all')
+		cy.findByRole('combobox', { name: 'Artwork source' }).should($source => {
+			expect($source[0].getBoundingClientRect().width).to.be.at.most(180)
+		})
+		cy.findByRole('button', { name: 'Multiple sources' }).click()
+		cy.findByRole('combobox', { name: 'Artwork source' }).should('have.focus').and($source => {
+			expect($source[0].getBoundingClientRect().height).to.be.at.most(44)
+		})
+		cy.findByRole('group', { name: 'Multiple sources' }).within(() => {
+			cy.findByRole('checkbox', { name: 'LaunchBox' }).uncheck()
+			cy.findByRole('checkbox', { name: 'Official catalogs' }).uncheck()
+		})
+		cy.findByRole('button', { name: 'Include wordmarks' }).click().should('have.attr', 'aria-pressed', 'true')
+		cy.get('.gdb-metadata-artwork').scrollIntoView().screenshot('compact-source-controls')
 		cy.contains('button', /^Look up information$/).click()
-		cy.wait('@multiSourceLookup').its('request.body.artworkProvider').should('equal', 'all')
+		cy.wait('@multiSourceLookup').its('request.body').should('deep.include', {
+			artworkProvider: 'all', artworkProviders: ['steam', 'steamgriddb'], includeArtworkWordmarks: true,
+		})
 		cy.findByRole('link', { name: 'Source: SteamGridDB' }).should('have.attr', 'href', community.url)
 		cy.contains('button', /^Next$/).click()
 		cy.findByRole('link', { name: 'Source: Steam' }).should('have.attr', 'href', steam.url)
@@ -189,6 +204,9 @@ describe('Reviewed automatic information', () => {
 			expect(frame[0].getBoundingClientRect().width).to.be.at.most(100)
 			expect(frame[0].getBoundingClientRect().height).to.be.at.most(100)
 		})
+		cy.contains('button', /^Next$/).click()
+		cy.get('[aria-label="Suggested wordmark"]').should('have.attr', 'data-state', 'loaded')
+		cy.findByRole('link', { name: 'Source: SteamGridDB' }).should('have.attr', 'href', wordmark.url)
 		cy.get('.gdb-artwork-comparison').scrollIntoView().screenshot('multi-source-logo-comparison')
 	})
 	it('compares and selects a SteamGridDB artwork candidate without saving during navigation or preference changes', () => {
