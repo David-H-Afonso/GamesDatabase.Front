@@ -37,7 +37,10 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 		|| data.matches.some(identity => !identity || typeof identity.name !== 'string' || typeof identity.url !== 'string' || !sources.includes(identity.source)
 			|| identity.releaseYear != null && (!Number.isSafeInteger(identity.releaseYear) || identity.releaseYear < 1950 || identity.releaseYear > 2200)
 			|| identity.platforms != null && (!Array.isArray(identity.platforms) || identity.platforms.length > 20 || identity.platforms.some(platform => typeof platform !== 'string' || !platform.trim() || platform.length > 150))
-			|| identity.source === 'launchbox' && (!Number.isSafeInteger(identity.launchBoxId) || Number(identity.launchBoxId) <= 0 || !new RegExp(`^https://gamesdb\\.launchbox-app\\.com/games/details/${identity.launchBoxId}-[a-z0-9-]+$`).test(identity.url))
+			|| identity.launchBoxId != null && (identity.source !== 'launchbox' || !Number.isSafeInteger(identity.launchBoxId) || Number(identity.launchBoxId) <= 0 || !new RegExp(`^https://gamesdb\\.launchbox-app\\.com/games/details/${identity.launchBoxId}-[a-z0-9-]+$`).test(identity.url))
+			|| identity.source === 'launchbox' && identity.launchBoxId == null
+			|| identity.steamGridDbId != null && (identity.source !== 'steamgriddb' || !Number.isSafeInteger(identity.steamGridDbId) || Number(identity.steamGridDbId) <= 0 || identity.url !== `https://www.steamgriddb.com/game/${identity.steamGridDbId}`)
+			|| identity.source === 'steamgriddb' && identity.steamGridDbId == null
 			|| identity.source === 'dekudeals' && (typeof identity.dekuDealsSlug !== 'string' || identity.dekuDealsSlug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) || identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
 		|| data.notices.some(notice => typeof notice !== 'string')) throw new Error('Invalid metadata preview')
 	// Older APIs may ignore newly added scope switches. Never reselect a group

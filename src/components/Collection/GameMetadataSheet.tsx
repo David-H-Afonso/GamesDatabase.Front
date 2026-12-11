@@ -38,7 +38,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const expired = Boolean(reviewToken && reviewToken === expiredToken)
 	const request = useRef<AbortController | null>(null), submitting = useRef(false)
 	const phase = useRef<'lookup' | 'save' | null>(null)
-	const identities = useRef<Pick<MetadataIdentity, 'steamAppId' | 'wikidataId' | 'dekuDealsSlug' | 'launchBoxId'>>({})
+	const identities = useRef<Pick<MetadataIdentity, 'steamAppId' | 'wikidataId' | 'dekuDealsSlug' | 'launchBoxId' | 'steamGridDbId'>>({})
 	useEffect(() => () => request.current?.abort(), [])
 	useEffect(() => {
 		if (!reviewToken || reviewDeadline === null) return
@@ -56,7 +56,8 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 			identities.current = { ...(steamAppId ? { steamAppId } : {}), wikidataId: identity.wikidataId }
 		}
 		else if (identity?.dekuDealsSlug) identities.current = { ...(identities.current.steamAppId ? { steamAppId: identities.current.steamAppId } : {}), dekuDealsSlug: identity.dekuDealsSlug }
-		else if (identity?.launchBoxId) identities.current = { ...identities.current, launchBoxId: identity.launchBoxId }
+		else if (identity?.launchBoxId) identities.current = { ...identities.current, launchBoxId: identity.launchBoxId, steamGridDbId: undefined }
+		else if (identity?.steamGridDbId) identities.current = { ...identities.current, launchBoxId: undefined, steamGridDbId: identity.steamGridDbId }
 		submitting.current = true; phase.current = 'lookup'; const controller = new AbortController(); request.current?.abort(); request.current = controller
 		setBusy(true); setError(null)
 		try {
@@ -106,7 +107,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 		{!preview ? <div className='gdb-form'><p className='gdb-hint'>{t('metadata.sourceOrder')}</p><fieldset className='gdb-metadata-mode'><legend>{t('metadata.mode')}</legend><label><input type='radio' name='metadata-mode' checked={!overwrite} disabled={busy} onChange={() => setOverwrite(false)} />{t('metadata.emptyOnly')}</label><label><input type='radio' name='metadata-mode' checked={overwrite} disabled={busy} onChange={() => setOverwrite(true)} />{t('metadata.overwrite')}</label></fieldset>{overwrite && <p className='gdb-hint'>{t('metadata.replaceRefresh')}</p>}<label className='gdb-check-label'><input type='checkbox' checked={critic} disabled={busy} onChange={event => setCritic(event.target.checked)} />{t('metadata.includeCritic')}</label><label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label><label className='gdb-check-label'><input type='checkbox' checked={durations} disabled={busy} onChange={event => setDurations(event.target.checked)} />{t('metadata.includeDurations')}</label><p className='gdb-hint'>{t('metadata.durationPrivacy')}</p></div> : <>
 			{reviewRefreshed && preview.fields.length > 0 && <p className='gdb-hint' role='status'>{t('metadata.reviewRefreshed')}</p>}
 			{preview.notices.map(notice => <p key={notice} className='gdb-hint'>{t(`metadata.${notice}`, { defaultValue: t('metadata.noChanges') })}</p>)}
-			{preview.matches.length > 0 && <details className='gdb-metadata-identities' open={!preview.fields.length || preview.notices.some(notice => notice.startsWith('choose') || notice === 'editionMismatch')}><summary>{t('metadata.identity')}</summary><div>{preview.matches.map(identity => <button type='button' className='gdb-button' key={identity.url} disabled={busy || game.steamAppId != null && identity.steamAppId != null && game.steamAppId !== identity.steamAppId} onClick={() => { void lookup(identity) }}><span><b>{identity.name}</b><small>{[sourceName(identity.source), identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small></span><CollectionIcon name='arrow' /></button>)}</div></details>}
+			{preview.matches.length > 0 && <details className='gdb-metadata-identities' open={!preview.fields.length || preview.notices.some(notice => notice.startsWith('choose') || notice === 'editionMismatch')}><summary>{t('metadata.identity')}</summary><div>{preview.matches.map(identity => <button type='button' className='gdb-button' key={identity.url} disabled={busy || game.steamAppId != null && identity.steamAppId != null && game.steamAppId !== identity.steamAppId} onClick={() => { void lookup(identity) }}><span><b>{identity.name}</b><small>{[identity.steamGridDbId ? `${sourceName(identity.source)} #${identity.steamGridDbId}` : sourceName(identity.source), identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small></span><CollectionIcon name='arrow' /></button>)}</div></details>}
 			{preview.fields.length > 0 && <fieldset className='gdb-metadata-fields'><legend>{t('metadata.review')}</legend>{preview.fields.map(candidate => <div className='gdb-metadata-field' key={candidate.field}>
 				<label><input type='checkbox' checked={selected.includes(candidate.field)} disabled={busy} onChange={event => setSelected(current => event.target.checked ? [...new Set([...current, candidate.field])] : current.filter(field => field !== candidate.field))} /><b>{t(`metadata.fields.${candidate.field}`)}</b></label>
 				{(['current', 'suggested'] as const).map(version => {

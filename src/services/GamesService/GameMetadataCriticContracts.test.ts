@@ -52,4 +52,12 @@ describe('critic provenance transport contracts, not live-source proof', () => {
 	it.each([{ releaseYear: '2026' }, { releaseYear: 0 }, { platforms: [''] }, { platforms: [3] }, { platforms: 'PlayStation 5' }])('rejects malformed edition evidence %#', overrides => {
 		request.mockResolvedValue({ ...preview, matches: [{ source: 'wikidata', name: 'Verified game', url: 'https://www.wikidata.org/wiki/Q123', ...overrides }] }); return expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
 	})
+	it('accepts a canonical SteamGridDB identity and rejects mismatched or unsafe IDs', async () => {
+		const identity = { source: 'steamgriddb', name: 'Verified game', steamGridDbId: 123, url: 'https://www.steamgriddb.com/game/123' }
+		request.mockResolvedValueOnce({ ...preview, matches: [identity] }); expect((await previewGameMetadata(51, lookup)).matches).toEqual([identity])
+		for (const overrides of [{ steamGridDbId: undefined }, { steamGridDbId: 0 }, { steamGridDbId: 124 }, { url: 'https://www.steamgriddb.com/game/123?key=fixture' }, { launchBoxId: 10 }]) {
+			request.mockResolvedValueOnce({ ...preview, matches: [{ ...identity, ...overrides }] })
+			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
+		}
+	})
 })

@@ -290,6 +290,24 @@ describe('automatic information is a reviewed sparse update', () => {
 		await userEvent.click(await screen.findByRole('button', { name: /Edition two/ })); await screen.findByText('Team Cherry')
 		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...lookup, wikidataId: 'Q200' }, expect.any(AbortSignal))
 	})
+	it('requires an explicit SteamGridDB choice for ambiguous artwork and sends its identity to the API', async () => {
+		const root = { source: 'wikidata', name: 'Edition one', wikidataId: 'Q100', url: 'https://www.wikidata.org/wiki/Q100' }
+		const first = { source: 'steamgriddb', name: 'Edition one', steamGridDbId: 101, releaseYear: 2026, url: 'https://www.steamgriddb.com/game/101' }
+		const chosen = { ...first, steamGridDbId: 102, url: 'https://www.steamgriddb.com/game/102' }
+		mocks.preview.mockResolvedValueOnce({ ...preview, token: null, fields: [], matches: [root] })
+			.mockResolvedValueOnce({ ...preview, token: null, fields: [], matches: [first, chosen], notices: ['chooseArtworkIdentity'] })
+			.mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: null, value: '/sample-artwork/harbor-logo.svg', source: 'steamgriddb', url: chosen.url }] })
+		renderWithProviders(<GameMetadataSheet game={{ ...game, steamAppId: undefined }} onClose={vi.fn()} />)
+		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
+		await userEvent.click(await screen.findByRole('button', { name: /Edition one/ }))
+		expect(await screen.findByRole('button', { name: /SteamGridDB #101 · 2026/ })).toBeVisible()
+		expect(screen.getByText(i18n.t('metadata.chooseArtworkIdentity'))).toBeVisible()
+		expect(mocks.preview).toHaveBeenCalledTimes(2)
+		await userEvent.click(screen.getByRole('button', { name: /SteamGridDB #102 · 2026/ }))
+		await screen.findByRole('figure', { name: 'Suggested Logo' })
+		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...lookup, wikidataId: 'Q100', steamGridDbId: 102 }, expect.any(AbortSignal))
+		expect(mocks.apply).not.toHaveBeenCalled()
+	})
 	it.each([
 		['launchbox', 'LaunchBox', 'https://gamesdb.launchbox-app.com/games/details/10-verified-game'],
 		['steamgriddb', 'SteamGridDB', 'https://www.steamgriddb.com/game/10'],
