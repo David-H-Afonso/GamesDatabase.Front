@@ -11,15 +11,23 @@ const artworkOnlySources = new Set(['steamgriddb', 'launchbox', 'nintendo'])
 const criticProviders = ['Metacritic', 'OpenCritic', 'SteamDB']
 const artworkRoles = new Set<MetadataArtworkRole>(['logo', 'hero', 'cover'])
 const validArtworkOption = (option: MetadataArtworkOption, role: MetadataArtworkRole) => {
-	if (!option || option.role !== role || option.source !== 'steamgriddb'
-		|| !/^[1-9]\d{0,9}$/.test(option.assetId) || !Number.isSafeInteger(option.steamGridDbId) || Number(option.steamGridDbId) <= 0
-		|| option.url !== `https://www.steamgriddb.com/game/${option.steamGridDbId}`
+	if (!option || option.role !== role || typeof option.assetId !== 'string'
 		|| typeof option.value !== 'string' || typeof option.selectionToken !== 'string' || !option.selectionToken.trim() || option.selectionToken.length > 65536
 		|| option.width != null && (!Number.isSafeInteger(option.width) || option.width <= 0 || option.width > 10000)
 		|| option.height != null && (!Number.isSafeInteger(option.height) || option.height <= 0 || option.height > 10000)) return false
 	try {
 		const image = new URL(option.value)
-		return image.protocol === 'https:' && ['cdn.steamgriddb.com', 'cdn2.steamgriddb.com'].includes(image.hostname)
+		if (image.protocol !== 'https:' || image.username || image.password) return false
+		if (option.source === 'steam') {
+			const validId = role === 'logo' ? /^steam-logo-[1-9]\d*$/.test(option.assetId)
+				: role === 'hero' && /^steam-hero-(store|panorama)$/.test(option.assetId)
+			return validId && option.steamGridDbId == null && /^https:\/\/store\.steampowered\.com\/app\/[1-9]\d*\/$/.test(option.url)
+				&& /\.(steamstatic\.com|steamusercontent\.com|akamaihd\.net)$/.test(image.hostname)
+		}
+		return option.source === 'steamgriddb' && /^[1-9]\d{0,9}$/.test(option.assetId)
+			&& Number.isSafeInteger(option.steamGridDbId) && Number(option.steamGridDbId) > 0
+			&& option.url === `https://www.steamgriddb.com/game/${option.steamGridDbId}`
+			&& ['cdn.steamgriddb.com', 'cdn2.steamgriddb.com'].includes(image.hostname)
 			&& new RegExp(`^/${role === 'logo' ? 'icon' : role === 'hero' ? 'hero' : 'grid'}/[a-f0-9]+\\.(?:png|jpe?g|webp)$`, 'i').test(image.pathname)
 	} catch { return false }
 }

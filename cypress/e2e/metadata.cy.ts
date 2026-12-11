@@ -108,6 +108,55 @@ describe('Reviewed automatic information', () => {
 		cy.then(() => { expect(saves).to.equal(0); expect(lookups).to.equal(2) })
 		cy.get('dialog.gdb-metadata-sheet').contains('button', /^Cancel$/).click()
 	})
+	it('reviews the two Steam Hero variants from the API and saves the chosen asset ID', () => {
+		const linked = { ...firstGame, steamAppId: 100, hero: null }
+		const url = 'https://store.steampowered.com/app/100/'
+		const options = ['store', 'panorama'].map(kind => ({
+			assetId: `steam-hero-${kind}`, role: 'hero', source: 'steam', url, steamGridDbId: null,
+			value: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/100/${kind}.jpg`,
+			selectionToken: `fixture-steam-${kind}`,
+		}))
+		options.forEach((option, index) => {
+			cy.intercept('GET', option.value, {
+				headers: { 'content-type': 'image/svg+xml' },
+				body: `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="100%" height="100%" fill="${index ? '#254f60' : '#7540a8'}"/></svg>`,
+			})
+		})
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
+		cy.intercept('GET', `${API}/games/1`, linked)
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, {
+			...preview, reviewVersion: 2, notices: [],
+			fields: [{ field: 'hero', current: linked.hero, value: options[0].value, source: 'steam', url }],
+			artworkOptions: { hero: options },
+		}).as('steamLookup')
+		let saves = 0
+		cy.intercept('POST', `${API}/games/1/metadata/apply`, request => {
+			saves++
+			expect(request.body).to.deep.equal({ token: preview.token, fields: ['hero'], artworkChoices: { hero: 'steam-hero-panorama' } })
+			request.reply({ game: { ...linked, hero: options[1].value }, appliedFields: ['hero'] })
+		}).as('steamApply')
+
+		openLookup()
+		cy.findByRole('combobox', { name: 'Artwork source' }).should('have.value', 'steam')
+		cy.get('.gdb-metadata-artwork').screenshot('artwork-settings-desktop')
+		cy.viewport(390, 844)
+		cy.get('.gdb-metadata-artwork').scrollIntoView().should($settings => {
+			const [settings] = $settings
+			expect(settings.scrollWidth).to.be.at.most(settings.clientWidth)
+			expect(getComputedStyle(settings.querySelector('.gdb-metadata-artwork-roles label')!).flexDirection).to.equal('row')
+		}).screenshot('artwork-settings-mobile')
+		cy.contains('button', /^Look up information$/).click()
+		cy.wait('@steamLookup').its('request.body.artworkProvider').should('equal', 'steam')
+		cy.findByRole('link', { name: 'Source: Steam' }).should('have.attr', 'href', url)
+		cy.get('figure[aria-label="Store artwork"]').should('have.attr', 'data-state', 'loaded')
+		cy.contains('button', /^Next$/).click()
+		cy.get('figure[aria-label="Library panorama"]').should('have.attr', 'data-state', 'loaded')
+		cy.get('.gdb-artwork-comparison__actions').find('.gdb-text-button').should('not.exist')
+		cy.contains('button', /^Use this$/).click()
+		cy.then(() => expect(saves).to.equal(0))
+		cy.contains('button', /^Save selected fields$/).click()
+		cy.wait('@steamApply')
+	})
 	it('compares and selects a SteamGridDB artwork candidate without saving during navigation or preference changes', () => {
 		const origin = Cypress.config('baseUrl')
 		const linked = { ...firstGame, steamAppId: 100, hero: `${origin}/sample-artwork/amber-hero.svg` }

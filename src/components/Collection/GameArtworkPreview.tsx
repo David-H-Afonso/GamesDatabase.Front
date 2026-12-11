@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import OptimizedImage from '@/components/elements/OptimizedImage/OptimizedImage'
 import type { GameArtworkRole } from '@/models/api/SteamArtwork'
 import { safeArtworkUrl } from '@/utils/artworkImage'
+import './GameArtworkPreview.scss'
 
 /** Preview this exact source, never a substituted image or artwork role. */
 export const GameArtworkPreview = ({ role, value, label, name, caption, imageAlt, showDimensions = false }: { role: GameArtworkRole; value: string; label: string; name: string; caption?: string; imageAlt?: string; showDimensions?: boolean }) => {

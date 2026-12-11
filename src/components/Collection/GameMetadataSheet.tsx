@@ -181,26 +181,28 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 			</fieldset>
 			{overwrite && <p className='gdb-hint'>{t('metadata.replaceRefresh')}</p>}
 			<label className='gdb-check-label'><input type='checkbox' checked={critic} disabled={busy} onChange={event => setCritic(event.target.checked)} />{t('metadata.includeCritic')}</label>
-			<div className='gdb-metadata-artwork-row'>
-				<label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label>
-				{artwork && !jobReview && <label className='gdb-metadata-artwork-source'>
-					<span>{t('metadata.artworkSource')}</span>
-					<select aria-label={t('metadata.artworkSource')} value={artworkProvider} disabled={busy}
-						onChange={event => changeArtworkProvider(event.target.value as MetadataArtworkProvider)}>
-						{artworkAppId !== null && <option value='steam'>{t('metadata.artworkSteamShort')}</option>}
-						<option value='steamgriddb'>{t('metadata.artworkSteamGridDbShort')}</option>
-						<option value='launchbox'>{t('metadata.artworkLaunchBox')}</option>
-						<option value='official'>{t('metadata.artworkOfficialShort')}</option>
-					</select>
-				</label>}
+			<div className='gdb-metadata-artwork'>
+				<div className='gdb-metadata-artwork-row'>
+					<label className='gdb-check-label'><input type='checkbox' checked={artwork} disabled={busy} onChange={event => setArtwork(event.target.checked)} />{t('metadata.includeArtwork')}</label>
+					{artwork && !jobReview && <label className='gdb-metadata-artwork-source'>
+						<span>{t('metadata.artworkSource')}</span>
+						<select aria-label={t('metadata.artworkSource')} value={artworkProvider} disabled={busy}
+							onChange={event => changeArtworkProvider(event.target.value as MetadataArtworkProvider)}>
+							{artworkAppId !== null && <option value='steam'>{t('metadata.artworkSteamShort')}</option>}
+							<option value='steamgriddb'>{t('metadata.artworkSteamGridDbShort')}</option>
+							<option value='launchbox'>{t('metadata.artworkLaunchBox')}</option>
+							<option value='official'>{t('metadata.artworkOfficialShort')}</option>
+						</select>
+					</label>}
+				</div>
+				{artwork && !jobReview && <div className='gdb-metadata-artwork-roles' role='group' aria-label={t('metadata.artworkRoles')}>
+					{(['logo', 'hero', 'cover'] as const).map(role => <label key={role}>
+						<input type='checkbox' checked={artworkRoles[role]} disabled={busy}
+							onChange={event => setArtworkRoles(current => ({ ...current, [role]: event.target.checked }))} />
+						{t(`metadata.fields.${role}`)}
+					</label>)}
+				</div>}
 			</div>
-			{artwork && !jobReview && <div className='gdb-metadata-artwork-roles' role='group' aria-label={t('metadata.artworkRoles')}>
-				{(['logo', 'hero', 'cover'] as const).map(role => <label key={role}>
-					<input type='checkbox' checked={artworkRoles[role]} disabled={busy}
-						onChange={event => setArtworkRoles(current => ({ ...current, [role]: event.target.checked }))} />
-					{t(`metadata.fields.${role}`)}
-				</label>)}
-			</div>}
 			<label className='gdb-check-label'><input type='checkbox' checked={durations} disabled={busy} onChange={event => setDurations(event.target.checked)} />{t('metadata.includeDurations')}</label>
 			<p className='gdb-hint'>{t('metadata.durationPrivacy')}</p>
 		</div> : <>

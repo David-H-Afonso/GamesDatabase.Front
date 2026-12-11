@@ -34,6 +34,10 @@ export const GameArtworkAlternatives = ({
 	const active = visible[Math.min(activeIndex, Math.max(visible.length - 1, 0))]
 	const selected = options.find(option => option.assetId === selectedAssetId)
 	const roleLabel = t(`metadata.fields.${role}`)
+	const sourceLabel = active?.source === 'steam' ? 'Steam' : 'SteamGridDB'
+	const sourceUrl = active && metadataSourceUrl(active.url)
+	const steamHeroStyle = active?.assetId === 'steam-hero-store' ? 'store'
+		: active?.assetId === 'steam-hero-panorama' ? 'panorama' : null
 	const setPreference = async (option: MetadataArtworkOption, dismissed: boolean) => {
 		if (!option.selectionToken || preferenceRequest.current) return
 		preferenceRequest.current = true
@@ -66,7 +70,7 @@ export const GameArtworkAlternatives = ({
 				caption={t('metadata.currentImage', { role: roleLabel })}
 				imageAlt={t('metadata.currentImageAlt', { role: roleLabel, name })} showDimensions />
 			<GameArtworkPreview role={role} value={active?.value ?? ''} label={roleLabel} name={name}
-				caption={t('metadata.suggestedImage', { role: roleLabel })}
+				caption={steamHeroStyle ? t(`gallery.detail.steamHeroStyles.${steamHeroStyle}`) : t('metadata.suggestedImage', { role: roleLabel })}
 				imageAlt={t('metadata.suggestedImageAlt', { role: roleLabel, name })} showDimensions />
 		</div>
 
@@ -78,8 +82,8 @@ export const GameArtworkAlternatives = ({
 
 		{active ? <>
 			<div className='gdb-artwork-comparison__provenance'>
-				<a href={metadataSourceUrl(active.url) ?? undefined} tabIndex={metadataSourceUrl(active.url) ? 0 : undefined}
-					target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: 'SteamGridDB' })}<CollectionIcon name='external' /></a>
+				<a href={sourceUrl || undefined} tabIndex={sourceUrl ? 0 : undefined}
+					target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: sourceLabel })}<CollectionIcon name='external' /></a>
 				<span aria-live='polite'>{t('metadata.artworkPosition', { position: visible.findIndex(item => item.assetId === active.assetId) + 1, total: visible.length })}</span>
 			</div>
 			<div className='gdb-artwork-comparison__actions'>
@@ -95,7 +99,7 @@ export const GameArtworkAlternatives = ({
 					onClick={() => onUse(active)}>
 					{t('metadata.artworkUse')}{selectedAssetId === active.assetId && <CollectionIcon name='check' />}
 				</button>
-				{active.selectionToken && <button type='button' className='gdb-text-button' disabled={preferenceBusy}
+				{active.source === 'steamgriddb' && active.selectionToken && <button type='button' className='gdb-text-button' disabled={preferenceBusy}
 					onClick={() => { void setPreference(active, true) }}>
 					{t('metadata.artworkDismiss')}
 				</button>}
