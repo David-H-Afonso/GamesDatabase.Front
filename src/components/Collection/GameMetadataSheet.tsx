@@ -59,7 +59,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 			? preview.fields.filter(candidate => selected.includes(candidate.field))
 			: null)
 		preserveSelection.current = null
-		const selectedArtworkProvider = jobReview ? undefined : identity?.source === 'steamgriddb' ? 'steamgriddb'
+		const selectedArtworkProvider = jobReview ? undefined : artworkProvider === 'all' ? 'all' : identity?.source === 'steamgriddb' ? 'steamgriddb'
 			: identity?.source === 'launchbox' ? 'launchbox'
 				: identity?.source === 'nintendo' ? 'official' : artworkProvider
 		if (selectedArtworkProvider && selectedArtworkProvider !== artworkProvider) setArtworkProvider(selectedArtworkProvider)
@@ -73,8 +73,8 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 			setArtworkAppId(validSteamAppId(steamAppId) ? steamAppId : null)
 		}
 		else if (identity?.dekuDealsSlug) identities.current = { ...(identities.current.steamAppId ? { steamAppId: identities.current.steamAppId } : {}), dekuDealsSlug: identity.dekuDealsSlug }
-		else if (identity?.launchBoxId) identities.current = { ...identities.current, launchBoxId: identity.launchBoxId, steamGridDbId: undefined }
-		else if (identity?.steamGridDbId) identities.current = { ...identities.current, launchBoxId: undefined, steamGridDbId: identity.steamGridDbId }
+		else if (identity?.launchBoxId) identities.current = { ...identities.current, launchBoxId: identity.launchBoxId, steamGridDbId: artworkProvider === 'all' ? identities.current.steamGridDbId : undefined }
+		else if (identity?.steamGridDbId) identities.current = { ...identities.current, launchBoxId: artworkProvider === 'all' ? identities.current.launchBoxId : undefined, steamGridDbId: identity.steamGridDbId }
 		submitting.current = true; phase.current = 'lookup'; const controller = new AbortController(); request.current?.abort(); request.current = controller
 		setBusy(true); setError(null)
 		try {
@@ -192,6 +192,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 							<option value='steamgriddb'>{t('metadata.artworkSteamGridDbShort')}</option>
 							<option value='launchbox'>{t('metadata.artworkLaunchBox')}</option>
 							<option value='official'>{t('metadata.artworkOfficialShort')}</option>
+							<option value='all'>{t('metadata.artworkMultipleSources')}</option>
 						</select>
 					</label>}
 				</div>

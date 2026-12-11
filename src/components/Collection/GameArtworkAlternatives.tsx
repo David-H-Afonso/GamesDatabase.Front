@@ -7,6 +7,10 @@ import { GameArtworkPreview } from './GameArtworkPreview'
 import { CollectionIcon } from './CollectionIcon'
 import './GameArtworkAlternatives.scss'
 
+const artworkSources: Record<string, string> = {
+	steam: 'Steam', steamgriddb: 'SteamGridDB', launchbox: 'LaunchBox', wikidata: 'Wikidata', dekudeals: 'Deku Deals', nintendo: 'Nintendo',
+}
+
 interface Props {
 	gameId: number
 	name: string
@@ -34,7 +38,6 @@ export const GameArtworkAlternatives = ({
 	const active = visible[Math.min(activeIndex, Math.max(visible.length - 1, 0))]
 	const selected = options.find(option => option.assetId === selectedAssetId)
 	const roleLabel = t(`metadata.fields.${role}`)
-	const sourceLabel = active?.source === 'steam' ? 'Steam' : 'SteamGridDB'
 	const sourceUrl = active && metadataSourceUrl(active.url)
 	const steamHeroStyle = active?.assetId === 'steam-hero-store' ? 'store'
 		: active?.assetId === 'steam-hero-panorama' ? 'panorama' : null
@@ -83,7 +86,7 @@ export const GameArtworkAlternatives = ({
 		{active ? <>
 			<div className='gdb-artwork-comparison__provenance'>
 				<a href={sourceUrl || undefined} tabIndex={sourceUrl ? 0 : undefined}
-					target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: sourceLabel })}<CollectionIcon name='external' /></a>
+					target='_blank' rel='noopener noreferrer'>{t('metadata.source', { source: artworkSources[active.source] ?? active.source })}<CollectionIcon name='external' /></a>
 				<span aria-live='polite'>{t('metadata.artworkPosition', { position: visible.findIndex(item => item.assetId === active.assetId) + 1, total: visible.length })}</span>
 			</div>
 			<div className='gdb-artwork-comparison__actions'>

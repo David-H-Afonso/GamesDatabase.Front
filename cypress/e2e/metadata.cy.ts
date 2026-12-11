@@ -157,6 +157,40 @@ describe('Reviewed automatic information', () => {
 		cy.contains('button', /^Save selected fields$/).click()
 		cy.wait('@steamApply')
 	})
+	it('shows compact logos with the source of each alternative in a multi-source review', () => {
+		const linked = { ...firstGame, name: 'Atomic Heart', steamAppId: 668580 }
+		const steam = {
+			assetId: 'steam-logo-1', role: 'logo', source: 'steam', url: 'https://store.steampowered.com/app/668580/',
+			value: 'https://shared.akamai.steamstatic.com/community_assets/images/apps/668580/example.jpg', selectionToken: 'signed-steam',
+		}
+		const community = {
+			assetId: '901', role: 'logo', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100', steamGridDbId: 100,
+			value: 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.png', selectionToken: 'signed-community',
+		}
+		for (const { value } of [steam, community]) {
+			cy.intercept('GET', value, { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7651a5"/></svg>' })
+		}
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
+		cy.intercept('GET', `${API}/games/1`, linked)
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, {
+			...preview, reviewVersion: 2, notices: [],
+			fields: [{ field: 'logo', current: null, value: community.value, source: community.source, url: community.url }],
+			artworkOptions: { logo: [community, steam] },
+		}).as('multiSourceLookup')
+		openLookup()
+		cy.findByRole('combobox', { name: 'Artwork source' }).select('all')
+		cy.contains('button', /^Look up information$/).click()
+		cy.wait('@multiSourceLookup').its('request.body.artworkProvider').should('equal', 'all')
+		cy.findByRole('link', { name: 'Source: SteamGridDB' }).should('have.attr', 'href', community.url)
+		cy.contains('button', /^Next$/).click()
+		cy.findByRole('link', { name: 'Source: Steam' }).should('have.attr', 'href', steam.url)
+		cy.get('[aria-label="Suggested Logo"]').should('have.attr', 'data-state', 'loaded')
+		cy.get('.gdb-artwork-comparison__previews .gdb-editor-artwork-preview__frame').each(frame => {
+			expect(frame[0].getBoundingClientRect().width).to.be.at.most(100)
+			expect(frame[0].getBoundingClientRect().height).to.be.at.most(100)
+		})
+		cy.get('.gdb-artwork-comparison').scrollIntoView().screenshot('multi-source-logo-comparison')
+	})
 	it('compares and selects a SteamGridDB artwork candidate without saving during navigation or preference changes', () => {
 		const origin = Cypress.config('baseUrl')
 		const linked = { ...firstGame, steamAppId: 100, hero: `${origin}/sample-artwork/amber-hero.svg` }

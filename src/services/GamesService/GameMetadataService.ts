@@ -2,7 +2,7 @@ import { environment } from '@/environments'
 import { customFetch } from '@/utils/customFetch'
 import type { Game } from '@/models/api/Game'
 import type { MetadataArtworkOption, MetadataArtworkRole, MetadataCandidate, MetadataField, MetadataLookup, MetadataPreview } from '@/models/api/GameMetadata'
-import { metadataCriticUrl } from '@/utils/gameMetadataLinks'
+import { metadataCriticUrl, metadataSourceUrl } from '@/utils/gameMetadataLinks'
 
 const fields = new Set<MetadataField>(['name', 'released', 'developer', 'critic', 'logo', 'hero', 'cover', 'story', 'completion'])
 const scalar = (value: unknown) => value === null || typeof value === 'string' || typeof value === 'number' && Number.isFinite(value)
@@ -10,6 +10,9 @@ const sources = ['steam', 'wikidata', 'dekudeals', 'steamgriddb', 'launchbox', '
 const artworkOnlySources = new Set(['steamgriddb', 'launchbox', 'nintendo'])
 const criticProviders = ['Metacritic', 'OpenCritic', 'SteamDB']
 const artworkRoles = new Set<MetadataArtworkRole>(['logo', 'hero', 'cover'])
+const artworkCatalogHosts: Record<string, string> = {
+	launchbox: 'gamesdb.launchbox-app.com', wikidata: 'www.wikidata.org', dekudeals: 'www.dekudeals.com', nintendo: 'www.nintendo.com',
+}
 const validArtworkOption = (option: MetadataArtworkOption, role: MetadataArtworkRole) => {
 	if (!option || option.role !== role || typeof option.assetId !== 'string'
 		|| typeof option.value !== 'string' || typeof option.selectionToken !== 'string' || !option.selectionToken.trim() || option.selectionToken.length > 65536
@@ -17,12 +20,17 @@ const validArtworkOption = (option: MetadataArtworkOption, role: MetadataArtwork
 		|| option.height != null && (!Number.isSafeInteger(option.height) || option.height <= 0 || option.height > 10000)) return false
 	try {
 		const image = new URL(option.value)
-		if (image.protocol !== 'https:' || image.username || image.password) return false
+		if (image.protocol !== 'https:' || image.username || image.password || image.port || image.hash) return false
 		if (option.source === 'steam') {
-			const validId = role === 'logo' ? /^steam-logo-[1-9]\d*$/.test(option.assetId)
-				: role === 'hero' && /^steam-hero-(store|panorama)$/.test(option.assetId)
+			const validId = option.assetId === `steam-${role}-default`
+				|| (role === 'logo' ? /^steam-logo-[1-9]\d*$/.test(option.assetId)
+					: role === 'hero' && /^steam-hero-(store|panorama)$/.test(option.assetId))
 			return validId && option.steamGridDbId == null && /^https:\/\/store\.steampowered\.com\/app\/[1-9]\d*\/$/.test(option.url)
 				&& /\.(steamstatic\.com|steamusercontent\.com|akamaihd\.net)$/.test(image.hostname)
+		}
+		if (option.source !== 'steamgriddb' && Object.hasOwn(artworkCatalogHosts, option.source)) {
+			return option.assetId === `${option.source}-${role}-default` && option.steamGridDbId == null
+				&& Boolean(metadataSourceUrl(option.url)) && new URL(option.url).hostname === artworkCatalogHosts[option.source]
 		}
 		return option.source === 'steamgriddb' && /^[1-9]\d{0,9}$/.test(option.assetId)
 			&& Number.isSafeInteger(option.steamGridDbId) && Number(option.steamGridDbId) > 0
@@ -66,7 +74,7 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 			|| identity.source === 'dekudeals' && (typeof identity.dekuDealsSlug !== 'string' || identity.dekuDealsSlug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) || identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
 		|| data.artworkOptions != null && (typeof data.artworkOptions !== 'object' || Array.isArray(data.artworkOptions)
 			|| Object.entries(data.artworkOptions).some(([role, options]) => !artworkRoles.has(role as MetadataArtworkRole)
-				|| !Array.isArray(options) || options.length > 5
+				|| !Array.isArray(options) || options.length > 12
 				|| options.some(option => !validArtworkOption(option, role as MetadataArtworkRole))
 				|| new Set(options.map(option => option.assetId)).size !== options.length))
 		|| data.notices.some(notice => typeof notice !== 'string')) throw new Error('Invalid metadata preview')

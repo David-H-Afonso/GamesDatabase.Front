@@ -13,6 +13,7 @@
 	"artworkSteamShort": "Steam",
 	"artworkSteamGridDbShort": "SteamGridDB",
 	"artworkOfficialShort": "Official catalogs",
+	"artworkMultipleSources": "Multiple sources",
 	"artworkRoles": "Artwork roles",
 	"artworkSourceHelp": "Only the selected source can supply these images. Steam is available only when this game has a Steam App ID. Changing the source discards this preview and requires a new lookup.",
 	"changeArtworkSource": "Change source",

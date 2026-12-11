@@ -13,6 +13,7 @@
 	"artworkSteamShort": "Steam",
 	"artworkSteamGridDbShort": "SteamGridDB",
 	"artworkOfficialShort": "Catálogos oficiales",
+	"artworkMultipleSources": "Varias fuentes",
 	"artworkRoles": "Roles de imagen",
 	"artworkSourceHelp": "Solo la fuente seleccionada puede aportar estas imágenes. Steam solo está disponible si el juego tiene App ID de Steam. Cambiar la fuente descarta esta vista previa y requiere una nueva búsqueda.",
 	"changeArtworkSource": "Cambiar fuente",

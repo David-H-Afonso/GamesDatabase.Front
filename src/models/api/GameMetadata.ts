@@ -1,5 +1,5 @@
 export type MetadataField = 'name' | 'released' | 'developer' | 'critic' | 'logo' | 'hero' | 'cover' | 'story' | 'completion'
-export type MetadataArtworkProvider = 'steam' | 'steamgriddb' | 'launchbox' | 'official'
+export type MetadataArtworkProvider = 'steam' | 'steamgriddb' | 'launchbox' | 'official' | 'all'
 export type MetadataArtworkRole = 'logo' | 'hero' | 'cover'
 export type MetadataCriticProvider = 'Metacritic' | 'OpenCritic' | 'SteamDB'
 export interface MetadataIdentity { source: string; name: string; url: string; steamAppId?: number; wikidataId?: string; dekuDealsSlug?: string; launchBoxId?: number; steamGridDbId?: number; releaseYear?: number | null; platforms?: string[] }
