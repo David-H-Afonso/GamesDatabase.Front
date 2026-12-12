@@ -1,7 +1,7 @@
 import { environment } from '@/environments'
 import { customFetch } from '@/utils/customFetch'
 import type { Game } from '@/models/api/Game'
-import type { MetadataField } from '@/models/api/GameMetadata'
+import type { MetadataArtworkRole, MetadataField } from '@/models/api/GameMetadata'
 import type { MetadataAutofillJob, MetadataJobStart } from '@/models/api/MetadataAutofillJob'
 
 const routes = environment.apiRoutes.metadataJobs
@@ -48,4 +48,7 @@ export const changeMetadataJob = async (id: string, action: 'cancel' | 'retry' |
 	if (job.id !== id) throw new Error('Metadata action returned a different job')
 	return job
 }
-export const applyMetadataJobReview = (id: string, gameId: number, token: string, selected: MetadataField[], signal?: AbortSignal) => customFetch<{ game: Game; appliedFields: MetadataField[]; unchangedFields?: MetadataField[] }>(routes.review(id, gameId), { method: 'POST', body: { token, fields: selected }, signal, timeout: 30000 })
+export const applyMetadataJobReview = (id: string, gameId: number, token: string, selected: MetadataField[], signal?: AbortSignal, artworkChoices?: Partial<Record<MetadataArtworkRole, string>>) =>
+	customFetch<{ game: Game; appliedFields: MetadataField[]; unchangedFields?: MetadataField[] }>(routes.review(id, gameId), {
+		method: 'POST', body: { token, fields: selected, ...(artworkChoices && Object.keys(artworkChoices).length ? { artworkChoices } : {}) }, signal, timeout: 30000,
+	})

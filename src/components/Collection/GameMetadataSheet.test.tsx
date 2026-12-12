@@ -6,10 +6,11 @@ import { createGame } from '@/test/factories'
 import i18n from '@/i18n'
 import { GameMetadataSheet } from './GameMetadataSheet'
 
-const mocks = vi.hoisted(() => ({ preview: vi.fn(), apply: vi.fn(), preference: vi.fn() }))
+const mocks = vi.hoisted(() => ({ preview: vi.fn(), apply: vi.fn(), applyJob: vi.fn(), preference: vi.fn() }))
 vi.mock('@/services/GamesService/GameMetadataService', () => ({
 	previewGameMetadata: mocks.preview, applyGameMetadata: mocks.apply, setMetadataArtworkPreference: mocks.preference,
 }))
+vi.mock('@/services/GamesService/MetadataAutofillJobService', () => ({ applyMetadataJobReview: mocks.applyJob }))
 const game = createGame({ id: 51, name: 'Hollow Knight' })
 const preview = { overwrite: false, token: 'fixture-review-not-authentication', matches: [], notices: ['durationUnavailable'], fields: [{ field: 'developer', current: null, value: 'Team Cherry', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }, { field: 'released', current: null, value: '2017-02-24', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }] }
 const lookup = { overwrite: false, includeArtwork: true, includeDurations: true, includeCritic: true, reviewVersion: 2, artworkProvider: 'steamgriddb' }
@@ -66,13 +67,30 @@ describe('automatic information is a reviewed sparse update', () => {
 		await screen.findByText('Team Cherry')
 		expect(mocks.preview).toHaveBeenLastCalledWith(51, { ...withoutProvider, includeArtwork: false }, expect.any(AbortSignal))
 	})
-	it('leaves artwork-source selection automatic in batch review', async () => {
-		const { artworkProvider: _manualArtworkProvider, ...automaticLookup } = lookup
-		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} jobReview={{ jobId: 'fixture-job', overwrite: false, position: 1, total: 1 }} />)
-		expect(screen.queryByRole('group', { name: 'Artwork source' })).not.toBeInTheDocument()
+	it('uses the same artwork controls in batch review and saves the chosen asset through the job', async () => {
+		const close = vi.fn()
+		mocks.preview.mockResolvedValue({
+			...preview, fields: [{ field: 'logo', current: null, value: optionA.value, source: optionA.source, url: optionA.url }],
+			artworkOptions: { logo: [optionA, optionB] },
+		})
+		mocks.applyJob.mockResolvedValue({ game: { ...game, logo: optionA.value }, appliedFields: ['logo'] })
+		renderWithProviders(<GameMetadataSheet game={game} onClose={close} jobReview={{ jobId: 'fixture-job', overwrite: false, position: 1, total: 1 }} />)
+		expect(screen.getByRole('combobox', { name: 'Artwork source' })).toHaveValue('steamgriddb')
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('metadata.artworkMultipleSources') }))
+		const sources = within(screen.getByRole('group', { name: i18n.t('metadata.artworkMultipleSources') }))
+		await userEvent.click(sources.getByRole('checkbox', { name: 'LaunchBox' }))
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Hero' }))
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Cover' }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('metadata.artworkIncludeWordmarks') }))
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
-		await screen.findByText('Team Cherry')
-		expect(mocks.preview).toHaveBeenCalledWith(51, { ...automaticLookup, bestMatch: true }, expect.any(AbortSignal))
+		await userEvent.click(await screen.findByRole('button', { name: 'Use this' }))
+		expect(mocks.preview).toHaveBeenCalledWith(51, {
+			...lookup, bestMatch: true, artworkProvider: 'all', artworkProviders: ['steamgriddb', 'official'],
+			artworkRoles: ['logo'], includeArtworkWordmarks: true,
+		}, expect.any(AbortSignal))
+		await userEvent.click(screen.getByRole('button', { name: 'Save selected fields' }))
+		expect(mocks.applyJob).toHaveBeenCalledWith('fixture-job', 51, preview.token, ['logo'], expect.any(AbortSignal), { logo: optionA.assetId })
+		expect(close).toHaveBeenCalledOnce()
 	})
 	it('invalidates an image review when the source changes, then searches only the newly selected source', async () => {
 		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: null, value: '/sample-artwork/harbor-logo.svg', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100' }] }).mockResolvedValueOnce({ ...preview, fields: [{ field: 'logo', current: null, value: '/sample-artwork/amber-logo.svg', source: 'dekudeals', url: 'https://www.dekudeals.com/items/hollow-knight' }] })

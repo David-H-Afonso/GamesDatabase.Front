@@ -40,5 +40,9 @@ describe('owned durable metadata job contracts', () => {
 		expect(await getMetadataJobHistory()).toHaveLength(1)
 		await applyMetadataJobReview(metadataJob().id, 11, 'synthetic-signed-plan', ['story'])
 		expect(calls.fetch.mock.calls[1]).toEqual([`/metadata-autofill/jobs/${metadataJob().id}/items/11/review`, expect.objectContaining({ method: 'POST', body: { token: 'synthetic-signed-plan', fields: ['story'] } })])
+		await applyMetadataJobReview(metadataJob().id, 11, 'signed-artwork-plan', ['logo'], undefined, { logo: '12345' })
+		expect(calls.fetch.mock.calls[2]).toEqual([`/metadata-autofill/jobs/${metadataJob().id}/items/11/review`, expect.objectContaining({
+			method: 'POST', body: { token: 'signed-artwork-plan', fields: ['logo'], artworkChoices: { logo: '12345' } },
+		})])
 	})
 })
