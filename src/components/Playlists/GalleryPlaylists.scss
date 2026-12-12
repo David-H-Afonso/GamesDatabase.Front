@@ -1,6 +1,6 @@
 .gallery-app .playlists-page{background:transparent;min-height:calc(100dvh - 180px);padding-top:24px;padding-bottom:0;font-family:var(--gdb-body)}
 .playlists-layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:32px;align-items:start;max-width:none;margin:0}
-.playlists-sidebar{position:sticky;top:12px;min-width:0;max-height:calc(100dvh - 24px);padding:5px 16px 0 0;border-right:1px solid var(--gdb-subtle-line)}
+.playlists-sidebar{position:sticky;top:12px;display:flex;flex-direction:column;min-width:0;max-height:max(260px,calc(100dvh - var(--playlist-rail-top,12px) - 12px));padding:5px 12px 0 0;border-right:1px solid var(--gdb-subtle-line)}
 .playlist-detail{container-type:inline-size;min-width:0;background:transparent;border:0;padding:0}
 .playlist-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:28px;align-items:center;min-height:177px;margin-bottom:12px;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
 .playlist-hero__content{position:relative;grid-column:1;grid-row:1;z-index:1;min-width:0}

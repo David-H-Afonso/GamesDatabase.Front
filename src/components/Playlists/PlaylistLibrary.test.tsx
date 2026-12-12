@@ -17,7 +17,11 @@ const renderLibrary = async (options: { route?: string; moveRequest?: { id: numb
 	await screen.findByRole('button', { name: /^Fixture folder/ }); return { ...view, actions }
 }
 const folder = () => screen.getByRole('button', { name: /^Fixture folder/ }).closest('section')!
-const folderMenu = async (label: string) => { await userEvent.click(within(folder()).getByLabelText(`${i18n.t('playlists.options')}: Fixture folder`)); await userEvent.click(within(folder()).getByRole('button', { name: label })) }
+const folderOptions = () => `${i18n.t('playlists.options')}: Fixture folder`
+const folderMenu = async (label: string) => {
+	await userEvent.click(within(folder()).getByRole('button', { name: folderOptions() }))
+	await userEvent.click(within(screen.getByRole('dialog', { name: folderOptions() })).getByRole('button', { name: label }))
+}
 
 describe('owned playlist folders, selection and explicit order', () => {
 	beforeEach(async () => {
@@ -56,7 +60,12 @@ describe('owned playlist folders, selection and explicit order', () => {
 	})
 	it('renames only the selected folder and does not interpret Escape as a save', async () => {
 		await renderLibrary(); const user = userEvent.setup()
-		const trigger = within(folder()).getByLabelText('Playlist options: Fixture folder'); await user.click(trigger); await user.keyboard('{Escape}'); expect(trigger.closest('details')).not.toHaveAttribute('open'); expect(trigger).toHaveFocus()
+		const trigger = within(folder()).getByRole('button', { name: folderOptions() })
+		await user.click(trigger)
+		expect(folder()).not.toContainElement(screen.getByRole('dialog', { name: folderOptions() }))
+		await user.keyboard('{Escape}')
+		expect(trigger).toHaveAttribute('aria-expanded', 'false')
+		expect(trigger).toHaveFocus()
 		await folderMenu(i18n.t('playlists.renameGroup', { name: 'Fixture folder' })); const dialog = within(screen.getByRole('dialog', { name: 'Edit' })); await user.clear(dialog.getByLabelText(i18n.t('playlists.groupName'))); await user.type(dialog.getByLabelText(i18n.t('playlists.groupName')), 'Renamed folder'); await user.click(dialog.getByRole('button', { name: 'Save' }))
 		await waitFor(() => expect(services.save).toHaveBeenCalledExactlyOnceWith('Renamed folder', 1, null)); expect(services.move).not.toHaveBeenCalled()
 	})

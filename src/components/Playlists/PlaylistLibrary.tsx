@@ -121,14 +121,6 @@ function GroupSection({
 	orderControls?: React.ReactNode
 }) {
 	const { t } = useTranslation()
-	const actions = useRef<HTMLDetailsElement>(null)
-	useEffect(() => {
-		const outside = (event: PointerEvent) => {
-			if (actions.current && !actions.current.contains(event.target as Node)) actions.current.open = false
-		}
-		document.addEventListener('pointerdown', outside)
-		return () => document.removeEventListener('pointerdown', outside)
-	}, [])
 	const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, data: { groupId: group.id || null } })
 	const sortable = useSortable({ id: `folder-${group.id}`, data: { groupId: group.id }, disabled: !selecting })
 	return (
@@ -159,41 +151,18 @@ function GroupSection({
 					</button>
 				)}
 				{group.id > 0 && (
-					<details
-						ref={actions}
-						className='playlist-library__group-actions'
-						onKeyDown={(event) => {
-							if (event.key === 'Escape' && actions.current?.open) {
-								event.preventDefault()
-								event.stopPropagation()
-								actions.current.open = false
-								actions.current.querySelector('summary')?.focus()
-							}
-						}}>
-						<summary aria-label={`${t('playlists.options')}: ${group.name}`}>
-							<CollectionIcon name='more' />
-						</summary>
-						<div>
-							<button
-								type='button'
-								onClick={() => {
-									if (actions.current) { actions.current.open = false; actions.current.querySelector('summary')?.focus() }
-									onEdit()
-								}}>
+					<CollectionMenu label={`${t('playlists.options')}: ${group.name}`} className='playlist-library__group-actions'>
+						{close => <>
+							<button type='button' onClick={() => { close(); onEdit() }}>
 								<CollectionIcon name='edit' />
 								{t('playlists.renameGroup', { name: group.name })}
 							</button>
-							<button
-								type='button'
-								onClick={() => {
-									if (actions.current) { actions.current.open = false; actions.current.querySelector('summary')?.focus() }
-									onDelete()
-								}}>
+							<button type='button' onClick={() => { close(); onDelete() }}>
 								<CollectionIcon name='trash' />
 								{t('playlists.deleteGroup', { name: group.name })}
 							</button>
-						</div>
-					</details>
+						</>}
+					</CollectionMenu>
 				)}
 			</div>
 			{orderControls}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -481,11 +481,30 @@ export default function Playlists() {
 		event.target.value = ''
 	}
 
+	const sidebarRef = useRef<HTMLDivElement>(null)
+	useLayoutEffect(() => {
+		const sidebar = sidebarRef.current
+		if (!sidebar) return
+
+		// The rail starts below the page header and can later stick near the top.
+		const fitSidebar = () => sidebar.style.setProperty('--playlist-rail-top', `${Math.max(0, sidebar.getBoundingClientRect().top)}px`)
+		fitSidebar()
+		const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitSidebar)
+		observer?.observe(document.body)
+		window.addEventListener('scroll', fitSidebar, { passive: true })
+		window.addEventListener('resize', fitSidebar)
+		return () => {
+			observer?.disconnect()
+			window.removeEventListener('scroll', fitSidebar)
+			window.removeEventListener('resize', fitSidebar)
+		}
+	}, [])
+
 	const activeGame = currentPlaylist?.items.find((item) => item.id === activeGameId)?.game
 	return (
 		<section className='playlists-page gdb-page' aria-busy={loading || (!playlistError && selectedId !== null && !playlistMatchesRoute)}>
 			<div className='playlists-layout'>
-				<div className='playlists-sidebar'>
+				<div className='playlists-sidebar' ref={sidebarRef}>
 					<PlaylistLibrary
 						playlists={playlists}
 						selectedId={selectedId}
