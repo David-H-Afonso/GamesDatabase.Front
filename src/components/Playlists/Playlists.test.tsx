@@ -44,6 +44,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 			http.delete(`${API}/playlists/:id/items/:itemId`, async ({ request, params }) => { await record(request); data = { ...data, items: data.items.filter(item => item.id !== Number(params.itemId)).map((item, index) => ({ ...item, position: index })), gameCount: data.gameCount - 1 }; return HttpResponse.json(data) }),
 			http.post(`${API}/playlists/:id/items/reorder`, async ({ request }) => { await record(request); return new HttpResponse(null, { status: 204 }) }),
 			http.get(`${API}/games`, () => HttpResponse.json({ data: [first, outside], page: 1, pageSize: 12, totalCount: 2, totalPages: 1 })),
+			http.post(`${API}/playlists/preview`, () => HttpResponse.json({ totalMatches: 0, returnedCount: 0, games: [] })),
 			http.post(`${API}/playlists`, async ({ request }) => { const body = await record(request); data = fixture({ ...body, id: 19, items: [], gameCount: 0 }); return HttpResponse.json(data) }),
 			http.put(`${API}/playlists/:id`, async ({ request }) => { const body = await record(request); data = { ...data, ...body }; return HttpResponse.json(data) }),
 			http.post(`${API}/playlists/:id/move`, async ({ request }) => { const body = await record(request); data = { ...data, groupId: body.groupId }; return new HttpResponse(null, { status: 204 }) }),
@@ -76,7 +77,44 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		expect(localStorage.getItem(key)).toBeNull()
 		expect(writes).toEqual([])
 	})
-	it('creates a GOTY playlist with the selected games in one ordered import', async () => {
+	it('previews and saves GOTY as an automatic ranking for the chosen year', async () => {
+		const previews: unknown[] = []
+		server.use(http.post(`${API}/playlists/preview`, async ({ request }) => {
+			previews.push(await request.json())
+			return HttpResponse.json({ totalMatches: 2, returnedCount: 2, games: [second, first] })
+		}))
+		await renderPlaylist()
+		const user = userEvent.setup()
+		await user.click(screen.getByRole('button', { name: 'New playlist' }))
+		await user.click(screen.getByRole('button', { name: 'Use GOTY template' }))
+		const year = screen.getByRole('spinbutton', { name: 'GOTY year' })
+		await user.clear(year)
+		await user.type(year, '2024')
+		const rules = expect.objectContaining({ gotyYear: 2024, sortBy: 'EffectiveGrade', sortDescending: true })
+		await waitFor(() => expect(previews).toContainEqual(expect.objectContaining({ rules })))
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		await waitFor(() => expect(writes).toEqual([{
+			method: 'POST', path: '/api/playlists', body: expect.objectContaining({ name: 'GOTY 2024', isAutomatic: true, rules }),
+		}]))
+	})
+	it('requires a title term for Saga and saves a release-ordered automatic playlist', async () => {
+		await renderPlaylist()
+		const user = userEvent.setup()
+		await user.click(screen.getByRole('button', { name: 'New playlist' }))
+		await user.click(screen.getByRole('button', { name: 'Use Saga template' }))
+		await user.type(screen.getByLabelText(i18n.t('playlists.name')), 'Final Fantasy saga')
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		expect(screen.getByRole('alert')).toHaveTextContent(i18n.t('gallery.templates.saga.help'))
+		expect(writes).toEqual([])
+		await user.type(screen.getByRole('searchbox', { name: 'Search in the name' }), 'Final Fantasy')
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		await waitFor(() => expect(writes).toEqual([{
+			method: 'POST', path: '/api/playlists', body: expect.objectContaining({
+				isAutomatic: true, rules: expect.objectContaining({ sortBy: 'Released', sortDescending: false, nameSearch: expect.objectContaining({ includeTerms: ['Final Fantasy'] }) }),
+			}),
+		}]))
+	})
+	it('creates an event lineup with the selected games in one ordered import', async () => {
 		server.use(
 			http.get(`${API}/collection/games`, () => HttpResponse.json({ data: [first, second], page: 1, totalCount: 2, totalPages: 1 })),
 			http.post(`${API}/playlists/import`, async ({ request }) => {
@@ -88,7 +126,9 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await renderPlaylist()
 		const user = userEvent.setup()
 		await user.click(screen.getByRole('button', { name: 'New playlist' }))
-		await user.click(screen.getByRole('button', { name: 'Use GOTY template' }))
+		await user.click(screen.getByRole('button', { name: 'Use Event template' }))
+		await user.type(screen.getByLabelText(i18n.t('playlists.name')), 'The Game Awards 2026')
+		expect(screen.getByRole('button', { name: 'Save playlist' })).toBeDisabled()
 		await user.click(screen.getByRole('button', { name: 'Choose a game' }))
 		const picker = () => within(screen.getByRole('dialog', { name: 'Choose a game' }))
 		await user.click(await picker().findByRole('button', { name: /Second game/ }))
@@ -99,7 +139,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
 		await waitFor(() => expect(writes).toEqual([{
 			method: 'POST', path: '/api/playlists/import',
-			body: expect.objectContaining({ name: `GOTY ${new Date().getFullYear()}`, games: [{ gameId: 52 }, { gameId: 51 }] }),
+			body: expect.objectContaining({ name: 'The Game Awards 2026', games: [{ gameId: 52 }, { gameId: 51 }] }),
 		}]))
 	})
 	it('adds a searched outside game explicitly and disables existing games', async () => {
