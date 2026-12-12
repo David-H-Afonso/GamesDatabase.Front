@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -177,7 +177,8 @@ export default function Playlists() {
 		[displayOrder, setDisplayOrder] = useState('position')
 	const [moveRequest, setMoveRequest] = useState<{ id: number }>()
 	const [editRequest, setEditRequest] = useState<number | null>(null)
-	const createdDraft = useRef<Playlist | null>(null)
+	const [createdDraft, setCreatedDraft] = useState<Playlist | null>(null)
+	const [coverPreference, setCoverPreference] = useState<{ key: string; columns: number }>()
 	const [activeGameId, setActiveGameId] = useState<number | null>(null)
 	const [overGameId, setOverGameId] = useState<number | null>(null)
 	const orderPending = useRef(false)
@@ -212,12 +213,24 @@ export default function Playlists() {
 		setMenuOpen(false)
 	}, [selectedId])
 	useEffect(() => {
-		if (!editor) createdDraft.current = null
+		if (!editor) setCreatedDraft(null)
 	}, [editor])
 	useEffect(() => {
 		if (menuOpen) menuPanelRef.current?.querySelector('button')?.focus()
 	}, [menuOpen])
 	const playlistMatchesRoute = selectedId !== null && currentPlaylist?.id === selectedId && (routePlaylistId === null || currentPlaylist.id === routePlaylistId)
+	const coverPreferenceKey = `gdb.playlist-cover-columns.${ownerId}.${selectedId}`
+	let storedColumns = 0
+	try { storedColumns = Number(localStorage.getItem(coverPreferenceKey)) } catch { /* Storage can be disabled. */ }
+	const preferredColumns = coverPreference?.key === coverPreferenceKey ? coverPreference.columns : storedColumns
+	const coverColumns = Number.isInteger(preferredColumns) && preferredColumns >= 2 && preferredColumns <= 8 ? preferredColumns : 0
+	const changeCoverColumns = (columns: number) => {
+		setCoverPreference({ key: coverPreferenceKey, columns })
+		try {
+			if (columns) localStorage.setItem(coverPreferenceKey, String(columns))
+			else localStorage.removeItem(coverPreferenceKey)
+		} catch { /* Keep the current selection even if storage is disabled. */ }
+	}
 	useEffect(() => {
 		if (editRequest !== null && playlistMatchesRoute && currentPlaylist?.id === editRequest) { setEditor('edit'); setEditRequest(null) }
 	}, [editRequest, currentPlaylist?.id, playlistMatchesRoute])
@@ -405,17 +418,26 @@ export default function Playlists() {
 		setOverGameId(null)
 	}
 
-	const savePlaylist = async (data: PlaylistCreateDto, groupId: number | null) => {
+	const savePlaylist = async (data: PlaylistCreateDto, groupId: number | null, gameIds?: number[]) => {
 		let saved = currentPlaylist
 		if (editor === 'create') {
 			// A failed folder move must not make a retry create a duplicate playlist.
-			if (createdDraft.current) saved = (await update(createdDraft.current.id, data)) as Playlist
+			if (createdDraft) saved = (await update(createdDraft.id, data)) as Playlist
 			else {
-				saved = (await create(data)) as Playlist
-				createdDraft.current = saved
+				saved = gameIds?.length
+					? (await importPlaylist({
+						format: 'games-database-playlist', version: 1, name: data.name, description: data.description,
+						maxLength: data.maxLength, heroUrl: data.heroUrl, coverUrl: data.coverUrl, logoUrl: data.logoUrl,
+						games: gameIds.map(gameId => ({ gameId })),
+					})) as Playlist
+					: (await create(data)) as Playlist
+				setCreatedDraft(saved)
 			}
 		} else if (selectedId !== null) saved = (await update(selectedId, data)) as Playlist
-		if (saved && (saved.groupId ?? null) !== groupId) await movePlaylistToGroup(saved.id, groupId)
+		if (saved && (saved.groupId ?? null) !== groupId) {
+			await movePlaylistToGroup(saved.id, groupId)
+			if (editor === 'create') setCreatedDraft({ ...saved, groupId })
+		}
 		await fetchAll()
 		if (saved) {
 			setSelectedId(saved.id)
@@ -611,6 +633,13 @@ export default function Playlists() {
 										</button>
 									))}
 								</div>
+								{cardStyle === 'cover' && <label className='playlist-display-order'>
+									<span>{t('gallery.playlist.coversPerRow')}</span>
+									<select value={coverColumns} onChange={event => changeCoverColumns(Number(event.target.value))}>
+										<option value={0}>{t('gallery.playlist.coverColumnsAuto')}</option>
+										{[2, 3, 4, 5, 6, 7, 8].map(columns => <option key={columns} value={columns}>{columns}</option>)}
+									</select>
+								</label>}
 								<div className='playlist-menu' ref={menuRef}>
 									<button
 										ref={menuTriggerRef}
@@ -648,7 +677,8 @@ export default function Playlists() {
 								onDragOver={({ over }) => setOverGameId(over ? Number(String(over.id).replace('item-', '')) : null)}
 								onDragEnd={handleGameDrag}>
 								<SortableContext items={displayItems.map((item) => `item-${item.id}`)} strategy={cardStyle === 'row' ? verticalListSortingStrategy : rectSortingStrategy}>
-									<div className={`playlist-games playlist-games--${cardStyle}`}>
+									<div className={`playlist-games playlist-games--${cardStyle}`}
+										style={cardStyle === 'cover' && coverColumns ? { '--playlist-cover-columns': coverColumns } as CSSProperties : undefined}>
 										{cardStyle === 'row' && (
 											<div className='gdb-row-heading'>
 												<span>{t('gallery.library.rowGame')}</span>
@@ -838,6 +868,7 @@ export default function Playlists() {
 						key={`${editor}:${currentPlaylist?.id ?? ''}`}
 						groups={groups.data ?? []}
 						initial={editor === 'edit' ? currentPlaylist : null}
+						draftCreated={Boolean(createdDraft)}
 						onClose={() => setEditor(null)}
 						onSave={savePlaylist}
 					/>

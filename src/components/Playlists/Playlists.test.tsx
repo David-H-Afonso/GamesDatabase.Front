@@ -60,6 +60,48 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		expect([...container.querySelectorAll('[data-testid="playlist-game-fixture"] strong')].map(node => node.textContent)).toEqual(['Second game', 'First game'])
 		await user.click(screen.getByRole('button', { name: i18n.t('playlists.views.row') })); expect(store.getState().theme.cardStyle).toBe('row'); expect(writes).toEqual([])
 	})
+	it('keeps the cover density for this playlist and lets the owner restore the automatic layout', async () => {
+		const user = userEvent.setup()
+		const key = 'gdb.playlist-cover-columns.1.7'
+		const view = await renderPlaylist()
+		await user.click(screen.getByRole('button', { name: i18n.t('playlists.views.cover') }))
+		await user.selectOptions(screen.getByLabelText('Covers per row'), '8')
+		expect(view.container.querySelector('.playlist-games--cover')).toHaveStyle('--playlist-cover-columns: 8')
+		expect(localStorage.getItem(key)).toBe('8')
+		view.unmount()
+		await renderPlaylist()
+		await user.click(screen.getByRole('button', { name: i18n.t('playlists.views.cover') }))
+		expect(screen.getByLabelText('Covers per row')).toHaveValue('8')
+		await user.selectOptions(screen.getByLabelText('Covers per row'), '0')
+		expect(localStorage.getItem(key)).toBeNull()
+		expect(writes).toEqual([])
+	})
+	it('creates a GOTY playlist with the selected games in one ordered import', async () => {
+		server.use(
+			http.get(`${API}/collection/games`, () => HttpResponse.json({ data: [first, second], page: 1, totalCount: 2, totalPages: 1 })),
+			http.post(`${API}/playlists/import`, async ({ request }) => {
+				const body = await record(request)
+				data = fixture({ id: 20, name: body.name, items: [...data.items].reverse() })
+				return HttpResponse.json(data)
+			}),
+		)
+		await renderPlaylist()
+		const user = userEvent.setup()
+		await user.click(screen.getByRole('button', { name: 'New playlist' }))
+		await user.click(screen.getByRole('button', { name: 'Use GOTY template' }))
+		await user.click(screen.getByRole('button', { name: 'Choose a game' }))
+		const picker = () => within(screen.getByRole('dialog', { name: 'Choose a game' }))
+		await user.click(await picker().findByRole('button', { name: /Second game/ }))
+		await user.click(screen.getByRole('button', { name: 'Choose a game' }))
+		expect(await picker().findByRole('button', { name: /Second game/ })).toBeDisabled()
+		await user.click(picker().getByRole('button', { name: /First game/ }))
+		expect(writes).toEqual([])
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		await waitFor(() => expect(writes).toEqual([{
+			method: 'POST', path: '/api/playlists/import',
+			body: expect.objectContaining({ name: `GOTY ${new Date().getFullYear()}`, games: [{ gameId: 52 }, { gameId: 51 }] }),
+		}]))
+	})
 	it('adds a searched outside game explicitly and disables existing games', async () => {
 		await renderPlaylist(); const user = userEvent.setup(); await user.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
 		const sheet = within(screen.getByRole('dialog', { name: i18n.t('playlists.addPlaceholder') })); await user.type(sheet.getByRole('textbox'), 'Outside')
