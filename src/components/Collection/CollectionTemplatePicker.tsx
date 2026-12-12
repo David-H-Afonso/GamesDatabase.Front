@@ -4,7 +4,7 @@ import { collectionTemplateIds, type CollectionTemplateId } from '@/utils/collec
 import { CollectionIcon, type CollectionIconName } from './CollectionIcon'
 import './CollectionTemplates.scss'
 
-const playlistTemplates = { goty: 'trophy', saga: 'playlists', event: 'folder' } as const satisfies Record<string, CollectionIconName>
+const playlistTemplates = { goty: 'trophy', playedYear: 'clock', saga: 'playlists', event: 'folder' } as const satisfies Record<string, CollectionIconName>
 export type PlaylistTemplateId = keyof typeof playlistTemplates
 const icons = { favorites: 'star', playingNow: 'focus', upcoming: 'clock', ...playlistTemplates } satisfies Record<CollectionTemplateId | PlaylistTemplateId, CollectionIconName>
 

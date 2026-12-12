@@ -24,29 +24,32 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 	const [preview, setPreview] = useState<{ value: PlaylistPreview | null; loading: boolean; error: boolean }>({ value: null, loading: true, error: false })
 	const effective = { ...rules, search: undefined, nameSearch: effectiveSearch }, signature = JSON.stringify(effective)
 	const missingNameTerm = requireNameTerm && !effectiveSearch.includeTerms.length
-	const invalidGotyYear = rules.gotyYear != null && (rules.gotyYear < 1900 || rules.gotyYear > 2100 || !Number.isInteger(rules.gotyYear))
+	const yearRule = rules.gotyYear != null ? 'gotyYear' : rules.playedYear != null ? 'playedYear' : undefined
+	const year = yearRule ? rules[yearRule] : undefined
+	const invalidYear = year != null && (year < 1900 || year > 2100 || !Number.isInteger(year))
 	useImperativeHandle(ref, () => ({ getValue: () => ({ ...rules, search: undefined, nameSearch: names.current?.getValue() ?? playlistNameSearch(rules) }) }), [rules])
 	useEffect(() => {
-		if (missingNameTerm || invalidGotyYear) return
+		if (missingNameTerm || invalidYear) return
 		const controller = new AbortController()
 		setPreview({ value: null, loading: true, error: false })
 		const timer = setTimeout(() => { void previewPlaylist(JSON.parse(signature) as PlaylistRules, maxLength, 5, controller.signal).then(value => {
 			if (!controller.signal.aborted) setPreview({ value, loading: false, error: false })
 		}).catch(() => { if (!controller.signal.aborted) setPreview({ value: null, loading: false, error: true }) }) }, 180)
 		return () => { clearTimeout(timer); controller.abort() }
-	}, [signature, maxLength, missingNameTerm, invalidGotyYear])
+	}, [signature, maxLength, missingNameTerm, invalidYear])
 	const update = (patch: Partial<PlaylistRules>) => onChange({ ...rules, ...patch })
 	const tri = (field: 'favorite' | 'hasSteam' | 'fullCompletion' | 'allAchievements', label: string) => <label>{label}<select value={rules[field] == null ? '' : String(rules[field])} onChange={event => update({ [field]: event.target.value === '' ? undefined : event.target.value === 'true' })}><option value=''>{t('gallery.rules.any')}</option><option value='true'>{t('gallery.rules.yes')}</option><option value='false'>{t('gallery.rules.no')}</option></select></label>
 	const numberField = (field: 'minGrade' | 'maxGrade' | 'minCritic' | 'maxCritic' | 'minScore' | 'maxScore' | 'releasedFromYear' | 'releasedToYear' | 'limit', label: string, minimum: number, maximum?: number, step = 1) => <label>{label}<input type='number' min={minimum} max={maximum} step={step} value={rules[field] ?? ''} onChange={event => update({ [field]: event.target.value === '' ? undefined : Number(event.target.value) })} /></label>
 	const priorities = rules.statusPriorityIds?.length ? rules.statusPriorityIds : rules.statusIds
 	const sortOptions: PlaylistRules['sortBy'][] = ['Name', 'Grade', 'Critic', 'Story', 'Score', 'Released', 'Updated', 'Position']
-	if (rules.gotyYear != null) sortOptions.unshift('EffectiveGrade')
+	if (yearRule) sortOptions.unshift('EffectiveGrade')
+	if (yearRule === 'playedYear') sortOptions.unshift('EffectivePlayedDate')
 	const move = (index: number, delta: number) => { const ids = [...priorities], next = index + delta; if (next >= 0 && next < ids.length) { [ids[index], ids[next]] = [ids[next], ids[index]]; update({ statusPriorityIds: ids }) } }
 	return <div className='gdb-rules-fields'>
 		<section className='gdb-rules-section'><div className='gdb-rules-section__heading'><h3>{t('gallery.rules.contentHeading')}</h3><span>{t('gallery.rules.allGroups')}</span></div>
-			{rules.gotyYear != null && <div className='gdb-rules-semantic'>
-				<label>{t('gallery.rules.gotyYear')}<input type='number' min={1900} max={2100} required value={rules.gotyYear || ''} onChange={event => update({ gotyYear: Number(event.target.value) })} /></label>
-				<p className='gdb-hint'>{t('gallery.templates.goty.description')}</p>
+			{yearRule && <div className='gdb-rules-semantic'>
+				<label>{t(`gallery.rules.${yearRule}`)}<input type='number' min={1900} max={2100} required value={year || ''} onChange={event => update({ [yearRule]: Number(event.target.value) })} /></label>
+				<p className='gdb-hint'>{t(yearRule === 'gotyYear' ? 'gallery.templates.goty.description' : 'gallery.templates.playedYear.description')}</p>
 			</div>}
 			{requireNameTerm && <p className='gdb-hint'>{t('gallery.templates.saga.help')}</p>}
 			<div className='gdb-rules-name'><NameSearchField ref={names} value={playlistNameSearch(rules)} exact initiallyExpanded onChange={value => update({ nameSearch: value, search: undefined })} onEffectiveChange={setEffectiveSearch} /></div>
@@ -66,6 +69,6 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 				<div className='gdb-rule-exclusions'>{rules.excludedGameIds?.length ? rules.excludedGameIds.map(id => <div key={id}><span>{storedGames.find(game => game.id === id)?.name ?? `#${id}`}</span><button type='button' className='gdb-text-button' onClick={() => update({ excludedGameIds: rules.excludedGameIds?.filter(value => value !== id) })}>{t('gallery.rules.restore')}</button></div>) : <p className='gdb-hint'>{t('gallery.rules.noExclusions')}</p>}</div>
 			</details>
 		</section>
-		{!missingNameTerm && !invalidGotyYear && <section className='gdb-rule-preview' aria-live='polite' aria-busy={preview.loading}><span className='gdb-eyebrow'>{t('gallery.rules.preview')}</span>{preview.loading ? <p className='gdb-hint'>{t('gallery.common.loading')}</p> : preview.error || !preview.value ? <p className='gdb-error'>{t('gallery.rules.previewError')}</p> : <><strong>{t('gallery.rules.matching', { count: preview.value.totalMatches })}{preview.value.totalMatches !== preview.value.returnedCount ? ` · ${t('gallery.rules.afterLimits', { count: preview.value.returnedCount })}` : ''}</strong><p>{describePlaylistRules(effective, t, { statuses: statusOptions, platforms: platformOptions, playedStatuses: playedOptions })}</p><div className='gdb-rule-preview__games'>{preview.value.games.map(game => <span key={game.id}><span className='gdb-mini-cover'><GameArtwork game={game} width={100} /></span><b>{game.name}</b></span>)}</div></>}</section>}
+		{!missingNameTerm && !invalidYear && <section className='gdb-rule-preview' aria-live='polite' aria-busy={preview.loading}><span className='gdb-eyebrow'>{t('gallery.rules.preview')}</span>{preview.loading ? <p className='gdb-hint'>{t('gallery.common.loading')}</p> : preview.error || !preview.value ? <p className='gdb-error'>{t('gallery.rules.previewError')}</p> : <><strong>{t('gallery.rules.matching', { count: preview.value.totalMatches })}{preview.value.totalMatches !== preview.value.returnedCount ? ` · ${t('gallery.rules.afterLimits', { count: preview.value.returnedCount })}` : ''}</strong><p>{describePlaylistRules(effective, t, { statuses: statusOptions, platforms: platformOptions, playedStatuses: playedOptions })}</p><div className='gdb-rule-preview__games'>{preview.value.games.map(game => <span key={game.id}><span className='gdb-mini-cover'><GameArtwork game={game} width={100} /></span><b>{game.name}</b></span>)}</div></>}</section>}
 	</div>
 })

@@ -7,6 +7,7 @@ export const describePlaylistRules = (rules: PlaylistRules, t: (key: string, val
 	const parts: string[] = [], search = rules.nameSearch
 	if (rules.playingNow) parts.push(t('gallery.rules.playingNow'))
 	if (rules.gotyYear != null) parts.push(`GOTY ${rules.gotyYear}`)
+	if (rules.playedYear != null) parts.push(t('gallery.rules.playedYearSummary', { year: rules.playedYear }))
 	if (rules.upcomingReleases) parts.push(t('gallery.rules.upcomingSummary', { timeZone: rules.releaseTimeZone ?? 'UTC' }))
 	if (search?.includeTerms.length) parts.push(search.matchType === 'exact' ? `${t('gallery.search.exact')} · ${t(search.matchMode === 'all' ? 'gallery.search.allTerms' : 'gallery.search.anyTerms')}: ${search.includeTerms.join(' · ')}` : t(search.matchMode === 'all' ? 'gallery.rules.includeAll' : 'gallery.rules.includeAny', { terms: search.includeTerms.join(' · ') }))
 	else if (!search && rules.search) parts.push(t('gallery.rules.legacySearch', { term: rules.search }))

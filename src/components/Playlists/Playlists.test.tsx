@@ -97,6 +97,25 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 			method: 'POST', path: '/api/playlists', body: expect.objectContaining({ name: 'GOTY 2024', isAutomatic: true, rules }),
 		}]))
 	})
+	it('creates an automatic Games playlist for the chosen year and offers the same sorts as the view', async () => {
+		await renderPlaylist()
+		const user = userEvent.setup()
+		await user.click(screen.getByRole('button', { name: 'New playlist' }))
+		await user.click(screen.getByRole('button', { name: 'Use Played in a year template' }))
+		const year = screen.getByRole('spinbutton', { name: 'Year played' })
+		await user.clear(year)
+		await user.type(year, '2025')
+		const sort = screen.getByRole('combobox', { name: i18n.t('gallery.rules.sortBy') })
+		expect(sort).toHaveValue('EffectivePlayedDate')
+		await user.selectOptions(sort, 'EffectiveGrade')
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		await waitFor(() => expect(writes).toEqual([{
+			method: 'POST', path: '/api/playlists', body: expect.objectContaining({
+				name: 'Games 2025', isAutomatic: true,
+				rules: expect.objectContaining({ playedYear: 2025, sortBy: 'EffectiveGrade', sortDescending: true }),
+			}),
+		}]))
+	})
 	it('requires a title term for Saga and saves a release-ordered automatic playlist', async () => {
 		await renderPlaylist()
 		const user = userEvent.setup()
