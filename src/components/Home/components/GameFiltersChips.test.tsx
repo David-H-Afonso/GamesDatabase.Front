@@ -173,6 +173,24 @@ describe('GameFiltersChips', () => {
 		await user.click(screen.getByRole('button', { name: 'View games' })); expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ pageSize: 50, page: 1, allAchievements: true, fullCompletion: undefined }))
 	})
 
+	it('keeps sort controls visible before More filters and usable from the mobile filter sheet', async () => {
+		const onSortChange = vi.fn()
+		const GameFiltersChips = await loadGameFiltersChips()
+		await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, { preloadedState: defaultState })
+		await user.click(screen.getByRole('button', { name: 'Filters' }))
+
+		const sort = document.getElementById('sort-select-mobile') as HTMLSelectElement
+		const filterSheet = sort.closest('.gdb-library-filter-sheet')
+		expect(sort).toBeInTheDocument()
+		expect(sort.closest('details')).toBeNull()
+		expect(filterSheet?.querySelector("button[title='Ascending']")).toBeInTheDocument()
+
+		await user.selectOptions(sort, 'grade')
+		expect(onSortChange).toHaveBeenLastCalledWith('grade', false)
+		await user.click(filterSheet!.querySelector("button[title='Ascending']")!)
+		expect(onSortChange).toHaveBeenLastCalledWith('name', true)
+	})
+
 	it('keeps broad completion and strict 100% as separate mutually exclusive filters', async () => {
 		const onFiltersChange = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()

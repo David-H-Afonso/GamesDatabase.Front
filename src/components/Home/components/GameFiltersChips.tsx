@@ -680,6 +680,26 @@ const GameFiltersChips: React.FC<Props> = ({
 					]} onChange={value => setFilters({ fullCompletion: value === 'broad' ? true : value === 'unfinished' ? false : undefined, allAchievements: value === 'strict' ? true : value === 'not-strict' ? false : undefined })} />
 					{onToggleSelection && <button type='button' className='gdb-text-button gdb-filter-select' onClick={() => { setShowAdvancedFilters(false); onToggleSelection() }}><CollectionIcon name='select' />{t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}</button>}
 					{validationError && <p className='gdb-error' role='alert'>{t('gallery.rules.invalidBounds')}</p>}
+					<div className='game-filters-chips__moved-controls-sort game-filters-chips__field game-filters-chips__field--inline'>
+						<label htmlFor='sort-select-mobile'>{t('home.filters.sortBy')}</label>
+						<SortDirectionButton
+							descending={!!filters.sortDescending}
+							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+						/>
+						<select
+							id='sort-select-mobile'
+							aria-label={t('home.filters.sortBy')}
+							className='game-filters-chips__select-pill'
+							value={filters.sortBy || 'name'}
+							onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
+							{sortOptions.map((option) => (
+								<option key={option.value} value={option.value}>
+									{t(option.labelKey)}
+								</option>
+							))}
+						</select>
+					</div>
 					<details ref={extraFiltersRef} className='gdb-library-extra-filters' onToggle={event => { if (!event.currentTarget.open) setOpenPopover(null) }}><summary>{t('gallery.library.moreFilters')}<CollectionIcon name='down' /></summary><div>
 					{/* MOVED CONTROLS (hidden controls from top row) */}
 					{!onToggleSelection && <div className='game-filters-chips__moved-controls'>
@@ -734,28 +754,6 @@ const GameFiltersChips: React.FC<Props> = ({
 							</div>
 						)}
 
-						<div className='game-filters-chips__moved-controls-sort game-filters-chips__field game-filters-chips__field--inline'>
-							<label className='sr-only' htmlFor='sort-select-mobile'>
-								{t('home.filters.sortBy')}
-							</label>
-							<SortDirectionButton
-								descending={!!filters.sortDescending}
-								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-							/>
-							<select
-								id='sort-select-mobile'
-								aria-label={t('home.filters.sortBy')}
-								className='game-filters-chips__select-pill'
-								value={filters.sortBy || 'name'}
-								onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
-								{sortOptions.map((option) => (
-									<option key={option.value} value={option.value}>
-										{t(option.labelKey)}
-									</option>
-								))}
-							</select>
-						</div>
 					</div>}
 
 					{/* CHIPS ROW */}
