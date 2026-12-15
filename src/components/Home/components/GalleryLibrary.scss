@@ -56,7 +56,7 @@
 .gdb-card-density>select{min-width:72px;min-height:44px;padding:8px 12px;border:1px solid var(--gdb-control);border-radius:7px;background:var(--gdb-input);color:var(--gdb-text)}
 .gallery-app .game-filters-chips :is(button,input,select):disabled{opacity:.5;cursor:not-allowed}
 .gallery-app .gdb-select-mode{order:4;flex-shrink:0;width:44px;height:44px}
-.gdb-phone-count{display:none}
+.gdb-phone-sort-direction{display:none}
 .gdb-library-filter-sheet{width:min(460px,100vw)}
 .gdb-library-filter-sheet .gdb-form>label{font-size:14px;gap:8px}
 .gdb-filter-unit{position:relative;display:block}
@@ -109,11 +109,13 @@
   .gallery-app .game-filters-chips__top{display:flex;flex-wrap:wrap;gap:8px 7px}
   .gallery-app .game-filters-chips__field--inline:first-child{order:1;flex:1 1 calc(100% - 89px);max-width:none;min-width:0;margin:0 3px 0 0}
   .gallery-app .game-filters-chips__search-control{padding:0 12px}
-  .gallery-app .gdb-phone-count{display:flex;align-items:center;justify-content:flex-start;order:3;flex:1;min-width:0;min-height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--gdb-quiet);font:450 12px/1.5 var(--gdb-body);white-space:nowrap;cursor:pointer}
-  .gallery-app .gdb-phone-count[aria-pressed=true]{color:var(--gdb-accent)}
+  .gallery-app .gdb-phone-sort-direction{display:flex;align-items:center;justify-content:center;order:3;flex:0 0 44px;width:44px;min-width:44px;height:44px}
+  .gallery-app .gdb-phone-sort-direction .game-filters-chips__sort-direction,.gallery-app .gdb-phone-sort-direction .gdb-sort-marker{display:grid;place-items:center;position:relative;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--gdb-secondary);box-shadow:none}
+  .gallery-app .gdb-phone-sort-direction .game-filters-chips__sort-direction.is-descending>.gdb-icon{transform:rotate(180deg)}
   .gallery-app .game-filters-chips__field--sort{display:flex;order:4;flex:0 1 130px;min-width:0;max-width:130px;margin:0}
   .gallery-app .game-filters-chips__field--sort>.game-filters-chips__select-pill{width:100%;max-width:130px;padding:0;font-size:16px}
-  .gallery-app .game-filters-chips__sort-direction,.gdb-sort-marker{display:none}
+  .gallery-app .game-filters-chips__field--sort>.game-filters-chips__sort-direction,.gallery-app .game-filters-chips__field--sort>.gdb-sort-marker{display:none}
+  .gallery-app .game-filters-chips__moved-controls-sort{display:none}
   .gallery-app .game-filters-chips__advanced-btn{order:2;flex:0 0 auto;width:auto;padding:8px 10px;gap:6px;border-color:var(--gdb-line);background:transparent;font-size:12px}
   .gallery-app .game-filters-chips__advanced-btn>.gdb-icon{height:16px;width:16px}
   .gallery-app .game-filters-chips__advanced-btn span{display:inline}

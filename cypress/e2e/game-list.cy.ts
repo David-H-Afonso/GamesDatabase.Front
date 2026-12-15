@@ -52,6 +52,33 @@ describe('Library list journeys', () => {
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, request => { if (new URL(request.url).searchParams.get('sortBy') === 'grade') request.alias = 'gradeSort'; request.reply(paged(games)) })
 		cy.visit(LIBRARY); cy.get('#sort-select').select('grade'); cy.wait('@gradeSort').its('request.url').should('include', 'sortBy=grade')
 	})
+	it('mobile sort replaces the game count with a working direction control', () => {
+		cy.viewport(390, 844)
+		cy.intercept('GET', /\/api\/games(\?.*)?$/, request => {
+			const params = new URL(request.url).searchParams
+			const sortBy = params.get('sortBy'), descending = params.get('sortDescending') === 'true', searching = params.has('nameSearchJson')
+			request.alias = searching ? 'filteredGames' : sortBy === 'grade' ? (descending ? 'gradeDescending' : 'gradeAscending') : 'libraryInitial'
+			const data = searching ? [games[2]] : sortBy === 'grade' ? [...games].sort((a, b) => descending ? Number(b.grade) - Number(a.grade) : Number(a.grade) - Number(b.grade)) : games
+			request.reply(paged(data))
+		})
+		cy.visit(LIBRARY); cy.wait('@libraryInitial')
+		cy.screenshot('mobile-sort-default-after', { capture: 'viewport' })
+		cy.get('#sort-select').select('grade')
+		cy.wait('@gradeAscending').its('request.url').should('include', 'sortBy=grade')
+		cy.get('.gdb-phone-sort-direction .game-filters-chips__sort-direction').should('be.visible').and('have.attr', 'aria-pressed', 'false')
+		cy.get('.gdb-phone-count').should('not.exist')
+		cy.get('.gdb-library-results .game-card h3 button').first().should('contain.text', 'Celeste')
+		cy.get('.gdb-phone-sort-direction .game-filters-chips__sort-direction').click()
+		cy.wait('@gradeDescending').its('request.url').should('include', 'sortDescending=true')
+		cy.get('.gdb-phone-sort-direction .game-filters-chips__sort-direction').should('have.attr', 'aria-pressed', 'true')
+		cy.get('.gdb-library-results .game-card h3 button').first().should('contain.text', 'Dark Souls')
+		cy.get('.gdb-phone-sort-direction .game-filters-chips__sort-direction').blur()
+		cy.screenshot('mobile-sort-after', { capture: 'viewport' })
+		cy.get('#search-input').type('Celeste', { delay: 0 }); cy.wait('@filteredGames')
+		cy.get('.gdb-count').should('contain.text', '3 / 1 games')
+		cy.get('#search-input').blur()
+		cy.screenshot('mobile-filter-count-after', { capture: 'viewport' })
+	})
 	it('Covers, Cards and Row remain independently selectable', () => {
 		cy.visit(LIBRARY); cy.wait('@getGames')
 		cy.get('.game-filters-chips__view-btn').first().click(); cy.get('.home-component-games-card').should('exist')

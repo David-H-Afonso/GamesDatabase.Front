@@ -252,11 +252,14 @@ const HomeComponent = () => {
 		const selected = games.filter(game => selectedGames.includes(game.id)).map(game => ({ id: game.id, name: game.name }))
 		if (!metadata?.openBatch(selected, options)) setToast({ message: t('metadata.batch.startFailed'), type: 'error' })
 	}
+	const libraryCountLabel = summary.data && !loading && pagination.totalCount !== summary.data.totalGames
+		? t('gallery.library.filteredCount', { count: pagination.totalCount, total: summary.data.totalGames })
+		: t('gallery.common.games', { count: pagination.totalCount })
 
 	return (
 		<div className='home-component gdb-page gdb-library' aria-busy={loading}>
 			<div className='gdb-page-heading'>
-				<div className='gdb-page-title'><h1 className='sr-only'>{t('gallery.library.title')}</h1><button type='button' className='gdb-count gdb-count-select' aria-label={`${t('gallery.common.games', { count: pagination.totalCount })} · ${t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}`} title={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')} aria-pressed={selecting} onClick={() => { setSelecting(value => !value); setSelectedGames([]) }}>{summary.data && pagination.totalCount !== summary.data.totalGames ? t('gallery.library.filteredCount', { count: pagination.totalCount, total: summary.data.totalGames }) : t('gallery.common.games', { count: pagination.totalCount })}</button></div>
+				<div className='gdb-page-title'><h1 className='sr-only'>{t('gallery.library.title')}</h1><button type='button' className='gdb-count gdb-count-select' aria-label={`${libraryCountLabel} · ${t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}`} title={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')} aria-pressed={selecting} onClick={() => { setSelecting(value => !value); setSelectedGames([]) }}>{libraryCountLabel}</button></div>
 				<div className='gdb-saved-views'>
 					<div><button type='button' aria-pressed={!savedView} onClick={() => chooseView('default')}>{t('gallery.library.allGames')}</button>{quickViews.map(view => <span className='gdb-quick-view' key={view.id} data-active={routeViewId === view.id || !routeViewId && viewMode === view.name} data-pinned={view.pinnedSlot != null}><button type='button' className='gdb-quick-view__choose' aria-pressed={routeViewId === view.id || !routeViewId && viewMode === view.name} onClick={() => chooseView(view.name)} title={view.name}>{view.name}</button>{pinControl(view)}</span>)}</div>
 					<label><span className='sr-only'>{t('home.view')}</span><select value={routeViewId ? publicGameViews.find(value => value.id === routeViewId)?.name ?? '__unlisted' : viewMode} onChange={event => chooseView(event.target.value)}><option value='default'>{t('gallery.library.allGames')}</option>{routeViewId && !publicGameViews.some(value => value.id === routeViewId) && <option value='__unlisted'>{t('gallery.home.view')}</option>}{publicGameViews.map(view => <option key={view.id} value={view.name}>{view.name}</option>)}</select></label>
@@ -282,7 +285,6 @@ const HomeComponent = () => {
 					onViewModeChange={(mode) => dispatch(setCardStyle(mode))}
 					selectedCount={selectedGames.length}
 					totalCount={games.length}
-					resultCount={pagination.totalCount}
 					onSelectAll={handleSelectAll}
 					onDeselectAll={() => setSelectedGames([])}
 					onBulkDelete={handleBulkDelete}

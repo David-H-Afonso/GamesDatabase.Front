@@ -29,7 +29,6 @@ interface Props {
 	onViewChange?: (viewName: string) => void
 	selectedCount?: number
 	totalCount?: number
-	resultCount?: number
 	onSelectAll?: () => void
 	onDeselectAll?: () => void
 	onBulkDelete?: () => void
@@ -102,7 +101,6 @@ const GameFiltersChips: React.FC<Props> = ({
 	onViewChange,
 	selectedCount = 0,
 	totalCount = 0,
-	resultCount = totalCount,
 	onSelectAll,
 	onDeselectAll,
 	onBulkDelete,
@@ -549,7 +547,13 @@ const GameFiltersChips: React.FC<Props> = ({
 						</div>
 					</div>
 
-					{onToggleSelection ? <button type='button' className='gdb-phone-count' aria-label={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')} title={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')} aria-pressed={selecting} onClick={onToggleSelection}>{t('gallery.common.games', { count: resultCount })}</button> : <span className='gdb-phone-count'>{t('gallery.common.games', { count: resultCount })}</span>}
+					<div className='gdb-phone-sort-direction'>
+						{locked ? <span className='gdb-sort-marker' aria-hidden='true'><CollectionIcon name='sort' /></span> : <SortDirectionButton
+							descending={!!filters.sortDescending}
+							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+						/>}
+					</div>
 					<div className='game-filters-chips__field game-filters-chips__field--inline game-filters-chips__field--sort'>
 						<label className='sr-only' htmlFor='sort-select'>
 							{t('home.filters.sortBy')}

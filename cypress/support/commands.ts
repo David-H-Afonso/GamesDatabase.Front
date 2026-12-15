@@ -69,7 +69,7 @@ Cypress.Commands.add('login', (username: string, role: 'Admin' | 'Standard' = 'A
  */
 Cypress.Commands.add('mockApiRoutes', () => {
 	// Fail closed: no unhandled Cypress request can reach a real API/data store.
-	cy.intercept('**/api/**', request => {
+	cy.intercept({ pathname: /^\/api(?:\/|$)/ }, request => {
 		if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) throw new Error(`Unmatched Cypress mutation: ${request.method} ${new URL(request.url).pathname}`)
 		request.reply({ statusCode: 404, body: { code: 'unmatchedCypressFixture' } })
 	})

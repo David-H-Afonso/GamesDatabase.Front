@@ -259,7 +259,7 @@ describe('Filter & Search Flow — Integration', () => {
 		// Initially ascending
 		expect(store.getState().games.filters.sortDescending).toBe(false)
 
-		const dirBtn = screen.getByTitle('Ascendente')
+		const dirBtn = document.querySelector('.game-filters-chips__field--sort .game-filters-chips__sort-direction') as HTMLButtonElement
 		await userEvent.click(dirBtn)
 
 		await waitFor(() => {

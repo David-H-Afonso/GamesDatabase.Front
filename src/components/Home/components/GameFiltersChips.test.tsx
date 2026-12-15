@@ -173,21 +173,19 @@ describe('GameFiltersChips', () => {
 		await user.click(screen.getByRole('button', { name: 'View games' })); expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ pageSize: 50, page: 1, allAchievements: true, fullCompletion: undefined }))
 	})
 
-	it('keeps sort controls visible before More filters and usable from the mobile filter sheet', async () => {
+	it('puts the mobile sort direction icon beside the live sort selector', async () => {
 		const onSortChange = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()
-		await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, { preloadedState: defaultState })
-		await user.click(screen.getByRole('button', { name: 'Filters' }))
+		const { container } = await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, { preloadedState: defaultState })
 
-		const sort = document.getElementById('sort-select-mobile') as HTMLSelectElement
-		const filterSheet = sort.closest('.gdb-library-filter-sheet')
-		expect(sort).toBeInTheDocument()
-		expect(sort.closest('details')).toBeNull()
-		expect(filterSheet?.querySelector("button[title='Ascending']")).toBeInTheDocument()
+		const mobileDirection = container.querySelector('.gdb-phone-sort-direction')!
+		const sort = container.querySelector('#sort-select') as HTMLSelectElement
+		expect(mobileDirection.querySelector("button[title='Ascending']")).toBeInTheDocument()
+		expect(container.querySelector('.gdb-phone-count')).toBeNull()
 
 		await user.selectOptions(sort, 'grade')
 		expect(onSortChange).toHaveBeenLastCalledWith('grade', false)
-		await user.click(filterSheet!.querySelector("button[title='Ascending']")!)
+		await user.click(mobileDirection.querySelector("button[title='Ascending']")!)
 		expect(onSortChange).toHaveBeenLastCalledWith('name', true)
 	})
 
@@ -265,11 +263,11 @@ describe('GameFiltersChips', () => {
 	it('toggles sort direction when arrow button is clicked', async () => {
 		const onSortChange = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()
-		await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, {
+		const { container } = await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, {
 			preloadedState: defaultState,
 		})
 
-		const dirBtn = screen.getByTitle('Ascending')
+		const dirBtn = container.querySelector('.game-filters-chips__field--sort .game-filters-chips__sort-direction') as HTMLButtonElement
 		expect(dirBtn.nextElementSibling).toBe(screen.getByLabelText('Sort by'))
 		expect(dirBtn).toHaveAttribute('aria-pressed', 'false')
 		expect(dirBtn.querySelector('path')).toHaveAttribute('d', 'M5 5v14 m-3-3 3 3 3-3 M11 6h10 M11 12h7 M11 18h4')
@@ -285,10 +283,10 @@ describe('GameFiltersChips', () => {
 			preloadedState: defaultState,
 		})
 
-		const dirBtn = container.querySelector('.game-filters-chips__sort-direction')
+		const dirBtn = container.querySelector('.game-filters-chips__field--sort .game-filters-chips__sort-direction')
 		expect(dirBtn).toHaveClass('is-descending')
 		expect(dirBtn).toHaveAttribute('aria-pressed', 'true')
-		expect(screen.getByTitle('Descending')).toBeInTheDocument()
+		expect(dirBtn).toHaveAttribute('title', 'Descending')
 	})
 
 	it('exposes empty, mixed, and complete page selection with matching icons', async () => {

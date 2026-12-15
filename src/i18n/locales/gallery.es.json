@@ -322,7 +322,7 @@
 		"order": "Orden",
 		"historyMaximum": "Historia estimada, como máximo",
 		"hours": "horas",
-		"filteredCount": "{{count}} de {{total}} juegos",
+		"filteredCount": "{{total}} / {{count}} juegos",
 		"rowGame": "Juego",
 		"rowStory": "Historia estimada",
 		"rowPlaytime": "Tiempo jugado",
