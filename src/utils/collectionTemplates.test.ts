@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { collectionTemplateRules, homeRowFromTemplate, playlistFromTemplate } from './collectionTemplates'
-import { describePlaylistRules } from './playlistRules'
+import { blankPlaylistRules, describePlaylistRules } from './playlistRules'
 
 const t = (key: string) => key
 describe('opt-in collection template drafts', () => {
@@ -43,5 +43,6 @@ describe('opt-in collection template drafts', () => {
 	it('describes the semantic rules rather than incorrectly reporting all library', () => {
 		expect(describePlaylistRules(collectionTemplateRules('playingNow'), t)).toContain('gallery.rules.playingNow')
 		expect(describePlaylistRules(collectionTemplateRules('upcoming', 'UTC'), t)).toContain('gallery.rules.upcomingSummary')
+		expect(describePlaylistRules({ ...blankPlaylistRules(), releaseYear: 2025, sortBy: 'Steam', sortDescending: true }, t)).toContain('gallery.rules.releaseYearSummary')
 	})
 })

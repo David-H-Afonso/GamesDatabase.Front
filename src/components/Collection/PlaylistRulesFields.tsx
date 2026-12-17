@@ -24,7 +24,7 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 	const [preview, setPreview] = useState<{ value: PlaylistPreview | null; loading: boolean; error: boolean }>({ value: null, loading: true, error: false })
 	const effective = { ...rules, search: undefined, nameSearch: effectiveSearch }, signature = JSON.stringify(effective)
 	const missingNameTerm = requireNameTerm && !effectiveSearch.includeTerms.length
-	const yearRule = rules.gotyYear != null ? 'gotyYear' : rules.playedYear != null ? 'playedYear' : undefined
+	const yearRule = rules.gotyYear != null ? 'gotyYear' : rules.playedYear != null ? 'playedYear' : rules.releaseYear != null ? 'releaseYear' : undefined
 	const year = yearRule ? rules[yearRule] : undefined
 	const invalidYear = year != null && (year < 1900 || year > 2100 || !Number.isInteger(year))
 	useImperativeHandle(ref, () => ({ getValue: () => ({ ...rules, search: undefined, nameSearch: names.current?.getValue() ?? playlistNameSearch(rules) }) }), [rules])
@@ -41,15 +41,15 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 	const tri = (field: 'favorite' | 'hasSteam' | 'fullCompletion' | 'allAchievements', label: string) => <label>{label}<select value={rules[field] == null ? '' : String(rules[field])} onChange={event => update({ [field]: event.target.value === '' ? undefined : event.target.value === 'true' })}><option value=''>{t('gallery.rules.any')}</option><option value='true'>{t('gallery.rules.yes')}</option><option value='false'>{t('gallery.rules.no')}</option></select></label>
 	const numberField = (field: 'minGrade' | 'maxGrade' | 'minCritic' | 'maxCritic' | 'minScore' | 'maxScore' | 'releasedFromYear' | 'releasedToYear' | 'limit', label: string, minimum: number, maximum?: number, step = 1) => <label>{label}<input type='number' min={minimum} max={maximum} step={step} value={rules[field] ?? ''} onChange={event => update({ [field]: event.target.value === '' ? undefined : Number(event.target.value) })} /></label>
 	const priorities = rules.statusPriorityIds?.length ? rules.statusPriorityIds : rules.statusIds
-	const sortOptions: PlaylistRules['sortBy'][] = ['Name', 'Grade', 'Critic', 'Story', 'Score', 'Released', 'Updated', 'Position']
-	if (yearRule) sortOptions.unshift('EffectiveGrade')
+	const sortOptions: PlaylistRules['sortBy'][] = ['Name', 'Grade', 'Critic', 'Metacritic', 'Steam', 'Story', 'Score', 'Released', 'Updated', 'Position']
+	if (yearRule === 'gotyYear' || yearRule === 'playedYear') sortOptions.unshift('EffectiveGrade')
 	if (yearRule === 'playedYear') sortOptions.unshift('EffectivePlayedDate')
 	const move = (index: number, delta: number) => { const ids = [...priorities], next = index + delta; if (next >= 0 && next < ids.length) { [ids[index], ids[next]] = [ids[next], ids[index]]; update({ statusPriorityIds: ids }) } }
 	return <div className='gdb-rules-fields'>
 		<section className='gdb-rules-section'><div className='gdb-rules-section__heading'><h3>{t('gallery.rules.contentHeading')}</h3><span>{t('gallery.rules.allGroups')}</span></div>
 			{yearRule && <div className='gdb-rules-semantic'>
 				<label>{t(`gallery.rules.${yearRule}`)}<input type='number' min={1900} max={2100} required value={year || ''} onChange={event => update({ [yearRule]: Number(event.target.value) })} /></label>
-				<p className='gdb-hint'>{t(yearRule === 'gotyYear' ? 'gallery.templates.goty.description' : 'gallery.templates.playedYear.description')}</p>
+				<p className='gdb-hint'>{t(yearRule === 'gotyYear' ? 'gallery.templates.goty.description' : yearRule === 'playedYear' ? 'gallery.templates.playedYear.description' : 'gallery.templates.releaseYear.description')}</p>
 			</div>}
 			{requireNameTerm && <p className='gdb-hint'>{t('gallery.templates.saga.help')}</p>}
 			<div className='gdb-rules-name'><NameSearchField ref={names} value={playlistNameSearch(rules)} exact initiallyExpanded onChange={value => update({ nameSearch: value, search: undefined })} onEffectiveChange={setEffectiveSearch} /></div>
@@ -63,6 +63,7 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 			<details className='gdb-rules-advanced'><summary>{t('gallery.rules.bounds')}<CollectionIcon name='down' /></summary><div className='gdb-form-grid'>{numberField('minGrade', t('gallery.rules.minGrade'), 0, 100)}{numberField('maxGrade', t('gallery.rules.maxGrade'), 0, 100)}{numberField('minCritic', t('gallery.rules.minCritic'), 0, 100)}{numberField('maxCritic', t('gallery.rules.maxCritic'), 0, 100)}{numberField('minScore', t('gallery.rules.minScore'), 0, 10, .01)}{numberField('maxScore', t('gallery.rules.maxScore'), 0, 10, .01)}{numberField('releasedFromYear', t('gallery.rules.releasedIn'), 1970, 2100)}{numberField('releasedToYear', t('gallery.rules.releasedTo'), 1970, 2100)}</div></details>
 		</section>
 		<section className='gdb-rules-section'><h3>{t('gallery.rules.orderLimits')}</h3><div className='gdb-form-grid'><label>{t('gallery.rules.sortBy')}<select value={rules.sortBy} onChange={event => update({ sortBy: event.target.value as PlaylistRules['sortBy'] })}>{sortOptions.map(value => <option key={value} value={value}>{t(`gallery.rules.sort${value}`)}</option>)}</select></label>{numberField('limit', t('gallery.rules.resultLimit'), 1)}</div>
+			{(rules.sortBy === 'Metacritic' || rules.sortBy === 'Steam') && <p className='gdb-hint'>{t('gallery.rules.ratingSortHelp')}</p>}
 			<label className='gdb-check-label'><input type='checkbox' checked={rules.sortDescending} onChange={event => update({ sortDescending: event.target.checked })} />{t('gallery.rules.descending')}</label><label className='gdb-check-label'><input type='checkbox' checked={rules.groupByStatus ?? false} onChange={event => update({ groupByStatus: event.target.checked, ...(event.target.checked && !priorities.length ? { statusPriorityIds: statusOptions.map(value => value.id) } : {}) })} />{t('gallery.rules.groupByStatus')}</label>
 			<details className='gdb-rules-advanced'><summary>{t('gallery.rules.priorities')}<CollectionIcon name='down' /></summary><p className='gdb-hint'>{t('gallery.rules.prioritiesHelp')}</p><div className='gdb-status-priorities'>{priorities.map((id, index) => <div key={id}><span>{statusOptions.find(value => value.id === id)?.name ?? `#${id}`}</span><button type='button' className='gdb-icon-button' aria-label={t('gallery.home.moveUp')} disabled={!index} onClick={() => move(index, -1)}><CollectionIcon name='up' /></button><button type='button' className='gdb-icon-button' aria-label={t('gallery.home.moveDown')} disabled={index === priorities.length - 1} onClick={() => move(index, 1)}><CollectionIcon name='down' /></button></div>)}</div>
 				{rules.orderedGameIds.length > 0 && <button type='button' className='gdb-text-button' onClick={() => update({ orderedGameIds: [] })}>{t('playlists.resetOrder')}</button>}

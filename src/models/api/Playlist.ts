@@ -60,6 +60,7 @@ export interface PlaylistRules {
 	releaseTimeZone?: string | null
 	gotyYear?: number | null
 	playedYear?: number | null
+	releaseYear?: number | null
 	minGrade?: number
 	maxGrade?: number
 	minCritic?: number
@@ -71,7 +72,7 @@ export interface PlaylistRules {
 	hasSteam?: boolean
 	fullCompletion?: boolean
 	allAchievements?: boolean
-	sortBy: 'Position' | 'Name' | 'Grade' | 'EffectiveGrade' | 'EffectivePlayedDate' | 'Critic' | 'Score' | 'Released' | 'Story' | 'Updated'
+	sortBy: 'Position' | 'Name' | 'Grade' | 'EffectiveGrade' | 'EffectivePlayedDate' | 'Critic' | 'Metacritic' | 'Steam' | 'Score' | 'Released' | 'Story' | 'Updated'
 	sortDescending: boolean
 	limit?: number
 	orderedGameIds: number[]

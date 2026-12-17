@@ -51,23 +51,29 @@ export const PlaylistForm = ({ initial, groups, onClose, onSave, draftCreated = 
 	}
 	const beginPlaylistTemplate = (id: PlaylistTemplateId) => {
 		const draft = emptyDraft()
-		if (id === 'goty' || id === 'playedYear') {
+		if (id === 'goty' || id === 'playedYear' || id === 'releaseYear') {
 			const year = new Date().getFullYear()
-			const goty = id === 'goty'
 			beginDraft({
 				...draft,
-				name: goty ? `GOTY ${year}` : t('gallery.templates.playedYear.name', { year }),
+				name: id === 'goty' ? `GOTY ${year}` : t(`gallery.templates.${id}.name`, { year }),
 				isAutomatic: true,
-				rules: { ...blankPlaylistRules(), ...(goty ? { gotyYear: year, sortBy: 'EffectiveGrade' } : { playedYear: year, sortBy: 'EffectivePlayedDate' }), sortDescending: true },
+				rules: {
+					...blankPlaylistRules(),
+					...(id === 'goty' ? { gotyYear: year, sortBy: 'EffectiveGrade' as const }
+						: id === 'playedYear' ? { playedYear: year, sortBy: 'EffectivePlayedDate' as const }
+							: { releaseYear: year, sortBy: 'Metacritic' as const }),
+					sortDescending: true,
+				},
 			}, id)
 		} else if (id === 'saga') {
 			beginDraft({ ...draft, isAutomatic: true, rules: { ...blankPlaylistRules(), sortBy: 'Released' } }, id)
 		} else beginDraft(draft, id)
 	}
 	const updateRules = (rules: PlaylistRules) => {
-		const year = template === 'goty' ? rules.gotyYear : template === 'playedYear' ? rules.playedYear : undefined
-		const suggestedName = !customName.current && year != null && year >= 1900 && year <= 2100
-			? template === 'goty' ? `GOTY ${year}` : t('gallery.templates.playedYear.name', { year })
+		const yearTemplate = template === 'goty' || template === 'playedYear' || template === 'releaseYear'
+		const year = template === 'goty' ? rules.gotyYear : template === 'playedYear' ? rules.playedYear : template === 'releaseYear' ? rules.releaseYear : undefined
+		const suggestedName = !customName.current && yearTemplate && year != null && year >= 1900 && year <= 2100
+			? template === 'goty' ? `GOTY ${year}` : t(`gallery.templates.${template}.name`, { year })
 			: undefined
 		setForm(current => ({ ...current, rules, name: suggestedName ?? current.name }))
 	}

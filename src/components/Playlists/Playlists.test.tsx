@@ -116,6 +116,31 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 			}),
 		}]))
 	})
+	it('creates a release-year ranking with a selectable Metacritic or Steam sort', async () => {
+		const previews: unknown[] = []
+		server.use(http.post(`${API}/playlists/preview`, async ({ request }) => {
+			previews.push(await request.json())
+			return HttpResponse.json({ totalMatches: 1, returnedCount: 1, games: [first] })
+		}))
+		await renderPlaylist()
+		const user = userEvent.setup()
+		await user.click(screen.getByRole('button', { name: 'New playlist' }))
+		await user.click(screen.getByRole('button', { name: 'Use Release year template' }))
+		const year = screen.getByRole('spinbutton', { name: 'Release year' })
+		await user.clear(year)
+		await user.type(year, '2025')
+		const sort = screen.getByRole('combobox', { name: i18n.t('gallery.rules.sortBy') })
+		expect(sort).toHaveValue('Metacritic')
+		await user.selectOptions(sort, 'Steam')
+		await waitFor(() => expect(previews).toContainEqual(expect.objectContaining({ rules: expect.objectContaining({ releaseYear: 2025, sortBy: 'Steam', sortDescending: true }) })))
+		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
+		await waitFor(() => expect(writes).toEqual([{
+			method: 'POST', path: '/api/playlists', body: expect.objectContaining({
+				name: 'Released in 2025', isAutomatic: true,
+				rules: expect.objectContaining({ releaseYear: 2025, sortBy: 'Steam', sortDescending: true }),
+			}),
+		}]))
+	})
 	it('requires a title term for Saga and saves a release-ordered automatic playlist', async () => {
 		await renderPlaylist()
 		const user = userEvent.setup()
