@@ -12,6 +12,14 @@ const commitHash = (() => {
 	}
 })()
 const buildDate = new Date().toISOString().split('T')[0]
+const localApi = (() => {
+	try {
+		const url = new URL(process.env.VITE_API_URL ?? '')
+		if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) &&
+			['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.origin
+	} catch { /* Use the conventional local API origin. */ }
+	return 'http://localhost:5011'
+})()
 
 export default defineConfig({
 	plugins: [
@@ -118,12 +126,14 @@ export default defineConfig({
 		// Chromium may briefly lock downloads on Windows while finalizing them.
 		watch: { ignored: ['**/.tmp/**', '**/.playwright-mcp/**'] },
 		proxy: {
+			// Steam OpenID returns to the frontend origin, where /api is proxied in production.
+			'/api/auth/steam/callback': { target: localApi, changeOrigin: true },
 			// Forward /game-images requests to the local API in dev.
 			// OptimizedImage strips the origin from all game-image URLs so they
 			// become relative paths — Vite must proxy them to the API which serves
 			// ImageProxyController at /game-images.
 			'/game-images': {
-				target: 'http://localhost:5011',
+				target: localApi,
 				changeOrigin: true,
 			},
 		},

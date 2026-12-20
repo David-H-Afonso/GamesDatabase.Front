@@ -544,3 +544,441 @@
 		}
 	}
 }
+.admin-steam-import .steam-wishlist-panel {
+	display: grid;
+	min-width: 0;
+	gap: 0.75rem;
+	color: var(--text-primary);
+	container-type: inline-size;
+
+	h2, h3, p { margin: 0; }
+	h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+	h3 { font-size: 1rem; }
+	p { color: var(--text-secondary); line-height: 1.5; }
+
+	.btn {
+		width: auto;
+		min-height: 36px;
+		padding-inline: 0.7rem;
+	}
+
+	:where(button, select, textarea, a, input, summary):focus-visible,
+	.steam-wishlist-upload:focus-within {
+		outline: 2px solid var(--gdb-accent);
+		outline-offset: 3px;
+	}
+}
+
+.steam-wishlist-header,
+.steam-wishlist-results-bar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+.steam-wishlist-workspace,
+.steam-wishlist-sidebar,
+.steam-wishlist-main {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+@container (min-width: 90rem) {
+	.steam-wishlist-workspace { grid-template-columns: 14rem minmax(0, 1fr); align-items: start; }
+	.steam-wishlist-sidebar .steam-wishlist-tools { grid-template-columns: 1fr; }
+}
+
+.steam-wishlist-toolbar .steam-wishlist-filter-panel[open] { flex-basis: 100%; }
+.steam-wishlist-source-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.steam-wishlist-source .steam-wishlist-magnet {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.15rem;
+	min-width: 2rem;
+	min-height: 2rem;
+	padding-inline: 0.25rem;
+	border: 1px solid var(--border-color);
+	border-radius: 0.4rem;
+	background: var(--bg-primary);
+	color: var(--gdb-accent);
+	text-decoration: none;
+	font-size: 0.75rem;
+}
+.steam-wishlist-source .steam-wishlist-magnet:hover {
+	border-color: var(--gdb-accent);
+	color: var(--text-primary);
+}
+
+.admin-steam-import .steam-wishlist-panel .steam-wishlist-header {
+	gap: 0.4rem 1rem;
+	padding: 0.85rem 1rem;
+	border-inline-start: 3px solid var(--gdb-accent);
+	border-radius: 0.55rem;
+	background: var(--bg-secondary);
+	border-block-end: 1px solid var(--border-color);
+	p { margin-top: 0.15rem; }
+}
+
+.steam-wishlist-total {
+	display: flex;
+	align-items: baseline;
+	gap: 0.55rem;
+	color: var(--text-secondary);
+	strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+}
+
+.steam-wishlist-tools {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	align-items: start;
+	gap: 0.5rem;
+
+	summary {
+		padding: 0.6rem 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	summary::marker { color: var(--gdb-accent); }
+	details[open] summary { border-block-end: 1px solid var(--border-color); }
+}
+
+.steam-wishlist-card,
+.steam-wishlist-empty,
+.steam-wishlist-results {
+	min-width: 0;
+	border: 1px solid var(--border-color);
+	background: var(--bg-secondary);
+	border-radius: 0.65rem;
+}
+
+.steam-wishlist-tool-body {
+	display: grid;
+	justify-items: start;
+	gap: 0.65rem;
+	min-width: 0;
+	padding: 0.8rem;
+}
+
+.steam-wishlist-empty {
+	padding: 1rem;
+	text-align: center;
+	color: var(--text-secondary);
+}
+
+.steam-wishlist-actions,
+.steam-wishlist-import-actions,
+.steam-wishlist-pagination {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	flex-wrap: wrap;
+}
+
+.steam-wishlist-analysis {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.65rem 1rem;
+	padding: 0.65rem 0.85rem;
+	border-inline-start: 3px solid var(--gdb-accent);
+}
+
+.steam-wishlist-analysis-options { display: grid; gap: 0.2rem; }
+
+.steam-wishlist-field,
+.steam-wishlist-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--text-secondary);
+}
+
+.steam-wishlist-panel input[type='checkbox'] {
+	accent-color: var(--gdb-accent);
+	inline-size: 1.05rem;
+	block-size: 1.05rem;
+	flex: none;
+	margin: 0;
+}
+
+.steam-wishlist-field {
+	flex-wrap: wrap;
+	select, textarea, input[type='search'] {
+		max-width: 100%;
+		min-height: 36px;
+		padding: 0.4rem 0.6rem;
+		border: 1px solid var(--border-color);
+		border-radius: 0.45rem;
+		color: var(--text-primary);
+		background: var(--bg-primary);
+		font: inherit;
+	}
+}
+
+.steam-wishlist-upload {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+	&:has(input:disabled) { opacity: 0.55; }
+}
+
+.steam-wishlist-job-progress {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--border-color);
+	border-inline-start: 3px solid var(--gdb-accent);
+	border-radius: 0.55rem;
+	background: var(--bg-secondary);
+	span { color: var(--text-secondary); }
+	progress { max-width: 100%; accent-color: var(--gdb-accent); }
+}
+
+.steam-wishlist-pair-code {
+	display: grid;
+	justify-items: start;
+	gap: 0.5rem;
+	width: 100%;
+	label, textarea { width: 100%; }
+}
+
+.steam-wishlist-results-bar,
+.steam-wishlist-toolbar,
+.steam-wishlist-filters,
+.steam-wishlist-selection,
+.steam-wishlist-pagination { padding: 0.45rem 0.85rem; }
+.steam-wishlist-toolbar { align-items: flex-end; }
+.steam-wishlist-panel .steam-wishlist-toolbar :is(input[type='search'], select, .btn),
+.steam-wishlist-panel .steam-wishlist-results-bar .btn {
+	min-height: 2.5rem;
+	padding-block: 0.35rem;
+}
+.steam-wishlist-toolbar > button { min-width: 2.5rem; }
+.steam-wishlist-toolbar .steam-wishlist-field,
+.steam-wishlist-filters .steam-wishlist-field {
+	display: grid;
+	gap: 0.2rem;
+	min-width: 0;
+	font-size: 0.84rem;
+}
+.steam-wishlist-search { flex: 1 1 15rem; }
+.steam-wishlist-filters { align-items: flex-end; }
+.steam-wishlist-filters .steam-wishlist-field { flex: 1 1 8rem; }
+.steam-wishlist-filter-panel summary {
+	width: fit-content;
+	padding: 0.6rem 0.65rem;
+	font-size: 0.86rem;
+	font-weight: 600;
+	cursor: pointer;
+	&::marker { color: var(--gdb-accent); }
+}
+.steam-wishlist-selection,
+.steam-wishlist-pagination {
+	border-block-start: 1px solid var(--border-color);
+	font-size: 0.875rem;
+}
+.steam-wishlist-selection { min-height: 2.4rem; }
+.steam-wishlist-selection:has(button) { background: color-mix(in srgb, var(--gdb-accent) 12%, var(--bg-secondary)); }
+.steam-wishlist-pagination { justify-content: flex-end; color: var(--text-secondary); }
+.steam-wishlist-pagination > span { margin-inline-end: auto; }
+.steam-wishlist-add-link {
+	border: 1px solid var(--border-color);
+	border-radius: 0.35rem;
+	padding: 0.25rem 0.45rem;
+	background: var(--bg-primary);
+	color: var(--text-primary);
+	font: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	&:hover:not(:disabled) { border-color: var(--gdb-accent); }
+	&:disabled { opacity: 0.55; cursor: default; }
+}
+.steam-wishlist-unchecked { color: var(--text-secondary); font-size: 0.86em; }
+.steam-wishlist-pill {
+	display: inline-block;
+	max-width: 100%;
+	padding: 0.16rem 0.4rem;
+	border-radius: 0.3rem;
+	background: var(--bg-primary);
+	color: var(--text-primary);
+	font-size: 0.85em;
+	line-height: 1.35;
+
+	&[data-status='pending'], &[data-status='blocked'], &[data-status='caution'],
+	&[data-action='checking'], &[data-action='verifySources'], &[data-action='fitgirlUnavailable'] {
+		background: color-mix(in srgb, var(--warning, var(--gdb-accent)) 16%, var(--bg-secondary));
+	}
+
+	&[data-status='ok'], &[data-action='buy'], &[data-action='available'], &[data-action='free'], &[data-action='keyshop'] {
+		background: color-mix(in srgb, var(--success, var(--gdb-accent)) 16%, var(--bg-secondary));
+	}
+	&[data-action='steamOpportunity'] {
+		background: color-mix(in srgb, #80aa27 30%, var(--bg-secondary));
+		color: var(--text-primary);
+	}
+	&[data-action='superDeal'] {
+		background: color-mix(in srgb, #80aa27 46%, var(--bg-secondary));
+		color: var(--text-primary);
+		font-weight: 750;
+	}
+	&[data-status='hypervisor'] {
+		background: #651d29;
+		color: #ffe4e9;
+		border: 1px solid #c64b61;
+	}
+}
+.steam-wishlist-game-actions {
+	min-width: 6rem;
+	.steam-wishlist-import-actions { margin-block-start: 0.25rem; }
+}
+.steam-wishlist-source { display: grid; justify-items: start; gap: 0.16rem; }
+.steam-wishlist-source-meta, .steam-wishlist-discount {
+	display: block;
+	font-size: 0.78em;
+	color: var(--text-secondary);
+}
+.steam-wishlist-source a { max-width: 100%; }
+.steam-wishlist-source:has(.steam-wishlist-repack-cover:not([hidden])) {
+	position: relative;
+	min-height: 3.5rem;
+	padding-inline-start: 3.25rem;
+}
+.steam-wishlist-repack-cover {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	width: 2.75rem;
+	height: 3.5rem;
+	object-fit: cover;
+	border-radius: 0.25rem;
+}
+.steam-wishlist-repack-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 0.4rem;
+}
+.steam-wishlist-repack-tags small {
+	padding-inline: 0.25rem;
+	border: 1px solid currentColor;
+	border-radius: 0.25rem;
+	opacity: 0.85;
+}
+.steam-wishlist-previous { font-size: 0.78em; color: var(--text-secondary); }
+
+.steam-wishlist-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+	font-size: 0.9rem;
+	line-height: 1.35;
+
+	th, td {
+		padding: 0.35rem 0.5rem;
+		border-block-start: 1px solid var(--border-color);
+		text-align: start;
+		vertical-align: middle;
+		overflow-wrap: break-word;
+	}
+	td:first-child { width: 2.2rem; text-align: center; padding-inline: 0; }
+	th { color: var(--text-secondary); background: var(--bg-primary); font-size: 0.85rem; }
+	th button {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		white-space: nowrap;
+		&:hover, &:focus-visible { color: var(--text-primary); }
+	}
+	td.steam-wishlist-game { width: 25%; }
+	td.steam-wishlist-decision { width: 20%; }
+	tbody tr[data-selected='true'] { background: color-mix(in srgb, var(--gdb-accent) 10%, var(--bg-secondary)); }
+	tbody tr:hover:not([data-selected='true']) { background: color-mix(in srgb, var(--gdb-accent) 5%, var(--bg-secondary)); }
+	a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+.steam-wishlist-select label {
+	display: grid;
+	place-items: center;
+	min-height: 2rem;
+	cursor: pointer;
+}
+
+@container (min-width: 43.001rem) {
+	.steam-wishlist-table {
+		th:nth-child(3) { min-width: 4.7rem; }
+		th:nth-child(4), th:nth-child(5) { min-width: 6rem; }
+		th:last-child { min-width: 7rem; }
+		td.steam-wishlist-game { width: 23%; overflow-wrap: anywhere; }
+		:is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7)) { text-align: center; }
+		td:nth-child(4) .steam-wishlist-source { justify-items: center; }
+		td:last-child .steam-wishlist-add-link { min-height: 2rem; min-width: 7rem; }
+		td:last-child .steam-wishlist-import-actions { justify-content: center; }
+	}
+	.steam-wishlist-steam-price strong, .steam-wishlist-game-actions > .steam-wishlist-add-link { white-space: nowrap; }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+	.admin-steam-import .steam-wishlist-panel {
+		.btn, .steam-wishlist-add-link, summary, select, input[type='search'], .steam-wishlist-choice { min-height: 44px; }
+	}
+	.steam-wishlist-select label { width: 44px; min-height: 44px; }
+}
+
+@container (max-width: 43rem) {
+	.steam-wishlist-table {
+		display: block;
+		thead { display: none; }
+		tbody { display: block; }
+		tbody tr {
+			display: grid;
+			position: relative;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.55rem 0.75rem;
+			padding: 0.85rem;
+			border-block-start: 1px solid var(--border-color);
+		}
+		td {
+			min-width: 0;
+			padding: 0;
+			border: 0;
+			overflow-wrap: anywhere;
+		}
+		td:first-child { position: absolute; inset: 0.35rem auto auto 0.3rem; width: 44px; }
+		td.steam-wishlist-game { grid-column: 1 / -1; width: auto; min-height: 2rem; padding-inline-start: 2.45rem; font-size: 1rem; }
+		td.steam-wishlist-decision { width: auto; }
+		td.steam-wishlist-game-actions {
+			grid-column: 1 / -1;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.4rem;
+			.steam-wishlist-import-actions { margin: 0; }
+		}
+		td[data-label]::before {
+			content: attr(data-label);
+			display: block;
+			margin-bottom: 0.2rem;
+			font-size: 0.8rem;
+			color: var(--text-secondary);
+		}
+	}
+}

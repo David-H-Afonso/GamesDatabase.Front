@@ -19,13 +19,14 @@ import './AdminSteam.scss'
 import './AdminSteamImport.scss'
 import { useSteamSyncJob } from './useSteamSyncJob'
 import { SteamSyncPanel } from './SteamSyncPanel'
+import { SteamWishlistPanel } from './SteamWishlistPanel'
 import { SteamDateReview } from '@/components/Collection/SteamDateReview'
 import { steamErrorKey } from '@/utils/steamErrors'
 import { invalidateCollection } from '@/services/CollectionService/collectionEvents'
 import { invalidateCache, triggerGamesRefresh } from '@/store/features/games/gamesSlice'
 
 type ImportAction = 'create' | 'skip' | 'link'
-type ActiveTab = 'account' | 'library' | 'suggestions' | 'store' | 'storeSuggestions' | 'dateSuggestions'
+type ActiveTab = 'account' | 'library' | 'wishlist' | 'suggestions' | 'store' | 'storeSuggestions' | 'dateSuggestions'
 type LibrarySortKey = 'appId' | 'name' | 'playtime' | 'status' | 'action'
 type SortDirection = 'asc' | 'desc'
 
@@ -664,6 +665,9 @@ export const AdminSteamImport = () => {
 				<button className={`tab-btn${activeTab === 'library' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('library')} disabled={!isSteamLinked}>
 					{t('admin.steam.tabsLibrary')}
 				</button>
+				<button className={`tab-btn${activeTab === 'wishlist' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('wishlist')} disabled={!isSteamLinked}>
+					{t('admin.steam.tabs.wishlist')}
+				</button>
 				<button className={`tab-btn${activeTab === 'suggestions' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('suggestions')} disabled={!isSteamLinked}>
 					{t('admin.steam.tabsSuggestions')}
 				</button>
@@ -694,6 +698,8 @@ export const AdminSteamImport = () => {
 
 			{activeTab === 'account' || !isSteamLinked ? (
 				renderAccountContent()
+			) : activeTab === 'wishlist' ? (
+				<SteamWishlistPanel />
 			) : activeTab === 'store' ? (
 				<div className='store-search-view'>
 					<p className='store-search-hint'>{t('admin.steam.store.hint')}</p>

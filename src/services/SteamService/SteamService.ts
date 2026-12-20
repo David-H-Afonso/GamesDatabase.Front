@@ -59,6 +59,90 @@ export interface SteamSyncResult {
 	issues?: SteamSyncIssue[]
 }
 
+export interface SteamWishlistItem {
+	gdbGameId?: number
+	appId: number
+	name: string
+	position: number
+	firstImportedAt: string
+	lastSeenAt: string
+}
+
+export interface SteamWishlistImportResult {
+	total: number
+	added: number
+	updated: number
+	removed: number
+	complete: boolean
+	readStatus?: 'complete' | 'partial' | 'blocked' | 'failed'
+	pagesRead?: number
+	importedAt: string
+	source: 'steam-browser' | 'steam-extension' | 'steam-api'
+}
+
+export interface SteamWishlistPrice {
+	observedLowMinor?: number
+	observedSince?: string
+	appId: number
+	provider: string
+	country: string
+	status: 'ok' | 'unavailable' | 'error' | 'unknown'
+	finalMinor?: number
+	initialMinor?: number
+	currency?: string
+	discountPercent?: number
+	isFree?: boolean
+	sourceUrl?: string
+	checkedAt: string
+}
+
+export interface SteamWishlistAnalysisItem {
+	appId: number
+	name: string
+	status: 'pending' | 'waiting' | 'working' | 'ok' | 'unknown' | 'failed' | 'cancelled'
+	attempts: number
+	errorCode?: string
+	isDlc?: boolean
+	onlineHeavy?: boolean
+	sources?: Partial<Record<'akp' | 'fitgirl', SteamWishlistBrowserObservation>>
+}
+
+export interface SteamWishlistBrowserObservation {
+	status: 'pending' | 'ok' | 'unknown' | 'blocked' | 'unavailable' | 'skipped' | 'cancelled'
+	reason?: string
+	sourceUrl?: string
+	currency?: string
+	finalMinor?: number
+	edition?: string
+	region?: string
+	merchant?: string
+	hypervisor?: 'with' | 'without' | 'standard' | 'unknown'
+	catalogSource?: string
+	unverifiedGift?: { finalMinor: number; currency: string; merchant: string }
+	repackDetails?: { size?: string; languages?: string; magnet?: string; coverUrl?: string; tags?: string[]; magnets?: string[] }
+	catalogCoverage?: 'catalogNoCandidate' | 'catalogNeedsReview'
+	correctionSource?: string
+	checkedAt?: string
+	previous?: SteamWishlistBrowserObservation
+}
+
+export interface SteamWishlistAnalysisJob {
+	id: string
+	country: string
+	state: 'queued' | 'running' | 'waiting' | 'waitingBrowser' | 'cancelling' | 'completed' | 'completedPartial' | 'cancelled'
+	cancelRequested: boolean
+	total: number
+	processed: number
+	succeeded: number
+	unknown: number
+	failed: number
+	currentAppId?: number
+	createdAt: string
+	updatedAt: string
+	finishedAt?: string
+	items: SteamWishlistAnalysisItem[]
+}
+
 export interface SteamSyncIssue {
 	gameId: number
 	steamAppId: number
@@ -262,6 +346,62 @@ class SteamService {
 		return customFetch<SteamLibraryGame[]>(base.library)
 	}
 
+	async getWishlist(): Promise<SteamWishlistItem[]> {
+		return customFetch<SteamWishlistItem[]>(base.wishlist)
+	}
+
+	async importWishlist(items: Array<{ appId: number; name: string; position: number }>, complete: boolean, steamId?: string): Promise<SteamWishlistImportResult> {
+		return customFetch<SteamWishlistImportResult>(base.importWishlist, {
+			method: 'POST',
+			body: { items, complete, source: steamId ? 'steam-extension' : 'steam-browser', steamId },
+		})
+	}
+
+	async importWishlistFromSteam(): Promise<SteamWishlistImportResult> {
+		return customFetch<SteamWishlistImportResult>(base.importWishlistFromSteam, { method: 'POST', timeout: 120000 })
+	}
+
+	async getWishlistPrices(country = 'ES'): Promise<SteamWishlistPrice[]> {
+		return customFetch<SteamWishlistPrice[]>(`${base.wishlistPrices}?country=${encodeURIComponent(country)}`)
+	}
+
+	async getCurrentWishlistAnalysisJob(): Promise<SteamWishlistAnalysisJob | null> {
+		const job = await customFetch<SteamWishlistAnalysisJob | null>(base.currentWishlistAnalysisJob)
+		// ASP.NET returns 204 when there is no job; customFetch normalizes empty bodies to {}.
+		if (!job?.id) return null
+		if (!Array.isArray(job.items)) throw new Error('Invalid wishlist analysis job')
+		return job
+	}
+
+	async getWishlistObservations(country: string): Promise<SteamWishlistAnalysisItem[]> {
+		return customFetch<SteamWishlistAnalysisItem[]>(`${base.wishlist}/observations`, { params: { country } })
+	}
+
+	async startWishlistAnalysis(country = 'ES', browserSources = false, appId?: number | number[]): Promise<SteamWishlistAnalysisJob> {
+		return customFetch<SteamWishlistAnalysisJob>(base.wishlistAnalysisJobs, {
+			method: 'POST',
+			body: { clientRequestId: crypto.randomUUID(), country, browserSources, ...(Array.isArray(appId) ? { appIds: appId } : { appId }) },
+		})
+	}
+
+	async pairWishlistBrowser(): Promise<string> {
+		const route = `${base.wishlist}/browser`
+		const { token } = await customFetch<{ token: string }>(`${route}/pair`, { method: 'POST' })
+		return JSON.stringify({ endpoint: new URL(`${environment.baseUrl.replace(/\/$/, '')}${route}`, window.location.origin),
+			token, frontendOrigin: window.location.origin })
+	}
+
+	async startDealForgeSession(challenge: string): Promise<{ code: string; endpoint: string }> {
+		const route = `${base.wishlist}/browser`
+		const { code } = await customFetch<{ code: string }>(`${route}/pair/start`, { method: 'POST', body: { challenge } })
+		const endpoint = new URL(`${environment.baseUrl.replace(/\/$/, '')}${route}`, window.location.origin)
+		return { code, endpoint: endpoint.href }
+	}
+
+	async cancelWishlistAnalysis(jobId: string): Promise<SteamWishlistAnalysisJob> {
+		return customFetch<SteamWishlistAnalysisJob>(base.wishlistAnalysisJob(jobId), { method: 'DELETE' })
+	}
+
 	async importGames(request: SteamImportRequest): Promise<SteamImportResult> {
 		return customFetch<SteamImportResult>(base.import, {
 			method: 'POST',
@@ -351,7 +491,7 @@ class SteamService {
 		return signal ? customFetch<SteamStoreSearchResult[]>(url, { signal }) : customFetch<SteamStoreSearchResult[]>(url)
 	}
 
-	async addStoreGame(appId: number, assets?: { logoUrl?: string; heroUrl?: string; coverUrl?: string }): Promise<SteamImportedGame> {
+	async addStoreGame(appId: number, assets?: { logoUrl?: string; heroUrl?: string; coverUrl?: string; wishlistStatusId?: number }): Promise<SteamImportedGame> {
 		return customFetch<SteamImportedGame>(base.storeAdd, {
 			method: 'POST',
 			body: { appId, ...assets },
