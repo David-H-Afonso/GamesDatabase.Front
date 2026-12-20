@@ -17,6 +17,7 @@ import {
 } from '@/services/DataExportService'
 import { useGames } from '@/hooks/useGames'
 import { ConfirmDialog } from '@/components/elements'
+import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExportInstructions } from './AdminDataExportInstructions'
 import './AdminDataExport.scss'
 
@@ -69,6 +70,13 @@ interface DatabaseDuplicateGroup {
 	reason: string
 	matchType?: string
 	confidence?: number
+}
+
+const DuplicateGamePreview = ({ game }: { game: DatabaseDuplicateGameDetails }) => {
+	const preview = game.hero || game.cover || game.logo
+	return preview
+		? <img src={artworkImageUrl(preview) ?? preview} alt='' loading='lazy' />
+		: <span>{game.name.slice(0, 2).toUpperCase()}</span>
 }
 
 export const AdminDataExport: React.FC = () => {
@@ -519,7 +527,7 @@ Statistics:
 							{group.games.map((game) => (
 								<article key={game.id} className='duplicate-game-card'>
 									<div className='duplicate-game-card__media'>
-										{game.hero || game.cover || game.logo ? <img src={game.hero || game.cover || game.logo} alt='' loading='lazy' /> : <span>{game.name.slice(0, 2).toUpperCase()}</span>}
+										<DuplicateGamePreview game={game} />
 									</div>
 									<div className='duplicate-game-card__content'>
 										<div className='duplicate-game-card__top'>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, memo, type SyntheticEvent } from 'react'
+import { artworkImageUrl } from '@/utils/artworkImage'
 import './OptimizedImage.scss'
 
 interface OptimizedImageProps {
@@ -28,6 +29,11 @@ const OptimizedImage: React.FC<OptimizedImageProps> = (props) => {
 	// Optimize image URL based on quality setting
 	const getOptimizedSrc = (originalSrc: string): string => {
 		if (!originalSrc) return ''
+
+		if (originalSrc.startsWith('http')) {
+			const proxied = artworkImageUrl(originalSrc)
+			if (proxied) originalSrc = proxied
+		}
 
 		// Normalize absolute game-image URLs to relative paths.
 		// DB entries created before the HTTPS migration contain full URLs like

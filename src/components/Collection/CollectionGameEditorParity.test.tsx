@@ -7,6 +7,7 @@ import { createTestStore } from '@/test/utils/createTestStore'
 import { createGame, createGameStatus, createGamePlatform, createGamePlayedStatus, createGamePlayWith } from '@/test/factories'
 import type { Game } from '@/models/api/Game'
 import type { SteamArtwork } from '@/models/api/SteamArtwork'
+import { artworkImageUrl } from '@/utils/artworkImage'
 import i18n from '@/i18n'
 import { CollectionGameEditor } from './CollectionGameEditor'
 
@@ -154,7 +155,7 @@ describe('one editor — migrated fields and safe Steam artwork', () => {
 		}), expect.any(AbortSignal))
 		expect(ui().getByLabelText('Hero image')).toHaveValue(game.hero)
 		await userEvent.click(ui().getByRole('button', { name: 'Next' }))
-		expect(within(ui().getByRole('figure', { name: 'Suggested Hero' })).getByRole('img')).toHaveAttribute('src', alternativeB.value)
+		expect(within(ui().getByRole('figure', { name: 'Suggested Hero' })).getByRole('img')).toHaveAttribute('src', artworkImageUrl(alternativeB.value))
 		await userEvent.click(ui().getByRole('button', { name: 'Use this' }))
 		expect(ui().getByLabelText('Hero image')).toHaveValue(alternativeB.value)
 		await userEvent.click(ui().getByRole('button', { name: 'Next' }))

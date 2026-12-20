@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { preloadArtwork, safeArtworkUrl } from './artworkImage'
+import { environment } from '@/environments'
+import { artworkImageUrl, preloadArtwork, safeArtworkUrl } from './artworkImage'
 
 describe('artwork candidate validation', () => {
 	afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
@@ -45,5 +46,27 @@ describe('artwork candidate validation', () => {
 		class ImageStub { onload: (() => void) | null = null; onerror = null; naturalWidth = 100; set src(_url: string) { queueMicrotask(() => this.onload?.()) } decode() { return Promise.reject(new Error('invalid image')) } }
 		vi.stubGlobal('Image', ImageStub)
 		expect(await preloadArtwork('https://cdn.test/image.jpg')).toBe(false)
+	})
+
+	it('routes blocked provider CDNs through the API image proxy without altering stored URLs', async () => {
+		const source = 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.png'
+		const proxied = `${environment.baseUrl}${environment.apiRoutes.artworkImages.proxy}?url=${encodeURIComponent(source)}`
+		expect(artworkImageUrl(source)).toBe(proxied)
+		expect(artworkImageUrl('https://images.launchbox-app.com/11111111-1111-4111-8111-111111111111.png')).toBe('https://images.launchbox-app.com/11111111-1111-4111-8111-111111111111.png')
+		expect(artworkImageUrl('https://gamesdb-images.launchbox.gg/r2_33333333-3333-4333-8333-333333333333.png')).toBe(`${environment.baseUrl}${environment.apiRoutes.artworkImages.proxy}?url=${encodeURIComponent('https://gamesdb-images.launchbox.gg/r2_33333333-3333-4333-8333-333333333333.png')}`)
+		expect(artworkImageUrl('http://cdn2.steamgriddb.com/icon/aaaaaaaa.png')).toBe('http://cdn2.steamgriddb.com/icon/aaaaaaaa.png')
+		expect(artworkImageUrl('javascript:alert(1)')).toBeNull()
+
+		const loaded: string[] = []
+		class ImageStub {
+			onload: (() => void) | null = null
+			onerror: (() => void) | null = null
+			naturalWidth = 100
+			set src(value: string) { loaded.push(value); queueMicrotask(() => this.onload?.()) }
+			decode() { return Promise.resolve() }
+		}
+		vi.stubGlobal('Image', ImageStub)
+		expect(await preloadArtwork(source)).toBe(true)
+		expect(loaded).toEqual([proxied])
 	})
 })

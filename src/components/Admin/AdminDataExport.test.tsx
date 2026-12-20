@@ -33,6 +33,7 @@ vi.mock('@/hooks/useGames', () => ({
 vi.mock('./AdminDataExport.scss', () => ({}))
 
 // Static import so the first test does not pay the ESM transform cost against testTimeout.
+import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExport } from './AdminDataExport'
 
 describe('AdminDataExport', () => {
@@ -114,6 +115,7 @@ describe('AdminDataExport', () => {
 						lastExportedAt: '2026-01-01T00:00:00Z',
 						logoDownloaded: true,
 						coverDownloaded: true,
+						hero: 'https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png',
 						createdAt: '2025-01-01',
 						updatedAt: '2025-02-01',
 					},
@@ -182,6 +184,7 @@ describe('AdminDataExport', () => {
 		// One delete button per record + dismiss action
 		expect(screen.getAllByText('Borrar este')).toHaveLength(2)
 		expect(screen.getByText(/Descartar falso positivo/)).toBeInTheDocument()
+		expect(document.querySelector('.duplicate-game-card__media img')).toHaveAttribute('src', artworkImageUrl('https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png'))
 	})
 
 	it('deletes a duplicate game only after confirmation', async () => {
