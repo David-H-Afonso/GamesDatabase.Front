@@ -96,7 +96,9 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		]
 		const image = { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="100%" height="100%" fill="#254f60"/></svg>' }
 		cy.intercept('GET', linked.hero, image)
-		cy.intercept('GET', options[0].value, image); cy.intercept('GET', options[1].value, image)
+		for (const { value } of options) {
+			cy.intercept({ method: 'GET', pathname: '/api/artwork-images/proxy', query: { url: value } }, image)
+		}
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('linkedGames')
 		cy.intercept('GET', `${API}/games/1`, linked)
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => {
@@ -138,7 +140,8 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.get('input[name="hero"]').should('have.value', linked.hero)
 		cy.screenshot('editor-sgdb-mobile', { capture: 'viewport' })
 		cy.get('dialog.gdb-game-editor').contains('button', /^Next$/).click()
-		cy.get('dialog.gdb-game-editor [aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.get('dialog.gdb-game-editor [aria-label="Suggested Hero"] img').should('have.attr', 'src')
+			.and('include', `/api/artwork-images/proxy?url=${encodeURIComponent(options[1].value)}`)
 		cy.get('dialog.gdb-game-editor').contains('button', /^Use this$/).click()
 		cy.get('dialog.gdb-game-editor').contains('button', /^Previous$/).click()
 		cy.get('input[name="hero"]').should('have.value', options[1].value)

@@ -1,5 +1,7 @@
 import { API, LIBRARY, firstGame, games, paged } from '../support/fixtures'
 
+const artworkProxyPath = (value: string) => `/api/artwork-images/proxy?url=${encodeURIComponent(value)}`
+
 const preview = { overwrite: false, token: 'fixture-review-not-authentication', matches: [], notices: ['durationUnavailable'], fields: [{ field: 'developer', value: 'Verified studio', current: null, source: 'steam', url: 'https://store.steampowered.com/app/100/' }, { field: 'released', value: '2024-02-29', current: null, source: 'steam', url: 'https://store.steampowered.com/app/100/' }] }
 const openLookup = (path = LIBRARY) => {
 	cy.visit(path); cy.wait('@getGames'); cy.get('.game-cover-view__options-trigger').first().focus().should('have.css', 'pointer-events', 'auto').click()
@@ -168,8 +170,10 @@ describe('Reviewed automatic information', () => {
 			value: 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.ico', selectionToken: 'signed-community',
 		}
 		const wordmark = { ...community, assetId: 'wordmark-901', value: 'https://cdn2.steamgriddb.com/logo/bbbbbbbb.png', selectionToken: 'signed-wordmark' }
-		for (const { value } of [steam, community, wordmark]) {
-			cy.intercept('GET', value, { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7651a5"/></svg>' })
+		const image = { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7651a5"/></svg>' }
+		cy.intercept('GET', steam.value, image)
+		for (const { value } of [community, wordmark]) {
+			cy.intercept({ method: 'GET', pathname: '/api/artwork-images/proxy', query: { url: value } }, image)
 		}
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
 		cy.intercept('GET', `${API}/games/1`, linked)
@@ -197,6 +201,7 @@ describe('Reviewed automatic information', () => {
 			artworkProvider: 'all', artworkProviders: ['steam', 'steamgriddb'], includeArtworkWordmarks: true,
 		})
 		cy.findByRole('link', { name: 'Source: SteamGridDB' }).should('have.attr', 'href', community.url)
+		cy.get('[aria-label="Suggested Logo"]').should('have.attr', 'data-state', 'loaded')
 		cy.contains('button', /^Next$/).click()
 		cy.findByRole('link', { name: 'Source: Steam' }).should('have.attr', 'href', steam.url)
 		cy.get('[aria-label="Suggested Logo"]').should('have.attr', 'data-state', 'loaded')
@@ -218,7 +223,9 @@ describe('Reviewed automatic information', () => {
 			{ assetId: '402', role: 'hero', steamGridDbId: 900, value: 'https://cdn2.steamgriddb.com/hero/bbbbbbbbbbbbbbbb.png', source: 'steamgriddb', url: sourceUrl, width: 460, height: 215, selectionToken: 'fixture-artwork-choice-402' },
 		]
 		const image = { headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="100%" height="100%" fill="#7540a8"/></svg>' }
-		cy.intercept('GET', options[0].value, image); cy.intercept('GET', options[1].value, image)
+		for (const { value } of options) {
+			cy.intercept({ method: 'GET', pathname: '/api/artwork-images/proxy', query: { url: value } }, image)
+		}
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, paged([linked, ...games.slice(1)])).as('getGames')
 		cy.intercept('GET', `${API}/games/1`, linked)
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, request => {
@@ -246,11 +253,11 @@ describe('Reviewed automatic information', () => {
 		cy.get('select[aria-label="Artwork source"]').select('steamgriddb')
 		cy.contains('button', /^Look up information$/).click(); cy.wait('@artworkLookup')
 		cy.get('[aria-label="Compare Hero alternatives"]').should('be.visible').and('contain.text', 'Candidate 1 of 2')
-		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[0].value)
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src').and('include', artworkProxyPath(options[0].value))
 		cy.get('[aria-label="Suggested Hero"] img').should($image => expect(($image[0] as HTMLImageElement).naturalWidth).to.equal(460))
 		cy.screenshot('metadata-sgdb-mobile', { capture: 'viewport' })
 		cy.contains('button', /^Next$/).click()
-		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src').and('include', artworkProxyPath(options[1].value))
 		cy.screenshot('metadata-sgdb-mobile-next', { capture: 'viewport' })
 		cy.contains('button', /^Use this$/).click()
 		cy.contains('button', /^Previous$/).click()
@@ -260,7 +267,7 @@ describe('Reviewed automatic information', () => {
 		cy.get('.gdb-metadata-field input[type="checkbox"]').should('not.be.checked')
 		cy.get('.gdb-artwork-comparison__selected').should('not.exist')
 		cy.get('.gdb-artwork-comparison__undo button').click(); cy.wait('@artworkPreference')
-		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src', options[1].value)
+		cy.get('[aria-label="Suggested Hero"] img').should('have.attr', 'src').and('include', artworkProxyPath(options[1].value))
 		cy.then(() => { expect(preferences).to.equal(2); expect(saves).to.equal(0) })
 		cy.contains('button', /^Use this$/).click()
 		cy.contains('button', /^Save selected fields$/).click(); cy.wait('@artworkApply')
