@@ -54,12 +54,12 @@ describe('wishlist sorting', () => {
 		expect(wishlistAdvice(prices[2], sources).action).toBe('steamOpportunity')
 		expect(ids(sortWishlist(items, prices, 'action', analysis))).toEqual([3, 2, 1])
 	})
-	it('does not recommend buying while a source is pending, unchecked, or inconclusive', () => {
+	it('shows good Steam prices as provisional when comparisons are incomplete', () => {
 		const deal = price(1, 299, 'EUR', 90)
-		expect(wishlistAdvice(deal).action).toBe('verifySources')
+		expect(wishlistAdvice(deal)).toMatchObject({ action: 'superDeal', provisional: true })
 		expect(wishlistAdvice(deal, { akp: { status: 'pending' } }, { isDlc: true }).action).toBe('checking')
 		expect(wishlistAdvice(deal, { akp: { status: 'ok', merchant: 'Steam', currency: 'EUR' }, fitgirl: { status: 'pending' } }).action).toBe('checking')
-		expect(wishlistAdvice(deal, { akp: { status: 'unknown', reason: 'markup' }, fitgirl: { status: 'ok', hypervisor: 'with' } }).action).toBe('verifySources')
+		expect(wishlistAdvice(deal, { akp: { status: 'unknown', reason: 'markup' }, fitgirl: { status: 'ok', hypervisor: 'with' } })).toMatchObject({ action: 'superDeal', provisional: true })
 	})
 	it('prioritizes verified standard listings, excludes hypervisor and checks the actual key thresholds', () => {
 		const akp = { status: 'ok', finalMinor: 115, currency: 'EUR' } as const
@@ -70,7 +70,7 @@ describe('wishlist sorting', () => {
 		expect(wishlistAdvice(price(1, 2999), { akp }).action).toBe('wait')
 		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl }, { isDlc: true }).action).toBe('reviewKey')
 		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl }, { onlineHeavy: true }).alternative).toBe('keyshop')
-		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl }).action).toBe('available')
+		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl })).toMatchObject({ action: 'steamOpportunity', provisional: true })
 		expect(wishlistAdvice(undefined, { fitgirl }).action).toBe('available')
 	})
 	it('sorts verified AllKeyShop amounts and leaves unavailable offers last', () => {

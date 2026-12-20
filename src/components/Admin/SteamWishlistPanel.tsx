@@ -14,7 +14,7 @@ import {
 import { providerState, recommendationPriority, sortWishlist, wishlistAdvice, type WishlistSort } from './wishlistSorting'
 
 type ImportItem = { appId: number; name: string; position: number }
-type WishlistFile = { items: ImportItem[]; steamId?: string; complete?: boolean }
+type WishlistFile = { items: ImportItem[]; steamId?: string; complete?: boolean; analysisCountry?: string }
 const ACTIVE = ['queued', 'running', 'waiting', 'waitingBrowser', 'cancelling']
 const PAGE_SIZES = [25, 50, 100, 200]
 const FILTERS = ['steam', 'akp', 'fitgirl', 'action'] as const
@@ -42,6 +42,8 @@ function formatPrice(minor: number, currency: string): string {
 
 function parseWishlistFile(text: string): WishlistFile {
 	const root: unknown = JSON.parse(text)
+	const analysisCountry = root && typeof root === 'object' && 'exportedAt' in root &&
+		'country' in root && typeof root.country === 'string' && /^[A-Z]{2}$/.test(root.country) ? root.country : undefined
 	const source = Array.isArray(root) ? root : root && typeof root === 'object' && 'items' in root ? (root as { items: unknown }).items : null
 	if (!Array.isArray(source) || source.length > 2000) throw new Error('invalid')
 	const items = source.map((value, index) => {
@@ -52,14 +54,17 @@ function parseWishlistFile(text: string): WishlistFile {
 		if (!Number.isSafeInteger(appId) || appId <= 0 || !name.trim() || name.length > 300) throw new Error('invalid')
 		const position = typeof item.position === 'number' && Number.isSafeInteger(item.position) &&
 			item.position >= 0 && item.position <= 2147483647 ? item.position : index
-		return { appId, name: name.trim(), position }
+		return { appId, name: name.trim(), position, ...(analysisCountry ? {
+			steam: item.steam, akp: item.akp, fitgirl: item.fitgirl,
+			isDlc: item.isDlc, onlineHeavy: item.onlineHeavy,
+		} : {}) }
 	})
 	if (new Set(items.map(item => item.appId)).size !== items.length) throw new Error('invalid')
 	if (root && typeof root === 'object' && 'steamId' in root) {
 		if (typeof root.steamId !== 'string' || !/^\d{17}$/.test(root.steamId) || !('complete' in root)) throw new Error('invalid')
 		return { items, steamId: root.steamId, complete: root.complete === true }
 	}
-	if (root && typeof root === 'object' && 'exportedAt' in root) return { items, complete: false }
+	if (root && typeof root === 'object' && 'exportedAt' in root) return { items, complete: false, analysisCountry }
 	return { items }
 }
 
@@ -395,7 +400,7 @@ export function SteamWishlistPanel() {
 		setSaving(true)
 		setError('')
 		try {
-			setResult(await steamService.importWishlist(pending.items, complete, pending.steamId))
+			setResult(await steamService.importWishlist(pending.items, complete, pending.steamId, pending.analysisCountry))
 			setPending(null)
 			await refresh()
 		} catch {
@@ -503,6 +508,9 @@ export function SteamWishlistPanel() {
 			{pending && (
 				<div className='steam-wishlist-import-actions'>
 					<span>{t('admin.steam.wishlist.ready', { count: pending.items.length })}</span>
+					<small>{pending.analysisCountry
+						? t('admin.steam.wishlist.importRestoresAnalysis', { country: pending.analysisCountry })
+						: t('admin.steam.wishlist.importDoesNotRestorePrices')}</small>
 					<button className='btn btn-secondary btn-sm' disabled={saving} onClick={() => void importItems(false)}>
 						{t('admin.steam.wishlist.merge')}
 					</button>
@@ -560,6 +568,9 @@ export function SteamWishlistPanel() {
 						{FILTERS.map((column, index) => {
 							const label = ['Steam', 'AllKeyShop', 'FitGirl', t('admin.steam.wishlist.recommendation')][index]
 							const values = [...new Set(items.map(item => filterValue(column, item.appId)))]
+							if (column === 'action') for (const tier of ['superDeal', 'steamOpportunity']) {
+								if (!values.includes(tier)) values.push(tier)
+							}
 							if (filters[column] && !values.includes(filters[column])) values.push(filters[column])
 							const text = (value: string) => t(`admin.steam.wishlist.${column === 'action' ? adviceLabelKey(value) : providerLabelKey(value)}`,
 								{ defaultValue: t('admin.steam.wishlist.states.unknown') })
@@ -640,7 +651,7 @@ export function SteamWishlistPanel() {
 								<td role='cell' className='steam-wishlist-decision' data-label={t('admin.steam.wishlist.recommendation')}>
 									<strong className='steam-wishlist-pill' data-action={advice.action}>{t(`admin.steam.wishlist.${adviceLabelKey(advice.action)}`)}</strong>
 									{['steamOpportunity', 'superDeal'].includes(advice.action) &&
-										<small className='steam-wishlist-source-meta'>{t('admin.steam.wishlist.opportunityNote')}</small>}
+										<small className='steam-wishlist-source-meta'>{t(`admin.steam.wishlist.${advice.provisional ? 'provisionalDeal' : 'opportunityNote'}`)}</small>}
 									{advice.alternative && <small className='steam-wishlist-source-meta'>{t('admin.steam.wishlist.onlineAlternative')}</small>}
 								</td>
 								<td role='cell' className='steam-wishlist-game-actions'>

@@ -12,7 +12,7 @@ export function providerState(source?: SteamWishlistBrowserObservation): string 
 }
 
 export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishlistAnalysisItem['sources'],
-	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy'>): { action: string; score: number; alternative?: string } {
+	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy'>): { action: string; score: number; alternative?: string; provisional?: boolean } {
 	const akp = sources?.akp
 	const officialSteam = akp?.status === 'ok' && /^steam$/i.test(akp.merchant?.trim() ?? '')
 	const fg = sources?.fitgirl
@@ -20,8 +20,6 @@ export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishli
 	const price = steam?.status === 'ok' ? steam.finalMinor : undefined
 	const standard = fg?.status === 'ok' && (fg.hypervisor === 'standard' || fg.hypervisor === 'without')
 	if (fg?.status === 'pending' || akp?.status === 'pending') return { action: 'checking', score: 0 }
-	if (!meta?.isDlc && (fg?.status === 'blocked' || fg?.status === 'unavailable' ||
-		fg?.status === 'skipped' && fg.reason === 'blocked')) return { action: 'fitgirlUnavailable', score: 0 }
 	if (price == null) {
 		if (!meta?.isDlc && standard) return { action: 'available', score: 55 }
 		if (!meta?.isDlc && fg?.status === 'ok' && fg.hypervisor === 'unknown') return { action: 'reviewFitGirl', score: 45 }
@@ -48,12 +46,15 @@ export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishli
 		if (cheaper || suspicious) return { action: 'reviewKey', score: 65 }
 		return strong ? steamAdvice(80) : { action: 'wait', score: 30 }
 	}
-	if (exceptional && !cheaper && !suspicious && !possibleSavings && isResolved(akp) && isResolved(fg))
-		return { action: 'superDeal', score: 98 }
+	const provisional = !isResolved(akp) || !isResolved(fg)
+	if (exceptional && !cheaper && !suspicious && !possibleSavings)
+		return { action: 'superDeal', score: provisional ? 97 : 98, provisional }
 	const worthwhile = eur && (price <= 500 && discount >= 65 || price <= 600 && discount >= 75)
-	if (worthwhile && !cheaper && !suspicious && !possibleSavings && isResolved(akp) && isResolved(fg) &&
+	if (worthwhile && !cheaper && !suspicious && !possibleSavings &&
 		!(fg?.status === 'ok' && fg.hypervisor === 'unknown'))
-		return { action: 'steamOpportunity', score: 89 }
+		return { action: 'steamOpportunity', score: provisional ? 88 : 89, provisional }
+	if (fg?.status === 'blocked' || fg?.status === 'unavailable' ||
+		fg?.status === 'skipped' && fg.reason === 'blocked') return { action: 'fitgirlUnavailable', score: 0 }
 	if (standard) {
 		const score = meta?.onlineHeavy ? (half ? 80 : 68) : discount >= 80 && eur && price <= 1000 ? 78 : half ? 82 : 55
 		return { action: 'available', score, ...(meta?.onlineHeavy && cheaper ? { alternative: 'keyshop' } : {}) }
