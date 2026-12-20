@@ -350,10 +350,10 @@ class SteamService {
 		return customFetch<SteamWishlistItem[]>(base.wishlist)
 	}
 
-	async importWishlist(items: Array<{ appId: number; name: string; position: number }>, complete: boolean, steamId?: string): Promise<SteamWishlistImportResult> {
+	async importWishlist(items: Array<{ appId: number; name: string; position: number }>, complete: boolean, steamId?: string, analysisCountry?: string): Promise<SteamWishlistImportResult> {
 		return customFetch<SteamWishlistImportResult>(base.importWishlist, {
 			method: 'POST',
-			body: { items, complete, source: steamId ? 'steam-extension' : 'steam-browser', steamId },
+			body: { items, complete, source: steamId ? 'steam-extension' : 'steam-browser', steamId, analysisCountry },
 		})
 	}
 
