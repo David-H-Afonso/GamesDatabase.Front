@@ -28,3 +28,11 @@ describe('Steam sync job contract', () => {
 		await expect(steamService.startSyncJob()).rejects.toThrow('Invalid Steam sync status response')
 	})
 })
+
+describe('Steam wishlist job contract', () => {
+	it('treats a normalized empty HTTP response as no current job', async () => {
+		vi.mocked(customFetch).mockResolvedValue({})
+		expect(await steamService.getCurrentWishlistAnalysisJob()).toBeNull()
+		expect(customFetch).toHaveBeenCalledWith('/steam/wishlist/analysis-jobs/current')
+	})
+})
