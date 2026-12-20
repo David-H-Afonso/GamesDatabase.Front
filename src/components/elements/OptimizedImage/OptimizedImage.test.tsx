@@ -54,4 +54,16 @@ describe('OptimizedImage', () => {
 		render(<OptimizedImage src={igdbSrc} alt='IGDB high' quality='high' />)
 		expect((screen.getByRole('img') as HTMLImageElement).src).toContain('t_1080p')
 	})
+
+	it('loads blocked provider artwork through the API image proxy', () => {
+		const src = 'https://cdn2.steamgriddb.com/icon/aaaaaaaa.png'
+		render(<OptimizedImage src={src} alt='SteamGridDB logo' />)
+		expect((screen.getByRole('img') as HTMLImageElement).src).toContain(`/api/artwork-images/proxy?url=${encodeURIComponent(src)}`)
+	})
+
+	it('keeps reachable provider artwork on its original URL', () => {
+		const src = 'https://images.launchbox-app.com/11111111-1111-4111-8111-111111111111.png'
+		render(<OptimizedImage src={src} alt='LaunchBox logo' />)
+		expect((screen.getByRole('img') as HTMLImageElement).src).toBe(src)
+	})
 })

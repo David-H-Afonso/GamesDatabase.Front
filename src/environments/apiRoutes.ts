@@ -5,6 +5,7 @@
 export const apiRoutes = {
 	home: { config: '/home/config', resolve: '/home/rows/resolve', games: (id: string) => `/home/rows/${encodeURIComponent(id)}/games` },
 	collection: { statistics: '/collection/statistics', games: '/collection/games', goty: '/collection/goty', gotyYear: (year: number) => `/collection/goty/${year}`, randomGame: '/collection/random-game', recommendations: '/collection/recommendations/preview' },
+	artworkImages: { proxy: '/artwork-images/proxy' },
 	onboarding: { base: '/onboarding', start: '/onboarding/start', samples: '/onboarding/samples', keep: '/onboarding/samples/keep', views: '/onboarding/views' },
 	metadataJobs: {
 		base: '/metadata-autofill/jobs', current: '/metadata-autofill/jobs/current',

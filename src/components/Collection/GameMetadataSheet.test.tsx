@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
 import { createGame } from '@/test/factories'
+import { artworkImageUrl } from '@/utils/artworkImage'
 import i18n from '@/i18n'
 import { GameMetadataSheet } from './GameMetadataSheet'
 
@@ -313,11 +314,11 @@ describe('automatic information is a reviewed sparse update', () => {
 		const logo = await screen.findByRole('checkbox', { name: 'Logo' })
 		expect(logo).not.toBeChecked()
 		expect(logo).toBeDisabled()
-		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', optionA.value)
+		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', artworkImageUrl(optionA.value))
 		expect(mocks.apply).not.toHaveBeenCalled()
 
 		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
-		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', optionB.value)
+		expect(within(screen.getByRole('figure', { name: 'Suggested Logo' })).getByRole('img')).toHaveAttribute('src', artworkImageUrl(optionB.value))
 		expect(mocks.apply).not.toHaveBeenCalled()
 		await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
 		expect(logo).toBeChecked()
