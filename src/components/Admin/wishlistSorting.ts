@@ -6,6 +6,7 @@ export const recommendationPriority = (action: string) => action === 'superDeal'
 
 export function providerState(source?: SteamWishlistBrowserObservation): string {
 	if (!source) return 'unchecked'
+	if (source.correctionSource === 'manual') return source.reason === 'manualFound' ? 'manualFound' : 'manualMissing'
 	if (source.catalogCoverage && source.status === 'unknown') return source.catalogCoverage
 	if (source.status === 'ok' && source.hypervisor) return source.hypervisor === 'unknown' ? 'methodUnknown' : source.hypervisor
 	return source.reason ?? source.status
@@ -47,9 +48,16 @@ export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishli
 		return strong ? steamAdvice(80) : { action: 'wait', score: 30 }
 	}
 	const provisional = !isResolved(akp) || !isResolved(fg)
-	if (exceptional && !cheaper && !suspicious && !possibleSavings)
-		return { action: 'superDeal', score: provisional ? 97 : 98, provisional }
 	const worthwhile = eur && (price <= 500 && discount >= 65 || price <= 600 && discount >= 75)
+	const previousKey = akp?.previous
+	if ((exceptional || worthwhile) && (akp?.status === 'blocked' || akp?.status === 'unavailable') &&
+		previousKey?.status === 'ok' && !/^steam$/i.test(previousKey.merchant?.trim() ?? '') &&
+		previousKey.currency === steam?.currency && previousKey.finalMinor != null &&
+		previousKey.finalMinor > 0 && previousKey.finalMinor < price)
+		return { action: 'verifySources', score: 0 }
+	if (possibleSavings) return { action: 'reviewGift', score: 52 }
+	if (exceptional && !cheaper && !suspicious)
+		return { action: 'superDeal', score: provisional ? 97 : 98, provisional }
 	if (worthwhile && !cheaper && !suspicious && !possibleSavings &&
 		!(fg?.status === 'ok' && fg.hypervisor === 'unknown'))
 		return { action: 'steamOpportunity', score: provisional ? 88 : 89, provisional }
@@ -60,7 +68,6 @@ export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishli
 		return { action: 'available', score, ...(meta?.onlineHeavy && cheaper ? { alternative: 'keyshop' } : {}) }
 	}
 	if (fg?.status === 'ok' && fg.hypervisor === 'unknown') return { action: 'reviewFitGirl', score: 45 }
-	if (possibleSavings) return { action: 'reviewGift', score: 52 }
 	if (officialSteam && akp.currency === steam?.currency) return steamAdvice(90)
 	if (meta?.onlineHeavy) {
 		if (cheaper) return keyAdvice(84)

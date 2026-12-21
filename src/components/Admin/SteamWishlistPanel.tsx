@@ -18,7 +18,7 @@ type WishlistFile = { items: ImportItem[]; steamId?: string; complete?: boolean;
 const ACTIVE = ['queued', 'running', 'waiting', 'waitingBrowser', 'cancelling']
 const PAGE_SIZES = [25, 50, 100, 200]
 const FILTERS = ['steam', 'akp', 'fitgirl', 'action'] as const
-const providerLabelKey = (state: string) => state.startsWith('catalog') || state === 'differentRelease' ? state : `states.${state}`
+const providerLabelKey = (state: string) => state.startsWith('catalog') || ['differentRelease', 'manualFound', 'manualMissing'].includes(state) ? state : `states.${state}`
 const adviceLabelKey = (action: string) => ['reviewGift', 'superDeal'].includes(action) ? action : `advice.${action}`
 const MARKETS = [
 	{ code: 'ES', label: 'spain' },
@@ -101,6 +101,17 @@ export function SteamWishlistPanel() {
 		const previous = analysis[item.appId]
 		const currentSources = Object.fromEntries(Object.entries(item.sources ?? {}).filter(([, source]) =>
 			source.status !== 'cancelled' && (source.status !== 'pending' || ACTIVE.includes(job.state))))
+		for (const [provider, source] of Object.entries(previous?.sources ?? {})) {
+			if (source.correctionSource === 'manual') currentSources[provider] = source
+		}
+		const freshAkp = currentSources.akp
+		const savedAkp = previous?.sources?.akp
+		const priorAkp = savedAkp?.status === 'ok' ? savedAkp : savedAkp?.previous
+		if ((freshAkp?.status === 'unavailable' || freshAkp?.status === 'blocked') &&
+			!freshAkp.previous && priorAkp?.status === 'ok' && priorAkp.checkedAt && freshAkp.checkedAt &&
+			Date.parse(priorAkp.checkedAt) <= Date.parse(freshAkp.checkedAt)) {
+			currentSources.akp = { ...freshAkp, previous: priorAkp }
+		}
 		const freshFitGirl = currentSources.fitgirl
 		const savedFitGirl = previous?.sources?.fitgirl
 		if (freshFitGirl?.status === 'ok' && savedFitGirl?.status === 'ok' && !freshFitGirl.repackDetails &&
@@ -341,11 +352,16 @@ export function SteamWishlistPanel() {
 		}
 	}
 
-	const renderSource = (source?: SteamWishlistBrowserObservation): ReactNode => {
-		if (!source) return unchecked
-		const state = providerState(source)
+	const renderSource = (item: SteamWishlistItem, provider: 'akp' | 'fitgirl', observation?: SteamWishlistBrowserObservation): ReactNode => {
+		const source: SteamWishlistBrowserObservation = observation ?? { status: 'unknown' }
+		const manual = source.correctionSource === 'manual'
+		const query = encodeURIComponent(item.name)
+		const searchUrl = provider === 'akp' ? `https://www.allkeyshop.com/blog/products/?search_name=${query}`
+			: `https://fitgirl-repacks.site/?s=${query}`
+		const state = providerState(observation)
 		const amount = source.status === 'ok' && source.finalMinor != null && source.currency ? formatPrice(source.finalMinor, source.currency) : null
-		const label = t(`admin.steam.wishlist.${providerLabelKey(state)}`,
+		const label = manual ? t(`admin.steam.wishlist.${source.reason === 'manualFound' ? 'manualFound' : 'manualMissing'}`)
+			: t(`admin.steam.wishlist.${providerLabelKey(state)}`,
 			{ defaultValue: t('admin.steam.wishlist.states.unknown') })
 		const merchant = source.status === 'ok' ? source.merchant : undefined
 		const metadata = [merchant, source.region].filter(Boolean).join(' · ')
@@ -367,8 +383,8 @@ export function SteamWishlistPanel() {
 				src={repack.coverUrl} loading='lazy' referrerPolicy='no-referrer' alt=''
 				onError={event => { event.currentTarget.hidden = true }} />}
 			<div className='steam-wishlist-source-heading'>
-				{source.sourceUrl && (source.status === 'ok' || source.reason === 'ambiguousOffer')
-					? <a href={source.sourceUrl} target='_blank' rel='noreferrer'>{value}</a> : value}
+				<a href={source.sourceUrl && (source.status === 'ok' || manual) ? source.sourceUrl : searchUrl}
+					target='_blank' rel='noreferrer'>{value}</a>
 				{magnets.map((magnet, index) => {
 					const name = `${t('admin.steam.wishlist.downloadRepack')}${magnets.length > 1 ? ` ${index + 1}` : ''}`
 					return <a className='steam-wishlist-magnet' key={magnet} href={magnet} aria-label={name} title={name}>
@@ -391,6 +407,33 @@ export function SteamWishlistPanel() {
 			{source.previous && <a className='steam-wishlist-previous' href={source.previous.sourceUrl} target='_blank' rel='noreferrer'>
 				{t('admin.steam.wishlist.previousObservation')}
 				{source.previous.checkedAt && ` · ${new Date(source.previous.checkedAt).toLocaleDateString()}`}</a>}
+			{source.status !== 'skipped' && <details className='steam-wishlist-override'>
+				<summary>{t('admin.steam.wishlist.manualReview')}</summary>
+				<form onSubmit={async event => {
+					event.preventDefault()
+					const data = new FormData(event.currentTarget)
+					const decision = String(data.get('decision'))
+					const url = String(data.get('sourceUrl') ?? '').trim()
+					setError('')
+					try {
+						await steamService.overrideWishlistSource(item.appId, country, provider, decision, url || undefined)
+						await refresh()
+					} catch { setError(t('admin.steam.wishlist.manualError')) }
+				}}>
+					<a href={searchUrl} target='_blank' rel='noreferrer'>{t('admin.steam.wishlist.searchSource')}</a>
+					<label className='steam-wishlist-field'>{t('admin.steam.wishlist.manualReview')}
+						<select name='decision' defaultValue={manual ? source.reason === 'manualFound' ? 'found' : 'missing' : 'auto'}>
+							<option value='auto'>{t('admin.steam.wishlist.manualAuto')}</option>
+							<option value='found'>{t('admin.steam.wishlist.manualFound')}</option>
+							<option value='missing'>{t('admin.steam.wishlist.manualMissing')}</option>
+						</select>
+					</label>
+					<label className='steam-wishlist-field'>{t('admin.steam.wishlist.manualUrl')}
+						<input type='url' name='sourceUrl' defaultValue={manual ? source.sourceUrl : ''} maxLength={500} />
+					</label>
+					<button className='btn btn-secondary btn-sm' type='submit'>{t('admin.steam.wishlist.manualSave')}</button>
+				</form>
+			</details>}
 		</div>
 	}
 
@@ -645,8 +688,8 @@ export function SteamWishlistPanel() {
 										}) : t('admin.steam.wishlist.noObservedLow')}
 									</small>}
 								</td>
-								<td role='cell' data-label='AllKeyShop'>{renderSource(sources?.akp)}</td>
-								<td role='cell' data-label='FitGirl'>{renderSource(analysis[item.appId]?.isDlc
+								<td role='cell' data-label='AllKeyShop'>{renderSource(item, 'akp', sources?.akp)}</td>
+								<td role='cell' data-label='FitGirl'>{renderSource(item, 'fitgirl', analysis[item.appId]?.isDlc
 									? { status: 'skipped', reason: 'dlc' } : sources?.fitgirl)}</td>
 								<td role='cell' className='steam-wishlist-decision' data-label={t('admin.steam.wishlist.recommendation')}>
 									<strong className='steam-wishlist-pill' data-action={advice.action}>{t(`admin.steam.wishlist.${adviceLabelKey(advice.action)}`)}</strong>

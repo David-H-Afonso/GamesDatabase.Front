@@ -856,6 +856,14 @@
 	color: var(--text-secondary);
 }
 .steam-wishlist-source a { max-width: 100%; }
+.steam-wishlist-override {
+	min-width: 0;
+	font-size: 0.78rem;
+	summary { color: var(--text-secondary); cursor: pointer; }
+	form { display: grid; gap: 0.3rem; padding-block: 0.4rem; text-align: start; }
+	.steam-wishlist-field { display: grid; gap: 0.15rem; }
+	input { width: 100%; min-width: 0; }
+}
 .steam-wishlist-source:has(.steam-wishlist-repack-cover:not([hidden])) {
 	position: relative;
 	min-height: 3.5rem;
