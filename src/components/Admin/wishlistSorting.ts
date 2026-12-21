@@ -47,6 +47,8 @@ export function wishlistAdvice(steam?: SteamWishlistPrice, sources?: SteamWishli
 		if (cheaper || suspicious) return { action: 'reviewKey', score: 65 }
 		return strong ? steamAdvice(80) : { action: 'wait', score: 30 }
 	}
+	if (fg?.correctionSource === 'manual' && fg.reason === 'manualFound')
+		return { action: 'reviewFitGirl', score: 45 }
 	const provisional = !isResolved(akp) || !isResolved(fg)
 	const worthwhile = eur && (price <= 500 && discount >= 65 || price <= 600 && discount >= 75)
 	const previousKey = akp?.previous

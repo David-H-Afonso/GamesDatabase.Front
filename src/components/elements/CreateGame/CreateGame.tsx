@@ -371,6 +371,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 	const closeModal = () => {
 		if (submission.current) return
 		setIsModalOpen(false)
+		resetRows()
 	}
 
 	const confirmDeleteCreatedGame = async () => {

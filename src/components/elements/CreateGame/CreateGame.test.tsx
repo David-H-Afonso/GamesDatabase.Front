@@ -35,10 +35,11 @@ vi.mock('@/hooks', () => ({
 }))
 
 vi.mock('@/components/elements', () => ({
-	Modal: ({ isOpen, children, title }: any) =>
+	Modal: ({ isOpen, children, title, onClose }: any) =>
 		isOpen ? (
 			<div data-testid='modal'>
 				<h2>{title}</h2>
+				<button type='button' onClick={onClose}>Close modal</button>
 				{children}
 			</div>
 		) : null,
@@ -251,6 +252,27 @@ describe('CreateGame', () => {
 		await user.click(within(modal).getByTitle('Activar búsqueda de Steam para esta fila'))
 
 		expect(within(modal).queryByText('Escribe el título del juego.')).not.toBeInTheDocument()
+	})
+
+	it('clears a selected Steam game when closing and reopening the modal', async () => {
+		mockSteamService.getLibrary.mockResolvedValue([{ appId: 1569580, name: 'Blue Prince', playtimeForever: 180 }])
+		const CreateGame = await loadCreateGame()
+		const { user, modal } = await openCreateModal(CreateGame, {
+			preloadedState: {
+				auth: { isAuthenticated: true, user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
+					token: 'token', refreshToken: null, loading: false, error: null },
+				steam: { profile: null, library: [{ appId: 1569580, name: 'Blue Prince', playtimeForever: 180 }],
+					libraryLoading: false, profileLoading: false, syncLoading: false, importLoading: false,
+					lastSyncResult: null, lastImportResult: null, error: null },
+			},
+		})
+		await user.click(within(modal).getByTitle('Activar búsqueda de Steam para esta fila'))
+		await user.type(within(modal).getByPlaceholderText('Título del juego'), 'Blue')
+		await user.click((await within(modal).findByText('Blue Prince')).closest('button')!)
+		await user.click(within(modal).getByRole('button', { name: 'Close modal' }))
+		await user.click(screen.getByRole('button', { name: 'Añadir Juego' }))
+		expect(within(screen.getByTestId('modal')).getByPlaceholderText('Título del juego')).toHaveValue('')
+		expect(within(screen.getByTestId('modal')).queryByText('Blue Prince')).not.toBeInTheDocument()
 	})
 
 	it('mixes Steam imports and manual games while preserving the selected Steam status and cheaper option', async () => {

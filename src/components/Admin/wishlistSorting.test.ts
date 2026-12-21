@@ -64,6 +64,14 @@ describe('wishlist sorting', () => {
 		expect(wishlistAdvice(deal, { akp: { status: 'ok', merchant: 'Steam', currency: 'EUR' }, fitgirl: { status: 'pending' } }).action).toBe('checking')
 		expect(wishlistAdvice(deal, { akp: { status: 'unknown', reason: 'markup' }, fitgirl: { status: 'ok', hypervisor: 'with' } })).toMatchObject({ action: 'superDeal', provisional: true })
 	})
+
+	it('reviews a manually found FitGirl listing instead of recommending a key as if no listing existed', () => {
+		const steam = price(239140, 249, 'EUR', 90)
+		const akp = { status: 'ok', finalMinor: 189, currency: 'EUR', merchant: 'Shop' } as const
+		const fitgirl = { status: 'unknown', reason: 'manualFound', correctionSource: 'manual',
+			sourceUrl: 'https://fitgirl-repacks.site/dying-light-v1-6-0-all-dlcs/' } as const
+		expect(wishlistAdvice(steam, { akp, fitgirl }).action).toBe('reviewFitGirl')
+	})
 	it('prioritizes verified standard listings, excludes hypervisor and checks the actual key thresholds', () => {
 		const akp = { status: 'ok', finalMinor: 115, currency: 'EUR' } as const
 		const fitgirl = { status: 'ok', hypervisor: 'standard', edition: 'Premium Edition' } as const
