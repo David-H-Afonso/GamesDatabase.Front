@@ -361,6 +361,12 @@ class SteamService {
 		return customFetch<SteamWishlistImportResult>(base.importWishlistFromSteam, { method: 'POST', timeout: 120000 })
 	}
 
+	async overrideWishlistSource(appId: number, country: string, provider: string, decision: string, sourceUrl?: string): Promise<void> {
+		await customFetch(`${base.wishlist}/${appId}/source-override`, {
+			method: 'PUT', body: { country, provider, decision, sourceUrl },
+		})
+	}
+
 	async getWishlistPrices(country = 'ES'): Promise<SteamWishlistPrice[]> {
 		return customFetch<SteamWishlistPrice[]>(`${base.wishlistPrices}?country=${encodeURIComponent(country)}`)
 	}

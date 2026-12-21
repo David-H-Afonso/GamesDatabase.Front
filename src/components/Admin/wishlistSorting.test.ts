@@ -58,6 +58,9 @@ describe('wishlist sorting', () => {
 		const deal = price(1, 299, 'EUR', 90)
 		expect(wishlistAdvice(deal)).toMatchObject({ action: 'superDeal', provisional: true })
 		expect(wishlistAdvice(deal, { akp: { status: 'pending' } }, { isDlc: true }).action).toBe('checking')
+		expect(wishlistAdvice(deal, { akp: { status: 'unavailable', previous: {
+			status: 'ok', merchant: 'External shop', currency: 'EUR', finalMinor: 199,
+		} } }).action).toBe('verifySources')
 		expect(wishlistAdvice(deal, { akp: { status: 'ok', merchant: 'Steam', currency: 'EUR' }, archivedcatalog: { status: 'pending' } }).action).toBe('checking')
 		expect(wishlistAdvice(deal, { akp: { status: 'unknown', reason: 'markup' }, archivedcatalog: { status: 'ok', variant: 'with' } })).toMatchObject({ action: 'superDeal', provisional: true })
 	})
