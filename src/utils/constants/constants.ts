@@ -8,4 +8,5 @@
 export const DEFAULT_PAGE_SIZE = 50
 
 /** Seven desktop cover columns, four complete rows in the Galería library. */
-export const GALLERY_PAGE_SIZE = 28
+// 56 keeps the same complete 4- and 7-column rows as the previous 28-item default.
+export const GALLERY_PAGE_SIZE = 56
