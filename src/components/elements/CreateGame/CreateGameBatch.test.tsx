@@ -49,7 +49,7 @@ describe('compact multi-create drafts and retry receipts', () => {
 		expect(await sheet().findByRole('button', { name: /Imported Steam fixture/ })).toBeInTheDocument()
 		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('Manual only'); expect(container.querySelector('.gdb-create-acquisition')).toBeNull(); expect(calls.create).not.toHaveBeenCalled(); expect(calls.import).not.toHaveBeenCalled()
 	})
-	it('preserves all secondary settings across collapse, source changes and reopening', async () => {
+	it('preserves secondary settings across source changes but clears an unsubmitted draft on close', async () => {
 		const { user, sheet } = await open()
 		await user.click(sheet().getByRole('button', { name: 'Options for game 1' })); expect(sheet().getByRole('combobox', { name: 'Status' })).toHaveValue('8')
 		await user.selectOptions(sheet().getByRole('combobox', { name: 'Status' }), '1'); await user.selectOptions(sheet().getByRole('combobox', { name: 'Cheaper by' }), 'key')
@@ -57,8 +57,9 @@ describe('compact multi-create drafts and retry receipts', () => {
 		await steamRow(user, sheet()); await user.click(sheet().getByRole('button', { name: 'Add without linking to Steam' }))
 		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('Imported Steam fixture')
 		await user.click(sheet().getByRole('button', { name: 'Cancel' })); await user.click(screen.getByRole('button', { name: 'Add Game' })); await user.click(sheet().getByRole('button', { name: 'Options for game 1' }))
-		expect(sheet().getByRole('combobox', { name: 'Status' })).toHaveValue('1'); expect(sheet().getByRole('combobox', { name: 'Cheaper by' })).toHaveValue('key')
-		await user.click(sheet().getByRole('button', { name: 'Add Game' })); await waitFor(() => expect(calls.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Imported Steam fixture', statusId: 1, isCheaperByKey: true })))
+		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('')
+		expect(sheet().getByRole('combobox', { name: 'Status' })).toHaveValue('8')
+		expect(calls.create).not.toHaveBeenCalled()
 		expect(calls.import).not.toHaveBeenCalled()
 		expect(calls.autofill).not.toHaveBeenCalled()
 	})
