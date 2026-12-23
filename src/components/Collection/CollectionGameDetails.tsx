@@ -22,6 +22,7 @@ import { gameResearchLink } from '@/utils/gameResearchLinks'
 import { GameResearchLink } from './GameResearchLink'
 import { CollectionFocusAction } from './CollectionFocusAction'
 import { steamLaunchUrl } from '@/utils/steamLaunch'
+import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './CollectionGameDetails.scss'
 
 interface Props {
@@ -58,7 +59,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const [tab, setTab] = useState<Tab>('info'), [options, setOptions] = useState(false)
 	const [editing, setEditing] = useState<{ section: GameEditorSection; field?: keyof GameEditorDraft } | null>(null)
 	const [saving, setSaving] = useState(false),
-		[error, setError] = useState(false),
+		[failure, setFailure] = useState<{ patch?: GameUpdateDto; error: unknown } | null>(null),
 		[confirmDelete, setConfirmDelete] = useState(false)
 	const trigger = useRef<HTMLButtonElement>(null),
 		menu = useRef<HTMLDivElement>(null)
@@ -79,7 +80,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const edit = (section: GameEditorSection = 'personal', field?: keyof GameEditorDraft) => {
 		if (options) trigger.current?.focus()
 		setOptions(false)
-		setError(false)
+		setFailure(null)
 		setEditing({ section, field })
 	}
 	const savePatch = async (patch: GameUpdateDto) => {
@@ -89,11 +90,11 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const quickSave = async (patch: GameUpdateDto) => {
 		if (saving) return
 		setSaving(true)
-		setError(false)
+		setFailure(null)
 		try {
 			await savePatch(patch)
-		} catch {
-			setError(true)
+		} catch (error) {
+			setFailure({ patch, error })
 		} finally {
 			setSaving(false)
 		}
@@ -116,12 +117,12 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const remove = async () => {
 		if (saving) return
 		setSaving(true)
-		setError(false)
+		setFailure(null)
 		try {
 			await deleteGame(game.id)
 			closeDetails()
-		} catch {
-			setError(true)
+		} catch (error) {
+			setFailure({ error })
 		} finally {
 			setSaving(false)
 		}
@@ -216,7 +217,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 						<i style={{ background: statuses.find((value) => value.id === game.statusId)?.color }} />
 						<span className='sr-only'>{t('game.details.fieldStatus')}</span>
 						<select
-							value={game.statusId}
+							value={failure?.patch?.statusId ?? game.statusId}
 							disabled={saving}
 							onChange={(event) => {
 								void quickSave({ statusId: Number(event.target.value) })
@@ -245,11 +246,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					</button>
 					<CollectionFocusAction game={game} />
 				</div>
-				{error && (
-					<p className='gdb-error' role='alert'>
-						{t('gallery.common.saveError')}
-					</p>
-				)}
+				{failure && <SaveFailure error={failure.error} disabled={saving} onRetry={() => { void (failure.patch ? quickSave(failure.patch) : remove()) }} />}
 				<nav className='gdb-detail-tabs' aria-label={t('gallery.detail.yourGame')}>
 					{(['info', 'replays', 'history', ...(game.steamAppId ? ['steam'] : [])] as Tab[]).map((value) => (
 						<button type='button' key={value} aria-current={activeTab === value ? 'page' : undefined} onClick={() => setTab(value)}>

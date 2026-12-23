@@ -8,6 +8,7 @@ import { GameTitle } from '@/components/Collection/GameTitle'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { isGameCompleted, isGameFullyCompleted, completionLabelKey, completionTitleKey } from '@/utils/gameCompletion'
 import { EditableMultiSelect } from '../../EditableMultiSelect/EditableMultiSelect'
+import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './CoverView.scss'
 
 interface CoverViewProps {
@@ -27,7 +28,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 	const { t } = useTranslation()
 	const [editor, setEditor] = useState<'options' | 'status' | null>(null)
 	const [saving, setSaving] = useState(false),
-		[error, setError] = useState(false)
+		[failure, setFailure] = useState<{ field: string; value: number | number[] | boolean; closeAfter: boolean; error: unknown } | null>(null)
 	const cover = useRef<HTMLElement>(null),
 		panel = useRef<HTMLDivElement>(null),
 		opener = useRef<HTMLButtonElement | null>(null)
@@ -35,7 +36,6 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 	const playWith = useAppSelector((state) => state.gamePlayWith.playWithOptions)
 	const edit = (value: typeof editor, event: MouseEvent<HTMLButtonElement>) => {
 		opener.current = event.currentTarget
-		setError(false)
 		setEditor((current) => (current === value ? null : value))
 	}
 	const close = () => {
@@ -66,16 +66,18 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 	const update = async (field: string, value: number | number[] | boolean, closeAfter = false) => {
 		if (saving || !onFieldUpdate) return
 		setSaving(true)
-		setError(false)
+		setFailure(null)
 		try {
 			await onFieldUpdate(game.id, field, value)
 			if (closeAfter) close()
-		} catch {
-			setError(true)
+		} catch (error) {
+			setFailure({ field, value, closeAfter, error })
 		} finally {
 			setSaving(false)
 		}
 	}
+	const chosenStatusId = failure?.field === 'statusId' ? failure.value : game.statusId
+	const failureNotice = failure && <SaveFailure error={failure.error} disabled={saving} onRetry={() => { void update(failure.field, failure.value, failure.closeAfter) }} />
 	return (
 		<article
 			ref={cover}
@@ -151,6 +153,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 					</button>
 				)}
 			</footer>
+			{!editor && failureNotice}
 			{editor && (
 				<div
 					ref={panel}
@@ -170,11 +173,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 							<CollectionIcon name='close' />
 						</button>
 					</div>
-					{error && (
-						<p className='gdb-error' role='alert'>
-							{t('gallery.common.saveError')}
-						</p>
-					)}
+					{failureNotice}
 					{editor === 'options' ? (
 						<>
 							{onAutoFill && <button type='button' onClick={() => { close(); onAutoFill() }}>{t('metadata.action')}<CollectionIcon name='auto' /></button>}
@@ -198,7 +197,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 							<button
 								key={status.id}
 								type='button'
-								aria-pressed={game.statusId === status.id}
+								aria-pressed={chosenStatusId === status.id}
 								disabled={saving}
 								onClick={() => {
 									void update('statusId', status.id, true)

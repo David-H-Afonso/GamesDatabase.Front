@@ -192,6 +192,8 @@
 		"loading": "Cargando tu colección…",
 		"loadError": "No se ha podido cargar esta parte de tu colección.",
 		"saveError": "No se han podido guardar los cambios. Revisa la conexión y vuelve a intentarlo.",
+		"databaseBusy": "La base de datos está ocupada y el cambio no se ha guardado. Reinténtalo en un momento.",
+		"choiceKept": "Se conserva lo elegido: {{value}}.",
 		"conflict": "Tus preferencias pueden haber cambiado en otra ventana. Carga la última versión antes de volver a guardar.",
 		"reload": "Cargar última versión",
 		"games_one": "{{count}} juego",

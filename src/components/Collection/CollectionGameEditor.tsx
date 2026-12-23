@@ -13,6 +13,7 @@ import { GameArtworkAlternativeSearch } from './GameArtworkAlternativeSearch'
 import { useSteamArtworkDraft } from '@/hooks/useSteamArtworkDraft'
 import type { GameArtworkRole } from '@/models/api/SteamArtwork'
 import type { MetadataArtworkOption } from '@/models/api/GameMetadata'
+import { saveErrorKey } from '@/components/elements/SaveFailure/saveErrorKey'
 
 export type GameEditorSection = 'personal' | 'game' | 'media' | 'studio'
 const sections: GameEditorSection[] = ['personal', 'game', 'media', 'studio']
@@ -33,7 +34,7 @@ export const CollectionGameEditor = ({
 		base = useRef(game)
 	const [draft, setDraft] = useState(() => gameEditorDraft(game))
 	const [saving, setSaving] = useState(false),
-		[error, setError] = useState(false),
+		[failure, setFailure] = useState<{ error: unknown } | null>(null),
 		[invalid, setInvalid] = useState<Array<keyof GameEditorDraft>>([])
 	const [steamIdLocked, setSteamIdLocked] = useState(game.steamAppId != null)
 	const [artworkRevision, setArtworkRevision] = useState<Record<GameArtworkRole, number>>({ logo: 0, hero: 0, cover: 0 })
@@ -118,7 +119,7 @@ export const CollectionGameEditor = ({
 		}
 		if (!event.currentTarget.reportValidity()) return
 		setSaving(true)
-		setError(false)
+		setFailure(null)
 		try {
 			const patch = gameEditorPatch(base.current, draft)
 			const artworkChoiceTokens = Object.fromEntries((['logo', 'hero', 'cover'] as const)
@@ -128,8 +129,8 @@ export const CollectionGameEditor = ({
 			const payload = Object.keys(artworkChoiceTokens).length ? { ...patch, artworkChoiceTokens } : patch
 			if (Object.keys(patch).length) await onSave(payload)
 			onClose()
-		} catch {
-			setError(true)
+		} catch (error) {
+			setFailure({ error })
 		} finally {
 			setSaving(false)
 		}
@@ -268,9 +269,9 @@ export const CollectionGameEditor = ({
 						{t('gallery.detail.validation')}
 					</p>
 				)}
-				{error && (
+				{failure && (
 					<p className='gdb-error' role='alert'>
-						{t('gallery.common.saveError')}
+						{t(saveErrorKey(failure.error))}
 					</p>
 				)}
 				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-personal`}>

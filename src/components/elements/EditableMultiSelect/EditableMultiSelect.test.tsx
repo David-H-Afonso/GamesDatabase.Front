@@ -92,14 +92,16 @@ describe('EditableMultiSelect', () => {
 		expect(onChange.mock.calls).toEqual([[[1]], [[1, 2, 3]]])
 	})
 
-	it('reports a failed save and returns to the stored selection', async () => {
-		const save = deferred()
+	it('keeps the rejected selection and retries it', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {})
-		render(<EditableMultiSelect label='People' options={options} values={[2]} onChange={() => save.promise} />)
+		const onChange = vi.fn<(values: number[]) => Promise<void>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
+		render(<EditableMultiSelect label='People' options={options} values={[2]} onChange={onChange} />)
 		await userEvent.click(trigger())
 		await userEvent.click(option('Solo'))
-		save.reject(new Error('offline'))
 		expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('gallery.common.saveError'))
-		expect(trigger()).toHaveAccessibleName('People Co-op')
+		expect(trigger()).toHaveAccessibleName('People Solo, Co-op')
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.common.retry') }))
+		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+		expect(onChange.mock.calls).toEqual([[[2, 1]], [[2, 1]]])
 	})
 })

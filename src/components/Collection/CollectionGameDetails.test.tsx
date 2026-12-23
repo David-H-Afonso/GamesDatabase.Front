@@ -67,6 +67,24 @@ describe('Gallery game details and explicit editor', () => {
 		await waitFor(() => expect(mocks.update).toHaveBeenCalledWith(game.id, { favorite: true }))
 		expect(document.querySelectorAll('dialog[open]')).toHaveLength(1)
 	})
+	it.each([
+		['en', 'The database is busy, so this change was not saved. Try again in a moment.'],
+		['es', 'La base de datos está ocupada y el cambio no se ha guardado. Reinténtalo en un momento.'],
+	])('says the database is busy, keeps the chosen status and retries it (%s)', async (language, message) => {
+		const previous = i18n.language
+		await i18n.changeLanguage(language)
+		// The thunk rejects with the message text, which carries the API code.
+		mocks.update.mockRejectedValueOnce('Request failed: HTTP 503 Service Unavailable: {"code":"databaseBusy"}').mockResolvedValue({ ...game, statusId: 2 })
+		renderWithProviders(<CollectionGameDetails game={game} closeDetails={vi.fn()} />, { preloadedState: { auth, gameStatus: { statuses: [], activeStatuses: [{ id: game.statusId!, name: 'First', color: '#000' }, { id: 2, name: 'Second', color: '#111' }] } as any } })
+		const select = await screen.findByRole('combobox', { name: i18n.t('game.details.fieldStatus') })
+		await userEvent.selectOptions(select, '2')
+		expect(await screen.findByRole('alert')).toHaveTextContent(message)
+		expect(select).toHaveValue('2')
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.common.retry') }))
+		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+		expect(mocks.update.mock.calls).toEqual([[501, { statusId: 2 }], [501, { statusId: 2 }]])
+		await i18n.changeLanguage(previous)
+	})
 	it('does not write an editor draft on cancel', async () => {
 		renderDetails()
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.detail.edit') }))
