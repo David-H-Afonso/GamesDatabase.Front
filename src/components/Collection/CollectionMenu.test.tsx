@@ -32,4 +32,16 @@ describe('non-modal collection action panel', () => {
 		await user.click(trigger); fireEvent(window, new Event('resize')); expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		await user.click(trigger); fireEvent.scroll(window); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(action).not.toHaveBeenCalled()
 	})
+	it('opens above its trigger rather than behind the fixed mobile navigation', async () => {
+		vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300)
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+			return (this.classList.contains('gdb-mobile-nav') ? { top: 730 } : { top: 456, bottom: 500, right: 300 }) as DOMRect
+		})
+		vi.stubGlobal('innerHeight', 800)
+		const nav = document.body.appendChild(Object.assign(document.createElement('nav'), { className: 'gdb-mobile-nav' }))
+		renderMenu()
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Fixture actions' }))
+		expect(screen.getByRole('dialog').style.bottom).toBe('350px')
+		nav.remove(); vi.unstubAllGlobals()
+	})
 })

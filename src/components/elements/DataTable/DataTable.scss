@@ -198,3 +198,22 @@
 		color: var(--error);
 	}
 }
+
+// On phones the table scrolls sideways: keep the row actions in view.
+@media (max-width: 650px) {
+	.data-table__cell--actions {
+		position: sticky;
+		right: 0;
+		max-width: 132px;
+		padding-inline: 8px;
+		background-color: var(--gdb-surface, var(--surface));
+		border-left: 1px solid var(--border-light);
+
+		> * { flex-wrap: wrap; justify-content: flex-end; }
+	}
+
+	.data-table__th.data-table__cell--actions {
+		z-index: 2;
+		background-color: var(--bg-secondary);
+	}
+}

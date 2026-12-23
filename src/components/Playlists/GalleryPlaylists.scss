@@ -43,7 +43,10 @@
 .playlist-menu__trigger svg{height:19px;width:19px}
 .playlist-menu__count{display:none}
 .playlist-menu__panel{position:fixed;z-index:10000;display:flex;flex-direction:column;gap:3px;box-sizing:border-box;width:190px;max-width:calc(100vw - 24px);padding:6px;border:1px solid var(--gdb-control);border-radius:7px;background:var(--gdb-surface);color:var(--gdb-text);box-shadow:0 12px 28px #0005;font:450 13px/1.5 var(--gdb-body)}
-.playlist-menu__panel>button,.playlist-menu__panel>select{display:flex;align-items:center;min-height:44px;width:100%;padding:10px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.playlist-menu__panel>button,.playlist-menu__panel>select{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:10px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.playlist-menu__panel .gdb-icon{width:17px;height:17px}
+.playlist-menu__panel>button.playlist-menu__delete{margin-top:3px;border-top:1px solid var(--gdb-line);border-radius:0 0 4px 4px}
+.playlist-menu__delete>.gdb-icon{color:var(--error)}
 .playlist-menu__panel>select{background:var(--gdb-input);border:1px solid var(--gdb-line)}
 .playlist-games{min-width:0}
 .playlist-games--cover{display:grid;grid-template-columns:repeat(min(var(--playlist-cover-columns,var(--playlist-cover-default,5)),var(--playlist-cover-cap,8)),minmax(0,1fr));gap:25px 18px}

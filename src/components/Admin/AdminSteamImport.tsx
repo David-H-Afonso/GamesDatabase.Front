@@ -589,6 +589,7 @@ export const AdminSteamImport = () => {
 	const toCreateCount = library.filter((g) => getAction(g.appId) === 'create').length
 	const toLinkCount = library.filter((g) => getAction(g.appId) === 'link' && linkTargets.has(g.appId)).length
 	const totalActionCount = toCreateCount + toLinkCount
+	const applyCounts = [toCreateCount > 0 && t('admin.steam.libraryView.applyCreate', { count: toCreateCount }), toLinkCount > 0 && t('admin.steam.libraryView.applyLink', { count: toLinkCount })].filter(Boolean).join(', ')
 
 	const renderAccountContent = () =>
 		!isSteamLinked ? (
@@ -997,9 +998,7 @@ export const AdminSteamImport = () => {
 							<button className='btn btn-primary' onClick={handleImport} disabled={libraryBusy || totalActionCount === 0}>
 								{importLoading || linkLoading
 									? t('admin.steam.libraryView.processing')
-									: `${t('admin.steam.libraryView.apply')} (${toCreateCount > 0 ? t('admin.steam.libraryView.applyCreate', { count: toCreateCount }) : ''}${
-											toCreateCount > 0 && toLinkCount > 0 ? ', ' : ''
-										}${toLinkCount > 0 ? t('admin.steam.libraryView.applyLink', { count: toLinkCount }) : ''})`}
+									: [t('admin.steam.libraryView.apply'), applyCounts && `(${applyCounts})`].filter(Boolean).join(' ')}
 							</button>
 						</div>
 					</div>

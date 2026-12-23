@@ -176,6 +176,10 @@
 		"none": "None",
 		"filterHelp": "No selection uses regular statuses. Select specific states to include them; excluded states are always left out."
 	},
+	"multiSelect": {
+		"none": "Nobody selected",
+		"saving": "Saving…"
+	},
 	"common": {
 		"save": "Save changes",
 		"cancel": "Cancel",
@@ -441,7 +445,7 @@
 		"reload": "Reload references",
 		"loadFailed": "The date references could not be loaded. Try reloading them.",
 		"unsupported": "Update the API to save reviewed dates safely.",
-		"empty": "No new reliable date references are available. This does not mean you did not play or that every date is filled. You can enter dates manually in the Personal tab.",
+		"empty": "No new reliable date references are available. This does not mean you did not play or that every date is filled. You can enter dates manually in the game editor, under Your playthrough.",
 		"search": "Find a game in date references",
 		"selectVisible": "Select visible references",
 		"selected_one": "{{count}} date selected",

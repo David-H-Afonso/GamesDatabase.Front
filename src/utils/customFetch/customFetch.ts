@@ -185,7 +185,34 @@ const retryAfterSeconds = (header: string | null): number | undefined => {
 	return Number.isSafeInteger(seconds) ? Math.max(0, seconds) : undefined
 }
 
-export const customFetch = async <T = any>(endpoint: string, requestOptions: CustomFetchOptions = {}): Promise<T> => {
+// Several screens ask for these on the same load: identical reads in flight share one request.
+const SHARED_READS = /^\/(users\/\d+|gamestatus\/active)$/
+const inFlight = new Map<string, Promise<unknown>>()
+
+export const customFetch = <T = any>(endpoint: string, requestOptions: CustomFetchOptions = {}): Promise<T> => {
+	const { signal, method = 'GET', baseURL = environment.baseUrl, ...rest } = requestOptions
+	// A read started before a write must not answer a read made after it.
+	if (method !== 'GET' && method !== 'HEAD') inFlight.clear()
+	if (method !== 'GET' || baseURL !== environment.baseUrl || Object.keys(rest).length > 0 || !SHARED_READS.test(endpoint) || signal?.aborted) return request<T>(endpoint, requestOptions)
+	const auth = refs.store?.getState().auth
+	const key = `${auth?.user?.id} ${auth?.token} ${endpoint}`
+	let shared = inFlight.get(key) as Promise<T> | undefined
+	if (!shared) {
+		shared = request<T>(endpoint)
+		inFlight.set(key, shared)
+		const forget = () => { if (inFlight.get(key) === shared) inFlight.delete(key) }
+		void shared.then(forget, forget)
+	}
+	if (!signal) return shared
+	// Cancelling one caller leaves the request alive for the others.
+	return new Promise<T>((resolve, reject) => {
+		const abort = () => reject(new Error('Request cancelled'))
+		signal.addEventListener('abort', abort, { once: true })
+		void shared.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
+	})
+}
+
+const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOptions = {}): Promise<T> => {
 	if (refs.handlingUnauthorized) throw new Error('Request cancelled')
 
 	const {
@@ -265,7 +292,7 @@ export const customFetch = async <T = any>(endpoint: string, requestOptions: Cus
 					}
 					if (refreshed === 'refreshed') {
 						// Retry the original request with the newly stored token
-						return customFetch<T>(endpoint, { ...requestOptions, _skipRefresh: true })
+						return request<T>(endpoint, { ...requestOptions, _skipRefresh: true })
 					}
 				}
 				// Refresh rejected or no refresh token — force logout

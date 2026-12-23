@@ -1,4 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import './EditableMultiSelect.scss'
 
 interface Option {
@@ -8,155 +10,246 @@ interface Option {
 }
 
 interface EditableMultiSelectProps {
-	values: number[]
-	displayValues: string[]
+	label: string
 	options: Option[]
-	onSave: (values: number[]) => Promise<void>
-	placeholder?: string
+	values: number[]
+	/** A returned promise makes the selector show the saving and error states. */
+	onChange: (values: number[]) => void | Promise<unknown>
+	/** Names for selected values that are no longer among the options. */
+	fallbackNames?: string[]
+	/** Keeps saves of one field in order even if the menu hosting the selector is reopened. */
+	saveKey?: string
+	hideLabel?: boolean
+	disabled?: boolean
 	className?: string
-	dropdownOnly?: boolean
 }
 
-const MAX_DROPDOWN_HEIGHT = 240
+const MAX_HEIGHT = 320
+const CHIPS = 2
 
-export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
-	values = [],
-	displayValues = [],
-	options,
-	onSave,
-	placeholder = 'Select...',
-	className = '',
-	dropdownOnly = false,
-}) => {
-	const [isOpen, setIsOpen] = useState(dropdownOnly)
-	const [isSaving, setIsSaving] = useState(false)
-	const [dropUp, setDropUp] = useState(false)
-	const [maxHeight, setMaxHeight] = useState(MAX_DROPDOWN_HEIGHT)
-	const containerRef = useRef<HTMLDivElement>(null)
-	const triggerRef = useRef<HTMLButtonElement>(null)
+type Queue = { next: number[]; done: Promise<boolean> }
+const queues = new Map<string, Queue>()
 
-	// Decide whether to open upwards and how tall the dropdown may be, based on
-	// the space available around the trigger so it never leaves the viewport.
-	const measurePlacement = useCallback(() => {
-		if (dropdownOnly) return
-		const rect = triggerRef.current?.getBoundingClientRect()
-		if (!rect) return
-		const spaceBelow = window.innerHeight - rect.bottom - 12
-		const spaceAbove = rect.top - 12
-		const openUp = spaceBelow < 180 && spaceAbove > spaceBelow
-		setDropUp(openUp)
-		setMaxHeight(Math.max(140, Math.min(MAX_DROPDOWN_HEIGHT, openUp ? spaceAbove : spaceBelow)))
-	}, [dropdownOnly])
+export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label, options, values, onChange, fallbackNames = [], saveKey, hideLabel = false, disabled = false, className = '' }) => {
+	const { t } = useTranslation()
+	const id = useId()
+	const key = saveKey ?? id
+	const [open, setOpen] = useState(false)
+	const [pending, setPending] = useState<number[] | null>(() => queues.get(key)?.next ?? null)
+	const [failed, setFailed] = useState(false)
+	const root = useRef<HTMLDivElement>(null)
+	const trigger = useRef<HTMLButtonElement>(null)
+	const list = useRef<HTMLDivElement>(null)
+	const mounted = useRef(true)
+
+	const selected = pending ?? values
+	const chosen = options.filter((option) => selected.includes(option.id))
+	const unknown = selected.length - chosen.length
+	const chips: Option[] = [...chosen, ...(unknown > 0 ? fallbackNames.filter((name) => !options.some((option) => option.name === name)).slice(0, unknown).map((name, index) => ({ id: -1 - index, name })) : [])]
+	// Without a visible label the selector sits in a narrow column: one chip and the count.
+	const limit = hideLabel ? 1 : CHIPS
+	const summary = chips.map((option) => option.name).join(', ') || t('gallery.multiSelect.none')
+
+	const settle = useCallback((done: Promise<boolean>) => {
+		void done.then((ok) => {
+			if (!mounted.current) return
+			setPending(null)
+			setFailed(!ok)
+		})
+	}, [])
 
 	useEffect(() => {
-		if (!isOpen || dropdownOnly) return
-		measurePlacement()
-		const handleClickOutside = (event: MouseEvent) => {
-			if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-				setIsOpen(false)
-			}
-		}
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') {
-				setIsOpen(false)
-				triggerRef.current?.focus()
-			}
-		}
-		document.addEventListener('mousedown', handleClickOutside)
-		document.addEventListener('keydown', handleKeyDown)
-		window.addEventListener('resize', measurePlacement)
-		window.addEventListener('scroll', measurePlacement, true)
-
+		mounted.current = true
+		const running = queues.get(key)
+		if (running) settle(running.done)
 		return () => {
-			document.removeEventListener('mousedown', handleClickOutside)
-			document.removeEventListener('keydown', handleKeyDown)
-			window.removeEventListener('resize', measurePlacement)
-			window.removeEventListener('scroll', measurePlacement, true)
+			mounted.current = false
 		}
-	}, [isOpen, dropdownOnly, measurePlacement])
+	}, [key, settle])
 
-	const handleClick = () => {
-		if (!isSaving && !dropdownOnly) {
-			setIsOpen(!isOpen)
+	const toggle = (optionId: number) => {
+		if (disabled) return
+		const running = queues.get(key)
+		const current = running?.next ?? selected
+		const next = current.includes(optionId) ? current.filter((value) => value !== optionId) : [...current, optionId]
+		setFailed(false)
+		if (running) {
+			// One request at a time: the running save picks up the latest selection.
+			running.next = next
+			setPending(next)
+			return
 		}
+		const result = onChange(next)
+		if (!(result instanceof Promise)) return
+		const queue: Queue = { next, done: Promise.resolve(true) }
+		queues.set(key, queue)
+		setPending(next)
+		queue.done = (async () => {
+			let sent = next
+			try {
+				await result
+				while (sent !== queue.next) {
+					sent = queue.next
+					await onChange(sent)
+				}
+				return true
+			} catch (error) {
+				console.error('Error saving selection:', error)
+				return false
+			} finally {
+				queues.delete(key)
+			}
+		})()
+		settle(queue.done)
 	}
 
-	const handleToggle = async (optionId: number) => {
-		if (isSaving) return
+	const close = (restoreFocus: boolean) => {
+		setOpen(false)
+		if (restoreFocus) trigger.current?.focus({ preventScroll: true })
+	}
 
-		const newValues = values.includes(optionId) ? values.filter((id) => id !== optionId) : [...values, optionId]
+	// The list sits in the top layer, so no menu, dialog or navigation bar can clip it.
+	const place = useCallback((event?: Event) => {
+		const panel = list.current
+		// Scrolling the list itself moves nothing, and measuring again would reset it.
+		if (event && panel && event.target === panel) return
+		const rect = trigger.current?.getBoundingClientRect()
+		if (!panel || !rect) return
+		const viewport = document.documentElement.clientWidth || window.innerWidth
+		const width = Math.min(Math.max(rect.width, 240), viewport - 24)
+		panel.style.width = `${width}px`
+		panel.style.left = `${Math.max(12, Math.min(rect.left, viewport - width - 12))}px`
+		const scrolled = panel.scrollTop
+		panel.style.maxHeight = ''
+		const below = window.innerHeight - rect.bottom - 18
+		const above = rect.top - 18
+		const up = below < Math.min(panel.scrollHeight, MAX_HEIGHT) && above > below
+		panel.style.maxHeight = `${Math.max(96, Math.min(MAX_HEIGHT, up ? above : below))}px`
+		panel.style.top = up ? 'auto' : `${rect.bottom + 6}px`
+		panel.style.bottom = up ? `${window.innerHeight - rect.top + 6}px` : 'auto'
+		panel.scrollTop = scrolled
+	}, [])
 
-		setIsSaving(true)
-		try {
-			await onSave(newValues)
-		} catch (error) {
-			console.error('Error saving selection:', error)
-		} finally {
-			setIsSaving(false)
+	useLayoutEffect(() => {
+		const panel = list.current
+		if (!open || !panel) return
+		if (panel.popover) panel.showPopover?.()
+		place()
+		;(panel.querySelector<HTMLElement>('[aria-selected="true"]') ?? panel.querySelector<HTMLElement>('[role="option"]'))?.focus({ preventScroll: false })
+	}, [open, place])
+
+	useEffect(() => {
+		if (!open) return
+		const outside = (event: PointerEvent) => {
+			if (!root.current?.contains(event.target as Node)) setOpen(false)
+		}
+		document.addEventListener('pointerdown', outside)
+		window.addEventListener('resize', place)
+		window.addEventListener('scroll', place, true)
+		return () => {
+			document.removeEventListener('pointerdown', outside)
+			window.removeEventListener('resize', place)
+			window.removeEventListener('scroll', place, true)
+		}
+	}, [open, place])
+
+	const onKeyDown = (event: React.KeyboardEvent) => {
+		if (!open) {
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				event.preventDefault()
+				setOpen(true)
+			}
+			return
+		}
+		if (event.key === 'Escape') {
+			// Only the selector closes: the menu or editor around it stays open.
+			event.preventDefault()
+			event.stopPropagation()
+			close(true)
+			return
+		}
+		if (event.key === 'Tab') {
+			// Continue tabbing from the trigger, the logical position of the list.
+			close(true)
+			return
+		}
+		const items = [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
+		const index = items.indexOf(document.activeElement as HTMLElement)
+		const target =
+			event.key === 'ArrowDown' ? items[(index + 1) % items.length]
+			: event.key === 'ArrowUp' ? items[(index <= 0 ? items.length : index) - 1]
+			: event.key === 'Home' ? items[0]
+			: event.key === 'End' ? items[items.length - 1]
+			: undefined
+		if (target) {
+			event.preventDefault()
+			target.focus()
+		} else if ((event.key === 'Enter' || event.key === ' ') && index >= 0) {
+			event.preventDefault()
+			toggle(options[index].id)
 		}
 	}
-
-	const getDisplayText = () => {
-		const effectiveDisplayValues = values.length > 0 ? options.filter((o) => values.includes(o.id)).map((o) => o.name) : displayValues
-		if (effectiveDisplayValues.length === 0) return placeholder
-		if (effectiveDisplayValues.length === 1) return effectiveDisplayValues[0]
-		return `${effectiveDisplayValues[0]} +${effectiveDisplayValues.length - 1}`
-	}
-
-	const [hoveredOption, setHoveredOption] = useState<Option | null>(null)
-	const effectiveDisplayValues = values.length > 0 ? options.filter((o) => values.includes(o.id)).map((o) => o.name) : displayValues
-	const showTitle = hoveredOption ? hoveredOption.name : effectiveDisplayValues.length > 0 ? effectiveDisplayValues.join(', ') : placeholder
 
 	return (
-		<div ref={containerRef} className={`editable-multi-select ${className}`} title={showTitle}>
-			{!dropdownOnly && (
-				<button
-					type='button'
-					ref={triggerRef}
-					onClick={handleClick}
-					aria-haspopup='listbox'
-					aria-expanded={isOpen}
-					disabled={isSaving}
-					className={`editable-multi-select__trigger ${isOpen ? 'editable-multi-select__trigger--open' : ''} ${
-						displayValues.length === 0 ? 'editable-multi-select__trigger--empty' : ''
-					}`}>
-					<span className='editable-multi-select__trigger-text'>{getDisplayText()}</span>
-					<span className='editable-multi-select__arrow'>▼</span>
-				</button>
+		<div
+			ref={root}
+			className={`gdb-picker ${className}`}
+			onClick={(event) => event.stopPropagation()}
+			onKeyDown={onKeyDown}
+			onBlur={(event) => {
+				if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+			}}>
+			<span id={`${id}-label`} className={hideLabel ? 'sr-only' : 'gdb-picker__label'}>
+				{label}
+			</span>
+			<button
+				type='button'
+				ref={trigger}
+				id={`${id}-trigger`}
+				className='gdb-picker__trigger'
+				aria-haspopup='listbox'
+				aria-expanded={open}
+				aria-controls={open ? `${id}-list` : undefined}
+				aria-labelledby={`${id}-label ${id}-value`}
+				disabled={disabled}
+				title={chips.length ? summary : undefined}
+				onClick={() => setOpen((value) => !value)}>
+				<span id={`${id}-value`} className='sr-only'>
+					{summary}
+				</span>
+				<span className='gdb-picker__value' aria-hidden='true'>
+					{chips.length === 0 && <span className='gdb-picker__none'>{t('gallery.multiSelect.none')}</span>}
+					{chips.slice(0, limit).map((option) => (
+						<span key={option.id} className='gdb-picker__chip'>
+							{option.color && <i style={{ background: option.color }} />}
+							<span>{option.name}</span>
+						</span>
+					))}
+					{chips.length > limit && <span className='gdb-picker__more'>+{chips.length - limit}</span>}
+				</span>
+				<CollectionIcon name='down' />
+			</button>
+			{pending && (
+				<span className='gdb-picker__saving' role='status'>
+					{t('gallery.multiSelect.saving')}
+				</span>
 			)}
-
-			{(isOpen || dropdownOnly) && (
-				<div
-					className={`editable-multi-select__dropdown${dropUp ? ' editable-multi-select__dropdown--up' : ''}`}
-					role='listbox'
-					aria-multiselectable='true'
-					style={dropdownOnly ? undefined : { maxHeight }}>
+			{failed && (
+				<span className='gdb-picker__error' role='alert'>
+					{t('gallery.common.saveError')}
+				</span>
+			)}
+			{open && (
+				<div ref={list} id={`${id}-list`} popover={'showPopover' in HTMLElement.prototype ? 'manual' : undefined} className='gdb-picker__list' role='listbox' aria-multiselectable='true' aria-labelledby={`${id}-label`}>
 					{options.map((option) => {
-						const isSelected = values.includes(option.id)
+						const isSelected = selected.includes(option.id)
 						return (
-							<div
-								key={option.id}
-								role='option'
-								aria-selected={isSelected}
-								onMouseEnter={() => setHoveredOption(option)}
-								onMouseLeave={() => setHoveredOption(null)}
-								onClick={() => handleToggle(option.id)}
-								className={`editable-multi-select__option ${isSelected ? 'editable-multi-select__option--selected' : ''} ${
-									isSaving ? 'editable-multi-select__option--disabled' : ''
-								}`}
-								style={option.color ? ({ ['--option-bg' as any]: option.color } as React.CSSProperties) : undefined}>
-								<label className='editable-multi-select__checkbox'>
-									<input type='checkbox' checked={isSelected} onChange={() => {}} onClick={(e) => e.stopPropagation()} disabled={isSaving} />
-									<span className='editable-multi-select__checkmark'></span>
-								</label>
-								<span
-									style={{
-										background: `${option.color}66`,
-										border: `1px solid ${option.color}99`,
-									}}
-									className='editable-multi-select__option-name'>
-									{option.name}
+							<div key={option.id} role='option' aria-selected={isSelected} tabIndex={-1} className='gdb-picker__option' onClick={() => toggle(option.id)}>
+								<span className='gdb-picker__check' aria-hidden='true'>
+									{isSelected && <CollectionIcon name='check' />}
 								</span>
+								{option.color && <i style={{ background: option.color }} aria-hidden='true' />}
+								<span>{option.name}</span>
 							</div>
 						)
 					})}

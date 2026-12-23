@@ -85,7 +85,7 @@ export const DragHandle = ({ label }: { label: string }) => {
 }
 
 export function DataTable<T>({ columns, items, getRowId, loading = false, skeletonRows = 5, emptyMessage, rowClassName, footer, ariaLabel, sortable }: DataTableProps<T>) {
-	const cellClass = (col: DataTableColumn<T>, base: string) => `${base} data-table__cell--${col.align ?? 'left'}${col.className ? ` ${col.className}` : ''}`
+	const cellClass = (col: DataTableColumn<T>, base: string) => `${base} data-table__cell--${col.align ?? 'left'}${col.key === 'actions' ? ' data-table__cell--actions' : ''}${col.className ? ` ${col.className}` : ''}`
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
 

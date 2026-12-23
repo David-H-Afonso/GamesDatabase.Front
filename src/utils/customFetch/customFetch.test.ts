@@ -776,4 +776,22 @@ describe('network errors', () => {
 		server.use(http.post(`${BASE}/unreachable`, () => HttpResponse.error()))
 		await expect(customFetch('/unreachable', { method: 'POST', body: {} })).rejects.toThrow('Request failed for POST')
 	})
+
+	it('shares one request between identical account reads in flight, but not across a write', async () => {
+		let calls = 0
+		server.use(
+			http.get(`${BASE}/users/7`, () => HttpResponse.json({ calls: ++calls })),
+			http.put(`${BASE}/users/7`, () => new HttpResponse(null, { status: 204 })),
+		)
+		const cancelled = new AbortController()
+		const reads = [customFetch('/users/7'), customFetch('/users/7'), customFetch('/users/7', { signal: cancelled.signal })]
+		cancelled.abort()
+		await expect(reads[2]).rejects.toThrow('Request cancelled')
+		await expect(Promise.all(reads.slice(0, 2))).resolves.toEqual([{ calls: 1 }, { calls: 1 }])
+		const before = customFetch('/users/7')
+		const write = customFetch('/users/7', { method: 'PUT', body: {} })
+		const after = customFetch('/users/7')
+		await Promise.all([before, write, after])
+		expect(calls).toBe(3)
+	})
 })

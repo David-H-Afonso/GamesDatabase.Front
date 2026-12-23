@@ -74,4 +74,10 @@ describe('StatusPill', () => {
 		render(<StatusPill active={false} activeLabel='Active' inactiveLabel='Inactive' />)
 		expect(screen.getByText('Inactive')).toBeInTheDocument()
 	})
+
+	it('marks the actions column so phones can keep it in view', () => {
+		render(<DataTable columns={[...columns, { key: 'actions', header: 'Actions', render: () => <button type='button'>Edit</button> }]} items={rows} getRowId={(item) => item.id} />)
+		expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass('data-table__cell--actions')
+		expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('data-table__cell--actions')
+	})
 })

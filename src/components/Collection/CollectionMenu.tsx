@@ -14,7 +14,10 @@ export const CollectionMenu = ({ label, children, className = '', panelClassName
 	useLayoutEffect(() => {
 		if (!open || !trigger.current || !panel.current) return
 		const rect = trigger.current.getBoundingClientRect(), width = Math.min(256, window.innerWidth - 24)
-		const below = window.innerHeight - rect.bottom - 20, above = rect.top - 20, upwards = below < Math.min(panel.current.scrollHeight, 220) && above > below
+		// The fixed mobile navigation covers the bottom of the page, but not dialogs.
+		const nav = trigger.current.closest('dialog') ? null : document.querySelector<HTMLElement>('.gdb-mobile-nav')
+		const floor = nav?.getClientRects().length ? nav.getBoundingClientRect().top : window.innerHeight
+		const below = floor - rect.bottom - 14, above = rect.top - 20, upwards = below < panel.current.scrollHeight && above > below
 		setPosition({ width, left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)), maxHeight: Math.max(100, upwards ? above : below), ...(upwards ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }) })
 	}, [open])
 	useLayoutEffect(() => {

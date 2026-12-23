@@ -309,4 +309,15 @@ describe('useGamePlayWith', () => {
 
 		expect(result.current.loading).toBe(false)
 	})
+
+	it('fetchOptions() asks for the whole list, not the first page of ten', async () => {
+		let asked: string | null = null
+		server.use(http.get(/\/gameplaywith$/i, ({ request }) => {
+			asked = new URL(request.url).searchParams.get('pageSize')
+			return HttpResponse.json(makePagedPlayWith([]))
+		}))
+		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
+		await act(async () => { await result.current.fetchOptions() })
+		expect(asked).toBe('200')
+	})
 })

@@ -131,11 +131,13 @@
 		margin-top: 20px;
 
 		@media (max-width: 768px) {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
 	.action-item {
+		min-width: 0;
+		overflow-wrap: anywhere;
 		padding: 20px;
 		background: var(--bg-primary);
 		border: 1px solid var(--border-light);

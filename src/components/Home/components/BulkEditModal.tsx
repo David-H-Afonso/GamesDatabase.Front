@@ -4,6 +4,7 @@ import { useGamePlatform, useGamePlayWith, useGamePlayedStatus } from '@/hooks'
 import { useGameStatus } from '@/hooks/useGameStatus/useGameStatus'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 import './GalleryBulkEdit.scss'
 
 interface Props {
@@ -111,10 +112,6 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 		onClose()
 	}
 
-	const handlePlayWithToggle = (id: number) => {
-		setPlayWithIds((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]))
-	}
-
 	if (!isOpen) return null
 
 	return (
@@ -175,14 +172,7 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 					</div>
 
 					<div className='bulk-edit-modal__field'>
-						<fieldset className='bulk-edit-modal__checkboxes'><legend>{t('home.bulk.fieldPlayWith')}</legend>
-							{playWithOptions.map((pw) => (
-								<label key={pw.value} className='gdb-check-label'>
-									<input type='checkbox' checked={playWithIds.includes(pw.value)} onChange={() => handlePlayWithToggle(pw.value)} />
-									<span>{pw.label}</span>
-								</label>
-							))}
-						</fieldset>
+						<EditableMultiSelect label={t('home.bulk.fieldPlayWith')} options={playWithOptions.map((pw) => ({ id: pw.value, name: pw.label }))} values={playWithIds} onChange={setPlayWithIds} />
 						{playWithIds.length > 0 && (
 							<button type='button' className='gdb-text-button' onClick={() => setPlayWithIds([])}>
 								{t('home.bulk.clearSelection')}

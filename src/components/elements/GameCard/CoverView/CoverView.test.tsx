@@ -89,7 +89,7 @@ describe('CoverView', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: i18n.t('gallery.detail.gameOptions') }))
 		fireEvent.click(screen.getByRole('button', { name: new RegExp(i18n.t('game.details.fieldPlayWith')) }))
-		await userEvent.click(screen.getByRole('checkbox', { name: /Family/ }))
+		await userEvent.click(screen.getByRole('option', { name: /Family/ }))
 
 		expect(onFieldUpdate).toHaveBeenCalledWith(game.id, 'playWithIds', [1, 2])
 	})

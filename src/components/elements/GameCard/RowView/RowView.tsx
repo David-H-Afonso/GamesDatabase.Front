@@ -12,6 +12,7 @@ import PortalDropdown from '../../PortalDropdown'
 import { getCriticScoreUrl, resolveEffectiveProvider, type CriticProvider } from '@/helpers/criticScoreHelper'
 import { GameArtwork } from '@/components/Collection/GameArtwork'
 import { GameTitle } from '@/components/Collection/GameTitle'
+import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { effectivePlaytime, formatCollectionNumber } from '@/utils/collectionFormatting'
@@ -35,9 +36,9 @@ interface RowViewProps {
 
 const RowView: FC<RowViewProps> = (props) => {
 	const isPriority = props.index !== undefined && props.index < 4
-	const { game, openDetails, onAutoFill, playWithColors, gameStatusColor, platformColor, playedStatusColor, onFieldUpdate, isSelected = false, onSelect, deselectAll } = props
+	const { game, openDetails, onAutoFill, gameStatusColor, platformColor, playedStatusColor, onFieldUpdate, isSelected = false, onSelect, deselectAll } = props
 	const { t, i18n } = useTranslation()
-	const [activeSelector, setActiveSelector] = useState<'status' | 'platform' | 'playWith' | 'playStatus' | null>(null)
+	const [activeSelector, setActiveSelector] = useState<'status' | 'platform' | 'playStatus' | null>(null)
 	const [logoFailed, setLogoFailed] = useState(false)
 
 	useEffect(() => {
@@ -69,18 +70,15 @@ const RowView: FC<RowViewProps> = (props) => {
 	const statusRef = useClickOutside<HTMLDivElement>(() => setActiveSelector(null))
 	const platformRef = useClickOutside<HTMLDivElement>(() => setActiveSelector(null))
 	const playStatusRef = useClickOutside<HTMLDivElement>(() => setActiveSelector(null))
-	const playWithRef = useClickOutside<HTMLDivElement>(() => setActiveSelector(null))
 
 	// portal positioning refs & state
 	const statusBtnRef = useRef<HTMLSpanElement | null>(null)
 	const platformBtnRef = useRef<HTMLSpanElement | null>(null)
 	const playedBtnRef = useRef<HTMLSpanElement | null>(null)
-	const playWithBtnRef = useRef<HTMLSpanElement | null>(null)
 
 	const [statusPortalStyle, setStatusPortalStyle] = useState<React.CSSProperties | undefined>()
 	const [platformPortalStyle, setPlatformPortalStyle] = useState<React.CSSProperties | undefined>()
 	const [playedPortalStyle, setPlayedPortalStyle] = useState<React.CSSProperties | undefined>()
-	const [playWithPortalStyle, setPlayWithPortalStyle] = useState<React.CSSProperties | undefined>()
 
 	const computePortalStyle = (btn: HTMLElement | null, gap = -5, maxHeight = 300) => {
 		if (!btn) return undefined
@@ -116,7 +114,6 @@ const RowView: FC<RowViewProps> = (props) => {
 		if (activeSelector === 'status') setStatusPortalStyle(computePortalStyle(statusBtnRef.current))
 		if (activeSelector === 'platform') setPlatformPortalStyle(computePortalStyle(platformBtnRef.current))
 		if (activeSelector === 'playStatus') setPlayedPortalStyle(computePortalStyle(playedBtnRef.current))
-		if (activeSelector === 'playWith') setPlayWithPortalStyle(computePortalStyle(playWithBtnRef.current))
 	}, [activeSelector])
 
 	const closeActionMenu = (cb: () => void) => {
@@ -124,7 +121,7 @@ const RowView: FC<RowViewProps> = (props) => {
 		cb()
 	}
 
-	const handleBadgeClick = (e: React.MouseEvent, type: 'status' | 'platform' | 'playWith' | 'playStatus') => {
+	const handleBadgeClick = (e: React.MouseEvent, type: 'status' | 'platform' | 'playStatus') => {
 		e.preventDefault()
 		e.stopPropagation()
 		setActiveSelector((prev) => (prev === type ? null : type))
@@ -157,21 +154,12 @@ const RowView: FC<RowViewProps> = (props) => {
 	const hasLogo = Boolean(game.logo) && !logoFailed
 	const isPerfectCompletion = isGameCompleted(game)
 
-	// Helper para formatear múltiples nombres
-	const formatMultipleNames = (names: string[] | undefined): string => {
-		if (!names || names.length === 0) return t('game.card.na')
-		if (names.length === 1) return names[0]
-		return `${names[0]} +${names.length - 1}`
-	}
-
-	const options = onAutoFill && <details className='gdb-row-tools' onClick={event => event.stopPropagation()} onKeyDown={event => {
-		if (event.key === 'Escape' && event.currentTarget.open) { event.preventDefault(); event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() }
-	}}><summary aria-label={t('gallery.detail.gameOptions')}><CollectionIcon name='more' /></summary><div>
-		<button type='button' className='gdb-text-button' onClick={event => {
-			const menu = event.currentTarget.closest('details'); if (menu) { menu.open = false; menu.querySelector('summary')?.focus() }; onAutoFill()
-		}}><CollectionIcon name='auto' />{t('metadata.action')}</button>
-		<button type='button' className='gdb-text-button' onClick={() => openDetails(game)}>{t('gallery.detail.open')}<CollectionIcon name='arrow' /></button>
-	</div></details>
+	const options = onAutoFill && <span className='gdb-row-tools' onClick={event => event.stopPropagation()}>
+		<CollectionMenu label={t('gallery.detail.gameOptions')}>{close => <>
+			<button type='button' onClick={() => { close(); onAutoFill() }}><CollectionIcon name='auto' />{t('metadata.action')}</button>
+			<button type='button' onClick={() => { close(); openDetails(game) }}><CollectionIcon name='arrow' />{t('gallery.detail.open')}</button>
+		</>}</CollectionMenu>
+	</span>
 
 	if (props.expanded === false) {
 		const minutes = effectivePlaytime(game)
@@ -376,33 +364,7 @@ const RowView: FC<RowViewProps> = (props) => {
 
 			{/* Play With */}
 			<div className='game-row-play-with' onClick={(e) => e.stopPropagation()}>
-				<div>
-					<span
-						className='badge'
-						title={game.playWithNames?.join(', ')}
-						style={{
-							backgroundColor: `${playWithColors[0] || '#333'}2e`,
-							borderColor: `${playWithColors[0] || '#333'}99`,
-						}}
-						onClick={(e) => handleBadgeClick(e, 'playWith')}
-						ref={playWithBtnRef}>
-						{formatMultipleNames(game.playWithNames)}
-					</span>
-					{activeSelector === 'playWith' && (
-						<PortalDropdown style={playWithPortalStyle} contentRef={playWithRef}>
-							<div className='chip-dropdown' onClick={(e) => e.stopPropagation()}>
-								<EditableMultiSelect
-									values={game.playWithIds || []}
-									displayValues={game.playWithNames || []}
-									options={playWithOptions}
-									onSave={(values) => handleFieldUpdate('playWithIds', values)}
-									placeholder={t('game.details.selectStatus')}
-									dropdownOnly
-								/>
-							</div>
-						</PortalDropdown>
-					)}
-				</div>
+				<EditableMultiSelect label={t('game.details.fieldPlayWith')} hideLabel options={playWithOptions} values={game.playWithIds ?? []} fallbackNames={game.playWithNames} saveKey={`playWith-${game.id}`} disabled={!onFieldUpdate} onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)} />
 			</div>
 		</div>
 	)

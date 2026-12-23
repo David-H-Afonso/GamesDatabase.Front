@@ -477,3 +477,16 @@
 		margin-top: 2rem;
 	}
 }
+
+// On phones the table scrolls sideways: keep the row actions in view.
+@media (max-width: 650px) {
+	.admin-users table :is(th, td):last-child {
+		position: sticky;
+		right: 0;
+		padding-inline: 8px;
+		border-left: 1px solid var(--border-light);
+		background-color: var(--gdb-surface, var(--surface));
+	}
+
+	.admin-users table td .actions { flex-direction: column; align-items: stretch; }
+}

@@ -11,6 +11,7 @@ import { effectivePlaytime, formatCollectionNumber, playtimeSourceKey } from '@/
 import { getCriticScoreUrl, resolveEffectiveProvider, type CriticProvider } from '@/helpers/criticScoreHelper'
 import './CardView.scss'
 import { CollectionMenu } from '@/components/Collection/CollectionMenu'
+import { EditableMultiSelect } from '../../EditableMultiSelect/EditableMultiSelect'
 
 interface CardViewProps {
 	game: Game
@@ -62,7 +63,7 @@ const CardView = ({ game, openDetails, onAutoFill, onFieldUpdate, gameStatusColo
 				<div className='gdb-card-facts'><div className='game-card-score' role='group' aria-label={game.score != null ? t('game.card.scoreDisplay', { score: game.score }) : t('game.card.scoreEmpty')}><CollectionIcon name='statistics' /><span className='game-card-score-value'>{game.score == null ? '' : `${game.score} / 10`}</span></div>{game.critic != null && <button type='button' onClick={() => window.open(getCriticScoreUrl(game.name, provider), '_blank', 'noopener,noreferrer')} title={t('game.card.searchOn', { provider })} style={user?.useScoreColors ? { color: getMetacriticColor(game.critic) } : undefined}>{provider} · {game.critic}/100</button>}<span>{t('game.details.fieldCompletion')}: {hours(game.completion)}</span><span>{formatToLocaleDate(game.released) || t('game.card.na')}</span></div>
 				<label>{t('game.details.fieldStatus')}<select value={game.statusId} disabled={saving} onChange={event => { void update('statusId', Number(event.target.value)) }}>{!statuses.some(value => value.id === game.statusId) && <option value={game.statusId}>{game.statusName}</option>}{statuses.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}</select></label>
 				<label>{t('game.details.fieldPlatform')}<select value={game.platformId ?? ''} disabled={saving} onChange={event => { void update('platformId', event.target.value ? Number(event.target.value) : undefined) }}><option value=''>{t('game.card.na')}</option>{platforms.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}</select></label>
-				<fieldset><legend>{t('game.details.fieldPlayWith')}</legend>{playWith.map(value => <label key={value.id}><input type='checkbox' checked={game.playWithIds?.includes(value.id) ?? false} disabled={saving} onChange={event => { void update('playWithIds', event.target.checked ? [...(game.playWithIds ?? []), value.id] : (game.playWithIds ?? []).filter(id => id !== value.id)) }} />{value.name}</label>)}</fieldset>
+				{playWith.length > 0 && <EditableMultiSelect label={t('game.details.fieldPlayWith')} options={playWith} values={game.playWithIds ?? []} fallbackNames={game.playWithNames} saveKey={`playWith-${game.id}`} disabled={!onFieldUpdate} onChange={ids => onFieldUpdate?.(game.id, 'playWithIds', ids)} />}
 				{user?.showPriceComparisonIcon && game.isCheaperByKey != null && <span>{t(game.isCheaperByKey ? 'game.card.cheaperByKey' : 'game.card.cheaperInStore')}{keyStoreUrl && <a href={keyStoreUrl} target='_blank' rel='noopener noreferrer'>{t('game.details.fieldKeyUrl')}</a>}</span>}
 			</>}</CollectionMenu>
 		</div>

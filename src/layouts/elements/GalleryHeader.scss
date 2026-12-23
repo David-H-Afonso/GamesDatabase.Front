@@ -50,3 +50,4 @@
 .gdb-random-choice small{display:block;margin-top:8px;color:var(--gdb-secondary);font:450 13px/1.6 var(--gdb-body)}
 .gdb-random-choice:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:650px){.gdb-random-choice small{font-size:16px}}
+.gdb-account .game-data-actions__menu{position:relative;top:auto;right:auto;margin:4px 0 8px;box-shadow:none}

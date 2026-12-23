@@ -218,16 +218,27 @@
 }
 
 .platform-logo-editor__controls {
-	display: flex;
+	display: grid;
 	flex: 1;
-	flex-direction: column;
+	grid-template-columns: minmax(0, 1fr) auto;
 	gap: 8px;
 	min-width: 0;
+
+	input[type='file'] {
+		grid-column: 1 / -1;
+		min-width: 0;
+		width: 100%;
+	}
+
+	input[type='text'] {
+		min-width: 0;
+		width: 100%;
+	}
 }
 
 .platform-logo-presets {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
 	gap: 8px;
 	margin-top: 12px;
 }
@@ -256,9 +267,9 @@
 	}
 
 	span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		line-height: 1.3;
 	}
 
 	&:hover,
