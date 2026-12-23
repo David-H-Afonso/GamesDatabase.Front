@@ -10,13 +10,23 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-	const columns = useAppSelector(state => state.theme.cardColumns === 3 ? 3 : 4)
+	const columns = useAppSelector((state) => (state.theme.cardColumns === 3 ? 3 : 4))
 	return (
-		<CollectionDetailsProvider><div className='app-layout gallery-app' data-card-columns={columns}>
-			<DataLoader />
-			<Header />
-			<main id='main-content' className='app-layout__content' tabIndex={-1}>{children}</main>
-			<footer className='gdb-footer'><span>Games Database</span><span>Web {version}{import.meta.env.DEV ? ' · Local' : ''}</span></footer>
-		</div></CollectionDetailsProvider>
+		<CollectionDetailsProvider>
+			<div className='app-layout gallery-app' data-card-columns={columns}>
+				<DataLoader />
+				<Header />
+				<main id='main-content' className='app-layout__content' tabIndex={-1}>
+					{children}
+				</main>
+				<footer className='gdb-footer'>
+					<span>Games Database</span>
+					<span>
+						Web {version}
+						{import.meta.env.DEV ? ' · Local' : ''}
+					</span>
+				</footer>
+			</div>
+		</CollectionDetailsProvider>
 	)
 }

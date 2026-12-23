@@ -8,8 +8,19 @@ import i18n from '@/i18n'
 
 // jsdom does not implement the native dialog top layer; browser tests verify focus/inertness.
 Object.defineProperties(HTMLDialogElement.prototype, {
-	showModal: { configurable: true, value: function (this: HTMLDialogElement) { this.open = true } },
-	close: { configurable: true, value: function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')) } },
+	showModal: {
+		configurable: true,
+		value: function (this: HTMLDialogElement) {
+			this.open = true
+		},
+	},
+	close: {
+		configurable: true,
+		value: function (this: HTMLDialogElement) {
+			this.open = false
+			this.dispatchEvent(new Event('close'))
+		},
+	},
 })
 
 // Start MSW server before all tests

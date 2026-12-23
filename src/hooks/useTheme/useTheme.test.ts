@@ -99,11 +99,14 @@ describe('useTheme', () => {
 	})
 
 	it('preserves saved appearance when StrictMode replays mount effects over a different persisted state', () => {
-		localStorage.setItem('theme', 'steam'); localStorage.setItem('cardStyle', 'row')
+		localStorage.setItem('theme', 'steam')
+		localStorage.setItem('cardStyle', 'row')
 		const Wrapper = createWrapperWithStore(store)
 		const { result } = renderHook(() => useTheme(), { wrapper: ({ children }: { children: ReactNode }) => createElement(StrictMode, null, createElement(Wrapper, { children })) })
-		expect(result.current.currentTheme).toBe('steam'); expect(result.current.cardStyle).toBe('row')
-		expect(localStorage.getItem('theme')).toBe('steam'); expect(localStorage.getItem('cardStyle')).toBe('row')
+		expect(result.current.currentTheme).toBe('steam')
+		expect(result.current.cardStyle).toBe('row')
+		expect(localStorage.getItem('theme')).toBe('steam')
+		expect(localStorage.getItem('cardStyle')).toBe('row')
 	})
 
 	it('reads saved cardStyle from localStorage on mount', () => {

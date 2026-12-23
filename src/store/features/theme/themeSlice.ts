@@ -106,7 +106,9 @@ const themeSlice = createSlice({
 		setCardStyle: (state, action: PayloadAction<'card' | 'row' | 'cover'>) => {
 			state.cardStyle = action.payload
 		},
-		setCardColumns: (state, action: PayloadAction<3 | 4>) => { if (action.payload === 3 || action.payload === 4) state.cardColumns = action.payload },
+		setCardColumns: (state, action: PayloadAction<3 | 4>) => {
+			if (action.payload === 3 || action.payload === 4) state.cardColumns = action.payload
+		},
 		setViewMode: (state, action: PayloadAction<ViewMode>) => {
 			state.viewMode = action.payload
 		},

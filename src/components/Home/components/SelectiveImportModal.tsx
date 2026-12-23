@@ -181,7 +181,11 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 						{t('home.importModal.cancel')}
 					</button>
 					<button type='button' className='sim__btn sim__btn--primary' onClick={handleImport} disabled={!canImport}>
-						{loading ? t('home.importModal.importing') : parsedGameNames.length > 0 ? t('home.importModal.importBtn', { count: parsedGameNames.length }) : t('home.importModal.importBtnNoCount')}
+						{loading
+							? t('home.importModal.importing')
+							: parsedGameNames.length > 0
+								? t('home.importModal.importBtn', { count: parsedGameNames.length })
+								: t('home.importModal.importBtnNoCount')}
 					</button>
 				</div>
 			}>
@@ -217,7 +221,13 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 					)}
 
 					{sourceType === 'text' && (
-						<textarea className='sim__text-input' placeholder={t('home.importModal.textareaPlaceholder')} rows={6} value={csvText} onChange={(e) => handleTextChange(e.target.value)} />
+						<textarea
+							className='sim__text-input'
+							placeholder={t('home.importModal.textareaPlaceholder')}
+							rows={6}
+							value={csvText}
+							onChange={(e) => handleTextChange(e.target.value)}
+						/>
 					)}
 
 					{parsing && <p className='sim__parsing-indicator'>{t('home.importModal.parsing')}</p>}
@@ -226,7 +236,9 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 				{/* ── Section 2: Preview ────────────────────────────────────────── */}
 				{parsedGameNames.length > 0 && (
 					<section className='sim__section'>
-						<h3 id={`${modalId}-preview-label`} className='sim__section-title'>{t('home.importModal.section2', { count: parsedGameNames.length })}</h3>
+						<h3 id={`${modalId}-preview-label`} className='sim__section-title'>
+							{t('home.importModal.section2', { count: parsedGameNames.length })}
+						</h3>
 						<div className='sim__preview-list' role='region' aria-labelledby={`${modalId}-preview-label`} tabIndex={0}>
 							{parsedGameNames.map((name, index) => (
 								<span key={`${name}-${index}`} className='sim__preview-chip'>
@@ -244,7 +256,8 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 						<p className='sim__section-desc'>
 							{t('home.importModal.globalDesc')}
 							<br />
-							<strong>{t('home.importModal.statusNoteStrong')}</strong> {t('home.importModal.statusNote1')} <em>{t('home.importModal.statusNoteEm')}</em> {t('home.importModal.statusNote2')}
+							<strong>{t('home.importModal.statusNoteStrong')}</strong> {t('home.importModal.statusNote1')} <em>{t('home.importModal.statusNoteEm')}</em>{' '}
+							{t('home.importModal.statusNote2')}
 						</p>
 						<PropertyConfigPanel panelMode='import' config={globalConfig} onChange={(cfg) => setGlobalConfig(cfg as GameImportConfig)} />
 					</section>
@@ -273,7 +286,9 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 												aria-expanded={isExpanded}
 												aria-controls={`${itemId}-body`}
 												onClick={() => toggleExpand(name)}>
-												<span className='sim__per-game-arrow' aria-hidden='true'>{isExpanded ? '▾' : '▸'}</span>
+												<span className='sim__per-game-arrow' aria-hidden='true'>
+													{isExpanded ? '▾' : '▸'}
+												</span>
 												<span className='sim__per-game-name'>{name}</span>
 												<span className='sim__per-game-badge'>{hasOverride ? t('home.importModal.overrideActive') : t('home.importModal.usingGlobal')}</span>
 											</button>
@@ -310,9 +325,7 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 								<button className='sim__pagination-btn' onClick={() => setPerGamePage((p) => p - 1)} disabled={perGamePage === 0}>
 									{t('home.importModal.prevPage')}
 								</button>
-								<span className='sim__pagination-info'>
-									{t('home.importModal.pageInfo', { page: perGamePage + 1, total: pageCount })}
-								</span>
+								<span className='sim__pagination-info'>{t('home.importModal.pageInfo', { page: perGamePage + 1, total: pageCount })}</span>
 								<button className='sim__pagination-btn' onClick={() => setPerGamePage((p) => p + 1)} disabled={perGamePage >= pageCount - 1}>
 									{t('home.importModal.nextPage')}
 								</button>

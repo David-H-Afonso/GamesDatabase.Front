@@ -11,8 +11,12 @@ export const openFirstGame = () => {
 }
 export const openGameTab = () => {
 	openFirstGame()
-	cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click()
-	cy.get('dialog.gdb-game-editor').contains('button', /^Game$/).click()
+	cy.get('dialog.gdb-game-sheet')
+		.contains('button', /^Edit game$/)
+		.click()
+	cy.get('dialog.gdb-game-editor')
+		.contains('button', /^Game$/)
+		.click()
 }
 export const saveEditor = () => cy.get('dialog.gdb-game-editor button[type="submit"]').click()
 export const openFilters = () => {

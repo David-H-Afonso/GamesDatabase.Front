@@ -47,4 +47,19 @@ const paths = {
 } as const
 
 export type CollectionIconName = keyof typeof paths
-export const CollectionIcon = ({ name, ...props }: SVGProps<SVGSVGElement> & { name: CollectionIconName }) => <svg className='gdb-icon' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' strokeWidth={name === 'more' ? 2.6 : 1.7} strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' {...props}><path d={paths[name]} /></svg>
+export const CollectionIcon = ({ name, ...props }: SVGProps<SVGSVGElement> & { name: CollectionIconName }) => (
+	<svg
+		className='gdb-icon'
+		viewBox='0 0 24 24'
+		width='20'
+		height='20'
+		fill='none'
+		stroke='currentColor'
+		strokeWidth={name === 'more' ? 2.6 : 1.7}
+		strokeLinecap='round'
+		strokeLinejoin='round'
+		aria-hidden='true'
+		{...props}>
+		<path d={paths[name]} />
+	</svg>
+)

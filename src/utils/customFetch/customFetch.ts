@@ -57,7 +57,11 @@ const handleUnauthorizedAccess = () => {
 	refs.handlingUnauthorized = true
 
 	for (const controller of refs.pending) {
-		try { controller.abort('Session expired') } catch { /* already aborted */ }
+		try {
+			controller.abort('Session expired')
+		} catch {
+			/* already aborted */
+		}
 	}
 	refs.pending.clear()
 
@@ -88,7 +92,8 @@ const handleUnauthorizedAccess = () => {
  * Multiple concurrent 401 responses share the same in-flight refresh call.
  */
 const tryRefreshToken = (): Promise<RefreshOutcome> => {
-	const requestStore = refs.store, userId = requestStore?.getState().auth?.user?.id
+	const requestStore = refs.store,
+		userId = requestStore?.getState().auth?.user?.id
 	if (refs.refreshPromise && refs.refreshStore === requestStore && refs.refreshUserId === userId) return refs.refreshPromise
 
 	const promise = (async (): Promise<RefreshOutcome> => {
@@ -117,8 +122,12 @@ const tryRefreshToken = (): Promise<RefreshOutcome> => {
 			return 'unavailable'
 		}
 	})()
-	refs.refreshStore = requestStore; refs.refreshUserId = userId; refs.refreshPromise = promise
-	void promise.finally(() => { if (refs.refreshPromise === promise) refs.refreshPromise = null })
+	refs.refreshStore = requestStore
+	refs.refreshUserId = userId
+	refs.refreshPromise = promise
+	void promise.finally(() => {
+		if (refs.refreshPromise === promise) refs.refreshPromise = null
+	})
 	return promise
 }
 
@@ -170,11 +179,7 @@ const parseResponseData = async (httpResponse: Response): Promise<any> => {
 
 	if (responseContentType.includes('application/json')) return await httpResponse.json()
 	if (responseContentType.includes('text/')) return await httpResponse.text()
-	if (
-		responseContentType.includes('application/zip') ||
-		responseContentType.includes('application/octet-stream') ||
-		responseContentType.includes('image/')
-	)
+	if (responseContentType.includes('application/zip') || responseContentType.includes('application/octet-stream') || responseContentType.includes('image/'))
 		return await httpResponse.blob()
 	return await httpResponse.text()
 }
@@ -193,14 +198,17 @@ export const customFetch = <T = any>(endpoint: string, requestOptions: CustomFet
 	const { signal, method = 'GET', baseURL = environment.baseUrl, ...rest } = requestOptions
 	// A read started before a write must not answer a read made after it.
 	if (method !== 'GET' && method !== 'HEAD') inFlight.clear()
-	if (method !== 'GET' || baseURL !== environment.baseUrl || Object.keys(rest).length > 0 || !SHARED_READS.test(endpoint) || signal?.aborted) return request<T>(endpoint, requestOptions)
+	if (method !== 'GET' || baseURL !== environment.baseUrl || Object.keys(rest).length > 0 || !SHARED_READS.test(endpoint) || signal?.aborted)
+		return request<T>(endpoint, requestOptions)
 	const auth = refs.store?.getState().auth
 	const key = `${auth?.user?.id} ${auth?.token} ${endpoint}`
 	let shared = inFlight.get(key) as Promise<T> | undefined
 	if (!shared) {
 		shared = request<T>(endpoint)
 		inFlight.set(key, shared)
-		const forget = () => { if (inFlight.get(key) === shared) inFlight.delete(key) }
+		const forget = () => {
+			if (inFlight.get(key) === shared) inFlight.delete(key)
+		}
 		void shared.then(forget, forget)
 	}
 	if (!signal) return shared
@@ -229,8 +237,11 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 	const completeUrl = baseUrl + endpoint + buildQueryString(queryParams)
 	const token = refs.store?.getState().auth?.token
 	const hasAuthToken = Boolean(token)
-	const requestStore = refs.store, userId = requestStore?.getState().auth?.user?.id
-	const assertOwner = () => { if (hasAuthToken && (refs.store !== requestStore || requestStore?.getState().auth?.user?.id !== userId)) throw new Error('Request cancelled after account change') }
+	const requestStore = refs.store,
+		userId = requestStore?.getState().auth?.user?.id
+	const assertOwner = () => {
+		if (hasAuthToken && (refs.store !== requestStore || requestStore?.getState().auth?.user?.id !== userId)) throw new Error('Request cancelled after account change')
+	}
 
 	const controller = new AbortController()
 	refs.pending.add(controller)
@@ -268,12 +279,15 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 	try {
 		const fetchPromise = fetch(completeUrl, fetchConfiguration)
 		const httpResponse = timeoutMs
-			? await Promise.race([fetchPromise, new Promise<never>((_, reject) => {
-				timeoutHandle = setTimeout(() => {
-					reject(new Error(`Request timeout after ${timeoutMs}ms`))
-					controller.abort()
-				}, timeoutMs)
-			})])
+			? await Promise.race([
+					fetchPromise,
+					new Promise<never>((_, reject) => {
+						timeoutHandle = setTimeout(() => {
+							reject(new Error(`Request timeout after ${timeoutMs}ms`))
+							controller.abort()
+						}, timeoutMs)
+					}),
+				])
 			: await fetchPromise
 		assertOwner()
 		const responseData = await parseResponseData(httpResponse)
@@ -304,14 +318,23 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 			}
 			const errorMessage = typeof responseData === 'string' ? responseData : JSON.stringify(responseData)
 			const retry = retryAfterSeconds(httpResponse.headers.get('Retry-After'))
-			throw Object.assign(new Error(`HTTP ${httpResponse.status} ${httpResponse.statusText}: ${errorMessage}`), { status: httpResponse.status, ...(retry != null ? { retryAfterSeconds: retry } : {}), ...(responseData && typeof responseData === 'object' && typeof responseData.code === 'string' ? { code: responseData.code } : {}) })
+			throw Object.assign(new Error(`HTTP ${httpResponse.status} ${httpResponse.statusText}: ${errorMessage}`), {
+				status: httpResponse.status,
+				...(retry != null ? { retryAfterSeconds: retry } : {}),
+				...(responseData && typeof responseData === 'object' && typeof responseData.code === 'string' ? { code: responseData.code } : {}),
+			})
 		}
 
 		return responseData as T
 	} catch (fetchError) {
 		if (fetchError instanceof Error && fetchError.name === 'AbortError') throw new Error('Request cancelled', { cause: fetchError })
 		if (fetchError instanceof Error)
-			throw Object.assign(new Error(`Request failed for ${method} ${completeUrl}: ${fetchError.message}`, { cause: fetchError }), 'status' in fetchError ? { status: fetchError.status } : {}, 'code' in fetchError ? { code: fetchError.code } : {}, 'retryAfterSeconds' in fetchError ? { retryAfterSeconds: fetchError.retryAfterSeconds } : {})
+			throw Object.assign(
+				new Error(`Request failed for ${method} ${completeUrl}: ${fetchError.message}`, { cause: fetchError }),
+				'status' in fetchError ? { status: fetchError.status } : {},
+				'code' in fetchError ? { code: fetchError.code } : {},
+				'retryAfterSeconds' in fetchError ? { retryAfterSeconds: fetchError.retryAfterSeconds } : {}
+			)
 		throw fetchError
 	} finally {
 		clearTimeout(timeoutHandle)

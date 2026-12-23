@@ -9,15 +9,29 @@ export interface PlaylistShelf {
 }
 
 export const playlistSummaries = (value: PlaylistSummary[]): PlaylistSummary[] => {
-	if (!Array.isArray(value) || value.some(item => !item || !Number.isSafeInteger(item.id) || item.id <= 0 || typeof item.name !== 'string' || typeof item.isAutomatic !== 'boolean')) throw new Error('Invalid playlist summary response')
+	if (
+		!Array.isArray(value) ||
+		value.some((item) => !item || !Number.isSafeInteger(item.id) || item.id <= 0 || typeof item.name !== 'string' || typeof item.isAutomatic !== 'boolean')
+	)
+		throw new Error('Invalid playlist summary response')
 	return value
 }
 
-const ensureActive = (signal?: AbortSignal) => { if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError') }
+const ensureActive = (signal?: AbortSignal) => {
+	if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+}
 
 const playlistDetail = (value: Playlist, expectedId?: number): Playlist => {
-	if (!value || !Number.isSafeInteger(value.id) || value.id <= 0 || (expectedId != null && value.id !== expectedId) || typeof value.isAutomatic !== 'boolean' || !Array.isArray(value.items)
-		|| value.items.some(item => !item || !Number.isSafeInteger(item.id) || item.id <= 0 || !item.game || item.game.id !== item.gameId || typeof item.game.name !== 'string')) throw new Error('Invalid manual playlist response')
+	if (
+		!value ||
+		!Number.isSafeInteger(value.id) ||
+		value.id <= 0 ||
+		(expectedId != null && value.id !== expectedId) ||
+		typeof value.isAutomatic !== 'boolean' ||
+		!Array.isArray(value.items) ||
+		value.items.some((item) => !item || !Number.isSafeInteger(item.id) || item.id <= 0 || !item.game || item.game.id !== item.gameId || typeof item.game.name !== 'string')
+	)
+		throw new Error('Invalid manual playlist response')
 	return value
 }
 
@@ -47,7 +61,8 @@ export const getPlaylistShelves = async (signal?: AbortSignal): Promise<Playlist
 	let next = 0
 	const worker = async () => {
 		while (next < playlists.length) {
-			const index = next++, playlist = playlists[index]
+			const index = next++,
+				playlist = playlists[index]
 			if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
 			try {
 				const data = playlistDetail(await getPlaylistById(playlist.id, signal), playlist.id)

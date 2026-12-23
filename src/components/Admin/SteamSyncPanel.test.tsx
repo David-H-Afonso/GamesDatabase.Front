@@ -4,7 +4,18 @@ import { renderWithProviders } from '@/test/utils/renderWithProviders'
 import type { SteamSyncJob } from '@/services'
 import { SteamSyncPanel } from './SteamSyncPanel'
 
-const job: SteamSyncJob = { id: 'test-job', state: 'running', createdAt: '2026-11-12T12:00:00Z', totalGames: 1109, processedGames: 412, gamesUpdated: 400, achievementsUpdated: 12345, failedGames: 2, warningCount: 2, currentGameName: 'Vampire Survivors' }
+const job: SteamSyncJob = {
+	id: 'test-job',
+	state: 'running',
+	createdAt: '2026-11-12T12:00:00Z',
+	totalGames: 1109,
+	processedGames: 412,
+	gamesUpdated: 400,
+	achievementsUpdated: 12345,
+	failedGames: 2,
+	warningCount: 2,
+	currentGameName: 'Vampire Survivors',
+}
 const props = { job, checking: false, starting: false, errorKey: null, onStart: vi.fn(), onRefresh: vi.fn() }
 
 describe('Steam sync progress panel', () => {

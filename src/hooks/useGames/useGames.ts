@@ -51,7 +51,10 @@ export const useGames = () => {
 	)
 
 	// Force a fresh fetch ignoring cache
-	const refreshGames = useCallback(async (params: GameQueryParameters = {}, signal?: AbortSignal) => dispatchAndUnwrapAsync(dispatch, fetchGames(params, signal ? { signal } : undefined)), [dispatch])
+	const refreshGames = useCallback(
+		async (params: GameQueryParameters = {}, signal?: AbortSignal) => dispatchAndUnwrapAsync(dispatch, fetchGames(params, signal ? { signal } : undefined)),
+		[dispatch]
+	)
 
 	// Fetch details for a single game
 	const fetchGameDetails = useCallback(
@@ -83,7 +86,6 @@ export const useGames = () => {
 	)
 
 	return {
-		// State
 		games: gamesList,
 		currentGame: selectedGame,
 		loading: isLoading,
@@ -93,7 +95,6 @@ export const useGames = () => {
 		isDataFresh: dataIsFresh,
 		lastAppliedFilters: previousFilters,
 
-		// Actions
 		fetchGamesList,
 		refreshGames,
 		fetchGameDetails,

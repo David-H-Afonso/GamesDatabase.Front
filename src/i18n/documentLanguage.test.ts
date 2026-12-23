@@ -9,7 +9,7 @@ afterEach(async () => {
 })
 
 describe('document language follows the actual translation resources', () => {
-	it.each(['en', 'es'] as const)('updates a stale HTML language when the UI changes to %s', async language => {
+	it.each(['en', 'es'] as const)('updates a stale HTML language when the UI changes to %s', async (language) => {
 		document.documentElement.lang = 'fr'
 		await i18n.changeLanguage(language)
 		expect(i18n.resolvedLanguage).toBe(language)

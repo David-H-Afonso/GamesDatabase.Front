@@ -115,11 +115,38 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 	if (!isOpen) return null
 
 	return (
-		<CollectionSheet open={isOpen} onClose={() => { if (!isSaving) handleClose() }} title={t('home.bulk.title')} subtitle={t('home.bulk.editing', { count: selectedCount })} className='bulk-edit-modal'
-			footer={<><button type='button' className='gdb-button' onClick={handleClose} disabled={isSaving}>{t('home.bulk.cancel')}</button><button type='submit' form='gdb-bulk-edit-form' className='gdb-button gdb-button--primary' disabled={isSaving}>{t(isSaving ? 'home.bulk.saving' : 'home.bulk.save')}<CollectionIcon name='check' /></button></>}>
-				<form id='gdb-bulk-edit-form' className='gdb-form' onSubmit={event => { event.preventDefault(); void handleSave() }}>
-					{toast && <p className='gdb-error' role={toast.type === 'error' ? 'alert' : 'status'}>{toast.message}</p>}
-					<fieldset disabled={isSaving} className='bulk-edit-modal__fields'>
+		<CollectionSheet
+			open={isOpen}
+			onClose={() => {
+				if (!isSaving) handleClose()
+			}}
+			title={t('home.bulk.title')}
+			subtitle={t('home.bulk.editing', { count: selectedCount })}
+			className='bulk-edit-modal'
+			footer={
+				<>
+					<button type='button' className='gdb-button' onClick={handleClose} disabled={isSaving}>
+						{t('home.bulk.cancel')}
+					</button>
+					<button type='submit' form='gdb-bulk-edit-form' className='gdb-button gdb-button--primary' disabled={isSaving}>
+						{t(isSaving ? 'home.bulk.saving' : 'home.bulk.save')}
+						<CollectionIcon name='check' />
+					</button>
+				</>
+			}>
+			<form
+				id='gdb-bulk-edit-form'
+				className='gdb-form'
+				onSubmit={(event) => {
+					event.preventDefault()
+					void handleSave()
+				}}>
+				{toast && (
+					<p className='gdb-error' role={toast.type === 'error' ? 'alert' : 'status'}>
+						{toast.message}
+					</p>
+				)}
+				<fieldset disabled={isSaving} className='bulk-edit-modal__fields'>
 					<div className='bulk-edit-modal__field'>
 						<label htmlFor='bulk-status'>{t('home.bulk.fieldStatus')}</label>
 						<select id='bulk-status' value={statusId ?? ''} onChange={(e) => setStatusId(e.target.value ? Number(e.target.value) : undefined)}>
@@ -172,15 +199,20 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 					</div>
 
 					<div className='bulk-edit-modal__field'>
-						<EditableMultiSelect label={t('home.bulk.fieldPlayWith')} options={playWithOptions.map((pw) => ({ id: pw.value, name: pw.label }))} values={playWithIds} onChange={setPlayWithIds} />
+						<EditableMultiSelect
+							label={t('home.bulk.fieldPlayWith')}
+							options={playWithOptions.map((pw) => ({ id: pw.value, name: pw.label }))}
+							values={playWithIds}
+							onChange={setPlayWithIds}
+						/>
 						{playWithIds.length > 0 && (
 							<button type='button' className='gdb-text-button' onClick={() => setPlayWithIds([])}>
 								{t('home.bulk.clearSelection')}
 							</button>
 						)}
 					</div>
-					</fieldset>
-				</form>
+				</fieldset>
+			</form>
 		</CollectionSheet>
 	)
 }

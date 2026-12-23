@@ -50,7 +50,10 @@ export default function CollectionStatistics() {
 		[completionPage, setCompletionPage] = useState(1)
 	const studioForm = useRef<HTMLFormElement>(null)
 	const details = useCollectionDetails()
-	const setGame = (value: Game | null) => { if (value && details) details.open(value); else setLocalGame(value) }
+	const setGame = (value: Game | null) => {
+		if (value && details) details.open(value)
+		else setLocalGame(value)
+	}
 	const [conflict, setConflict] = useState(false)
 	const reloadChoice = () => {
 		invalidateCollection()
@@ -87,7 +90,17 @@ export default function CollectionStatistics() {
 	const number = (value: number, precision = 1) => formatCollectionNumber(value, i18n.language, precision)
 	const period = month ? `${collectionMonth(month, i18n.language)} ${year}` : String(year)
 	const hours = (minutes: number | null) => (minutes == null ? '—' : t('gallery.common.hours', { value: number(minutes / 60) }))
-	const dateChoice = () => <CollectionSegmentedControl label={t('gallery.statistics.dateKind')} value={dateKind} options={[{ value: 'finished', label: t('gallery.statCopy.finished') }, { value: 'started', label: t('gallery.statCopy.started') }]} onChange={dates => setQuery({ dates })} />
+	const dateChoice = () => (
+		<CollectionSegmentedControl
+			label={t('gallery.statistics.dateKind')}
+			value={dateKind}
+			options={[
+				{ value: 'finished', label: t('gallery.statCopy.finished') },
+				{ value: 'started', label: t('gallery.statCopy.started') },
+			]}
+			onChange={(dates) => setQuery({ dates })}
+		/>
+	)
 	const metric = (key: CollectionMetric, label: string, value?: number, developer?: string) => setPicker({ title: label, query: { metric: key, year, month, value, developer } })
 	const changeTab = (next: Tab) => setQuery({ tab: next })
 	const chooseGoty = () => {
@@ -548,7 +561,10 @@ export default function CollectionStatistics() {
 				</div>
 				<section className='gdb-statistics-panel'>
 					<div className='gdb-section-heading'>
-						<div><span className='gdb-eyebrow'>{t('gallery.statCopy.timeOverride')}</span><h3>{t('gallery.statistics.timeRanking')}</h3></div>
+						<div>
+							<span className='gdb-eyebrow'>{t('gallery.statCopy.timeOverride')}</span>
+							<h3>{t('gallery.statistics.timeRanking')}</h3>
+						</div>
 					</div>
 					<div className='gdb-playtime-ranking'>
 						{stats.topPlaytime.map((item) => (
@@ -586,7 +602,12 @@ export default function CollectionStatistics() {
 	const rankingPanel = (stats: Statistics) => (
 		<>
 			<div className='gdb-ranking-controls'>
-				<div className='gdb-ranking-period'><button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>{year}</button><span>{month ? collectionMonth(month, i18n.language) : t('gallery.statCopy.yearStory')}</span></div>
+				<div className='gdb-ranking-period'>
+					<button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>
+						{year}
+					</button>
+					<span>{month ? collectionMonth(month, i18n.language) : t('gallery.statCopy.yearStory')}</span>
+				</div>
 				<label>
 					{t('gallery.statistics.scope')}
 					<select value={allRanking ? 'all' : 'period'} onChange={(event) => setQuery({ scope: event.target.value === 'all' ? 'all' : undefined })}>
@@ -594,9 +615,7 @@ export default function CollectionStatistics() {
 						<option value='all'>{t('gallery.statistics.allCollection')}</option>
 					</select>
 				</label>
-				{!allRanking && (
-					dateChoice()
-				)}
+				{!allRanking && dateChoice()}
 				{!allRanking && (
 					<label>
 						{t('gallery.statistics.month')}
@@ -617,7 +636,9 @@ export default function CollectionStatistics() {
 					{allRanking ? t('gallery.statistics.allCollection') : period}
 					<span className='gdb-period'>.</span>
 				</h2>
-				<p>{t('gallery.statCopy.rankedGames', { count: stats.ranking.length })}. {t('gallery.statCopy.notGoty')}</p>
+				<p>
+					{t('gallery.statCopy.rankedGames', { count: stats.ranking.length })}. {t('gallery.statCopy.notGoty')}
+				</p>
 			</div>
 			<div className='gdb-ranking-podium'>
 				{stats.ranking.slice(0, 3).map((entry) => (
@@ -646,7 +667,10 @@ export default function CollectionStatistics() {
 						</span>
 						<span>
 							<strong>{entry.game.name}</strong>
-							<small>{entry.source === 'replay' ? `${entry.type} · ${t('gallery.statistics.replayRecord')}` : entry.game.platformName}{entry.date ? ` · ${formatCollectionDate(entry.date, i18n.language)}` : ''}</small>
+							<small>
+								{entry.source === 'replay' ? `${entry.type} · ${t('gallery.statistics.replayRecord')}` : entry.game.platformName}
+								{entry.date ? ` · ${formatCollectionDate(entry.date, i18n.language)}` : ''}
+							</small>
 						</span>
 						<b>
 							{entry.grade}
@@ -714,7 +738,16 @@ export default function CollectionStatistics() {
 						<CollectionIcon name='library' />
 						<h3>{t('gallery.statistics.studioEmpty')}</h3>
 						<p>{t('gallery.statistics.studioEmptyHelp')}</p>
-						<button type='button' className='gdb-button gdb-button--primary' onClick={() => { setSaveError(false); setPicker({ title: t('gallery.statistics.assignStudio'), query: { metric: 'all' }, mode: 'developer' }) }}><CollectionIcon name='plus' />{t('gallery.statCopy.chooseGame')}</button>
+						<button
+							type='button'
+							className='gdb-button gdb-button--primary'
+							onClick={() => {
+								setSaveError(false)
+								setPicker({ title: t('gallery.statistics.assignStudio'), query: { metric: 'all' }, mode: 'developer' })
+							}}>
+							<CollectionIcon name='plus' />
+							{t('gallery.statCopy.chooseGame')}
+						</button>
 					</div>
 				)}
 			</>
@@ -749,12 +782,17 @@ export default function CollectionStatistics() {
 					</button>
 				))}
 			</div>
-			<div className='gdb-statistics-date-basis'>{dateChoice()}<p className='gdb-hint'>{t(dateKind === 'started' ? 'gallery.statistics.startedBasisHelp' : 'gallery.statistics.finishedBasisHelp')}</p></div>
+			<div className='gdb-statistics-date-basis'>
+				{dateChoice()}
+				<p className='gdb-hint'>{t(dateKind === 'started' ? 'gallery.statistics.startedBasisHelp' : 'gallery.statistics.finishedBasisHelp')}</p>
+			</div>
 			<div className='gdb-overview-charts'>
 				<section className='gdb-statistics-panel'>
 					<div className='gdb-section-heading'>
 						<div>
-							<span className='gdb-eyebrow'>{year} · {t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}</span>
+							<span className='gdb-eyebrow'>
+								{year} · {t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}
+							</span>
 							<h2>{t('gallery.statistics.monthChart')}</h2>
 						</div>
 						<button type='button' className='gdb-text-button' onClick={() => changeTab('year')}>
@@ -818,11 +856,15 @@ export default function CollectionStatistics() {
 				<aside className='gdb-collection-breakdown'>
 					<span className='gdb-eyebrow'>{t('gallery.statCopy.allYearsCurrent')}</span>
 					<h2>{t('gallery.statCopy.libraryState')}</h2>
-					{stats.byStatus.length > 0 ? <div className='gdb-status-distribution' role='img' aria-label={stats.byStatus.map((status) => `${status.name}: ${status.count}`).join('; ')}>
-						{stats.byStatus.map((status) => (
-							<span key={status.statusId} style={{ flex: status.count, background: safeColor(status.color) }} />
-						))}
-					</div> : <p className='gdb-hint'>{t('gallery.statistics.noGames')}</p>}
+					{stats.byStatus.length > 0 ? (
+						<div className='gdb-status-distribution' role='img' aria-label={stats.byStatus.map((status) => `${status.name}: ${status.count}`).join('; ')}>
+							{stats.byStatus.map((status) => (
+								<span key={status.statusId} style={{ flex: status.count, background: safeColor(status.color) }} />
+							))}
+						</div>
+					) : (
+						<p className='gdb-hint'>{t('gallery.statistics.noGames')}</p>
+					)}
 					<div className='gdb-status-legend'>
 						{stats.byStatus.slice(0, 5).map((status) => (
 							<button type='button' key={status.statusId} onClick={() => metric('status', status.name, status.statusId)}>
@@ -832,17 +874,19 @@ export default function CollectionStatistics() {
 								<CollectionIcon name='arrow' />
 							</button>
 						))}
-						{stats.byStatus.length > 5 && <details>
-							<summary>{t('gallery.common.viewAll')}</summary>
-							{stats.byStatus.slice(5).map((status) => (
-								<button type='button' key={status.statusId} onClick={() => metric('status', status.name, status.statusId)}>
-									<i style={{ background: safeColor(status.color) }} />
-									<span>{status.name}</span>
-									<b>{status.count}</b>
-									<CollectionIcon name='arrow' />
-								</button>
-							))}
-						</details>}
+						{stats.byStatus.length > 5 && (
+							<details>
+								<summary>{t('gallery.common.viewAll')}</summary>
+								{stats.byStatus.slice(5).map((status) => (
+									<button type='button' key={status.statusId} onClick={() => metric('status', status.name, status.statusId)}>
+										<i style={{ background: safeColor(status.color) }} />
+										<span>{status.name}</span>
+										<b>{status.count}</b>
+										<CollectionIcon name='arrow' />
+									</button>
+								))}
+							</details>
+						)}
 					</div>
 					<div className='gdb-steam-time'>
 						<span>Steam</span>

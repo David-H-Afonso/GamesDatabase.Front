@@ -799,7 +799,10 @@
 			}
 		}
 
-		&__advanced-btn { min-width: 44px; min-height: 44px; }
+		&__advanced-btn {
+			min-width: 44px;
+			min-height: 44px;
+		}
 
 		&__input-pill,
 		&__select-pill {

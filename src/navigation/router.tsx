@@ -55,7 +55,9 @@ export const router = createHashRouter([
 		element: (
 			<ProtectedRoute>
 				<AppLayout>
-					<Suspense fallback={<CollectionFallback />}><FocusMode /></Suspense>
+					<Suspense fallback={<CollectionFallback />}>
+						<FocusMode />
+					</Suspense>
 				</AppLayout>
 			</ProtectedRoute>
 		),
@@ -75,22 +77,50 @@ export const router = createHashRouter([
 	},
 	{
 		path: '/library',
-		element: <ProtectedRoute><AppLayout><Home /></AppLayout></ProtectedRoute>,
+		element: (
+			<ProtectedRoute>
+				<AppLayout>
+					<Home />
+				</AppLayout>
+			</ProtectedRoute>
+		),
 		errorElement: <RouteError />,
 	},
 	{
 		path: '/library/rows/:rowId',
-		element: <ProtectedRoute><AppLayout><HomeRowLibrary /></AppLayout></ProtectedRoute>,
+		element: (
+			<ProtectedRoute>
+				<AppLayout>
+					<HomeRowLibrary />
+				</AppLayout>
+			</ProtectedRoute>
+		),
 		errorElement: <RouteError />,
 	},
 	{
 		path: '/statistics',
-		element: <ProtectedRoute><AppLayout><Suspense fallback={<CollectionFallback />}><CollectionStatistics /></Suspense></AppLayout></ProtectedRoute>,
+		element: (
+			<ProtectedRoute>
+				<AppLayout>
+					<Suspense fallback={<CollectionFallback />}>
+						<CollectionStatistics />
+					</Suspense>
+				</AppLayout>
+			</ProtectedRoute>
+		),
 		errorElement: <RouteError />,
 	},
 	{
 		path: '/shelves',
-		element: <ProtectedRoute><AppLayout><Suspense fallback={<CollectionFallback />}><CollectionShelves /></Suspense></AppLayout></ProtectedRoute>,
+		element: (
+			<ProtectedRoute>
+				<AppLayout>
+					<Suspense fallback={<CollectionFallback />}>
+						<CollectionShelves />
+					</Suspense>
+				</AppLayout>
+			</ProtectedRoute>
+		),
 		errorElement: <RouteError />,
 	},
 	{
@@ -120,7 +150,9 @@ export const router = createHashRouter([
 		element: (
 			<ProtectedRoute>
 				<AppLayout>
-					<Suspense fallback={<CollectionFallback />}><Playlists /></Suspense>
+					<Suspense fallback={<CollectionFallback />}>
+						<Playlists />
+					</Suspense>
 				</AppLayout>
 			</ProtectedRoute>
 		),
@@ -131,7 +163,9 @@ export const router = createHashRouter([
 		element: (
 			<ProtectedRoute>
 				<AppLayout>
-					<Suspense fallback={<CollectionFallback />}><Playlists /></Suspense>
+					<Suspense fallback={<CollectionFallback />}>
+						<Playlists />
+					</Suspense>
 				</AppLayout>
 			</ProtectedRoute>
 		),

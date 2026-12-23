@@ -12,11 +12,33 @@ const issues: SteamSyncIssue[] = [
 	{ gameId: 4, steamAppId: 620, gameName: 'Restricted game', severity: 'warning', code: 'profilePrivate' },
 	{ gameId: 5, steamAppId: 1259420, gameName: 'Days Gone', severity: 'error', code: 'invalidResponse' },
 ]
-const reasonCounts = Object.fromEntries(issues.map(issue => [issue.code, 1]))
+const reasonCounts = Object.fromEntries(issues.map((issue) => [issue.code, 1]))
 
 describe('sync classifications and per-game explanations', () => {
 	it('does not mark informational results as completed with warnings', () => {
-		renderWithProviders(<SteamSyncPanel job={{ id: 'job', state: 'completed', createdAt: '2026-11-12T12:00:00Z', totalGames: 3, processedGames: 3, gamesUpdated: 0, achievementsUpdated: 0, failedGames: 0, warningCount: 0, infoCount: 3, reasonCounts, issues: issues.slice(0, 3) }} checking={false} starting={false} errorKey={null} onStart={vi.fn()} onRefresh={vi.fn()} />)
+		renderWithProviders(
+			<SteamSyncPanel
+				job={{
+					id: 'job',
+					state: 'completed',
+					createdAt: '2026-11-12T12:00:00Z',
+					totalGames: 3,
+					processedGames: 3,
+					gamesUpdated: 0,
+					achievementsUpdated: 0,
+					failedGames: 0,
+					warningCount: 0,
+					infoCount: 3,
+					reasonCounts,
+					issues: issues.slice(0, 3),
+				}}
+				checking={false}
+				starting={false}
+				errorKey={null}
+				onStart={vi.fn()}
+				onRefresh={vi.fn()}
+			/>
+		)
 		expect(screen.getByText('Sincronización completada')).toBeInTheDocument()
 		expect(screen.queryByText('Completada con avisos')).not.toBeInTheDocument()
 		expect(screen.getByText('Casos informativos')).toBeInTheDocument()
@@ -43,7 +65,7 @@ describe('sync classifications and per-game explanations', () => {
 		await user.type(screen.getByRole('searchbox', { name: 'Buscar juego' }), 'missing')
 		expect(screen.getByText('No hay resultados que coincidan con estos filtros.')).toBeInTheDocument()
 	})
-	it.each(['severity', 'reason', 'name'] as const)('returns to the first result when the %s filter changes', async filter => {
+	it.each(['severity', 'reason', 'name'] as const)('returns to the first result when the %s filter changes', async (filter) => {
 		const user = userEvent.setup()
 		renderWithProviders(<SteamSyncIssues issues={issues} reasonCounts={reasonCounts} total={5} truncated={false} />)
 		await user.click(screen.getByText('Ver motivos por juego'))

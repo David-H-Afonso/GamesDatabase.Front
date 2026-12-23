@@ -16,7 +16,9 @@ function getApiBaseUrl(): string {
 			try {
 				const url = new URL(configured)
 				if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && ['http:', 'https:'].includes(url.protocol)) return configured.replace(/\/$/, '')
-			} catch { /* Invalid development overrides do not replace the loopback default. */ }
+			} catch {
+				/* Invalid development overrides do not replace the loopback default. */
+			}
 		}
 		return 'https://localhost:7245/api'
 	}

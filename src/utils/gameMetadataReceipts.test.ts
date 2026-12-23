@@ -13,10 +13,19 @@ describe('metadata receipt identity and exact field acknowledgement', () => {
 		expect(confirmedMetadataReceipt(receipt, 51, fields)).toBe(true)
 		expect(confirmedMetadataReceipt({ ...receipt, unchangedFields: ['developer'] }, 51, fields)).toBe(true)
 	})
-	it.each([null, undefined, 'not a receipt', {}, { ...receipt, appliedFields: null }, { ...receipt, appliedFields: ['developer', 'developer'] }, { ...receipt, unchangedFields: ['developer', 'developer'] }])('does not confirm malformed/duplicate receipt %#', value => {
+	it.each([
+		null,
+		undefined,
+		'not a receipt',
+		{},
+		{ ...receipt, appliedFields: null },
+		{ ...receipt, appliedFields: ['developer', 'developer'] },
+		{ ...receipt, unchangedFields: ['developer', 'developer'] },
+	])('does not confirm malformed/duplicate receipt %#', (value) => {
 		expect(confirmedMetadataReceipt(value, 51, fields)).toBe(false)
 	})
 	it('does not confirm an empty selection or another game ID', () => {
-		expect(confirmedMetadataReceipt(receipt, 51, [])).toBe(false); expect(confirmedMetadataReceipt(receipt, 52, fields)).toBe(false)
+		expect(confirmedMetadataReceipt(receipt, 51, [])).toBe(false)
+		expect(confirmedMetadataReceipt(receipt, 52, fields)).toBe(false)
 	})
 })

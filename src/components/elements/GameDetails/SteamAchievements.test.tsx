@@ -5,8 +5,15 @@ import type { SteamAchievementProgress } from '@/services'
 import { SteamAchievements } from './SteamAchievements'
 
 const progress: SteamAchievementProgress = {
-	gameId: 1, source: 'sets', isCompleted: true, isFullyCompleted: false, completionPreserved: true,
-	totalAchievements: 4, unlockedAchievements: 1, eligibleAchievementsTotal: 2, eligibleAchievementsUnlocked: 1,
+	gameId: 1,
+	source: 'sets',
+	isCompleted: true,
+	isFullyCompleted: false,
+	completionPreserved: true,
+	totalAchievements: 4,
+	unlockedAchievements: 1,
+	eligibleAchievementsTotal: 2,
+	eligibleAchievementsUnlocked: 1,
 	sets: [
 		{ groupId: 0, displayName: 'Base campaign', archived: false, isAchievable: true, isCompleted: true, totalAchievements: 2, unlockedAchievements: 1 },
 		{ groupId: 1, displayName: 'Expansion', dlcAppId: 2000, archived: false, isAchievable: false, isCompleted: false, totalAchievements: 2, unlockedAchievements: 0 },
@@ -87,7 +94,9 @@ describe('Steam achievement sets', () => {
 		const { rerender } = renderWithProviders(<SteamAchievements progress={{ ...progress, source: 'legacy', sets: [], achievements: [progress.achievements[0]] }} />)
 		expect(screen.getByText('First steps')).toBeInTheDocument()
 		expect(screen.queryByRole('combobox', { name: 'Conjunto' })).not.toBeInTheDocument()
-		rerender(<SteamAchievements progress={{ ...progress, isCompleted: false, isFullyCompleted: false, sets: [], achievements: [], totalAchievements: 0, unlockedAchievements: 0 }} />)
+		rerender(
+			<SteamAchievements progress={{ ...progress, isCompleted: false, isFullyCompleted: false, sets: [], achievements: [], totalAchievements: 0, unlockedAchievements: 0 }} />
+		)
 		expect(screen.getByText('Este juego no tiene logros disponibles.')).toBeInTheDocument()
 		expect(screen.queryByText(/^100% total ·/)).not.toBeInTheDocument()
 	})

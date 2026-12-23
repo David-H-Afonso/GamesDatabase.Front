@@ -16,7 +16,12 @@ describe('untrusted guided-workflow response boundaries', () => {
 		request.mockResolvedValue(preview)
 		const controller = new AbortController()
 		expect(await previewGameMetadata(51, { overwrite: false, includeArtwork: false, includeDurations: true }, controller.signal)).toBe(preview)
-		expect(request).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/51/metadata/preview'), { method: 'POST', body: { overwrite: false, includeArtwork: false, includeDurations: true }, signal: controller.signal, timeout: 30000 })
+		expect(request).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/51/metadata/preview'), {
+			method: 'POST',
+			body: { overwrite: false, includeArtwork: false, includeDurations: true },
+			signal: controller.signal,
+			timeout: 30000,
+		})
 		expect(field.sourceHours).toBe(23.5)
 	})
 	it.each([
@@ -53,27 +58,44 @@ describe('untrusted guided-workflow response boundaries', () => {
 		await expect(previewGameMetadata(51, { overwrite: false, includeArtwork: true })).rejects.toThrow('Invalid metadata preview')
 	})
 	it.each([
-		null, Array(65).fill({ id: 1, name: 'View', isPublic: true }), [null],
-		[{ id: 0, name: 'View', isPublic: true }], [{ id: 1.5, name: 'View', isPublic: true }],
-		[{ id: 1, name: false, isPublic: true }], [{ id: 1, name: 'View', isPublic: 'yes' }],
-	])('rejects malformed retained-view capability %# rather than rendering a false tutorial action', async exampleViews => {
+		null,
+		Array(65).fill({ id: 1, name: 'View', isPublic: true }),
+		[null],
+		[{ id: 0, name: 'View', isPublic: true }],
+		[{ id: 1.5, name: 'View', isPublic: true }],
+		[{ id: 1, name: false, isPublic: true }],
+		[{ id: 1, name: 'View', isPublic: 'yes' }],
+	])('rejects malformed retained-view capability %# rather than rendering a false tutorial action', async (exampleViews) => {
 		request.mockResolvedValue({ ...guide, exampleViews })
 		await expect(getOnboarding()).rejects.toThrow('Invalid guide response')
 	})
 	it('requires the views capability for its chapter while accepting older API chapters without it', async () => {
-		request.mockResolvedValueOnce({ ...guide, exampleViews: undefined }).mockResolvedValueOnce({ ...guide, step: 'library', exampleViews: undefined }).mockResolvedValueOnce(guide)
+		request
+			.mockResolvedValueOnce({ ...guide, exampleViews: undefined })
+			.mockResolvedValueOnce({ ...guide, step: 'library', exampleViews: undefined })
+			.mockResolvedValueOnce(guide)
 		await expect(getOnboarding()).rejects.toThrow('Invalid guide response')
 		expect((await getOnboarding()).exampleViews).toBeUndefined()
 		expect((await getOnboarding()).exampleViews).toEqual([])
 	})
 	it.each([
-		{ locale: undefined, expected: 'en' }, { locale: 'es-MX', expected: 'es' }, { locale: 'fr-FR', expected: 'en' },
+		{ locale: undefined, expected: 'en' },
+		{ locale: 'es-MX', expected: 'es' },
+		{ locale: 'fr-FR', expected: 'en' },
 	])('creates views and samples only through exact explicit requests for locale $locale', async ({ locale, expected }) => {
 		request.mockResolvedValue(guide)
 		const controller = new AbortController()
 		await createTutorialViews(3, controller.signal, locale)
 		await createTutorialSamples(3, controller.signal, locale)
-		expect(request).toHaveBeenNthCalledWith(1, expect.stringContaining('/onboarding/views'), { method: 'POST', body: { revision: 3, confirm: true, locale: expected }, signal: controller.signal })
-		expect(request).toHaveBeenNthCalledWith(2, expect.stringContaining('/onboarding/samples'), { method: 'POST', body: { revision: 3, confirm: true, locale: expected }, signal: controller.signal })
+		expect(request).toHaveBeenNthCalledWith(1, expect.stringContaining('/onboarding/views'), {
+			method: 'POST',
+			body: { revision: 3, confirm: true, locale: expected },
+			signal: controller.signal,
+		})
+		expect(request).toHaveBeenNthCalledWith(2, expect.stringContaining('/onboarding/samples'), {
+			method: 'POST',
+			body: { revision: 3, confirm: true, locale: expected },
+			signal: controller.signal,
+		})
 	})
 })

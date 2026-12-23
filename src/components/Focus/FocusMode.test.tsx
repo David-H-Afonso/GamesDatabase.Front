@@ -141,7 +141,12 @@ describe('FocusMode', () => {
 		const user = userEvent.setup()
 		const hooks = makePlaylistHook(makePlaylist([items[0]]))
 		let finish!: (value: Playlist) => void
-		hooks.addItem.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+		hooks.addItem.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve
+				})
+		)
 		mockUsePlaylists.mockReturnValue(hooks as any)
 		mockGetGames.mockResolvedValue({ data: [currentGame, nextGame], totalCount: 2, page: 1, pageSize: 8, totalPages: 1, hasNextPage: false, hasPreviousPage: false })
 		renderWithProviders(<FocusMode />)
@@ -154,7 +159,9 @@ describe('FocusMode', () => {
 		expect(pending).toHaveAttribute('aria-busy', 'true')
 		await user.click(pending)
 		expect(hooks.addItem).toHaveBeenCalledExactlyOnceWith(7, 2)
-		await act(async () => { finish(makePlaylist([items[0], items[1]])) })
+		await act(async () => {
+			finish(makePlaylist([items[0], items[1]]))
+		})
 	})
 
 	it('keeps the add control disabled once the four-game limit is reached', async () => {
@@ -201,15 +208,22 @@ describe('FocusMode', () => {
 		expect(screen.queryByText('0 h')).not.toBeInTheDocument()
 	})
 	it('does not replace another account Focus choice or keep its prior spotlight after switching users', async () => {
-		localStorage.setItem('gdb.focus-playlist.1', '7'); localStorage.setItem('gdb.focus-playlist.2', '19')
-		const first = makePlaylistHook(makePlaylist()); mockUsePlaylists.mockReturnValue(first as any)
+		localStorage.setItem('gdb.focus-playlist.1', '7')
+		localStorage.setItem('gdb.focus-playlist.2', '19')
+		const first = makePlaylistHook(makePlaylist())
+		mockUsePlaylists.mockReturnValue(first as any)
 		const auth = { user: { id: 1, username: 'First fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } as const
-		const { store } = renderWithProviders(<FocusMode />, { preloadedState: { auth } }); await screen.findByRole('heading', { name: 'A Short Hike' })
+		const { store } = renderWithProviders(<FocusMode />, { preloadedState: { auth } })
+		await screen.findByRole('heading', { name: 'A Short Hike' })
 		const next = { ...makePlaylist([makeItem(121, makeGame(90, 'Second account game'))]), id: 19, name: 'My selected list' }
-		const second = makePlaylistHook(next, [{ ...summary, id: 19, name: next.name }]); mockUsePlaylists.mockReturnValue(second as any)
+		const second = makePlaylistHook(next, [{ ...summary, id: 19, name: next.name }])
+		mockUsePlaylists.mockReturnValue(second as any)
 		act(() => store.dispatch({ type: 'auth/login/fulfilled', payload: { userId: 2, username: 'Second fixture', role: 'Standard', token: 'fixture-two', refreshToken: null } }))
-		expect(screen.queryByRole('heading', { name: 'A Short Hike' })).not.toBeInTheDocument(); await screen.findByRole('heading', { name: 'Second account game' })
-		expect(second.fetchById).toHaveBeenCalledExactlyOnceWith(19); expect(localStorage.getItem('gdb.focus-playlist.2')).toBe('19'); expect(localStorage.getItem('gdb.focus-playlist.1')).toBe('7')
+		expect(screen.queryByRole('heading', { name: 'A Short Hike' })).not.toBeInTheDocument()
+		await screen.findByRole('heading', { name: 'Second account game' })
+		expect(second.fetchById).toHaveBeenCalledExactlyOnceWith(19)
+		expect(localStorage.getItem('gdb.focus-playlist.2')).toBe('19')
+		expect(localStorage.getItem('gdb.focus-playlist.1')).toBe('7')
 	})
 
 	it('syncs only linked Focus games once and reloads their saved statistics', async () => {
@@ -228,12 +242,18 @@ describe('FocusMode', () => {
 
 	it('does not refresh shared playlist state after leaving Focus while Steam is syncing', async () => {
 		let finishSync!: (value: { success: boolean }) => void
-		vi.mocked(steamService.syncGame).mockReturnValueOnce(new Promise(resolve => { finishSync = resolve }))
+		vi.mocked(steamService.syncGame).mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishSync = resolve
+			})
+		)
 		mockUsePlaylists.mockReturnValue(makePlaylistHook(makePlaylist([makeItem(101, { ...currentGame, steamAppId: 100 })])) as any)
 		const { unmount } = renderWithProviders(<FocusMode />)
 		await waitFor(() => expect(steamService.syncGame).toHaveBeenCalledTimes(1))
 		unmount()
-		await act(async () => { finishSync({ success: true }) })
+		await act(async () => {
+			finishSync({ success: true })
+		})
 		expect(getPlaylistById).not.toHaveBeenCalled()
 	})
 

@@ -107,7 +107,20 @@ export const AdminPlatforms: React.FC = () => {
 				</button>
 			</div>
 
-			{crud.error && <div className='alert alert-error' role='alert'>{t('admin.crud.loadError')} <button type='button' className='btn btn-secondary' disabled={crud.loading} onClick={() => { void crud.reload().catch(() => undefined) }}>{t('common.retry')}</button></div>}
+			{crud.error && (
+				<div className='alert alert-error' role='alert'>
+					{t('admin.crud.loadError')}{' '}
+					<button
+						type='button'
+						className='btn btn-secondary'
+						disabled={crud.loading}
+						onClick={() => {
+							void crud.reload().catch(() => undefined)
+						}}>
+						{t('common.retry')}
+					</button>
+				</div>
+			)}
 
 			<AdminCrudTable
 				items={crud.items}

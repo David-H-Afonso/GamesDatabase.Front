@@ -73,13 +73,23 @@ const GameCardComponent: FC<Props> = (props) => {
 	}
 
 	const openDetails = (_game: Game) => {
-		if (props.selecting && onSelect) { onSelect(game.id, !isSelected); return }
-		if (details) { details.open(game, onDelete); return }
+		if (props.selecting && onSelect) {
+			onSelect(game.id, !isSelected)
+			return
+		}
+		if (details) {
+			details.open(game, onDelete)
+			return
+		}
 		setSelectedGame(game)
 		setIsDetailsOpen(true)
 	}
 	const selecting = Boolean(props.selecting && onSelect)
-	const selection = selecting && <label className='gdb-game-select-target'><input type='checkbox' checked={isSelected} onChange={event => onSelect?.(game.id, event.target.checked)} aria-label={t('game.card.selectGame', { name: game.name })} /></label>
+	const selection = selecting && (
+		<label className='gdb-game-select-target'>
+			<input type='checkbox' checked={isSelected} onChange={(event) => onSelect?.(game.id, event.target.checked)} aria-label={t('game.card.selectGame', { name: game.name })} />
+		</label>
+	)
 
 	return (
 		<>
@@ -87,58 +97,59 @@ const GameCardComponent: FC<Props> = (props) => {
 
 			<div className={`game-card${selecting ? ' is-selecting' : ''}${isSelected ? ' is-selected' : ''}`}>
 				<div className='game-card__content' inert={selecting || undefined}>
-			{variant === 'card' && (
-					<CardView
-						game={game}
-						openDetails={openDetails}
-						onAutoFill={metadata ? () => metadata.open(game) : undefined}
-						onFieldUpdate={handleFieldUpdate}
-						playWithColors={playWithColors}
-						gameStatusColor={gameStatus?.color || '#333'}
-						platformColor={gamePlatform?.color || '#333'}
-						onSelect={onSelect}
-						isSelected={isSelected}
-						deselectAll={props.deselectAll}
-						index={props.index}
-						playlistControls={props.playlistControls}
-						hideSelection={props.hideSelection || props.selecting !== undefined}
-					/>
-			)}
+					{variant === 'card' && (
+						<CardView
+							game={game}
+							openDetails={openDetails}
+							onAutoFill={metadata ? () => metadata.open(game) : undefined}
+							onFieldUpdate={handleFieldUpdate}
+							playWithColors={playWithColors}
+							gameStatusColor={gameStatus?.color || '#333'}
+							platformColor={gamePlatform?.color || '#333'}
+							onSelect={onSelect}
+							isSelected={isSelected}
+							deselectAll={props.deselectAll}
+							index={props.index}
+							playlistControls={props.playlistControls}
+							hideSelection={props.hideSelection || props.selecting !== undefined}
+						/>
+					)}
 
-			{variant === 'row' && (
-					<RowView
-						game={game}
-						openDetails={openDetails}
-						onAutoFill={metadata ? () => metadata.open(game) : undefined}
-						onFieldUpdate={handleFieldUpdate}
-						playWithColors={playWithColors}
-						gameStatusColor={gameStatus?.color || '#333'}
-						platformColor={gamePlatform?.color || '#333'}
-						playedStatusColor={gamePlayedStatus?.color || '#333'}
-						onSelect={onSelect}
-						isSelected={isSelected}
-						deselectAll={props.selecting ? undefined : props.deselectAll}
-						index={props.index}
-						expanded={props.rowExpanded ?? false}
-						hideSelection={props.hideSelection || props.selecting !== undefined}
-					/>
-			)}
+					{variant === 'row' && (
+						<RowView
+							game={game}
+							openDetails={openDetails}
+							onAutoFill={metadata ? () => metadata.open(game) : undefined}
+							onFieldUpdate={handleFieldUpdate}
+							playWithColors={playWithColors}
+							gameStatusColor={gameStatus?.color || '#333'}
+							platformColor={gamePlatform?.color || '#333'}
+							playedStatusColor={gamePlayedStatus?.color || '#333'}
+							onSelect={onSelect}
+							isSelected={isSelected}
+							deselectAll={props.selecting ? undefined : props.deselectAll}
+							index={props.index}
+							expanded={props.rowExpanded ?? false}
+							hideSelection={props.hideSelection || props.selecting !== undefined}
+						/>
+					)}
 
-			{variant === 'cover' && (
-					<CoverView
-						game={game}
-						openDetails={openDetails}
-						onAutoFill={metadata ? () => metadata.open(game) : undefined}
-						onSelect={onSelect}
-						isSelected={isSelected}
-						index={props.index}
-						gameStatusColor={gameStatus?.color}
-						playWithColors={playWithColors}
-						onFieldUpdate={handleFieldUpdate}
-						hideSelection={props.hideSelection || props.selecting !== undefined}
-					/>
-			)}
-				</div>{selection}
+					{variant === 'cover' && (
+						<CoverView
+							game={game}
+							openDetails={openDetails}
+							onAutoFill={metadata ? () => metadata.open(game) : undefined}
+							onSelect={onSelect}
+							isSelected={isSelected}
+							index={props.index}
+							gameStatusColor={gameStatus?.color}
+							playWithColors={playWithColors}
+							onFieldUpdate={handleFieldUpdate}
+							hideSelection={props.hideSelection || props.selecting !== undefined}
+						/>
+					)}
+				</div>
+				{selection}
 			</div>
 		</>
 	)

@@ -28,7 +28,6 @@ import { dispatchAndUnwrapAsync } from '@/utils'
 export const useGameViews = () => {
 	const dispatch = useAppDispatch()
 
-	// State selectors
 	const gameViews = useAppSelector(selectGameViews)
 	const publicGameViews = useAppSelector(selectPublicGameViews)
 	const currentGameView = useAppSelector(selectCurrentGameView)
@@ -57,7 +56,6 @@ export const useGameViews = () => {
 		[dispatch]
 	)
 
-	// Create new GameView
 	const createGameView = useCallback(
 		async (gameViewData: GameViewCreateDto) => {
 			return dispatchAndUnwrapAsync(dispatch, createGameViewThunk(gameViewData))
@@ -65,7 +63,6 @@ export const useGameViews = () => {
 		[dispatch]
 	)
 
-	// Update existing GameView
 	const updateGameView = useCallback(
 		async (id: number, gameViewData: GameViewUpdateDto) => {
 			return dispatchAndUnwrapAsync(dispatch, updateGameViewThunk({ id, gameViewData }))
@@ -73,7 +70,6 @@ export const useGameViews = () => {
 		[dispatch]
 	)
 
-	// Delete GameView
 	const deleteGameView = useCallback(
 		async (id: number) => {
 			return dispatchAndUnwrapAsync(dispatch, deleteGameViewThunk(id))
@@ -105,7 +101,6 @@ export const useGameViews = () => {
 		[dispatch]
 	)
 
-	// Reset filters
 	const resetGameViewFilters = useCallback(() => {
 		dispatch(resetFilters())
 	}, [dispatch])
@@ -119,7 +114,6 @@ export const useGameViews = () => {
 	)
 
 	return {
-		// State
 		gameViews,
 		publicGameViews,
 		currentGameView,
@@ -127,7 +121,6 @@ export const useGameViews = () => {
 		error,
 		filters,
 
-		// Actions
 		loadGameViews,
 		loadPublicGameViews,
 		loadGameViewById,

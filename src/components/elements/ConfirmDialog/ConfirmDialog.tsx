@@ -60,8 +60,12 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({ isOpen, title, message, 
 
 	if (!isOpen) return null
 	const requestCancel = () => {
-		if (!isConfirming) { onCancel(); return }
-		const panel = panelRef.current, dialogs = document.querySelectorAll('[aria-modal="true"], dialog[open]')
+		if (!isConfirming) {
+			onCancel()
+			return
+		}
+		const panel = panelRef.current,
+			dialogs = document.querySelectorAll('[aria-modal="true"], dialog[open]')
 		if (panel && dialogs[dialogs.length - 1] === panel.closest('[aria-modal="true"]')) panel.focus()
 	}
 
@@ -70,7 +74,11 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({ isOpen, title, message, 
 			event.preventDefault()
 			requestCancel()
 		} else if (event.key === 'Tab') {
-			if (isConfirming) { event.preventDefault(); panelRef.current?.focus(); return }
+			if (isConfirming) {
+				event.preventDefault()
+				panelRef.current?.focus()
+				return
+			}
 			trapTab(event, panelRef.current)
 		}
 	}
@@ -80,7 +88,13 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({ isOpen, title, message, 
 
 	return createPortal(
 		<div className='confirm-dialog' role='alertdialog' aria-modal='true' aria-labelledby={titleId} aria-describedby={messageId} onKeyDown={handleKeyDown}>
-			<div className='confirm-dialog__backdrop' onMouseDown={event => { if (isConfirming) event.preventDefault() }} onClick={requestCancel} />
+			<div
+				className='confirm-dialog__backdrop'
+				onMouseDown={(event) => {
+					if (isConfirming) event.preventDefault()
+				}}
+				onClick={requestCancel}
+			/>
 			<div className='confirm-dialog__panel' ref={panelRef} tabIndex={-1} aria-busy={isConfirming}>
 				<h2 className='confirm-dialog__title' id={titleId}>
 					{title}

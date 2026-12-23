@@ -31,11 +31,23 @@ export const useSteamSyncJob = (userId: number | undefined, linked: boolean) => 
 		setErrorKey(null)
 		setStarting(false)
 		setChecking(Boolean(userId && linked))
-		if (!userId || !linked) { session.current = null; return }
-		const current: Session = { controller: new AbortController(), sequence: 0, failures: 0, starting: false, job: null, invalidated: 0, run: async () => undefined, adopt: () => undefined }
+		if (!userId || !linked) {
+			session.current = null
+			return
+		}
+		const current: Session = {
+			controller: new AbortController(),
+			sequence: 0,
+			failures: 0,
+			starting: false,
+			job: null,
+			invalidated: 0,
+			run: async () => undefined,
+			adopt: () => undefined,
+		}
 		session.current = current
 		const valid = () => session.current === current && !current.controller.signal.aborted
-		current.adopt = value => {
+		current.adopt = (value) => {
 			if (value?.id !== current.job?.id) current.invalidated = 0
 			if (value && value.processedGames > current.invalidated) {
 				current.invalidated = value.processedGames
@@ -46,7 +58,7 @@ export const useSteamSyncJob = (userId: number | undefined, linked: boolean) => 
 			current.job = value
 			setJob(value)
 		}
-		current.run = async id => {
+		current.run = async (id) => {
 			clearTimeout(current.timer)
 			const sequence = ++current.sequence
 			try {
@@ -70,7 +82,10 @@ export const useSteamSyncJob = (userId: number | undefined, linked: boolean) => 
 			}
 		}
 		void current.run()
-		return () => { current.controller.abort(); clearTimeout(current.timer) }
+		return () => {
+			current.controller.abort()
+			clearTimeout(current.timer)
+		}
 	}, [userId, linked, dispatch])
 
 	const refresh = useCallback(async () => {
@@ -103,8 +118,8 @@ export const useSteamSyncJob = (userId: number | undefined, linked: boolean) => 
 			// An ambiguous POST failure can still mean the server accepted the job.
 			// Reconcile with a GET, never automatically send another POST.
 			await current.run()
-			if (session.current === current && !current.controller.signal.aborted &&
-				(!current.job || (current.job.id === previousId && !isSteamSyncActive(current.job)))) setErrorKey(key)
+			if (session.current === current && !current.controller.signal.aborted && (!current.job || (current.job.id === previousId && !isSteamSyncActive(current.job))))
+				setErrorKey(key)
 		} finally {
 			current.starting = false
 			if (session.current === current && !current.controller.signal.aborted) setStarting(false)

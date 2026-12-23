@@ -5,7 +5,8 @@ import { blankPlaylistRules, describePlaylistRules } from './playlistRules'
 const t = (key: string) => key
 describe('opt-in collection template drafts', () => {
 	it('uses real favorites and fresh independent rule arrays', () => {
-		const first = collectionTemplateRules('favorites'), second = collectionTemplateRules('favorites')
+		const first = collectionTemplateRules('favorites'),
+			second = collectionTemplateRules('favorites')
 		expect(first.favorite).toBe(true)
 		first.statusIds.push(7)
 		expect(second.statusIds).toEqual([])
@@ -26,7 +27,7 @@ describe('opt-in collection template drafts', () => {
 		expect(rules.limit).toBeUndefined()
 		expect(JSON.stringify(rules)).not.toMatch(/\d{4}-\d{2}-\d{2}/)
 	})
-	it.each(['favorites', 'playingNow', 'upcoming'] as const)('creates an editable unlimited %s playlist draft with no sample games or fixed IDs', id => {
+	it.each(['favorites', 'playingNow', 'upcoming'] as const)('creates an editable unlimited %s playlist draft with no sample games or fixed IDs', (id) => {
 		const draft = playlistFromTemplate(id, t, 'UTC')
 		expect(draft.isAutomatic).toBe(true)
 		expect(draft.maxLength).toBeNull()
@@ -36,7 +37,12 @@ describe('opt-in collection template drafts', () => {
 	})
 	it('makes Home filters independent of playlists and keeps preview size out of the membership rule', () => {
 		const row = homeRowFromTemplate('upcoming', 'upcoming-row', t, 'Europe/Madrid')
-		expect(row).toMatchObject({ id: 'upcoming-row', enabled: true, previewCount: 12, source: { kind: 'filter', rules: { upcomingReleases: true, releaseTimeZone: 'Europe/Madrid' } } })
+		expect(row).toMatchObject({
+			id: 'upcoming-row',
+			enabled: true,
+			previewCount: 12,
+			source: { kind: 'filter', rules: { upcomingReleases: true, releaseTimeZone: 'Europe/Madrid' } },
+		})
 		expect('playlistId' in row.source).toBe(false)
 		if (row.source.kind === 'filter') expect(row.source.rules.limit).toBeUndefined()
 	})

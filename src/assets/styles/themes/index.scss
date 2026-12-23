@@ -15,7 +15,6 @@
 	@extend [data-theme='gallery'];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Compatibility aliases
 // A number of components reference historical / off-system custom-property names
 // (e.g. --color-*, --bg-hover, --border-color, --accent-primary) that were never
@@ -26,7 +25,6 @@
 // once, with no per-component edits.
 // (Intentionally NOT aliased: --success-bg/--error-bg/--warning-bg — they are
 //  used inconsistently as both subtle alert backgrounds and solid button fills.)
-// ─────────────────────────────────────────────────────────────────────────────
 :root {
 	// Surface / background
 	--background: var(--bg-primary);
@@ -84,14 +82,12 @@ body {
 	font-family: var(--font-family-primary, 'Inter', sans-serif);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Optional per-theme background image
 // A fixed, full-viewport layer sits behind the whole app and shows the user's
 // selected background for the active theme. `--app-bg-image` is set from the
 // theme slice; `has-app-bg` is toggled on <body> only when an image is active.
 // When active, top-level page shells become transparent so the image shows,
 // while cards/surfaces stay opaque for readability.
-// ─────────────────────────────────────────────────────────────────────────────
 body.has-app-bg::before {
 	content: '';
 	position: fixed;
@@ -110,7 +106,7 @@ body.has-app-bg::after {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: rgba(0, 0, 0, .28);
+	background: rgba(0, 0, 0, 0.28);
 	pointer-events: none;
 }
 
@@ -131,7 +127,7 @@ html:not([data-experience='gallery']) body.has-app-bg .playlists-page {
 	background-image: none;
 	background-color: transparent;
 	color: #f8fafc;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 html:not([data-experience='gallery']) body.has-app-bg .home-component .game-card,

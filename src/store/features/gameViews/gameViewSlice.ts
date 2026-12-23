@@ -71,16 +71,18 @@ const gameViewSlice = createSlice({
 		},
 		resetState: () => initialState,
 		recordViewUsage: (state, action: PayloadAction<Array<Pick<GameView, 'id' | 'lastUsedAt'>>>) => {
-			const byId = new Map(action.payload.map(view => [view.id, view.lastUsedAt]))
+			const byId = new Map(action.payload.map((view) => [view.id, view.lastUsedAt]))
 			for (const view of [...state.gameViews, ...state.publicGameViews, ...(state.currentGameView ? [state.currentGameView] : [])]) {
 				const timestamp = byId.get(view.id)
-				const next = Date.parse(timestamp ?? ''), previous = Date.parse(view.lastUsedAt ?? '')
+				const next = Date.parse(timestamp ?? ''),
+					previous = Date.parse(view.lastUsedAt ?? '')
 				if (timestamp && Number.isFinite(next) && (!Number.isFinite(previous) || next > previous)) view.lastUsedAt = timestamp
 			}
 		},
 		applyViewPins: (state, action: PayloadAction<Array<Pick<GameView, 'id' | 'pinnedSlot'>>>) => {
-			const pins = new Map(action.payload.map(view => [view.id, view.pinnedSlot]))
-			for (const view of [...state.gameViews, ...state.publicGameViews, ...(state.currentGameView ? [state.currentGameView] : [])]) if (pins.has(view.id)) view.pinnedSlot = pins.get(view.id)
+			const pins = new Map(action.payload.map((view) => [view.id, view.pinnedSlot]))
+			for (const view of [...state.gameViews, ...state.publicGameViews, ...(state.currentGameView ? [state.currentGameView] : [])])
+				if (pins.has(view.id)) view.pinnedSlot = pins.get(view.id)
 			state.pinRevision = (state.pinRevision ?? 0) + 1
 		},
 	},
@@ -94,7 +96,10 @@ const gameViewSlice = createSlice({
 			})
 			.addCase(fetchGameViews.fulfilled, (state, action) => {
 				if (state.viewsRead && state.viewsRead.requestId !== action.meta.requestId) return
-				if (state.viewsRead && state.viewsRead.pinRevision !== (state.pinRevision ?? 0)) { state.loading = false; return }
+				if (state.viewsRead && state.viewsRead.pinRevision !== (state.pinRevision ?? 0)) {
+					state.loading = false
+					return
+				}
 				state.loading = false
 				state.error = null
 				// Replace the current list with the fetched ones
@@ -142,7 +147,6 @@ const gameViewSlice = createSlice({
 				state.loading = false
 				const created: any = action.payload
 				if (created) {
-					// Insert to head
 					state.gameViews.unshift(created)
 					if (created.isPublic) state.publicGameViews.unshift(created)
 				}
@@ -200,7 +204,6 @@ const gameViewSlice = createSlice({
 				if (publicIndex !== -1) state.publicGameViews[publicIndex] = updated
 			})
 
-		// Delete GameView
 		builder
 			.addCase(deleteGameViewThunk.pending, (state) => {
 				state.loading = true
@@ -222,6 +225,7 @@ const gameViewSlice = createSlice({
 	},
 })
 
-export const { setLoading, setError, setCurrentGameView, addGameView, updateGameView, removeGameView, setFilters, resetFilters, resetState, recordViewUsage, applyViewPins } = gameViewSlice.actions
+export const { setLoading, setError, setCurrentGameView, addGameView, updateGameView, removeGameView, setFilters, resetFilters, resetState, recordViewUsage, applyViewPins } =
+	gameViewSlice.actions
 
 export default gameViewSlice.reducer

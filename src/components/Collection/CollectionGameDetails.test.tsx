@@ -75,14 +75,28 @@ describe('Gallery game details and explicit editor', () => {
 		await i18n.changeLanguage(language)
 		// The thunk rejects with the message text, which carries the API code.
 		mocks.update.mockRejectedValueOnce('Request failed: HTTP 503 Service Unavailable: {"code":"databaseBusy"}').mockResolvedValue({ ...game, statusId: 2 })
-		renderWithProviders(<CollectionGameDetails game={game} closeDetails={vi.fn()} />, { preloadedState: { auth, gameStatus: { statuses: [], activeStatuses: [{ id: game.statusId!, name: 'First', color: '#000' }, { id: 2, name: 'Second', color: '#111' }] } as any } })
+		renderWithProviders(<CollectionGameDetails game={game} closeDetails={vi.fn()} />, {
+			preloadedState: {
+				auth,
+				gameStatus: {
+					statuses: [],
+					activeStatuses: [
+						{ id: game.statusId!, name: 'First', color: '#000' },
+						{ id: 2, name: 'Second', color: '#111' },
+					],
+				} as any,
+			},
+		})
 		const select = await screen.findByRole('combobox', { name: i18n.t('game.details.fieldStatus') })
 		await userEvent.selectOptions(select, '2')
 		expect(await screen.findByRole('alert')).toHaveTextContent(message)
 		expect(select).toHaveValue('2')
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.common.retry') }))
 		await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
-		expect(mocks.update.mock.calls).toEqual([[501, { statusId: 2 }], [501, { statusId: 2 }]])
+		expect(mocks.update.mock.calls).toEqual([
+			[501, { statusId: 2 }],
+			[501, { statusId: 2 }],
+		])
 		await i18n.changeLanguage(previous)
 	})
 	it('does not write an editor draft on cancel', async () => {
@@ -132,7 +146,11 @@ describe('Gallery game details and explicit editor', () => {
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.detail.edit') }))
 		const editor = within(screen.getByRole('dialog', { name: i18n.t('gallery.detail.edit') }))
 		await userEvent.click(within(editor.getByRole('navigation')).getByRole('button', { name: i18n.t('gallery.detail.images') }))
-		for (const [field, additive] of [['Logo', 'logo'], ['Hero', 'header'], ['Cover', 'cover art']]) {
+		for (const [field, additive] of [
+			['Logo', 'logo'],
+			['Hero', 'header'],
+			['Cover', 'cover art'],
+		]) {
 			const label = i18n.t('gallery.detail.searchProvider', { field: i18n.t(`game.details.field${field}`), provider: 'Google Images' })
 			const link = editor.getByRole('link', { name: label })
 			expect(link).toHaveAttribute('href', `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`"${game.name}" ${additive}`)}`)
@@ -149,10 +167,16 @@ describe('Gallery game details and explicit editor', () => {
 		await userEvent.click(within(editor.getByRole('navigation')).getByRole('button', { name: i18n.t('gallery.detail.game') }))
 		fireEvent.change(editor.getByLabelText(i18n.t('gallery.create.titleLabel')), { target: { value: 'New & draft' } })
 		fireEvent.change(editor.getByLabelText(i18n.t('game.details.fieldCriticLogo')), { target: { value: 'OpenCritic' } })
-		expect(editor.getByRole('link', { name: /Search Critic.*OpenCritic/ })).toHaveAttribute('href', `https://www.google.com/search?q=${encodeURIComponent('site:opencritic.com New & draft')}`)
+		expect(editor.getByRole('link', { name: /Search Critic.*OpenCritic/ })).toHaveAttribute(
+			'href',
+			`https://www.google.com/search?q=${encodeURIComponent('site:opencritic.com New & draft')}`
+		)
 		expect(editor.getByRole('link', { name: /Search Main story on HowLongToBeat/ })).toHaveAttribute('href', `https://howlongtobeat.com/?q=${encodeURIComponent('New & draft')}`)
 		await userEvent.click(within(editor.getByRole('navigation')).getByRole('button', { name: i18n.t('gallery.detail.images') }))
-		expect(editor.getByRole('link', { name: /Search Cover.*Google Images/ })).toHaveAttribute('href', `https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"New & draft" cover art')}`)
+		expect(editor.getByRole('link', { name: /Search Cover.*Google Images/ })).toHaveAttribute(
+			'href',
+			`https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"New & draft" cover art')}`
+		)
 		expect(mocks.update).not.toHaveBeenCalled()
 	})
 	it('keeps research links directly available on the detail without opening the classic editor', async () => {
@@ -224,7 +248,8 @@ describe('Gallery game details and explicit editor', () => {
 		fireEvent(window, new Event('focus'))
 		await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2))
 		await waitFor(() => expect(document.querySelector('.gdb-detail-facts')?.parentElement?.parentElement).toHaveTextContent('77'))
-		expect(within(editor).getByLabelText(i18n.t('gallery.detail.notes'))).toHaveValue('Keep my unsaved note'); expect(mocks.update).not.toHaveBeenCalled()
+		expect(within(editor).getByLabelText(i18n.t('gallery.detail.notes'))).toHaveValue('Keep my unsaved note')
+		expect(mocks.update).not.toHaveBeenCalled()
 	})
 	it('dismisses the game options menu when the pointer or focus moves elsewhere', async () => {
 		renderDetails()

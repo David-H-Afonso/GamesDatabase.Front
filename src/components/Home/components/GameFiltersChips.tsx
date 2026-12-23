@@ -47,20 +47,7 @@ interface Props {
 	onToggleColumns?: () => void
 }
 
-type PopoverKey =
-	| 'platform'
-	| 'playWith'
-	| 'status'
-	| 'playedStatus'
-	| 'grades'
-	| 'years'
-	| 'replay'
-	| 'duration'
-	| 'steam'
-	| 'price'
-	| 'favorite'
-	| 'criticProvider'
-	| 'excluded'
+type PopoverKey = 'platform' | 'playWith' | 'status' | 'playedStatus' | 'grades' | 'years' | 'replay' | 'duration' | 'steam' | 'price' | 'favorite' | 'criticProvider' | 'excluded'
 
 const sortOptions = [
 	{ value: 'status', labelKey: 'home.filters.fieldStatus' },
@@ -84,7 +71,14 @@ const sortOptions = [
 ] as const
 
 const SortDirectionButton: React.FC<{ descending: boolean; title: string; onToggle: () => void; disabled?: boolean }> = ({ descending, title, onToggle, disabled }) => (
-	<button type='button' disabled={disabled} className={'game-filters-chips__sort-direction' + (descending ? ' is-descending' : '')} onClick={onToggle} title={title} aria-label={title} aria-pressed={descending}>
+	<button
+		type='button'
+		disabled={disabled}
+		className={'game-filters-chips__sort-direction' + (descending ? ' is-descending' : '')}
+		onClick={onToggle}
+		title={title}
+		aria-label={title}
+		aria-pressed={descending}>
 		<CollectionIcon name='sort' />
 	</button>
 )
@@ -118,7 +112,8 @@ const GameFiltersChips: React.FC<Props> = ({
 }) => {
 	const [openPopover, setOpenPopover] = useState<PopoverKey | null>(null)
 	const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
-	const [draft, setDraft] = useState(() => cloneFilters(appliedFilters)), [validationError, setValidationError] = useState(false)
+	const [draft, setDraft] = useState(() => cloneFilters(appliedFilters)),
+		[validationError, setValidationError] = useState(false)
 	const filters = showAdvancedFilters ? draft : appliedFilters
 	const nameSearchRef = useRef<NameSearchFieldHandle>(null)
 	const appliedCountId = useId()
@@ -132,15 +127,25 @@ const GameFiltersChips: React.FC<Props> = ({
 		const focusSearch = (event: KeyboardEvent) => {
 			if (locked || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
 			if (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]')) return
-			event.preventDefault(); document.getElementById('search-input')?.focus()
+			event.preventDefault()
+			document.getElementById('search-input')?.focus()
 		}
 		window.addEventListener('keydown', focusSearch)
 		return () => window.removeEventListener('keydown', focusSearch)
 	}, [locked])
 
 	const dispatch = useAppDispatch()
-	const cardColumns = useAppSelector(state => state.theme.cardColumns === 3 ? 3 : 4)
-	const completionMode = filters.allAchievements === true ? 'strict' : filters.fullCompletion === true ? 'broad' : filters.fullCompletion === false ? 'unfinished' : filters.allAchievements === false ? 'not-strict' : 'all'
+	const cardColumns = useAppSelector((state) => (state.theme.cardColumns === 3 ? 3 : 4))
+	const completionMode =
+		filters.allAchievements === true
+			? 'strict'
+			: filters.fullCompletion === true
+				? 'broad'
+				: filters.fullCompletion === false
+					? 'unfinished'
+					: filters.allAchievements === false
+						? 'not-strict'
+						: 'all'
 	const currentUser = useAppSelector((state) => state.auth.user)
 	const token = useAppSelector((state) => state.auth.token)
 	const { fetchList: fetchPlatforms } = useGamePlatform()
@@ -165,7 +170,6 @@ const GameFiltersChips: React.FC<Props> = ({
 	// so we don't echo it back and reset the input to a stale value.
 	const skipSearchSyncRef = useRef(false)
 
-	// Load filter options
 	useEffect(() => {
 		const normalize = (res: any) => {
 			if (!res) return []
@@ -178,7 +182,6 @@ const GameFiltersChips: React.FC<Props> = ({
 			if (!token) return
 
 			try {
-				// Load user preferences
 				if (currentUser?.id) {
 					dispatch(fetchUserPreferences(currentUser.id))
 				}
@@ -252,7 +255,12 @@ const GameFiltersChips: React.FC<Props> = ({
 		if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
 		setLocalSearch(searchText)
 	}, [searchText])
-	useEffect(() => () => { if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current) }, [])
+	useEffect(
+		() => () => {
+			if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
+		},
+		[]
+	)
 
 	const handleLocalSearchChange = (value: string) => {
 		setLocalSearch(value)
@@ -264,11 +272,10 @@ const GameFiltersChips: React.FC<Props> = ({
 	}
 
 	const setFilters = (partial: Partial<GameQueryParameters>) => {
-		if (showAdvancedFilters) setDraft(current => ({ ...current, ...partial, page: 1 }))
+		if (showAdvancedFilters) setDraft((current) => ({ ...current, ...partial, page: 1 }))
 		else onFiltersChange({ ...partial, page: 1 })
 	}
 
-	// Label helpers
 	const platformLabel = () => {
 		if (!filters.platformId) return t('common.all')
 		const platform = platformOptions.find((p) => p.value === filters.platformId)
@@ -407,7 +414,10 @@ const GameFiltersChips: React.FC<Props> = ({
 
 	const hasAnyActiveFilter = () => {
 		return (
-			!!filters.search || !!filters.nameSearch?.includeTerms.length || !!filters.nameSearch?.excludeTerms.length || filters.maxStory != null ||
+			!!filters.search ||
+			!!filters.nameSearch?.includeTerms.length ||
+			!!filters.nameSearch?.excludeTerms.length ||
+			filters.maxStory != null ||
 			!!filters.platformId ||
 			!!filters.playWithId ||
 			!!filters.statusId ||
@@ -528,8 +538,19 @@ const GameFiltersChips: React.FC<Props> = ({
 							{t('home.chips.searchLabel')}
 						</label>
 						<div className='game-filters-chips__search-control'>
-							<svg className='gdb-icon' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-								<circle cx='10.8' cy='10.8' r='6.8' /><path d='m16 16 4 4' />
+							<svg
+								className='gdb-icon'
+								viewBox='0 0 24 24'
+								width='20'
+								height='20'
+								fill='none'
+								stroke='currentColor'
+								strokeWidth='1.7'
+								strokeLinecap='round'
+								strokeLinejoin='round'
+								aria-hidden='true'>
+								<circle cx='10.8' cy='10.8' r='6.8' />
+								<path d='m16 16 4 4' />
 							</svg>
 							<input
 								id='search-input'
@@ -548,22 +569,34 @@ const GameFiltersChips: React.FC<Props> = ({
 					</div>
 
 					<div className='gdb-phone-sort-direction'>
-						{locked ? <span className='gdb-sort-marker' aria-hidden='true'><CollectionIcon name='sort' /></span> : <SortDirectionButton
-							descending={!!filters.sortDescending}
-							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-						/>}
+						{locked ? (
+							<span className='gdb-sort-marker' aria-hidden='true'>
+								<CollectionIcon name='sort' />
+							</span>
+						) : (
+							<SortDirectionButton
+								descending={!!filters.sortDescending}
+								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+							/>
+						)}
 					</div>
 					<div className='game-filters-chips__field game-filters-chips__field--inline game-filters-chips__field--sort'>
 						<label className='sr-only' htmlFor='sort-select'>
 							{t('home.filters.sortBy')}
 						</label>
-						{locked ? <span className='gdb-sort-marker' aria-hidden='true'><CollectionIcon name='sort' /></span> : <SortDirectionButton
-							disabled={locked}
-							descending={!!filters.sortDescending}
-							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-						/>}
+						{locked ? (
+							<span className='gdb-sort-marker' aria-hidden='true'>
+								<CollectionIcon name='sort' />
+							</span>
+						) : (
+							<SortDirectionButton
+								disabled={locked}
+								descending={!!filters.sortDescending}
+								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+							/>
+						)}
 						<select
 							id='sort-select'
 							disabled={locked}
@@ -571,11 +604,12 @@ const GameFiltersChips: React.FC<Props> = ({
 							value={locked ? '__view' : filters.sortBy || 'name'}
 							onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
 							{locked && <option value='__view'>{t('gallery.library.savedViewOrder')}</option>}
-							{!locked && sortOptions.map((option) => (
-								<option key={option.value} value={option.value}>
-									{t(option.labelKey)}
-								</option>
-							))}
+							{!locked &&
+								sortOptions.map((option) => (
+									<option key={option.value} value={option.value}>
+										{t(option.labelKey)}
+									</option>
+								))}
 						</select>
 					</div>
 
@@ -633,15 +667,33 @@ const GameFiltersChips: React.FC<Props> = ({
 
 					{onViewModeChange && viewMode && (
 						<div className='game-filters-chips__mobile-controls-viewtoggle game-filters-chips__view-toggle'>
-							<button type='button' aria-label={t('home.viewCard')} aria-pressed={viewMode === 'card'} title={t('home.viewCard')} className={'game-filters-chips__view-btn' + (viewMode === 'card' ? ' is-active' : '')} onClick={() => onViewModeChange('card')}>
+							<button
+								type='button'
+								aria-label={t('home.viewCard')}
+								aria-pressed={viewMode === 'card'}
+								title={t('home.viewCard')}
+								className={'game-filters-chips__view-btn' + (viewMode === 'card' ? ' is-active' : '')}
+								onClick={() => onViewModeChange('card')}>
 								<CollectionIcon name='cards' />
 								<span className='gdb-library-layout-name'>Cards</span>
 							</button>
-							<button type='button' aria-label={t('home.viewRow')} aria-pressed={viewMode === 'row'} title={t('home.viewRow')} className={'game-filters-chips__view-btn' + (viewMode === 'row' ? ' is-active' : '')} onClick={() => onViewModeChange('row')}>
+							<button
+								type='button'
+								aria-label={t('home.viewRow')}
+								aria-pressed={viewMode === 'row'}
+								title={t('home.viewRow')}
+								className={'game-filters-chips__view-btn' + (viewMode === 'row' ? ' is-active' : '')}
+								onClick={() => onViewModeChange('row')}>
 								<CollectionIcon name='row' />
 								<span className='gdb-library-layout-name'>Row</span>
 							</button>
-							<button type='button' aria-label={t('home.viewCover')} aria-pressed={viewMode === 'cover'} title={t('home.viewCover')} className={'game-filters-chips__view-btn' + (viewMode === 'cover' ? ' is-active' : '')} onClick={() => onViewModeChange('cover')}>
+							<button
+								type='button'
+								aria-label={t('home.viewCover')}
+								aria-pressed={viewMode === 'cover'}
+								title={t('home.viewCover')}
+								className={'game-filters-chips__view-btn' + (viewMode === 'cover' ? ' is-active' : '')}
+								onClick={() => onViewModeChange('cover')}>
 								<CollectionIcon name='covers' />
 								<span className='gdb-library-layout-name'>Covers</span>
 							</button>
@@ -652,684 +704,877 @@ const GameFiltersChips: React.FC<Props> = ({
 						type='button'
 						disabled={locked}
 						aria-expanded={showAdvancedFilters}
-								aria-label={t('gallery.library.filters')}
-								aria-describedby={appliedCount ? appliedCountId : undefined}
+						aria-label={t('gallery.library.filters')}
+						aria-describedby={appliedCount ? appliedCountId : undefined}
 						className={'game-filters-chips__advanced-btn' + (showAdvancedFilters ? ' is-active' : '')}
-						onClick={() => { setDraft(cloneFilters(appliedFilters)); setValidationError(false); setShowAdvancedFilters(true) }}>
-						<CollectionIcon name='filter' /><span>{t('gallery.library.filters')}</span>{appliedCount > 0 && <b className='gdb-applied-filter-count' aria-hidden='true'>{appliedCount}</b>}
+						onClick={() => {
+							setDraft(cloneFilters(appliedFilters))
+							setValidationError(false)
+							setShowAdvancedFilters(true)
+						}}>
+						<CollectionIcon name='filter' />
+						<span>{t('gallery.library.filters')}</span>
+						{appliedCount > 0 && (
+							<b className='gdb-applied-filter-count' aria-hidden='true'>
+								{appliedCount}
+							</b>
+						)}
 					</button>
-					{appliedCount > 0 && <span id={appliedCountId} className='sr-only'>{t('gallery.library.appliedFilters', { count: appliedCount })}</span>}
-					{onToggleSelection && <button type='button' className='gdb-icon-button gdb-select-mode' aria-pressed={selecting} onClick={onToggleSelection} aria-label={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}><CollectionIcon name='select' /></button>}
+					{appliedCount > 0 && (
+						<span id={appliedCountId} className='sr-only'>
+							{t('gallery.library.appliedFilters', { count: appliedCount })}
+						</span>
+					)}
+					{onToggleSelection && (
+						<button
+							type='button'
+							className='gdb-icon-button gdb-select-mode'
+							aria-pressed={selecting}
+							onClick={onToggleSelection}
+							aria-label={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}>
+							<CollectionIcon name='select' />
+						</button>
+					)}
 				</div>
 			</div>
 
 			{/* ADVANCED FILTERS */}
 			{showAdvancedFilters && (
-				<CollectionSheet open onClose={() => setShowAdvancedFilters(false)} title={t('gallery.library.filterTitle')} className='gdb-library-filter-sheet' footer={<><button type='button' className='gdb-button' onClick={() => { resetAllFilters(); setValidationError(false); setOpenPopover(null) }}>{t('gallery.library.resetFilters')}</button><button type='submit' form='gdb-library-filters' className='gdb-button gdb-button--primary'>{t('gallery.library.viewGames')}<CollectionIcon name='arrow' /></button></>}>
-					{viewMode === 'card' && <label className='gdb-card-density'>{t('gallery.library.cardsPerRow')}<select aria-label={t('gallery.library.cardsPerRow')} value={cardColumns} onChange={event => dispatch(setCardColumns(Number(event.target.value) as 3 | 4))}><option value={3}>3</option><option value={4}>4</option></select></label>}
-				<form id='gdb-library-filters' className='gdb-form' onSubmit={event => { event.preventDefault(); const invalidGrades = draft.minGrade != null && draft.maxGrade != null && draft.minGrade > draft.maxGrade; if (!event.currentTarget.reportValidity() || invalidGrades) { setValidationError(true); if (extraFiltersRef.current) extraFiltersRef.current.open = true; if (invalidGrades) setOpenPopover('grades'); return } const nameSearch = nameSearchRef.current?.getValue(); onFiltersChange({ ...draft, search: undefined, searchMetadata: false, nameSearch, page: 1 }); setShowAdvancedFilters(false) }}>
-					<NameSearchField ref={nameSearchRef} value={createNameSearch(filters.nameSearch ?? (filters.search ? { includeTerms: [filters.search] } : {}))} onChange={nameSearch => setDraft(current => ({ ...current, nameSearch, search: undefined }))} />
-					<label>{t('gallery.library.statusLabel')}<select aria-label={t('gallery.library.statusLabel')} value={filters.statusId ?? ''} onChange={event => setFilters({ statusId: event.target.value ? Number(event.target.value) : undefined })}><option value=''>{t('gallery.library.anyStatus')}</option>{statusOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-					<label>{t('home.filters.platform')}<select aria-label={t('home.filters.platform')} value={filters.platformId ?? ''} onChange={event => setFilters({ platformId: event.target.value ? Number(event.target.value) : undefined })}><option value=''>{t('gallery.library.allPlatforms')}</option>{platformOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-					<label>{t('home.filters.playedStatus')}<select aria-label={t('home.filters.playedStatus')} value={filters.playedStatusId ?? ''} onChange={event => setFilters({ playedStatusId: event.target.value ? Number(event.target.value) : undefined })}><option value=''>{t('gallery.library.anyPlayedStatus')}</option>{playedStatusOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-					<label>{t('gallery.library.historyMaximum')}<span className='gdb-filter-unit'><input type='number' min={0} step={1} aria-label={t('gallery.library.historyMaximum')} placeholder={t('gallery.library.noLimit')} value={filters.maxStory ?? ''} onChange={event => setFilters({ maxStory: event.target.value === '' ? undefined : Number(event.target.value) })} /><span>{t('gallery.library.hoursUnit')}</span></span></label>
-					<label>{t('home.filters.pageSize')}<select aria-label={t('home.filters.pageSize')} value={filters.pageSize ?? ''} onChange={event => setFilters({ pageSize: event.target.value ? Number(event.target.value) : undefined })}><option value=''>{t('home.filters.defaultPageSize', { size: GALLERY_PAGE_SIZE })}</option>{filters.pageSize && ![10, 25, 50, 100, 200].includes(filters.pageSize) && <option value={filters.pageSize}>{t('home.filters.gamesPerPage', { size: filters.pageSize })}</option>}{[10, 25, 50, 100, 200].map(size => <option key={size} value={size}>{t('home.filters.gamesPerPage', { size })}</option>)}</select></label>
-					<label className='gdb-check-label gdb-filter-favorites'><input type='checkbox' checked={filters.favorite === true} onChange={event => setFilters({ favorite: event.target.checked ? true : undefined })} /><span>{t('gallery.library.onlyFavorites')}</span><CollectionIcon name='star' /></label>
-					<CollectionSegmentedControl className='gdb-filter-completion' label={t('gallery.library.completion')} value={completionMode} options={[
-						{ value: 'all', label: t('gallery.library.allGames') },
-						{ value: 'broad', label: t('home.filters.fullCompletion'), description: t('home.filters.fullCompletionHint') },
-						{ value: 'strict', label: t('home.filters.allAchievements'), description: t('home.filters.allAchievementsHint') },
-						{ value: 'unfinished', label: t('gallery.library.unfinished') },
-						...(filters.allAchievements === false ? [{ value: 'not-strict', label: t('gallery.library.notStrict') }] : []),
-					]} onChange={value => setFilters({ fullCompletion: value === 'broad' ? true : value === 'unfinished' ? false : undefined, allAchievements: value === 'strict' ? true : value === 'not-strict' ? false : undefined })} />
-					{onToggleSelection && <button type='button' className='gdb-text-button gdb-filter-select' onClick={() => { setShowAdvancedFilters(false); onToggleSelection() }}><CollectionIcon name='select' />{t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}</button>}
-					{validationError && <p className='gdb-error' role='alert'>{t('gallery.rules.invalidBounds')}</p>}
-					<div className='game-filters-chips__moved-controls-sort game-filters-chips__field game-filters-chips__field--inline'>
-						<label htmlFor='sort-select-mobile'>{t('home.filters.sortBy')}</label>
-						<SortDirectionButton
-							descending={!!filters.sortDescending}
-							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-						/>
-						<select
-							id='sort-select-mobile'
-							aria-label={t('home.filters.sortBy')}
-							className='game-filters-chips__select-pill'
-							value={filters.sortBy || 'name'}
-							onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
-							{sortOptions.map((option) => (
-								<option key={option.value} value={option.value}>
-									{t(option.labelKey)}
-								</option>
-							))}
-						</select>
-					</div>
-					<details ref={extraFiltersRef} className='gdb-library-extra-filters' onToggle={event => { if (!event.currentTarget.open) setOpenPopover(null) }}><summary>{t('gallery.library.moreFilters')}<CollectionIcon name='down' /></summary><div>
-					{/* MOVED CONTROLS (hidden controls from top row) */}
-					{!onToggleSelection && <div className='game-filters-chips__moved-controls'>
-						{onViewChange && (
-							<div className='game-filters-chips__moved-controls-view game-filters-chips__field game-filters-chips__field--inline'>
-								<label htmlFor='view-select-mobile'>{t('home.view')}</label>
-								<select id='view-select-mobile' className='game-filters-chips__select-view' value={currentView} onChange={(e) => onViewChange(e.target.value)}>
-									<option value='default'>{t('home.viewDefault')}</option>
-									{publicGameViews.map((view) => (
-										<option key={view.id} value={view.name}>
-											{view.name}
-										</option>
-									))}
-								</select>
-							</div>
-						)}
-
-						{onSelectAll && (
+				<CollectionSheet
+					open
+					onClose={() => setShowAdvancedFilters(false)}
+					title={t('gallery.library.filterTitle')}
+					className='gdb-library-filter-sheet'
+					footer={
+						<>
 							<button
 								type='button'
-								className={
-									'game-filters-chips__moved-controls-selectall game-filters-chips__action-btn game-filters-chips__selection-toggle' + (selectionIsMixed ? ' is-mixed' : '')
-								}
-								onClick={onSelectAll}
-								role='checkbox'
-								aria-checked={allGamesSelected ? 'true' : selectionIsMixed ? 'mixed' : 'false'}
-								aria-label={selectionLabel}
-								title={selectionLabel}>
-								<svg className='game-filters-chips__selection-icon' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
-									{allGamesSelected ? (
-										<path d='M3 3h18v18H3V3Zm6.9 12.9 7.3-7.3-1.4-1.4-5.9 5.9-1.7-1.7-1.4 1.4 3.1 3.1Z' fillRule='evenodd' />
-									) : (
-										<path fillRule='evenodd' d='M3 3h18v18H3V3Zm1.25 1.25v15.5h15.5V4.25H4.25Z' />
-									)}
-									{selectionIsMixed && <path d='M7 11h10v2H7z' />}
-								</svg>
-								<span>{selectionLabel}</span>
+								className='gdb-button'
+								onClick={() => {
+									resetAllFilters()
+									setValidationError(false)
+									setOpenPopover(null)
+								}}>
+								{t('gallery.library.resetFilters')}
+							</button>
+							<button type='submit' form='gdb-library-filters' className='gdb-button gdb-button--primary'>
+								{t('gallery.library.viewGames')}
+								<CollectionIcon name='arrow' />
+							</button>
+						</>
+					}>
+					{viewMode === 'card' && (
+						<label className='gdb-card-density'>
+							{t('gallery.library.cardsPerRow')}
+							<select aria-label={t('gallery.library.cardsPerRow')} value={cardColumns} onChange={(event) => dispatch(setCardColumns(Number(event.target.value) as 3 | 4))}>
+								<option value={3}>3</option>
+								<option value={4}>4</option>
+							</select>
+						</label>
+					)}
+					<form
+						id='gdb-library-filters'
+						className='gdb-form'
+						onSubmit={(event) => {
+							event.preventDefault()
+							const invalidGrades = draft.minGrade != null && draft.maxGrade != null && draft.minGrade > draft.maxGrade
+							if (!event.currentTarget.reportValidity() || invalidGrades) {
+								setValidationError(true)
+								if (extraFiltersRef.current) extraFiltersRef.current.open = true
+								if (invalidGrades) setOpenPopover('grades')
+								return
+							}
+							const nameSearch = nameSearchRef.current?.getValue()
+							onFiltersChange({ ...draft, search: undefined, searchMetadata: false, nameSearch, page: 1 })
+							setShowAdvancedFilters(false)
+						}}>
+						<NameSearchField
+							ref={nameSearchRef}
+							value={createNameSearch(filters.nameSearch ?? (filters.search ? { includeTerms: [filters.search] } : {}))}
+							onChange={(nameSearch) => setDraft((current) => ({ ...current, nameSearch, search: undefined }))}
+						/>
+						<label>
+							{t('gallery.library.statusLabel')}
+							<select
+								aria-label={t('gallery.library.statusLabel')}
+								value={filters.statusId ?? ''}
+								onChange={(event) => setFilters({ statusId: event.target.value ? Number(event.target.value) : undefined })}>
+								<option value=''>{t('gallery.library.anyStatus')}</option>
+								{statusOptions.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t('home.filters.platform')}
+							<select
+								aria-label={t('home.filters.platform')}
+								value={filters.platformId ?? ''}
+								onChange={(event) => setFilters({ platformId: event.target.value ? Number(event.target.value) : undefined })}>
+								<option value=''>{t('gallery.library.allPlatforms')}</option>
+								{platformOptions.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t('home.filters.playedStatus')}
+							<select
+								aria-label={t('home.filters.playedStatus')}
+								value={filters.playedStatusId ?? ''}
+								onChange={(event) => setFilters({ playedStatusId: event.target.value ? Number(event.target.value) : undefined })}>
+								<option value=''>{t('gallery.library.anyPlayedStatus')}</option>
+								{playedStatusOptions.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t('gallery.library.historyMaximum')}
+							<span className='gdb-filter-unit'>
+								<input
+									type='number'
+									min={0}
+									step={1}
+									aria-label={t('gallery.library.historyMaximum')}
+									placeholder={t('gallery.library.noLimit')}
+									value={filters.maxStory ?? ''}
+									onChange={(event) => setFilters({ maxStory: event.target.value === '' ? undefined : Number(event.target.value) })}
+								/>
+								<span>{t('gallery.library.hoursUnit')}</span>
+							</span>
+						</label>
+						<label>
+							{t('home.filters.pageSize')}
+							<select
+								aria-label={t('home.filters.pageSize')}
+								value={filters.pageSize ?? ''}
+								onChange={(event) => setFilters({ pageSize: event.target.value ? Number(event.target.value) : undefined })}>
+								<option value=''>{t('home.filters.defaultPageSize', { size: GALLERY_PAGE_SIZE })}</option>
+								{filters.pageSize && ![10, 25, 50, 100, 200].includes(filters.pageSize) && (
+									<option value={filters.pageSize}>{t('home.filters.gamesPerPage', { size: filters.pageSize })}</option>
+								)}
+								{[10, 25, 50, 100, 200].map((size) => (
+									<option key={size} value={size}>
+										{t('home.filters.gamesPerPage', { size })}
+									</option>
+								))}
+							</select>
+						</label>
+						<label className='gdb-check-label gdb-filter-favorites'>
+							<input type='checkbox' checked={filters.favorite === true} onChange={(event) => setFilters({ favorite: event.target.checked ? true : undefined })} />
+							<span>{t('gallery.library.onlyFavorites')}</span>
+							<CollectionIcon name='star' />
+						</label>
+						<CollectionSegmentedControl
+							className='gdb-filter-completion'
+							label={t('gallery.library.completion')}
+							value={completionMode}
+							options={[
+								{ value: 'all', label: t('gallery.library.allGames') },
+								{ value: 'broad', label: t('home.filters.fullCompletion'), description: t('home.filters.fullCompletionHint') },
+								{ value: 'strict', label: t('home.filters.allAchievements'), description: t('home.filters.allAchievementsHint') },
+								{ value: 'unfinished', label: t('gallery.library.unfinished') },
+								...(filters.allAchievements === false ? [{ value: 'not-strict', label: t('gallery.library.notStrict') }] : []),
+							]}
+							onChange={(value) =>
+								setFilters({
+									fullCompletion: value === 'broad' ? true : value === 'unfinished' ? false : undefined,
+									allAchievements: value === 'strict' ? true : value === 'not-strict' ? false : undefined,
+								})
+							}
+						/>
+						{onToggleSelection && (
+							<button
+								type='button'
+								className='gdb-text-button gdb-filter-select'
+								onClick={() => {
+									setShowAdvancedFilters(false)
+									onToggleSelection()
+								}}>
+								<CollectionIcon name='select' />
+								{t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}
 							</button>
 						)}
-
-						{onViewModeChange && viewMode && (
-							<div className='game-filters-chips__moved-controls-viewtoggle game-filters-chips__view-toggle'>
-								<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'card' ? ' is-active' : '')} onClick={() => onViewModeChange('card')}>
-									{t('home.viewCard')}
-								</button>
-								<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'row' ? ' is-active' : '')} onClick={() => onViewModeChange('row')}>
-									{t('home.viewRow')}
-								</button>
-								<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'cover' ? ' is-active' : '')} onClick={() => onViewModeChange('cover')}>
-									{t('home.viewCover')}
-								</button>
-							</div>
+						{validationError && (
+							<p className='gdb-error' role='alert'>
+								{t('gallery.rules.invalidBounds')}
+							</p>
 						)}
-
-					</div>}
-
-					{/* CHIPS ROW */}
-					<div className='game-filters-chips__chips-row' ref={chipsContainerRef}>
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('platform') ? ' is-active' : '')} onClick={() => togglePopover('platform')}>
-							{t('home.filters.platform')}: <span>{platformLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('playWith') ? ' is-active' : '')} onClick={() => togglePopover('playWith')}>
-							{t('home.filters.playWith')}: <span>{playWithLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('status') ? ' is-active' : '')} onClick={() => togglePopover('status')}>
-							{t('home.filters.status')}: <span>{statusLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('playedStatus') ? ' is-active' : '')} onClick={() => togglePopover('playedStatus')}>
-							{t('home.filters.playedStatus')}: <span>{playedStatusLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('grades') ? ' is-active' : '')} onClick={() => togglePopover('grades')}>
-							{t('home.filters.grade')}: <span>{gradesLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('years') ? ' is-active' : '')} onClick={() => togglePopover('years')}>
-							{t('home.filters.years')}: <span>{yearsLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('replay') ? ' is-active' : '')} onClick={() => togglePopover('replay')}>
-							{t('home.filters.replay')}: <span>{replayLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('duration') ? ' is-active' : '')} onClick={() => togglePopover('duration')}>
-							{t('home.filters.duration')}: <span>{durationLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('price') ? ' is-active' : '')} onClick={() => togglePopover('price')}>
-							{t('home.filters.price')}: <span>{priceLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('favorite') ? ' is-active' : '')} onClick={() => togglePopover('favorite')}>
-							{t('home.filters.favorite')}: <span>{favoriteLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('steam') ? ' is-active' : '')} onClick={() => togglePopover('steam')}>
-							Steam: <span>{steamLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('criticProvider') ? ' is-active' : '')} onClick={() => togglePopover('criticProvider')}>
-							{t('home.filters.provider')}: <span>{criticProviderLabel()}</span>
-						</button>
-
-						<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('excluded') ? ' is-active' : '')} onClick={() => togglePopover('excluded')}>
-							{t('home.filters.exclusions')}: <span>{excludedLabel()}</span>
-						</button>
-
-					</div>
-					{openPopover && (
-						<div className='game-filters-chips__popover' ref={popoverRef}>
-							{openPopover === 'platform' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.platform')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (!filters.platformId ? ' is-active' : '')}
-											onClick={() => setFilters({ platformId: undefined })}>
-											{t('common.all')}
-										</button>
-										{platformOptions.map((p) => (
-											<button
-												key={p.value}
-												type='button'
-												className={'game-filters-chips__option' + (filters.platformId === p.value ? ' is-active' : '')}
-												onClick={() => setFilters({ platformId: p.value })}>
-												{p.label}
-											</button>
-										))}
-									</div>
-								</>
-							)}
-
-							{openPopover === 'playWith' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.playWith')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (!filters.playWithId ? ' is-active' : '')}
-											onClick={() => setFilters({ playWithId: undefined })}>
-											{t('common.all')}
-										</button>
-										{playWithOptions.map((p) => (
-											<button
-												key={p.value}
-												type='button'
-												className={'game-filters-chips__option' + (filters.playWithId === p.value ? ' is-active' : '')}
-												onClick={() => setFilters({ playWithId: p.value })}>
-												{p.label}
-											</button>
-										))}
-									</div>
-								</>
-							)}
-
-							{openPopover === 'status' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.status')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button type='button' className={'game-filters-chips__option' + (!filters.statusId ? ' is-active' : '')} onClick={() => setFilters({ statusId: undefined })}>
-											{t('common.all')}
-										</button>
-										{statusOptions.map((s) => (
-											<button
-												key={s.value}
-												type='button'
-												className={'game-filters-chips__option' + (filters.statusId === s.value ? ' is-active' : '')}
-												onClick={() => setFilters({ statusId: s.value })}>
-												{s.label}
-											</button>
-										))}
-									</div>
-								</>
-							)}
-
-							{openPopover === 'playedStatus' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.playedStatus')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (!filters.playedStatusId ? ' is-active' : '')}
-											onClick={() => setFilters({ playedStatusId: undefined })}>
-											{t('common.all')}
-										</button>
-										{playedStatusOptions.map((s) => (
-											<button
-												key={s.value}
-												type='button'
-												className={'game-filters-chips__option' + (filters.playedStatusId === s.value ? ' is-active' : '')}
-												onClick={() => setFilters({ playedStatusId: s.value })}>
-												{s.label}
-											</button>
-										))}
-									</div>
-								</>
-							)}
-
-							{openPopover === 'grades' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.grade')}</strong>
-									<div className='game-filters-chips__popover-grid'>
-										<div className='game-filters-chips__field'>
-											<label htmlFor='filter-min-grade'>{t('common.min')}</label>
-											<input
-												id='filter-min-grade'
-												type='number'
-												min='0'
-												max='100'
-												placeholder='0'
-												value={filters.minGrade ?? ''}
-												onChange={(e) =>
-													setFilters({
-														minGrade: e.target.value ? Number(e.target.value) : undefined,
-													})
-												}
-											/>
-										</div>
-										<div className='game-filters-chips__field'>
-											<label htmlFor='filter-max-grade'>{t('common.max')}</label>
-											<input
-												id='filter-max-grade'
-												type='number'
-												min='0'
-												max='100'
-												placeholder='100'
-												value={filters.maxGrade ?? ''}
-												onChange={(e) =>
-													setFilters({
-														maxGrade: e.target.value ? Number(e.target.value) : undefined,
-													})
-												}
-											/>
-										</div>
-									</div>
-									<button type='button' className='game-filters-chips__clear-btn' onClick={() => setFilters({ minGrade: undefined, maxGrade: undefined })}>
-										{t('common.clear')}
-									</button>
-								</>
-							)}
-
-							{openPopover === 'years' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.years')}</strong>
-									<div className='game-filters-chips__popover-grid game-filters-chips__popover-grid--years'>
-										<div className='game-filters-chips__field'>
-											<label htmlFor='filter-released-year'>{t('home.filters.fieldReleased')}</label>
-											<input
-												id='filter-released-year'
-												type='number'
-												min='1970'
-												max='2100'
-												placeholder={t('home.chips.yearPlaceholder')}
-												value={filters.releasedYear ?? ''}
-												onChange={(e) =>
-													setFilters({
-														releasedYear: e.target.value ? Number(e.target.value) : undefined,
-													})
-												}
-											/>
-										</div>
-										<div className='played-date'>
-											<div className='game-filters-chips__field'>
-												<label htmlFor='filter-started-year'>{t('home.filters.fieldStarted')}</label>
-												<input
-													id='filter-started-year'
-													type='number'
-													min='1970'
-													max='2100'
-													placeholder={t('home.chips.yearPlaceholder')}
-													value={filters.startedYear ?? ''}
-													onChange={(e) =>
-														setFilters({
-															startedYear: e.target.value ? Number(e.target.value) : undefined,
-														})
-													}
-												/>
-											</div>
-											<div className='game-filters-chips__field'>
-												<label htmlFor='filter-finished-year'>{t('home.filters.finished')}</label>
-												<input
-													id='filter-finished-year'
-													type='number'
-													min='1970'
-													max='2100'
-													placeholder={t('home.chips.yearPlaceholder')}
-													value={filters.finishedYear ?? ''}
-													onChange={(e) =>
-														setFilters({
-															finishedYear: e.target.value ? Number(e.target.value) : undefined,
-														})
-													}
-												/>
-											</div>
-										</div>
-									</div>
-									<label className='game-filters-chips__checkbox'>
-										<input
-											type='checkbox'
-											checked={filters.includeReplayDates !== false}
-											onChange={(e) => setFilters({ includeReplayDates: e.target.checked ? undefined : false })}
-										/>
-										<span>{t('home.filters.includeReplayDates')}</span>
-									</label>
-									<button
-										type='button'
-										className='game-filters-chips__clear-btn'
-										onClick={() =>
-											setFilters({
-												releasedYear: undefined,
-												startedYear: undefined,
-												finishedYear: undefined,
-												includeReplayDates: undefined,
-											})
-										}>
-										{t('common.clear')}
-									</button>
-								</>
-							)}
-
-							{openPopover === 'replay' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.replay')}</strong>
-									<div className='game-filters-chips__field'>
-										<select
-											value={filters.hasReplays === true ? 'true' : filters.hasReplays === false ? 'false' : ''}
-											onChange={(e) => {
-												const value = e.target.value
-												setFilters({
-													hasReplays: value === '' ? undefined : value === 'true',
-													...(value === 'false'
-														? {
-																replayTypeId: undefined,
-																replayStartedFrom: undefined,
-																replayStartedTo: undefined,
-																replayFinishedFrom: undefined,
-																replayFinishedTo: undefined,
-																replayGradeMin: undefined,
-																replayGradeMax: undefined,
-															}
-														: {}),
-												})
-											}}>
-											<option value=''>{t('common.all')}</option>
-											<option value='true'>{t('home.filters.withReplays')}</option>
-											<option value='false'>{t('home.filters.withoutReplays')}</option>
-										</select>
-									</div>
-									{filters.hasReplays !== false && (
-										<>
-											<div className='game-filters-chips__field'>
-												<label>{t('home.filters.replayType')}</label>
-												<select
-													value={filters.replayTypeId ?? ''}
-													onChange={(e) =>
-														setFilters({ replayTypeId: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
-													}>
-													<option value=''>— {t('home.filters.noType')} —</option>
-													{replayTypeOptions.map((t) => (
-														<option key={t.value} value={t.value}>
-															{t.label}
+						<div className='game-filters-chips__moved-controls-sort game-filters-chips__field game-filters-chips__field--inline'>
+							<label htmlFor='sort-select-mobile'>{t('home.filters.sortBy')}</label>
+							<SortDirectionButton
+								descending={!!filters.sortDescending}
+								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+							/>
+							<select
+								id='sort-select-mobile'
+								aria-label={t('home.filters.sortBy')}
+								className='game-filters-chips__select-pill'
+								value={filters.sortBy || 'name'}
+								onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
+								{sortOptions.map((option) => (
+									<option key={option.value} value={option.value}>
+										{t(option.labelKey)}
+									</option>
+								))}
+							</select>
+						</div>
+						<details
+							ref={extraFiltersRef}
+							className='gdb-library-extra-filters'
+							onToggle={(event) => {
+								if (!event.currentTarget.open) setOpenPopover(null)
+							}}>
+							<summary>
+								{t('gallery.library.moreFilters')}
+								<CollectionIcon name='down' />
+							</summary>
+							<div>
+								{/* MOVED CONTROLS (hidden controls from top row) */}
+								{!onToggleSelection && (
+									<div className='game-filters-chips__moved-controls'>
+										{onViewChange && (
+											<div className='game-filters-chips__moved-controls-view game-filters-chips__field game-filters-chips__field--inline'>
+												<label htmlFor='view-select-mobile'>{t('home.view')}</label>
+												<select id='view-select-mobile' className='game-filters-chips__select-view' value={currentView} onChange={(e) => onViewChange(e.target.value)}>
+													<option value='default'>{t('home.viewDefault')}</option>
+													{publicGameViews.map((view) => (
+														<option key={view.id} value={view.name}>
+															{view.name}
 														</option>
 													))}
 												</select>
 											</div>
-											<div className='game-filters-chips__popover-grid'>
-												<div className='game-filters-chips__field'>
-													<label>{t('home.filters.replayStarted')}</label>
-													<input
-														type='number'
-														min='1970'
-														max='2100'
-														placeholder={t('home.chips.yearPlaceholder')}
-														value={filters.replayStartedFrom ? filters.replayStartedFrom.substring(0, 4) : ''}
-														onChange={(e) =>
-															setFilters({
-																replayStartedFrom: e.target.value ? `${e.target.value}-01-01` : undefined,
-																replayStartedTo: e.target.value ? `${e.target.value}-12-31` : undefined,
-																hasReplays: e.target.value ? true : filters.hasReplays,
-															})
-														}
-													/>
-												</div>
-												<div className='game-filters-chips__field'>
-													<label>{t('home.filters.replayFinished')}</label>
-													<input
-														type='number'
-														min='1970'
-														max='2100'
-														placeholder={t('home.chips.yearPlaceholder')}
-														value={filters.replayFinishedFrom ? filters.replayFinishedFrom.substring(0, 4) : ''}
-														onChange={(e) =>
-															setFilters({
-																replayFinishedFrom: e.target.value ? `${e.target.value}-01-01` : undefined,
-																replayFinishedTo: e.target.value ? `${e.target.value}-12-31` : undefined,
-																hasReplays: e.target.value ? true : filters.hasReplays,
-															})
-														}
-													/>
-												</div>
-												<div className='game-filters-chips__field'>
-													<label>{t('common.min')}</label>
-													<input
-														type='number'
-														min='0'
-														max='100'
-														placeholder='0'
-														value={filters.replayGradeMin ?? ''}
-														onChange={(e) =>
-															setFilters({ replayGradeMin: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
-														}
-													/>
-												</div>
-												<div className='game-filters-chips__field'>
-													<label>{t('common.max')}</label>
-													<input
-														type='number'
-														min='0'
-														max='100'
-														placeholder='100'
-														value={filters.replayGradeMax ?? ''}
-														onChange={(e) =>
-															setFilters({ replayGradeMax: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
-														}
-													/>
-												</div>
+										)}
+
+										{onSelectAll && (
+											<button
+												type='button'
+												className={
+													'game-filters-chips__moved-controls-selectall game-filters-chips__action-btn game-filters-chips__selection-toggle' + (selectionIsMixed ? ' is-mixed' : '')
+												}
+												onClick={onSelectAll}
+												role='checkbox'
+												aria-checked={allGamesSelected ? 'true' : selectionIsMixed ? 'mixed' : 'false'}
+												aria-label={selectionLabel}
+												title={selectionLabel}>
+												<svg className='game-filters-chips__selection-icon' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
+													{allGamesSelected ? (
+														<path d='M3 3h18v18H3V3Zm6.9 12.9 7.3-7.3-1.4-1.4-5.9 5.9-1.7-1.7-1.4 1.4 3.1 3.1Z' fillRule='evenodd' />
+													) : (
+														<path fillRule='evenodd' d='M3 3h18v18H3V3Zm1.25 1.25v15.5h15.5V4.25H4.25Z' />
+													)}
+													{selectionIsMixed && <path d='M7 11h10v2H7z' />}
+												</svg>
+												<span>{selectionLabel}</span>
+											</button>
+										)}
+
+										{onViewModeChange && viewMode && (
+											<div className='game-filters-chips__moved-controls-viewtoggle game-filters-chips__view-toggle'>
+												<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'card' ? ' is-active' : '')} onClick={() => onViewModeChange('card')}>
+													{t('home.viewCard')}
+												</button>
+												<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'row' ? ' is-active' : '')} onClick={() => onViewModeChange('row')}>
+													{t('home.viewRow')}
+												</button>
+												<button type='button' className={'game-filters-chips__view-btn' + (viewMode === 'cover' ? ' is-active' : '')} onClick={() => onViewModeChange('cover')}>
+													{t('home.viewCover')}
+												</button>
 											</div>
-										</>
-									)}
+										)}
+									</div>
+								)}
+
+								{/* CHIPS ROW */}
+								<div className='game-filters-chips__chips-row' ref={chipsContainerRef}>
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('platform') ? ' is-active' : '')} onClick={() => togglePopover('platform')}>
+										{t('home.filters.platform')}: <span>{platformLabel()}</span>
+									</button>
+
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('playWith') ? ' is-active' : '')} onClick={() => togglePopover('playWith')}>
+										{t('home.filters.playWith')}: <span>{playWithLabel()}</span>
+									</button>
+
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('status') ? ' is-active' : '')} onClick={() => togglePopover('status')}>
+										{t('home.filters.status')}: <span>{statusLabel()}</span>
+									</button>
+
 									<button
 										type='button'
-										className='game-filters-chips__clear-btn'
-										onClick={() =>
-											setFilters({
-												hasReplays: undefined,
-												replayTypeId: undefined,
-												replayStartedFrom: undefined,
-												replayStartedTo: undefined,
-												replayFinishedFrom: undefined,
-												replayFinishedTo: undefined,
-												replayGradeMin: undefined,
-												replayGradeMax: undefined,
-												replayMatchMode: undefined,
-											})
-										}>
-										{t('common.clear')}
+										className={'game-filters-chips__chip' + (hasActiveFilter('playedStatus') ? ' is-active' : '')}
+										onClick={() => togglePopover('playedStatus')}>
+										{t('home.filters.playedStatus')}: <span>{playedStatusLabel()}</span>
 									</button>
-								</>
-							)}
 
-							{openPopover === 'price' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.price')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.isCheaperByKey === undefined || filters.isCheaperByKey === null ? ' is-active' : '')}
-											onClick={() => setFilters({ isCheaperByKey: undefined })}>
-											{t('common.all')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.isCheaperByKey === true ? ' is-active' : '')}
-											onClick={() => setFilters({ isCheaperByKey: true })}>
-											{t('home.filters.cheaperByKey')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.isCheaperByKey === false ? ' is-active' : '')}
-											onClick={() => setFilters({ isCheaperByKey: false })}>
-											{t('home.filters.cheaperByStore')}
-										</button>
-									</div>
-								</>
-							)}
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('grades') ? ' is-active' : '')} onClick={() => togglePopover('grades')}>
+										{t('home.filters.grade')}: <span>{gradesLabel()}</span>
+									</button>
 
-							{openPopover === 'duration' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.duration')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (!filters.missingDuration ? ' is-active' : '')}
-											onClick={() => setFilters({ missingDuration: undefined })}>
-											{t('common.all')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.missingDuration === 'story' ? ' is-active' : '')}
-											onClick={() => setFilters({ missingDuration: 'story' })}>
-											{t('home.filters.missingStory')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.missingDuration === 'completion' ? ' is-active' : '')}
-											onClick={() => setFilters({ missingDuration: 'completion' })}>
-											{t('home.filters.missingCompletion')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.missingDuration === 'any' ? ' is-active' : '')}
-											onClick={() => setFilters({ missingDuration: 'any' })}>
-											{t('home.filters.missingAnyDuration')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.missingDuration === 'both' ? ' is-active' : '')}
-											onClick={() => setFilters({ missingDuration: 'both' })}>
-											{t('home.filters.missingBothDurations')}
-										</button>
-									</div>
-								</>
-							)}
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('years') ? ' is-active' : '')} onClick={() => togglePopover('years')}>
+										{t('home.filters.years')}: <span>{yearsLabel()}</span>
+									</button>
 
-							{openPopover === 'steam' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>Steam</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.hasSteamApp === undefined || filters.hasSteamApp === null ? ' is-active' : '')}
-											onClick={() => setFilters({ hasSteamApp: undefined })}>
-											{t('common.all')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.hasSteamApp === true ? ' is-active' : '')}
-											onClick={() => setFilters({ hasSteamApp: true })}>
-											{t('home.filters.withSteam')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.hasSteamApp === false ? ' is-active' : '')}
-											onClick={() => setFilters({ hasSteamApp: false })}>
-											{t('home.filters.withoutSteam')}
-										</button>
-									</div>
-								</>
-							)}
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('replay') ? ' is-active' : '')} onClick={() => togglePopover('replay')}>
+										{t('home.filters.replay')}: <span>{replayLabel()}</span>
+									</button>
 
-							{openPopover === 'favorite' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.favorite')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.favorite === undefined || filters.favorite === null ? ' is-active' : '')}
-											onClick={() => setFilters({ favorite: undefined })}>
-											{t('common.all')}
-										</button>
-										<button type='button' className={'game-filters-chips__option' + (filters.favorite === true ? ' is-active' : '')} onClick={() => setFilters({ favorite: true })}>
-											{t('home.filters.onlyFavorites')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.favorite === false ? ' is-active' : '')}
-											onClick={() => setFilters({ favorite: false })}>
-											{t('home.filters.withoutFavorites')}
-										</button>
-									</div>
-								</>
-							)}
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('duration') ? ' is-active' : '')} onClick={() => togglePopover('duration')}>
+										{t('home.filters.duration')}: <span>{durationLabel()}</span>
+									</button>
 
-							{openPopover === 'criticProvider' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.provider')}</strong>
-									<div className='game-filters-chips__popover-options'>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (!filters.criticProvider ? ' is-active' : '')}
-											onClick={() => setFilters({ criticProvider: undefined })}>
-											{t('common.all')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.criticProvider === 'Default' ? ' is-active' : '')}
-											onClick={() => setFilters({ criticProvider: 'Default' })}>
-											{t('common.default')}
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.criticProvider === 'Metacritic' ? ' is-active' : '')}
-											onClick={() => setFilters({ criticProvider: 'Metacritic' })}>
-											Metacritic
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.criticProvider === 'OpenCritic' ? ' is-active' : '')}
-											onClick={() => setFilters({ criticProvider: 'OpenCritic' })}>
-											OpenCritic
-										</button>
-										<button
-											type='button'
-											className={'game-filters-chips__option' + (filters.criticProvider === 'SteamDB' ? ' is-active' : '')}
-											onClick={() => setFilters({ criticProvider: 'SteamDB' })}>
-											SteamDB
-										</button>
-									</div>
-								</>
-							)}
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('price') ? ' is-active' : '')} onClick={() => togglePopover('price')}>
+										{t('home.filters.price')}: <span>{priceLabel()}</span>
+									</button>
 
-							{openPopover === 'excluded' && (
-								<>
-									<strong className='game-filters-chips__popover-title'>{t('home.filters.excludeStatus')}</strong>
-									<div className='game-filters-chips__popover-checkboxes'>
-										{statusOptions.map((status) => {
-											const isExcluded = (filters.excludeStatusIds || []).includes(status.value)
-											return (
-												<label key={status.value} className='game-filters-chips__checkbox'>
-													<input type='checkbox' checked={isExcluded} onChange={(e) => handleExcludeStatusChange(status.value, e.target.checked)} />
-													<span>{status.label}</span>
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('favorite') ? ' is-active' : '')} onClick={() => togglePopover('favorite')}>
+										{t('home.filters.favorite')}: <span>{favoriteLabel()}</span>
+									</button>
+
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('steam') ? ' is-active' : '')} onClick={() => togglePopover('steam')}>
+										Steam: <span>{steamLabel()}</span>
+									</button>
+
+									<button
+										type='button'
+										className={'game-filters-chips__chip' + (hasActiveFilter('criticProvider') ? ' is-active' : '')}
+										onClick={() => togglePopover('criticProvider')}>
+										{t('home.filters.provider')}: <span>{criticProviderLabel()}</span>
+									</button>
+
+									<button type='button' className={'game-filters-chips__chip' + (hasActiveFilter('excluded') ? ' is-active' : '')} onClick={() => togglePopover('excluded')}>
+										{t('home.filters.exclusions')}: <span>{excludedLabel()}</span>
+									</button>
+								</div>
+								{openPopover && (
+									<div className='game-filters-chips__popover' ref={popoverRef}>
+										{openPopover === 'platform' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.platform')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.platformId ? ' is-active' : '')}
+														onClick={() => setFilters({ platformId: undefined })}>
+														{t('common.all')}
+													</button>
+													{platformOptions.map((p) => (
+														<button
+															key={p.value}
+															type='button'
+															className={'game-filters-chips__option' + (filters.platformId === p.value ? ' is-active' : '')}
+															onClick={() => setFilters({ platformId: p.value })}>
+															{p.label}
+														</button>
+													))}
+												</div>
+											</>
+										)}
+
+										{openPopover === 'playWith' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.playWith')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.playWithId ? ' is-active' : '')}
+														onClick={() => setFilters({ playWithId: undefined })}>
+														{t('common.all')}
+													</button>
+													{playWithOptions.map((p) => (
+														<button
+															key={p.value}
+															type='button'
+															className={'game-filters-chips__option' + (filters.playWithId === p.value ? ' is-active' : '')}
+															onClick={() => setFilters({ playWithId: p.value })}>
+															{p.label}
+														</button>
+													))}
+												</div>
+											</>
+										)}
+
+										{openPopover === 'status' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.status')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.statusId ? ' is-active' : '')}
+														onClick={() => setFilters({ statusId: undefined })}>
+														{t('common.all')}
+													</button>
+													{statusOptions.map((s) => (
+														<button
+															key={s.value}
+															type='button'
+															className={'game-filters-chips__option' + (filters.statusId === s.value ? ' is-active' : '')}
+															onClick={() => setFilters({ statusId: s.value })}>
+															{s.label}
+														</button>
+													))}
+												</div>
+											</>
+										)}
+
+										{openPopover === 'playedStatus' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.playedStatus')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.playedStatusId ? ' is-active' : '')}
+														onClick={() => setFilters({ playedStatusId: undefined })}>
+														{t('common.all')}
+													</button>
+													{playedStatusOptions.map((s) => (
+														<button
+															key={s.value}
+															type='button'
+															className={'game-filters-chips__option' + (filters.playedStatusId === s.value ? ' is-active' : '')}
+															onClick={() => setFilters({ playedStatusId: s.value })}>
+															{s.label}
+														</button>
+													))}
+												</div>
+											</>
+										)}
+
+										{openPopover === 'grades' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.grade')}</strong>
+												<div className='game-filters-chips__popover-grid'>
+													<div className='game-filters-chips__field'>
+														<label htmlFor='filter-min-grade'>{t('common.min')}</label>
+														<input
+															id='filter-min-grade'
+															type='number'
+															min='0'
+															max='100'
+															placeholder='0'
+															value={filters.minGrade ?? ''}
+															onChange={(e) =>
+																setFilters({
+																	minGrade: e.target.value ? Number(e.target.value) : undefined,
+																})
+															}
+														/>
+													</div>
+													<div className='game-filters-chips__field'>
+														<label htmlFor='filter-max-grade'>{t('common.max')}</label>
+														<input
+															id='filter-max-grade'
+															type='number'
+															min='0'
+															max='100'
+															placeholder='100'
+															value={filters.maxGrade ?? ''}
+															onChange={(e) =>
+																setFilters({
+																	maxGrade: e.target.value ? Number(e.target.value) : undefined,
+																})
+															}
+														/>
+													</div>
+												</div>
+												<button type='button' className='game-filters-chips__clear-btn' onClick={() => setFilters({ minGrade: undefined, maxGrade: undefined })}>
+													{t('common.clear')}
+												</button>
+											</>
+										)}
+
+										{openPopover === 'years' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.years')}</strong>
+												<div className='game-filters-chips__popover-grid game-filters-chips__popover-grid--years'>
+													<div className='game-filters-chips__field'>
+														<label htmlFor='filter-released-year'>{t('home.filters.fieldReleased')}</label>
+														<input
+															id='filter-released-year'
+															type='number'
+															min='1970'
+															max='2100'
+															placeholder={t('home.chips.yearPlaceholder')}
+															value={filters.releasedYear ?? ''}
+															onChange={(e) =>
+																setFilters({
+																	releasedYear: e.target.value ? Number(e.target.value) : undefined,
+																})
+															}
+														/>
+													</div>
+													<div className='played-date'>
+														<div className='game-filters-chips__field'>
+															<label htmlFor='filter-started-year'>{t('home.filters.fieldStarted')}</label>
+															<input
+																id='filter-started-year'
+																type='number'
+																min='1970'
+																max='2100'
+																placeholder={t('home.chips.yearPlaceholder')}
+																value={filters.startedYear ?? ''}
+																onChange={(e) =>
+																	setFilters({
+																		startedYear: e.target.value ? Number(e.target.value) : undefined,
+																	})
+																}
+															/>
+														</div>
+														<div className='game-filters-chips__field'>
+															<label htmlFor='filter-finished-year'>{t('home.filters.finished')}</label>
+															<input
+																id='filter-finished-year'
+																type='number'
+																min='1970'
+																max='2100'
+																placeholder={t('home.chips.yearPlaceholder')}
+																value={filters.finishedYear ?? ''}
+																onChange={(e) =>
+																	setFilters({
+																		finishedYear: e.target.value ? Number(e.target.value) : undefined,
+																	})
+																}
+															/>
+														</div>
+													</div>
+												</div>
+												<label className='game-filters-chips__checkbox'>
+													<input
+														type='checkbox'
+														checked={filters.includeReplayDates !== false}
+														onChange={(e) => setFilters({ includeReplayDates: e.target.checked ? undefined : false })}
+													/>
+													<span>{t('home.filters.includeReplayDates')}</span>
 												</label>
-											)
-										})}
-									</div>
-									<button type='button' className='game-filters-chips__clear-btn' onClick={() => setFilters({ excludeStatusIds: undefined })}>
-										{t('common.clear')}
-									</button>
-								</>
-							)}
+												<button
+													type='button'
+													className='game-filters-chips__clear-btn'
+													onClick={() =>
+														setFilters({
+															releasedYear: undefined,
+															startedYear: undefined,
+															finishedYear: undefined,
+															includeReplayDates: undefined,
+														})
+													}>
+													{t('common.clear')}
+												</button>
+											</>
+										)}
 
-							{/* TODO: wire up replay clear button
+										{openPopover === 'replay' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.replay')}</strong>
+												<div className='game-filters-chips__field'>
+													<select
+														value={filters.hasReplays === true ? 'true' : filters.hasReplays === false ? 'false' : ''}
+														onChange={(e) => {
+															const value = e.target.value
+															setFilters({
+																hasReplays: value === '' ? undefined : value === 'true',
+																...(value === 'false'
+																	? {
+																			replayTypeId: undefined,
+																			replayStartedFrom: undefined,
+																			replayStartedTo: undefined,
+																			replayFinishedFrom: undefined,
+																			replayFinishedTo: undefined,
+																			replayGradeMin: undefined,
+																			replayGradeMax: undefined,
+																		}
+																	: {}),
+															})
+														}}>
+														<option value=''>{t('common.all')}</option>
+														<option value='true'>{t('home.filters.withReplays')}</option>
+														<option value='false'>{t('home.filters.withoutReplays')}</option>
+													</select>
+												</div>
+												{filters.hasReplays !== false && (
+													<>
+														<div className='game-filters-chips__field'>
+															<label>{t('home.filters.replayType')}</label>
+															<select
+																value={filters.replayTypeId ?? ''}
+																onChange={(e) =>
+																	setFilters({ replayTypeId: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
+																}>
+																<option value=''>— {t('home.filters.noType')} —</option>
+																{replayTypeOptions.map((t) => (
+																	<option key={t.value} value={t.value}>
+																		{t.label}
+																	</option>
+																))}
+															</select>
+														</div>
+														<div className='game-filters-chips__popover-grid'>
+															<div className='game-filters-chips__field'>
+																<label>{t('home.filters.replayStarted')}</label>
+																<input
+																	type='number'
+																	min='1970'
+																	max='2100'
+																	placeholder={t('home.chips.yearPlaceholder')}
+																	value={filters.replayStartedFrom ? filters.replayStartedFrom.substring(0, 4) : ''}
+																	onChange={(e) =>
+																		setFilters({
+																			replayStartedFrom: e.target.value ? `${e.target.value}-01-01` : undefined,
+																			replayStartedTo: e.target.value ? `${e.target.value}-12-31` : undefined,
+																			hasReplays: e.target.value ? true : filters.hasReplays,
+																		})
+																	}
+																/>
+															</div>
+															<div className='game-filters-chips__field'>
+																<label>{t('home.filters.replayFinished')}</label>
+																<input
+																	type='number'
+																	min='1970'
+																	max='2100'
+																	placeholder={t('home.chips.yearPlaceholder')}
+																	value={filters.replayFinishedFrom ? filters.replayFinishedFrom.substring(0, 4) : ''}
+																	onChange={(e) =>
+																		setFilters({
+																			replayFinishedFrom: e.target.value ? `${e.target.value}-01-01` : undefined,
+																			replayFinishedTo: e.target.value ? `${e.target.value}-12-31` : undefined,
+																			hasReplays: e.target.value ? true : filters.hasReplays,
+																		})
+																	}
+																/>
+															</div>
+															<div className='game-filters-chips__field'>
+																<label>{t('common.min')}</label>
+																<input
+																	type='number'
+																	min='0'
+																	max='100'
+																	placeholder='0'
+																	value={filters.replayGradeMin ?? ''}
+																	onChange={(e) =>
+																		setFilters({ replayGradeMin: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
+																	}
+																/>
+															</div>
+															<div className='game-filters-chips__field'>
+																<label>{t('common.max')}</label>
+																<input
+																	type='number'
+																	min='0'
+																	max='100'
+																	placeholder='100'
+																	value={filters.replayGradeMax ?? ''}
+																	onChange={(e) =>
+																		setFilters({ replayGradeMax: e.target.value ? Number(e.target.value) : undefined, hasReplays: e.target.value ? true : filters.hasReplays })
+																	}
+																/>
+															</div>
+														</div>
+													</>
+												)}
+												<button
+													type='button'
+													className='game-filters-chips__clear-btn'
+													onClick={() =>
+														setFilters({
+															hasReplays: undefined,
+															replayTypeId: undefined,
+															replayStartedFrom: undefined,
+															replayStartedTo: undefined,
+															replayFinishedFrom: undefined,
+															replayFinishedTo: undefined,
+															replayGradeMin: undefined,
+															replayGradeMax: undefined,
+															replayMatchMode: undefined,
+														})
+													}>
+													{t('common.clear')}
+												</button>
+											</>
+										)}
+
+										{openPopover === 'price' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.price')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.isCheaperByKey === undefined || filters.isCheaperByKey === null ? ' is-active' : '')}
+														onClick={() => setFilters({ isCheaperByKey: undefined })}>
+														{t('common.all')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.isCheaperByKey === true ? ' is-active' : '')}
+														onClick={() => setFilters({ isCheaperByKey: true })}>
+														{t('home.filters.cheaperByKey')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.isCheaperByKey === false ? ' is-active' : '')}
+														onClick={() => setFilters({ isCheaperByKey: false })}>
+														{t('home.filters.cheaperByStore')}
+													</button>
+												</div>
+											</>
+										)}
+
+										{openPopover === 'duration' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.duration')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.missingDuration ? ' is-active' : '')}
+														onClick={() => setFilters({ missingDuration: undefined })}>
+														{t('common.all')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.missingDuration === 'story' ? ' is-active' : '')}
+														onClick={() => setFilters({ missingDuration: 'story' })}>
+														{t('home.filters.missingStory')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.missingDuration === 'completion' ? ' is-active' : '')}
+														onClick={() => setFilters({ missingDuration: 'completion' })}>
+														{t('home.filters.missingCompletion')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.missingDuration === 'any' ? ' is-active' : '')}
+														onClick={() => setFilters({ missingDuration: 'any' })}>
+														{t('home.filters.missingAnyDuration')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.missingDuration === 'both' ? ' is-active' : '')}
+														onClick={() => setFilters({ missingDuration: 'both' })}>
+														{t('home.filters.missingBothDurations')}
+													</button>
+												</div>
+											</>
+										)}
+
+										{openPopover === 'steam' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>Steam</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.hasSteamApp === undefined || filters.hasSteamApp === null ? ' is-active' : '')}
+														onClick={() => setFilters({ hasSteamApp: undefined })}>
+														{t('common.all')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.hasSteamApp === true ? ' is-active' : '')}
+														onClick={() => setFilters({ hasSteamApp: true })}>
+														{t('home.filters.withSteam')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.hasSteamApp === false ? ' is-active' : '')}
+														onClick={() => setFilters({ hasSteamApp: false })}>
+														{t('home.filters.withoutSteam')}
+													</button>
+												</div>
+											</>
+										)}
+
+										{openPopover === 'favorite' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.favorite')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.favorite === undefined || filters.favorite === null ? ' is-active' : '')}
+														onClick={() => setFilters({ favorite: undefined })}>
+														{t('common.all')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.favorite === true ? ' is-active' : '')}
+														onClick={() => setFilters({ favorite: true })}>
+														{t('home.filters.onlyFavorites')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.favorite === false ? ' is-active' : '')}
+														onClick={() => setFilters({ favorite: false })}>
+														{t('home.filters.withoutFavorites')}
+													</button>
+												</div>
+											</>
+										)}
+
+										{openPopover === 'criticProvider' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.provider')}</strong>
+												<div className='game-filters-chips__popover-options'>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (!filters.criticProvider ? ' is-active' : '')}
+														onClick={() => setFilters({ criticProvider: undefined })}>
+														{t('common.all')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.criticProvider === 'Default' ? ' is-active' : '')}
+														onClick={() => setFilters({ criticProvider: 'Default' })}>
+														{t('common.default')}
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.criticProvider === 'Metacritic' ? ' is-active' : '')}
+														onClick={() => setFilters({ criticProvider: 'Metacritic' })}>
+														Metacritic
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.criticProvider === 'OpenCritic' ? ' is-active' : '')}
+														onClick={() => setFilters({ criticProvider: 'OpenCritic' })}>
+														OpenCritic
+													</button>
+													<button
+														type='button'
+														className={'game-filters-chips__option' + (filters.criticProvider === 'SteamDB' ? ' is-active' : '')}
+														onClick={() => setFilters({ criticProvider: 'SteamDB' })}>
+														SteamDB
+													</button>
+												</div>
+											</>
+										)}
+
+										{openPopover === 'excluded' && (
+											<>
+												<strong className='game-filters-chips__popover-title'>{t('home.filters.excludeStatus')}</strong>
+												<div className='game-filters-chips__popover-checkboxes'>
+													{statusOptions.map((status) => {
+														const isExcluded = (filters.excludeStatusIds || []).includes(status.value)
+														return (
+															<label key={status.value} className='game-filters-chips__checkbox'>
+																<input type='checkbox' checked={isExcluded} onChange={(e) => handleExcludeStatusChange(status.value, e.target.checked)} />
+																<span>{status.label}</span>
+															</label>
+														)
+													})}
+												</div>
+												<button type='button' className='game-filters-chips__clear-btn' onClick={() => setFilters({ excludeStatusIds: undefined })}>
+													{t('common.clear')}
+												</button>
+											</>
+										)}
+
+										{/* TODO: wire up replay clear button
 							<button
 								type='button'
 								className='game-filters-chips__clear-btn'
@@ -1348,24 +1593,25 @@ const GameFiltersChips: React.FC<Props> = ({
 								Limpiar
 							</button>
 							*/}
-						</div>
-					)}
+									</div>
+								)}
 
-					{/* BOTTOM ROW */}
-					<div className='game-filters-chips__bottom'>
-						<label className='game-filters-chips__checkbox'>
-							<input type='checkbox' checked={filters.showIncomplete === true} onChange={(e) => setFilters({ showIncomplete: e.target.checked || undefined })} />
-							<span>{t('home.filters.showIncomplete')}</span>
-						</label>
+								{/* BOTTOM ROW */}
+								<div className='game-filters-chips__bottom'>
+									<label className='game-filters-chips__checkbox'>
+										<input type='checkbox' checked={filters.showIncomplete === true} onChange={(e) => setFilters({ showIncomplete: e.target.checked || undefined })} />
+										<span>{t('home.filters.showIncomplete')}</span>
+									</label>
 
-						{hasAnyActiveFilter() && (
-							<button type='button' className='game-filters-chips__reset-btn' onClick={resetAllFilters}>
-								{t('home.filters.clearFilters')}
-							</button>
-						)}
-					</div>
-					</div></details>
-				</form>
+									{hasAnyActiveFilter() && (
+										<button type='button' className='game-filters-chips__reset-btn' onClick={resetAllFilters}>
+											{t('home.filters.clearFilters')}
+										</button>
+									)}
+								</div>
+							</div>
+						</details>
+					</form>
 				</CollectionSheet>
 			)}
 		</section>

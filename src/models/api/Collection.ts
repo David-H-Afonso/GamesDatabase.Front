@@ -2,7 +2,13 @@ import type { Game } from './Game'
 import type { PlaylistRules } from './Playlist'
 import type { RecommendationFilters } from './Discovery'
 
-export type HomeSource = { kind: 'playingNow' } | { kind: 'playlist'; playlistId: number } | { kind: 'view'; viewId: number } | { kind: 'filter'; rules: PlaylistRules } | { kind: 'summary' } | { kind: 'recommendations'; recommendations: RecommendationFilters }
+export type HomeSource =
+	| { kind: 'playingNow' }
+	| { kind: 'playlist'; playlistId: number }
+	| { kind: 'view'; viewId: number }
+	| { kind: 'filter'; rules: PlaylistRules }
+	| { kind: 'summary' }
+	| { kind: 'recommendations'; recommendations: RecommendationFilters }
 export interface HomeRow {
 	id: string
 	enabled: boolean
@@ -12,7 +18,11 @@ export interface HomeRow {
 	previewCount: number
 	highlightFirst: boolean
 }
-export interface HomeConfig { version: 1; revision: number; rows: HomeRow[] }
+export interface HomeConfig {
+	version: 1
+	revision: number
+	rows: HomeRow[]
+}
 export interface HomeRowResult {
 	rowId: string
 	state: 'ready' | 'empty' | 'unavailable' | 'error'
@@ -44,7 +54,15 @@ export interface CollectionTotals {
 	achievementGames: number
 	unknownAchievementDates: number
 }
-export interface CollectionActivity { id: string; source: 'game' | 'replay'; recordId: number; game: Game; date: string; grade: number | null; type: string }
+export interface CollectionActivity {
+	id: string
+	source: 'game' | 'replay'
+	recordId: number
+	game: Game
+	date: string
+	grade: number | null
+	type: string
+}
 export interface CollectionStatistics {
 	version: 1
 	year: number
@@ -70,5 +88,9 @@ export interface CollectionStatistics {
 	topPlaytime: Game[]
 	developers: Array<{ name: string; count: number; ratedCount: number; average?: number | null; games: Game[] }>
 }
-export interface GotySelections { revision: number; selections: Record<string, number> }
-export type CollectionMetric = 'all' | 'completed' | 'strict' | 'timed' | 'missingTime' | 'missingFinish' | 'missingStory' | 'status' | 'developer' | 'progress' | 'closures' | 'period' | 'started' | 'goty'
+export interface GotySelections {
+	revision: number
+	selections: Record<string, number>
+}
+export type CollectionMetric =
+	'all' | 'completed' | 'strict' | 'timed' | 'missingTime' | 'missingFinish' | 'missingStory' | 'status' | 'developer' | 'progress' | 'closures' | 'period' | 'started' | 'goty'

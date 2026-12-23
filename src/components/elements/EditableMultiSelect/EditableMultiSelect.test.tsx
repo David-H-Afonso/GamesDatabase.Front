@@ -14,12 +14,25 @@ const trigger = () => screen.getByRole('button', { name: /People/ })
 const option = (name: string) => screen.getByRole('option', { name })
 const deferred = () => {
 	let resolve!: () => void, reject!: (error: Error) => void
-	const promise = new Promise<void>((ok, fail) => { resolve = ok; reject = fail })
+	const promise = new Promise<void>((ok, fail) => {
+		resolve = ok
+		reject = fail
+	})
 	return { promise, resolve, reject }
 }
 const Draft = ({ onChange }: { onChange: (values: number[]) => void }) => {
 	const [values, setValues] = useState<number[]>([])
-	return <EditableMultiSelect label='People' options={options} values={values} onChange={(next) => { setValues(next); onChange(next) }} />
+	return (
+		<EditableMultiSelect
+			label='People'
+			options={options}
+			values={values}
+			onChange={(next) => {
+				setValues(next)
+				onChange(next)
+			}}
+		/>
+	)
 }
 
 describe('EditableMultiSelect', () => {
@@ -48,8 +61,13 @@ describe('EditableMultiSelect', () => {
 	})
 
 	it('works from the keyboard and Escape closes only the list', async () => {
-		const onChange = vi.fn(), onParentKey = vi.fn()
-		render(<div onKeyDown={(event) => onParentKey(event.key)}><Draft onChange={onChange} /></div>)
+		const onChange = vi.fn(),
+			onParentKey = vi.fn()
+		render(
+			<div onKeyDown={(event) => onParentKey(event.key)}>
+				<Draft onChange={onChange} />
+			</div>
+		)
 		trigger().focus()
 		await userEvent.keyboard('{Enter}')
 		expect(option('Solo')).toHaveFocus()
@@ -65,7 +83,12 @@ describe('EditableMultiSelect', () => {
 	})
 
 	it('closes on an outside press', async () => {
-		render(<><Draft onChange={vi.fn()} /><button type='button'>Elsewhere</button></>)
+		render(
+			<>
+				<Draft onChange={vi.fn()} />
+				<button type='button'>Elsewhere</button>
+			</>
+		)
 		await userEvent.click(trigger())
 		fireEvent.pointerDown(screen.getByRole('button', { name: 'Elsewhere' }))
 		expect(screen.queryByRole('listbox')).not.toBeInTheDocument()

@@ -62,39 +62,36 @@ export const loginUser = createAsyncThunk('auth/login', async (credentials: Logi
  * Async thunk: Complete Steam login — exchanges the one-time code for real tokens.
  * The code comes from the URL hash after the Steam callback redirect.
  */
-export const steamLoginUser = createAsyncThunk(
-	'auth/steamLogin',
-	async ({ code }: { code: string }, { rejectWithValue, dispatch }) => {
-		try {
-			const exchangeUrl = `${environment.baseUrl}${environment.apiRoutes.steam.exchange(code)}`
-			const response = await fetch(exchangeUrl)
-			if (!response.ok) throw new Error('Steam login exchange failed')
+export const steamLoginUser = createAsyncThunk('auth/steamLogin', async ({ code }: { code: string }, { rejectWithValue, dispatch }) => {
+	try {
+		const exchangeUrl = `${environment.baseUrl}${environment.apiRoutes.steam.exchange(code)}`
+		const response = await fetch(exchangeUrl)
+		if (!response.ok) throw new Error('Steam login exchange failed')
 
-			const data: {
-				token: string
-				refreshToken: string
-				userId: number
-				username: string
-				role: string
-				steamId?: string
-				steamNickname?: string
-				steamAvatarUrl?: string
-			} = await response.json()
+		const data: {
+			token: string
+			refreshToken: string
+			userId: number
+			username: string
+			role: string
+			steamId?: string
+			steamNickname?: string
+			steamAvatarUrl?: string
+		} = await response.json()
 
-			// Set token immediately so getUserById can authenticate
-			dispatch(setLoginToken(data.token))
+		// Set token immediately so getUserById can authenticate
+		dispatch(setLoginToken(data.token))
 
-			const user = await userService.getUserById(data.userId)
+		const user = await userService.getUserById(data.userId)
 
-			return { token: data.token, refreshToken: data.refreshToken, user }
-		} catch (error) {
-			if (error instanceof Error) {
-				return rejectWithValue(error.message)
-			}
-			return rejectWithValue('Steam login failed')
+		return { token: data.token, refreshToken: data.refreshToken, user }
+	} catch (error) {
+		if (error instanceof Error) {
+			return rejectWithValue(error.message)
 		}
+		return rejectWithValue('Steam login failed')
 	}
-)
+})
 
 /**
  * Async thunk: Logout user — revokes the refresh token server-side.
@@ -283,7 +280,6 @@ const authSlice = createSlice({
 				state.loading = false
 			})
 
-		// Login user
 		builder
 			.addCase(loginUser.pending, (state) => {
 				state.loading = true
@@ -313,7 +309,6 @@ const authSlice = createSlice({
 				state.error = action.payload as string
 			})
 
-		// Logout user
 		builder.addCase(logoutUser.fulfilled, (state) => {
 			state.isAuthenticated = false
 			state.user = null
@@ -323,34 +318,28 @@ const authSlice = createSlice({
 		})
 
 		// Fetch user preferences
-		builder.addCase(
-			fetchUserPreferences.fulfilled,
-			(state, action) => {
-				if (state.user?.id === action.meta.arg) {
+		builder.addCase(fetchUserPreferences.fulfilled, (state, action) => {
+			if (state.user?.id === action.meta.arg) {
+				state.user.useScoreColors = action.payload.useScoreColors
+				state.user.scoreProvider = action.payload.scoreProvider
+				state.user.showPriceComparisonIcon = action.payload.showPriceComparisonIcon
+			}
+		})
+
+		// Update user preferences
+		builder.addCase(updateUserPreferences.fulfilled, (state, action) => {
+			if (state.user?.id === action.meta.arg.userId) {
+				if (action.payload.useScoreColors !== undefined) {
 					state.user.useScoreColors = action.payload.useScoreColors
+				}
+				if (action.payload.scoreProvider !== undefined) {
 					state.user.scoreProvider = action.payload.scoreProvider
+				}
+				if (action.payload.showPriceComparisonIcon !== undefined) {
 					state.user.showPriceComparisonIcon = action.payload.showPriceComparisonIcon
 				}
 			}
-		)
-
-		// Update user preferences
-		builder.addCase(
-			updateUserPreferences.fulfilled,
-			(state, action) => {
-				if (state.user?.id === action.meta.arg.userId) {
-					if (action.payload.useScoreColors !== undefined) {
-						state.user.useScoreColors = action.payload.useScoreColors
-					}
-					if (action.payload.scoreProvider !== undefined) {
-						state.user.scoreProvider = action.payload.scoreProvider
-					}
-					if (action.payload.showPriceComparisonIcon !== undefined) {
-						state.user.showPriceComparisonIcon = action.payload.showPriceComparisonIcon
-					}
-				}
-			}
-		)
+		})
 	},
 })
 

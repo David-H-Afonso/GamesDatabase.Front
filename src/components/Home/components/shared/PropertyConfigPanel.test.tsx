@@ -2,7 +2,12 @@ import { act, render, screen, fireEvent } from '@testing-library/react'
 import PropertyConfigPanel from './PropertyConfigPanel'
 import type { GameImportConfig, GameExportConfig } from '@/models/api/ImportExport'
 
-const loaders = vi.hoisted(() => ({ status: vi.fn().mockResolvedValue([]), platforms: vi.fn().mockResolvedValue([]), people: vi.fn().mockResolvedValue([]), played: vi.fn().mockResolvedValue([]) }))
+const loaders = vi.hoisted(() => ({
+	status: vi.fn().mockResolvedValue([]),
+	platforms: vi.fn().mockResolvedValue([]),
+	people: vi.fn().mockResolvedValue([]),
+	played: vi.fn().mockResolvedValue([]),
+}))
 vi.mock('@/hooks', () => ({
 	useGameStatus: () => ({ fetchActiveStatusList: loaders.status }),
 	useGamePlatform: () => ({ fetchList: loaders.platforms }),
@@ -52,7 +57,10 @@ describe('PropertyConfigPanel', () => {
 
 	it('shows property table when mode is custom', async () => {
 		const customConfig: GameImportConfig = { mode: 'custom' } as any
-		await act(async () => { render(<PropertyConfigPanel panelMode='import' config={customConfig} onChange={vi.fn()} />); await Promise.all(Object.values(loaders).map(loader => loader.mock.results.at(-1)?.value)) })
+		await act(async () => {
+			render(<PropertyConfigPanel panelMode='import' config={customConfig} onChange={vi.fn()} />)
+			await Promise.all(Object.values(loaders).map((loader) => loader.mock.results.at(-1)?.value))
+		})
 		expect(screen.getByText('Propiedad')).toBeInTheDocument()
 		expect(screen.getByText('Modo')).toBeInTheDocument()
 	})

@@ -45,7 +45,17 @@ export const Toast: FC<ToastProps> = ({ isOpen, message, onClose, type = 'info',
 
 	return createPortal(
 		<div className={`toast toast--${type}`} role={type === 'error' ? 'alert' : 'status'}>
-			<svg className='toast__icon' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+			<svg
+				className='toast__icon'
+				viewBox='0 0 24 24'
+				width='20'
+				height='20'
+				fill='none'
+				stroke='currentColor'
+				strokeWidth='2'
+				strokeLinecap='round'
+				strokeLinejoin='round'
+				aria-hidden='true'>
 				{TOAST_ICONS[type]}
 			</svg>
 			<span className='toast__message'>{message}</span>

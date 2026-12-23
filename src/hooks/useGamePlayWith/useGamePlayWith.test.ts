@@ -91,7 +91,7 @@ describe('useGamePlayWith', () => {
 	beforeEach(() => {
 		resetIdCounter()
 		store = createTestStore()
-		initCustomFetch(store, mockPersistor, mockForceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(store, mockPersistor, mockForceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 	})
 
 	// ── Initial state ──────────────────────────────────────────────────────────
@@ -181,18 +181,25 @@ describe('useGamePlayWith', () => {
 
 	// ── updateOption ───────────────────────────────────────────────────────────
 	it('does not reject or repeat a confirmed play-with update when the following catalog reads fail', async () => {
-		const saved = createGamePlayWith({ id: 5, name: 'Confirmed play-with' }), writes = vi.fn()
+		const saved = createGamePlayWith({ id: 5, name: 'Confirmed play-with' }),
+			writes = vi.fn()
 		server.use(
-			http.put(`${BASE}/gameplaywith/5`, () => { writes(); return HttpResponse.json(saved) }),
+			http.put(`${BASE}/gameplaywith/5`, () => {
+				writes()
+				return HttpResponse.json(saved)
+			}),
 			http.get(`${BASE}/gameplaywith/5`, () => HttpResponse.json(saved)),
 			http.get(`${BASE}/gameplaywith`, () => HttpResponse.json({ message: 'Fixture read unavailable' }, { status: 503 })),
-			http.get(`${BASE}/gameplaywith/active`, () => HttpResponse.json({ message: 'Fixture read unavailable' }, { status: 503 })),
+			http.get(`${BASE}/gameplaywith/active`, () => HttpResponse.json({ message: 'Fixture read unavailable' }, { status: 503 }))
 		)
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
 		let receipt: unknown
-		await act(async () => { receipt = await result.current.updateOption(5, { id: 5, name: saved.name, isActive: true }) })
+		await act(async () => {
+			receipt = await result.current.updateOption(5, { id: 5, name: saved.name, isActive: true })
+		})
 		expect(receipt).toMatchObject({ id: 5, name: saved.name })
-		expect(writes).toHaveBeenCalledOnce(); expect(result.current.error).toBeTruthy()
+		expect(writes).toHaveBeenCalledOnce()
+		expect(result.current.error).toBeTruthy()
 	})
 
 	it('updateOption() calls update thunk and returns updated option', async () => {
@@ -312,12 +319,16 @@ describe('useGamePlayWith', () => {
 
 	it('fetchOptions() asks for the whole list, not the first page of ten', async () => {
 		let asked: string | null = null
-		server.use(http.get(/\/gameplaywith$/i, ({ request }) => {
-			asked = new URL(request.url).searchParams.get('pageSize')
-			return HttpResponse.json(makePagedPlayWith([]))
-		}))
+		server.use(
+			http.get(/\/gameplaywith$/i, ({ request }) => {
+				asked = new URL(request.url).searchParams.get('pageSize')
+				return HttpResponse.json(makePagedPlayWith([]))
+			})
+		)
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
-		await act(async () => { await result.current.fetchOptions() })
+		await act(async () => {
+			await result.current.fetchOptions()
+		})
 		expect(asked).toBe('200')
 	})
 })

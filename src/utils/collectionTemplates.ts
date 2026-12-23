@@ -3,7 +3,7 @@ import type { PlaylistCreateDto, PlaylistRules } from '@/models/api/Playlist'
 import { blankPlaylistRules } from './playlistRules'
 
 export const collectionTemplateIds = ['favorites', 'playingNow', 'upcoming'] as const
-export type CollectionTemplateId = typeof collectionTemplateIds[number]
+export type CollectionTemplateId = (typeof collectionTemplateIds)[number]
 type Translate = (key: string) => string
 
 export const localReleaseTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'

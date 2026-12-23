@@ -16,10 +16,13 @@ const auth = { user: { id: 1, username: 'test', role: 'Admin' }, token: 'test', 
 
 describe('Gallery global search', () => {
 	beforeEach(async () => {
-		vi.clearAllMocks(); await i18n.changeLanguage('en')
+		vi.clearAllMocks()
+		await i18n.changeLanguage('en')
 		Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { value: vi.fn(), configurable: true })
 		mocks.games.mockResolvedValue({ data: [game], totalCount: 1, page: 1, pageSize: 8, totalPages: 1 })
-		mocks.lists.mockResolvedValue([]); mocks.groups.mockResolvedValue([]); mocks.views.mockResolvedValue([])
+		mocks.lists.mockResolvedValue([])
+		mocks.groups.mockResolvedValue([])
+		mocks.views.mockResolvedValue([])
 	})
 	it('closes on one Escape from an exclusion search input rather than only clearing the input', async () => {
 		const close = vi.fn()
@@ -35,7 +38,9 @@ describe('Gallery global search', () => {
 		renderWithProviders(<CommandPalette isOpen onClose={vi.fn()} onOpenGame={open} onCreateGame={vi.fn()} />, { preloadedState: { auth } })
 		const input = screen.getByLabelText(i18n.t('gallery.search.globalLabel'))
 		await userEvent.type(input, 'Pokémon')
-		await waitFor(() => expect(mocks.games).toHaveBeenLastCalledWith(expect.objectContaining({ nameSearch: expect.objectContaining({ includeTerms: ['Pokémon'] }) }), expect.any(AbortSignal)))
+		await waitFor(() =>
+			expect(mocks.games).toHaveBeenLastCalledWith(expect.objectContaining({ nameSearch: expect.objectContaining({ includeTerms: ['Pokémon'] }) }), expect.any(AbortSignal))
+		)
 		const result = await screen.findByRole('option', { name: /Pokémon Test/ })
 		fireEvent.mouseMove(result)
 		fireEvent.keyDown(input, { key: 'Enter' })

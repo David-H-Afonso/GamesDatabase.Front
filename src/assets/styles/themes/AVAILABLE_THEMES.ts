@@ -1,4 +1,18 @@
-export const AVAILABLE_THEMES = ['gallery', 'light', 'dark', 'steam', 'wolverine-classic', 'wolverine-modern', 'gta-vice-city', 'gta-iv', 'gta-v', 'gta-vi', 'nintendo', 'playstation', 'xbox'] as const
+export const AVAILABLE_THEMES = [
+	'gallery',
+	'light',
+	'dark',
+	'steam',
+	'wolverine-classic',
+	'wolverine-modern',
+	'gta-vice-city',
+	'gta-iv',
+	'gta-v',
+	'gta-vi',
+	'nintendo',
+	'playstation',
+	'xbox',
+] as const
 
 export const THEME_FAMILIES = [
 	{ key: 'gallery', variants: ['gallery'], defaultTheme: 'gallery' },
@@ -37,19 +51,19 @@ export const DEFAULT_THEME_BY_FAMILY: Record<string, string> = {
 }
 
 export const THEME_FAMILY_BY_THEME: Record<string, string> = {
-	gallery: 'gallery',
-	light: 'light',
-	dark: 'dark',
-	steam: 'steam',
+	'gallery': 'gallery',
+	'light': 'light',
+	'dark': 'dark',
+	'steam': 'steam',
 	'wolverine-classic': 'wolverine',
 	'wolverine-modern': 'wolverine',
 	'gta-v': 'gta',
 	'gta-iv': 'gta',
 	'gta-vice-city': 'gta',
 	'gta-vi': 'gta',
-	nintendo: 'nintendo',
-	playstation: 'playstation',
-	xbox: 'xbox',
+	'nintendo': 'nintendo',
+	'playstation': 'playstation',
+	'xbox': 'xbox',
 }
 
 export const LEGACY_THEME_ALIASES: Record<string, string> = {

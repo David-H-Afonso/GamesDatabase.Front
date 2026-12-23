@@ -359,7 +359,20 @@ export const AdminGameViews: React.FC = () => {
 				</div>
 			)}
 
-			{error && <div className='alert alert-error' role='alert'>{t('admin.crud.loadError')} <button type='button' className='btn btn-secondary' disabled={loading} onClick={() => { void loadGameViews(queryParams).catch(() => undefined) }}>{t('common.retry')}</button></div>}
+			{error && (
+				<div className='alert alert-error' role='alert'>
+					{t('admin.crud.loadError')}{' '}
+					<button
+						type='button'
+						className='btn btn-secondary'
+						disabled={loading}
+						onClick={() => {
+							void loadGameViews(queryParams).catch(() => undefined)
+						}}>
+						{t('common.retry')}
+					</button>
+				</div>
+			)}
 
 			<div className='controls'>
 				<input

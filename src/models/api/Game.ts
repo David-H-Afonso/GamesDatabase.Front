@@ -2,7 +2,6 @@ import type { NameSearch } from './NameSearch'
 
 export type ManualCompletion = 'none' | 'completed' | 'full'
 
-// Main Game interface
 export interface Game {
 	comment?: string
 	completion?: number // estimated completionist duration in hours, not a percentage
@@ -186,7 +185,6 @@ export interface GameQueryParameters extends QueryParameters {
 	criticProvider?: string
 	// View name for custom views
 	viewName?: string
-	// Replay filters
 	replayStartedFrom?: string
 	replayStartedTo?: string
 	replayFinishedFrom?: string

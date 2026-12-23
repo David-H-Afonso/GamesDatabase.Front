@@ -6,31 +6,79 @@ import { CollectionMenu } from './CollectionMenu'
 
 const renderMenu = () => {
 	const action = vi.fn()
-	const view = renderWithProviders(<><CollectionMenu label='Fixture actions'>{close => <><button type='button' disabled>Unavailable action</button><button type='button' onClick={() => { close(); action() }}>Use action</button></>}</CollectionMenu><button type='button'>Outside</button></>)
+	const view = renderWithProviders(
+		<>
+			<CollectionMenu label='Fixture actions'>
+				{(close) => (
+					<>
+						<button type='button' disabled>
+							Unavailable action
+						</button>
+						<button
+							type='button'
+							onClick={() => {
+								close()
+								action()
+							}}>
+							Use action
+						</button>
+					</>
+				)}
+			</CollectionMenu>
+			<button type='button'>Outside</button>
+		</>
+	)
 	return { ...view, action }
 }
 describe('non-modal collection action panel', () => {
-	beforeEach(() => { vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{ width: 44, height: 44 }] as unknown as DOMRectList) })
-	afterEach(() => { vi.restoreAllMocks() })
+	beforeEach(() => {
+		vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{ width: 44, height: 44 }] as unknown as DOMRectList)
+	})
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
 	it('uses a bounded portal and focuses the first enabled action, returning focus on Escape', async () => {
-		const { container, action } = renderMenu(), user = userEvent.setup(), trigger = screen.getByRole('button', { name: 'Fixture actions' })
-		expect(trigger).toHaveAttribute('aria-expanded', 'false'); await user.click(trigger)
+		const { container, action } = renderMenu(),
+			user = userEvent.setup(),
+			trigger = screen.getByRole('button', { name: 'Fixture actions' })
+		expect(trigger).toHaveAttribute('aria-expanded', 'false')
+		await user.click(trigger)
 		const panel = screen.getByRole('dialog', { name: 'Fixture actions' })
-		expect(container.contains(panel)).toBe(false); expect(trigger).toHaveAttribute('aria-controls', panel.id)
+		expect(container.contains(panel)).toBe(false)
+		expect(trigger).toHaveAttribute('aria-controls', panel.id)
 		expect(within(panel).getByRole('button', { name: 'Use action' })).toHaveFocus()
-		await user.keyboard('{Escape}'); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(trigger).toHaveFocus(); expect(action).not.toHaveBeenCalled()
+		await user.keyboard('{Escape}')
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		expect(trigger).toHaveFocus()
+		expect(action).not.toHaveBeenCalled()
 	})
 	it('closes for an explicit action only once and keeps the original trigger as the focus target', async () => {
-		const { action } = renderMenu(), user = userEvent.setup(), trigger = screen.getByRole('button', { name: 'Fixture actions' })
-		await user.click(trigger); await user.click(screen.getByRole('button', { name: 'Use action' }))
-		expect(action).toHaveBeenCalledOnce(); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(trigger).toHaveFocus()
+		const { action } = renderMenu(),
+			user = userEvent.setup(),
+			trigger = screen.getByRole('button', { name: 'Fixture actions' })
+		await user.click(trigger)
+		await user.click(screen.getByRole('button', { name: 'Use action' }))
+		expect(action).toHaveBeenCalledOnce()
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		expect(trigger).toHaveFocus()
 	})
 	it('closes on an outside pointer, Tab leaving, viewport change, or page scroll without activating an action', async () => {
-		const { action } = renderMenu(), user = userEvent.setup(), trigger = screen.getByRole('button', { name: 'Fixture actions' })
-		await user.click(trigger); await user.click(screen.getByRole('button', { name: 'Outside' })); expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-		await user.click(trigger); await user.keyboard('{Tab}'); expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-		await user.click(trigger); fireEvent(window, new Event('resize')); expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-		await user.click(trigger); fireEvent.scroll(window); expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(action).not.toHaveBeenCalled()
+		const { action } = renderMenu(),
+			user = userEvent.setup(),
+			trigger = screen.getByRole('button', { name: 'Fixture actions' })
+		await user.click(trigger)
+		await user.click(screen.getByRole('button', { name: 'Outside' }))
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		await user.click(trigger)
+		await user.keyboard('{Tab}')
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		await user.click(trigger)
+		fireEvent(window, new Event('resize'))
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		await user.click(trigger)
+		fireEvent.scroll(window)
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		expect(action).not.toHaveBeenCalled()
 	})
 	it('opens above its trigger rather than behind the fixed mobile navigation', async () => {
 		vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300)
@@ -42,6 +90,7 @@ describe('non-modal collection action panel', () => {
 		renderMenu()
 		await userEvent.setup().click(screen.getByRole('button', { name: 'Fixture actions' }))
 		expect(screen.getByRole('dialog').style.bottom).toBe('350px')
-		nav.remove(); vi.unstubAllGlobals()
+		nav.remove()
+		vi.unstubAllGlobals()
 	})
 })

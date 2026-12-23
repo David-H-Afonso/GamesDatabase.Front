@@ -73,14 +73,22 @@ describe('AdminPreferences', () => {
 		let unavailable = true
 		const writes = vi.fn()
 		server.use(
-			http.get(/\/api\/users\/1$/, () => unavailable ? HttpResponse.json({ message: 'private-preference-path' }, { status: 503 }) : HttpResponse.json({ ...prefsState.auth.user, useScoreColors: true, scoreProvider: 'OpenCritic' })),
-			http.put(/\/api\/users\/1$/, () => { writes(); return new HttpResponse(null, { status: 204 }) }),
+			http.get(/\/api\/users\/1$/, () =>
+				unavailable
+					? HttpResponse.json({ message: 'private-preference-path' }, { status: 503 })
+					: HttpResponse.json({ ...prefsState.auth.user, useScoreColors: true, scoreProvider: 'OpenCritic' })
+			),
+			http.put(/\/api\/users\/1$/, () => {
+				writes()
+				return new HttpResponse(null, { status: 204 })
+			})
 		)
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: prefsState as any })
 		expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('admin.preferences.loadError'))
 		const score = screen.getByRole('checkbox', { name: i18n.t('admin.preferences.scoreColors') })
-		expect(score).not.toBeChecked(); expect(score).toBeDisabled()
+		expect(score).not.toBeChecked()
+		expect(score).toBeDisabled()
 		expect(screen.queryByText(/private-preference-path/)).not.toBeInTheDocument()
 		unavailable = false
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('common.retry') }))

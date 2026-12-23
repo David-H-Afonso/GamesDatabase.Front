@@ -1,4 +1,14 @@
-import { getGameViews, getGameViewById, createGameView, updateGameView, deleteGameView, getPublicGameViews, updateGameViewConfiguration, reorderGameViews, setGameViewPinned } from './GameViewService'
+import {
+	getGameViews,
+	getGameViewById,
+	createGameView,
+	updateGameView,
+	deleteGameView,
+	getPublicGameViews,
+	updateGameViewConfiguration,
+	reorderGameViews,
+	setGameViewPinned,
+} from './GameViewService'
 import { customFetch } from '@/utils/customFetch'
 
 vi.mock('@/utils/customFetch', () => ({
@@ -10,7 +20,11 @@ const mockFetch = vi.mocked(customFetch)
 describe('GameViewService', () => {
 	beforeEach(() => vi.clearAllMocks())
 	it('pins through a dedicated cancellable preference request without resaving filters', async () => {
-		const controller = new AbortController(), views = [{ id: 1, pinnedSlot: 2 }, { id: 2, pinnedSlot: null }]
+		const controller = new AbortController(),
+			views = [
+				{ id: 1, pinnedSlot: 2 },
+				{ id: 2, pinnedSlot: null },
+			]
 		mockFetch.mockResolvedValue(views)
 		expect(await setGameViewPinned(1, true, 2, controller.signal)).toBe(views)
 		expect(mockFetch).toHaveBeenCalledExactlyOnceWith('/gameviews/1/pin', { method: 'POST', body: { pinned: true, slot: 2 }, signal: controller.signal })
@@ -20,7 +34,30 @@ describe('GameViewService', () => {
 		await setGameViewPinned(1, false)
 		expect(mockFetch).toHaveBeenCalledWith('/gameviews/1/pin', expect.objectContaining({ body: { pinned: false } }))
 	})
-	it.each([null, {}, [], [null], [{ id: 1 }], [{ id: 2, pinnedSlot: 1 }], [{ id: 1, pinnedSlot: null }], [{ id: 1, pinnedSlot: 3 }], [{ id: 1, pinnedSlot: 1 }, { id: 2, pinnedSlot: 1 }], [{ id: 1, pinnedSlot: 1 }, { id: 1, pinnedSlot: 2 }], [{ id: 1, pinnedSlot: 1 }, { id: 0, pinnedSlot: null }]].map(answer => ({ answer })))('rejects malformed or contradictory authoritative pins %#', async ({ answer }) => {
+	it.each(
+		[
+			null,
+			{},
+			[],
+			[null],
+			[{ id: 1 }],
+			[{ id: 2, pinnedSlot: 1 }],
+			[{ id: 1, pinnedSlot: null }],
+			[{ id: 1, pinnedSlot: 3 }],
+			[
+				{ id: 1, pinnedSlot: 1 },
+				{ id: 2, pinnedSlot: 1 },
+			],
+			[
+				{ id: 1, pinnedSlot: 1 },
+				{ id: 1, pinnedSlot: 2 },
+			],
+			[
+				{ id: 1, pinnedSlot: 1 },
+				{ id: 0, pinnedSlot: null },
+			],
+		].map((answer) => ({ answer }))
+	)('rejects malformed or contradictory authoritative pins %#', async ({ answer }) => {
 		mockFetch.mockResolvedValue(answer)
 		await expect(setGameViewPinned(1, true)).rejects.toThrow('Invalid pinned views')
 	})
@@ -125,7 +162,10 @@ describe('GameViewService', () => {
 	})
 
 	it('getPublicGameViews calls getGameViews with isPublic', async () => {
-		mockFetch.mockResolvedValue([{ id: 1, name: 'Public', isPublic: true }, { id: 2, name: 'Private', isPublic: false }])
+		mockFetch.mockResolvedValue([
+			{ id: 1, name: 'Public', isPublic: true },
+			{ id: 2, name: 'Private', isPublic: false },
+		])
 		const result = await getPublicGameViews()
 		expect(mockFetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ params: expect.objectContaining({ isPublic: true }) }))
 		expect(result).toHaveLength(1)

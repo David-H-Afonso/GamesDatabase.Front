@@ -41,7 +41,8 @@ export const patchGameStatus = async (id: number, patch: GameStatusPatchDto): Pr
 		body: patch,
 		baseURL: environment.baseUrl,
 	})
-	invalidateCollection(); return updated
+	invalidateCollection()
+	return updated
 }
 
 /**
@@ -54,7 +55,8 @@ export const createGame = async (game: GameCreateDto): Promise<Game> => {
 		body: game,
 		baseURL: environment.baseUrl,
 	})
-	invalidateCollection(); return created
+	invalidateCollection()
+	return created
 }
 
 /**

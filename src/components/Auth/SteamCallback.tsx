@@ -29,7 +29,9 @@ export const SteamCallback = () => {
 	const [searchParams] = useSearchParams()
 	const isAuthenticated = useAppSelector(selectIsAuthenticated)
 	// Locale changes must update copy without repeating a one-time code exchange.
-	useEffect(() => { translate.current = t }, [t])
+	useEffect(() => {
+		translate.current = t
+	}, [t])
 
 	useEffect(() => {
 		let cancelled = false

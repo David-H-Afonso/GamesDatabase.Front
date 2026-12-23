@@ -40,8 +40,7 @@ interface RowDragHandle {
 
 const RowDragContext = createContext<RowDragHandle | null>(null)
 
-const prefersReducedMotion = () =>
-	typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const prefersReducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function SortableRow({ id, className, children }: { id: string | number; className: string; children: ReactNode }) {
 	const { setNodeRef, setActivatorNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({ id })
@@ -64,14 +63,7 @@ export const DragHandle = ({ label }: { label: string }) => {
 	const ctx = useContext(RowDragContext)
 	if (!ctx) return null
 	return (
-		<button
-			type='button'
-			ref={ctx.setActivatorNodeRef}
-			className='data-table__drag-handle'
-			aria-label={label}
-			title={label}
-			{...ctx.attributes}
-			{...ctx.listeners}>
+		<button type='button' ref={ctx.setActivatorNodeRef} className='data-table__drag-handle' aria-label={label} title={label} {...ctx.attributes} {...ctx.listeners}>
 			<svg viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true' focusable='false'>
 				<circle cx='6' cy='3' r='1.4' />
 				<circle cx='10' cy='3' r='1.4' />
@@ -85,7 +77,8 @@ export const DragHandle = ({ label }: { label: string }) => {
 }
 
 export function DataTable<T>({ columns, items, getRowId, loading = false, skeletonRows = 5, emptyMessage, rowClassName, footer, ariaLabel, sortable }: DataTableProps<T>) {
-	const cellClass = (col: DataTableColumn<T>, base: string) => `${base} data-table__cell--${col.align ?? 'left'}${col.key === 'actions' ? ' data-table__cell--actions' : ''}${col.className ? ` ${col.className}` : ''}`
+	const cellClass = (col: DataTableColumn<T>, base: string) =>
+		`${base} data-table__cell--${col.align ?? 'left'}${col.key === 'actions' ? ' data-table__cell--actions' : ''}${col.className ? ` ${col.className}` : ''}`
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
 

@@ -6,6 +6,11 @@
 	white-space: normal;
 	text-align: left;
 
-	> span { flex: 1 1 180px; min-width: 0; }
-	> button.gdb-text-button { min-height: 44px; }
+	> span {
+		flex: 1 1 180px;
+		min-width: 0;
+	}
+	> button.gdb-text-button {
+		min-height: 44px;
+	}
 }

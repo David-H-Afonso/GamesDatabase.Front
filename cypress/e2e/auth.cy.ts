@@ -46,7 +46,7 @@ function mockLoginFail() {
 
 function mockHomeApis() {
 	cy.intercept('GET', /\/api\/games(\?.*)?$/, { fixture: 'games.json' }).as('getGames')
-	cy.fixture('catalog.json').then(catalog => {
+	cy.fixture('catalog.json').then((catalog) => {
 		cy.intercept('GET', `${API}/gamestatus/active`, catalog.statuses)
 		cy.intercept('GET', `${API}/gamestatus/special`, catalog.specialStatuses)
 		cy.intercept('GET', `${API}/gameplatforms/active`, catalog.platforms)

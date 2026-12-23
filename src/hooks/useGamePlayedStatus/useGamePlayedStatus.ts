@@ -75,14 +75,12 @@ export const useGamePlayedStatus = () => {
 	}, [])
 
 	return {
-		// State (clear names)
 		items,
 		activeItems,
 		loading: isLoading,
 		error: errorState,
 		pagination: paginationState,
 
-		// Actions (clear names)
 		fetchList,
 		fetchActiveList,
 		createItem,

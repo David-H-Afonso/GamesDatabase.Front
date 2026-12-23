@@ -71,10 +71,24 @@ describe('Modal', () => {
 	})
 
 	it('lets Escape dismiss an open native select before closing its parent modal', () => {
-		const onClose = vi.fn(); render(<Modal {...defaultProps} onClose={onClose}><select aria-label='Fixture select'><option>One</option><option>Two</option></select></Modal>)
-		const select = screen.getByRole('combobox', { name: 'Fixture select' }), matches = vi.spyOn(select, 'matches').mockReturnValue(true)
-		expect(fireEvent.keyDown(select, { key: 'Escape' })).toBe(true); expect(onClose).not.toHaveBeenCalled(); expect(matches).toHaveBeenCalledWith(':open')
-		matches.mockReturnValue(false); fireEvent.keyDown(select, { key: 'Escape' }); expect(onClose).toHaveBeenCalledOnce(); matches.mockRestore()
+		const onClose = vi.fn()
+		render(
+			<Modal {...defaultProps} onClose={onClose}>
+				<select aria-label='Fixture select'>
+					<option>One</option>
+					<option>Two</option>
+				</select>
+			</Modal>
+		)
+		const select = screen.getByRole('combobox', { name: 'Fixture select' }),
+			matches = vi.spyOn(select, 'matches').mockReturnValue(true)
+		expect(fireEvent.keyDown(select, { key: 'Escape' })).toBe(true)
+		expect(onClose).not.toHaveBeenCalled()
+		expect(matches).toHaveBeenCalledWith(':open')
+		matches.mockReturnValue(false)
+		fireEvent.keyDown(select, { key: 'Escape' })
+		expect(onClose).toHaveBeenCalledOnce()
+		matches.mockRestore()
 	})
 
 	it('moves focus into the dialog when opened', () => {
@@ -99,7 +113,8 @@ describe('Modal', () => {
 		const onClose = vi.fn()
 		const { rerender } = render(<Modal {...defaultProps} onClose={onClose} footer={<button>Save</button>} />)
 		const save = screen.getByRole('button', { name: 'Save' })
-		save.focus(); save.blur()
+		save.focus()
+		save.blur()
 		rerender(<Modal {...defaultProps} onClose={onClose} footer={<button disabled>Save</button>} />)
 		expect(screen.getByRole('button', { name: closeName() })).toHaveFocus()
 		await userEvent.keyboard('{Escape}')
@@ -107,7 +122,12 @@ describe('Modal', () => {
 	})
 
 	it('does not steal focus from a later nested modal when the parent rerenders', () => {
-		const layers = (title: string) => <><Modal {...defaultProps} title={title} /><Modal {...defaultProps} title='Nested' /></>
+		const layers = (title: string) => (
+			<>
+				<Modal {...defaultProps} title={title} />
+				<Modal {...defaultProps} title='Nested' />
+			</>
+		)
 		const { rerender } = render(layers('Parent'))
 		const nested = screen.getByRole('dialog', { name: 'Nested' })
 		rerender(layers('Updated parent'))
@@ -116,7 +136,14 @@ describe('Modal', () => {
 
 	it('keeps a fully disabled pending form focused after a real backdrop click and Tab', async () => {
 		const onClose = vi.fn()
-		render(<Modal {...defaultProps} closeDisabled onClose={onClose}><fieldset disabled><input aria-label='Pending fixture name' /><button>Save fixture</button></fieldset></Modal>)
+		render(
+			<Modal {...defaultProps} closeDisabled onClose={onClose}>
+				<fieldset disabled>
+					<input aria-label='Pending fixture name' />
+					<button>Save fixture</button>
+				</fieldset>
+			</Modal>
+		)
 		const dialog = screen.getByRole('dialog')
 		await userEvent.click(document.querySelector('.modal-overlay')!)
 		expect(dialog.contains(document.activeElement)).toBe(true)
@@ -131,10 +158,18 @@ describe('Modal', () => {
 		rerender(<Modal {...defaultProps} closeDisabled bodyLabel='Read-only pending fields' />)
 		const region = screen.getByRole('region', { name: 'Read-only pending fields' })
 		expect(region).toHaveAttribute('tabindex', '0')
-		region.focus(); expect(region).toHaveFocus()
+		region.focus()
+		expect(region).toHaveFocus()
 	})
 	it('returns focus to the opener even when a child takes focus on mount', () => {
-		const view = (open: boolean) => <><button type='button'>Opener</button><Modal {...defaultProps} isOpen={open}><input autoFocus aria-label='Autofocused' /></Modal></>
+		const view = (open: boolean) => (
+			<>
+				<button type='button'>Opener</button>
+				<Modal {...defaultProps} isOpen={open}>
+					<input autoFocus aria-label='Autofocused' />
+				</Modal>
+			</>
+		)
 		const { rerender } = render(view(false))
 		screen.getByRole('button', { name: 'Opener' }).focus()
 		rerender(view(true))

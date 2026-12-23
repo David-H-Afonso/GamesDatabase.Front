@@ -175,16 +175,42 @@ export interface SteamSyncJob {
 export const isSteamSyncActive = (job: SteamSyncJob | null): boolean => job?.state === 'queued' || job?.state === 'running'
 
 const validateSyncJob = (value: SteamSyncJob): SteamSyncJob => {
-	if (!value || typeof value !== 'object' || typeof value.id !== 'string' || !value.id ||
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		typeof value.id !== 'string' ||
+		!value.id ||
 		!['queued', 'running', 'completed', 'failed', 'interrupted'].includes(value.state) ||
-		![value.totalGames, value.processedGames, value.gamesUpdated, value.achievementsUpdated, value.failedGames, value.warningCount].every(count => Number.isInteger(count) && count >= 0) ||
-		value.processedGames > value.totalGames) throw new Error('Invalid Steam sync status response')
+		![value.totalGames, value.processedGames, value.gamesUpdated, value.achievementsUpdated, value.failedGames, value.warningCount].every(
+			(count) => Number.isInteger(count) && count >= 0
+		) ||
+		value.processedGames > value.totalGames
+	)
+		throw new Error('Invalid Steam sync status response')
 	if (value.infoCount !== undefined && (!Number.isInteger(value.infoCount) || value.infoCount < 0)) throw new Error('Invalid Steam sync status response')
-	if (value.reasonCounts !== undefined && (!value.reasonCounts || typeof value.reasonCounts !== 'object' || Array.isArray(value.reasonCounts) ||
-		!Object.values(value.reasonCounts).every(count => Number.isInteger(count) && count >= 0))) throw new Error('Invalid Steam sync status response')
-	if (value.issues !== undefined && (!Array.isArray(value.issues) || !value.issues.every(issue => issue &&
-		Number.isInteger(issue.gameId) && issue.gameId > 0 && Number.isInteger(issue.steamAppId) &&
-		typeof issue.gameName === 'string' && typeof issue.code === 'string' && ['error', 'warning', 'info'].includes(issue.severity)))) throw new Error('Invalid Steam sync status response')
+	if (
+		value.reasonCounts !== undefined &&
+		(!value.reasonCounts ||
+			typeof value.reasonCounts !== 'object' ||
+			Array.isArray(value.reasonCounts) ||
+			!Object.values(value.reasonCounts).every((count) => Number.isInteger(count) && count >= 0))
+	)
+		throw new Error('Invalid Steam sync status response')
+	if (
+		value.issues !== undefined &&
+		(!Array.isArray(value.issues) ||
+			!value.issues.every(
+				(issue) =>
+					issue &&
+					Number.isInteger(issue.gameId) &&
+					issue.gameId > 0 &&
+					Number.isInteger(issue.steamAppId) &&
+					typeof issue.gameName === 'string' &&
+					typeof issue.code === 'string' &&
+					['error', 'warning', 'info'].includes(issue.severity)
+			))
+	)
+		throw new Error('Invalid Steam sync status response')
 	return value
 }
 
@@ -313,13 +339,24 @@ export interface SteamApplyDateSuggestionsResult {
 	skipped: Array<{ gameId: number; reason: string }>
 }
 
-export interface SteamDateSelection { gameId: number; started?: string; finished?: string; expectedUpdatedAt: string }
+export interface SteamDateSelection {
+	gameId: number
+	started?: string
+	finished?: string
+	expectedUpdatedAt: string
+}
 export const steamDateReviewTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 const calendarDay = (date: Date, timeZone: string): string | null => {
-	try { const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date); return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)?.value).join('-') } catch { return null }
+	try {
+		const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
+		return ['year', 'month', 'day'].map((type) => parts.find((part) => part.type === type)?.value).join('-')
+	} catch {
+		return null
+	}
 }
 export const isSteamReferenceDate = (value: unknown, timeZone = steamDateReviewTimeZone()): value is string => {
-	const today = calendarDay(new Date(), timeZone), earliest = calendarDay(new Date('2003-09-11T00:00:00Z'), timeZone)
+	const today = calendarDay(new Date(), timeZone),
+		earliest = calendarDay(new Date('2003-09-11T00:00:00Z'), timeZone)
 	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !today || !earliest || value < earliest || value > today) return false
 	const time = Date.parse(`${value}T00:00:00Z`)
 	return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value
@@ -350,7 +387,12 @@ class SteamService {
 		return customFetch<SteamWishlistItem[]>(base.wishlist)
 	}
 
-	async importWishlist(items: Array<{ appId: number; name: string; position: number }>, complete: boolean, steamId?: string, analysisCountry?: string): Promise<SteamWishlistImportResult> {
+	async importWishlist(
+		items: Array<{ appId: number; name: string; position: number }>,
+		complete: boolean,
+		steamId?: string,
+		analysisCountry?: string
+	): Promise<SteamWishlistImportResult> {
 		return customFetch<SteamWishlistImportResult>(base.importWishlist, {
 			method: 'POST',
 			body: { items, complete, source: steamId ? 'steam-extension' : 'steam-browser', steamId, analysisCountry },
@@ -363,7 +405,8 @@ class SteamService {
 
 	async overrideWishlistSource(appId: number, country: string, provider: string, decision: string, sourceUrl?: string): Promise<void> {
 		await customFetch(`${base.wishlist}/${appId}/source-override`, {
-			method: 'PUT', body: { country, provider, decision, sourceUrl },
+			method: 'PUT',
+			body: { country, provider, decision, sourceUrl },
 		})
 	}
 
@@ -393,8 +436,7 @@ class SteamService {
 	async pairWishlistBrowser(): Promise<string> {
 		const route = `${base.wishlist}/browser`
 		const { token } = await customFetch<{ token: string }>(`${route}/pair`, { method: 'POST' })
-		return JSON.stringify({ endpoint: new URL(`${environment.baseUrl.replace(/\/$/, '')}${route}`, window.location.origin),
-			token, frontendOrigin: window.location.origin })
+		return JSON.stringify({ endpoint: new URL(`${environment.baseUrl.replace(/\/$/, '')}${route}`, window.location.origin), token, frontendOrigin: window.location.origin })
 	}
 
 	async startDealForgeSession(challenge: string): Promise<{ code: string; endpoint: string }> {
@@ -451,8 +493,23 @@ class SteamService {
 			params: { ...params, reviewVersion: 2, timeZone },
 			signal,
 		})
-		if (!Array.isArray(rows) || rows.length > 5000 || rows.some(row => !row || !Number.isSafeInteger(row.gameId) || row.gameId <= 0 || typeof row.gameName !== 'string' || typeof row.steamName !== 'string' || options.gameId !== undefined && row.gameId !== options.gameId || !Array.isArray(row.notes) || [row.proposedStarted, row.proposedFinished].some(date => date != null && !isSteamReferenceDate(date, timeZone)))) throw new Error('Invalid date review response')
-		if (new Set(rows.map(row => row.gameId)).size !== rows.length) throw new Error('Invalid date review response')
+		if (
+			!Array.isArray(rows) ||
+			rows.length > 5000 ||
+			rows.some(
+				(row) =>
+					!row ||
+					!Number.isSafeInteger(row.gameId) ||
+					row.gameId <= 0 ||
+					typeof row.gameName !== 'string' ||
+					typeof row.steamName !== 'string' ||
+					(options.gameId !== undefined && row.gameId !== options.gameId) ||
+					!Array.isArray(row.notes) ||
+					[row.proposedStarted, row.proposedFinished].some((date) => date != null && !isSteamReferenceDate(date, timeZone))
+			)
+		)
+			throw new Error('Invalid date review response')
+		if (new Set(rows.map((row) => row.gameId)).size !== rows.length) throw new Error('Invalid date review response')
 		return rows
 	}
 
@@ -463,12 +520,29 @@ class SteamService {
 			body: { suggestions, timeZone },
 			signal,
 		})
-		const requested = new Map(suggestions.map(row => [row.gameId, row]))
-		if (!result || !Number.isSafeInteger(result.updated) || result.updated < 0 || !Array.isArray(result.errors) || !Array.isArray(result.applied) || !Array.isArray(result.skipped) || result.updated !== result.applied.length
-			|| result.applied.some(row => !row || !requested.has(row.gameId) || !validDateReviewStamp(row.updatedAt) || !row.started && !row.finished || row.started != null && row.started !== requested.get(row.gameId)?.started || row.finished != null && row.finished !== requested.get(row.gameId)?.finished)
-			|| result.skipped.some(row => !row || !requested.has(row.gameId) || typeof row.reason !== 'string')
-			|| new Set([...result.applied, ...result.skipped].map(row => row.gameId)).size !== result.applied.length + result.skipped.length
-			|| result.applied.length + result.skipped.length !== requested.size) throw new Error('Invalid date save receipt')
+		const requested = new Map(suggestions.map((row) => [row.gameId, row]))
+		if (
+			!result ||
+			!Number.isSafeInteger(result.updated) ||
+			result.updated < 0 ||
+			!Array.isArray(result.errors) ||
+			!Array.isArray(result.applied) ||
+			!Array.isArray(result.skipped) ||
+			result.updated !== result.applied.length ||
+			result.applied.some(
+				(row) =>
+					!row ||
+					!requested.has(row.gameId) ||
+					!validDateReviewStamp(row.updatedAt) ||
+					(!row.started && !row.finished) ||
+					(row.started != null && row.started !== requested.get(row.gameId)?.started) ||
+					(row.finished != null && row.finished !== requested.get(row.gameId)?.finished)
+			) ||
+			result.skipped.some((row) => !row || !requested.has(row.gameId) || typeof row.reason !== 'string') ||
+			new Set([...result.applied, ...result.skipped].map((row) => row.gameId)).size !== result.applied.length + result.skipped.length ||
+			result.applied.length + result.skipped.length !== requested.size
+		)
+			throw new Error('Invalid date save receipt')
 		return collectionChanged(result)
 	}
 
@@ -482,7 +556,22 @@ class SteamService {
 	}
 
 	private validateDateSelection(suggestions: SteamDateSelection[], timeZone: string) {
-		if (!Array.isArray(suggestions) || suggestions.length === 0 || suggestions.length > 1000 || suggestions.some(row => !row || !Number.isSafeInteger(row.gameId) || row.gameId <= 0 || !validDateReviewStamp(row.expectedUpdatedAt) || !row.started && !row.finished || [row.started, row.finished].some(date => date !== undefined && !isSteamReferenceDate(date, timeZone))) || new Set(suggestions.map(row => row.gameId)).size !== suggestions.length) throw new Error('Invalid date review selection')
+		if (
+			!Array.isArray(suggestions) ||
+			suggestions.length === 0 ||
+			suggestions.length > 1000 ||
+			suggestions.some(
+				(row) =>
+					!row ||
+					!Number.isSafeInteger(row.gameId) ||
+					row.gameId <= 0 ||
+					!validDateReviewStamp(row.expectedUpdatedAt) ||
+					(!row.started && !row.finished) ||
+					[row.started, row.finished].some((date) => date !== undefined && !isSteamReferenceDate(date, timeZone))
+			) ||
+			new Set(suggestions.map((row) => row.gameId)).size !== suggestions.length
+		)
+			throw new Error('Invalid date review selection')
 	}
 
 	async dismissMatchSuggestions(suggestions: Array<{ steamAppId: number; gdbGameId: number }>): Promise<void> {
@@ -533,14 +622,24 @@ class SteamService {
 	async getAppArtwork(appId: number, signal?: AbortSignal, role?: GameArtworkRole): Promise<SteamArtwork> {
 		if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 2147483647) throw new RangeError('Invalid Steam App ID')
 		const result = await customFetch<SteamArtwork>(base.appArtwork(appId), { signal, timeout: 15000, ...(role ? { params: { role } } : {}) })
-		if (!result || typeof result !== 'object' || Array.isArray(result) || (['logoUrl', 'heroUrl', 'coverUrl'] as const).some(key => {
-			const value = result[key]
-			return value != null && typeof value !== 'string'
-		})) throw new Error('Invalid artwork response')
+		if (
+			!result ||
+			typeof result !== 'object' ||
+			Array.isArray(result) ||
+			(['logoUrl', 'heroUrl', 'coverUrl'] as const).some((key) => {
+				const value = result[key]
+				return value != null && typeof value !== 'string'
+			})
+		)
+			throw new Error('Invalid artwork response')
 		const options = result.heroOptions
-		if (options != null && (!Array.isArray(options) || options.length !== 2 || !options.every((option, index) =>
-			option && option.kind === (index === 0 ? 'store' : 'panorama') && typeof option.url === 'string'
-		))) throw new Error('Invalid artwork response')
+		if (
+			options != null &&
+			(!Array.isArray(options) ||
+				options.length !== 2 ||
+				!options.every((option, index) => option && option.kind === (index === 0 ? 'store' : 'panorama') && typeof option.url === 'string'))
+		)
+			throw new Error('Invalid artwork response')
 		return result
 	}
 }

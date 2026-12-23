@@ -9,6 +9,24 @@ describe('applied filter count', () => {
 		expect(countGameFilters({ favorite: false, hasSteamApp: false, fullCompletion: false, minGrade: 0, maxGrade: 0, maxStory: 0, replayGradeMin: 0, replayGradeMax: 0 })).toBe(6)
 	})
 	it('groups name terms and honors each distinct advanced semantic criterion', () => {
-		expect(countGameFilters({ nameSearch: { version: 1, matchType: 'contains', includeTerms: ['Amber', 'Harbor'], excludeTerms: ['Remaster'], matchMode: 'any', caseSensitive: false, accentSensitive: false }, excludeStatusIds: [1, 2], replayStartedTo: '2026-11-26', replayFinishedTo: '2026-11-26', showIncomplete: true, missingDuration: 'both', criticProvider: 'SteamDB' })).toBe(7)
+		expect(
+			countGameFilters({
+				nameSearch: {
+					version: 1,
+					matchType: 'contains',
+					includeTerms: ['Amber', 'Harbor'],
+					excludeTerms: ['Remaster'],
+					matchMode: 'any',
+					caseSensitive: false,
+					accentSensitive: false,
+				},
+				excludeStatusIds: [1, 2],
+				replayStartedTo: '2026-11-26',
+				replayFinishedTo: '2026-11-26',
+				showIncomplete: true,
+				missingDuration: 'both',
+				criticProvider: 'SteamDB',
+			})
+		).toBe(7)
 	})
 })

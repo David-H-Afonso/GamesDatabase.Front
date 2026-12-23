@@ -32,7 +32,9 @@ export const AdminPreferences = () => {
 
 	useEffect(() => {
 		void loadPreferences()
-		return () => { readRevision.current++ }
+		return () => {
+			readRevision.current++
+		}
 	}, [loadPreferences])
 
 	useEffect(() => {
@@ -126,7 +128,14 @@ export const AdminPreferences = () => {
 			</div>
 
 			<div className='admin-preferences__content'>
-				{readState === 'error' && <div className='admin-preferences__read-error' role='alert'><p>{t('admin.preferences.loadError')}</p><button type='button' className='btn btn-secondary' onClick={() => void loadPreferences()}>{t('common.retry')}</button></div>}
+				{readState === 'error' && (
+					<div className='admin-preferences__read-error' role='alert'>
+						<p>{t('admin.preferences.loadError')}</p>
+						<button type='button' className='btn btn-secondary' onClick={() => void loadPreferences()}>
+							{t('common.retry')}
+						</button>
+					</div>
+				)}
 				{readState === 'loading' && <p role='status'>{t('common.loading')}</p>}
 				<div className='admin-preferences__section'>
 					<h2 className='admin-preferences__section-title'>{t('admin.preferences.visualSettings')}</h2>
@@ -164,7 +173,12 @@ export const AdminPreferences = () => {
 							</label>
 							<p className='admin-preferences__option-description'>{t('admin.preferences.scoreProviderDesc')}</p>
 						</div>
-						<select id='score-provider' value={scoreProvider} onChange={(e) => handleScoreProviderChange(e.target.value)} disabled={isSaving || readState !== 'ready'} className='admin-preferences__select'>
+						<select
+							id='score-provider'
+							value={scoreProvider}
+							onChange={(e) => handleScoreProviderChange(e.target.value)}
+							disabled={isSaving || readState !== 'ready'}
+							className='admin-preferences__select'>
 							{SCORE_PROVIDER_OPTIONS.map((option) => (
 								<option key={option} value={option}>
 									{option}
@@ -194,7 +208,11 @@ export const AdminPreferences = () => {
 					</div>
 
 					{saveMessage && (
-						<div role={saveSuccess ? 'status' : 'alert'} className={`admin-preferences__message ${saveSuccess ? 'admin-preferences__message--success' : 'admin-preferences__message--error'}`}>{saveMessage}</div>
+						<div
+							role={saveSuccess ? 'status' : 'alert'}
+							className={`admin-preferences__message ${saveSuccess ? 'admin-preferences__message--success' : 'admin-preferences__message--error'}`}>
+							{saveMessage}
+						</div>
 					)}
 				</div>
 

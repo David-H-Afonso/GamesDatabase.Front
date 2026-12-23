@@ -77,7 +77,15 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 		}
 	}
 	const chosenStatusId = failure?.field === 'statusId' ? failure.value : game.statusId
-	const failureNotice = failure && <SaveFailure error={failure.error} disabled={saving} onRetry={() => { void update(failure.field, failure.value, failure.closeAfter) }} />
+	const failureNotice = failure && (
+		<SaveFailure
+			error={failure.error}
+			disabled={saving}
+			onRetry={() => {
+				void update(failure.field, failure.value, failure.closeAfter)
+			}}
+		/>
+	)
 	return (
 		<article
 			ref={cover}
@@ -176,12 +184,31 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 					{failureNotice}
 					{editor === 'options' ? (
 						<>
-							{onAutoFill && <button type='button' onClick={() => { close(); onAutoFill() }}>{t('metadata.action')}<CollectionIcon name='auto' /></button>}
+							{onAutoFill && (
+								<button
+									type='button'
+									onClick={() => {
+										close()
+										onAutoFill()
+									}}>
+									{t('metadata.action')}
+									<CollectionIcon name='auto' />
+								</button>
+							)}
 							<button type='button' onClick={() => setEditor('status')}>
 								{t('game.details.fieldStatus')}
 								<span>{game.statusName}</span>
 							</button>
-							{playWith.length > 0 && <EditableMultiSelect label={t('game.details.fieldPlayWith')} options={playWith} values={game.playWithIds ?? []} fallbackNames={game.playWithNames} saveKey={`playWith-${game.id}`} onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)} />}
+							{playWith.length > 0 && (
+								<EditableMultiSelect
+									label={t('game.details.fieldPlayWith')}
+									options={playWith}
+									values={game.playWithIds ?? []}
+									fallbackNames={game.playWithNames}
+									saveKey={`playWith-${game.id}`}
+									onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
+								/>
+							)}
 							<button
 								type='button'
 								onClick={() => {

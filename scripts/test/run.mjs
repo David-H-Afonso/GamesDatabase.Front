@@ -164,9 +164,12 @@ try {
 		const lintable = front.filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith('cypress/'))
 		const specs = front.filter((file) => file.startsWith('cypress/e2e/')).map((file) => file.slice('cypress/e2e/'.length))
 		const jobs = []
+		// Windows rejects very long command lines, so a large change set checks everything.
+		const huge = code.length > 100 || lintable.length > 100
 		if (code.length || everything) jobs.push(step('types', async () => void (await npx(['tsc', '-b']))))
-		if (lintable.length) jobs.push(step('lint', async () => void (await npx(['eslint', '--no-warn-ignored', ...lintable]))))
-		if (everything) jobs.push(step('vitest', () => vitest(['run'])))
+		if (huge) jobs.push(step('lint', async () => void (await npmScript('lint'))))
+		else if (lintable.length) jobs.push(step('lint', async () => void (await npx(['eslint', '--no-warn-ignored', ...lintable]))))
+		if (everything || huge) jobs.push(step('vitest', () => vitest(['run'])))
 		else if (code.length) jobs.push(step('vitest', () => vitest(['related', '--run', ...code])))
 		if (front.some((file) => file.startsWith('src/i18n/'))) jobs.push(step('i18n', async () => void (await npmScript('test:i18n'))))
 		if (front.some((file) => file.endsWith('.scss'))) jobs.push(step('contrast', async () => void (await npmScript('test:ui-contrast'))))

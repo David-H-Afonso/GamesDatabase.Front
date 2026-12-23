@@ -285,10 +285,28 @@
 	}
 }
 
-.sem :is(.sem__per-game-header,.sem__per-game-reset):focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: -3px; }
+.sem :is(.sem__per-game-header, .sem__per-game-reset):focus-visible {
+	outline: 2px solid var(--gdb-accent);
+	outline-offset: -3px;
+}
 @media (max-width: 650px) {
-	.sem__per-game-header { display: grid; grid-template-columns: 12px minmax(0,1fr); gap: 4px 8px; }
-	.sem__per-game-arrow { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
-	.sem__per-game-name,.sem__per-game-badge { grid-column: 2; min-width: 0; }
-	.sem__per-game-badge { justify-self: start; white-space: normal; }
+	.sem__per-game-header {
+		display: grid;
+		grid-template-columns: 12px minmax(0, 1fr);
+		gap: 4px 8px;
+	}
+	.sem__per-game-arrow {
+		grid-column: 1;
+		grid-row: 1 / span 2;
+		align-self: center;
+	}
+	.sem__per-game-name,
+	.sem__per-game-badge {
+		grid-column: 2;
+		min-width: 0;
+	}
+	.sem__per-game-badge {
+		justify-self: start;
+		white-space: normal;
+	}
 }

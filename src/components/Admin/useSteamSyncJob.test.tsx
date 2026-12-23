@@ -5,8 +5,15 @@ import { useSteamSyncJob } from './useSteamSyncJob'
 import { SteamSyncPanel } from './SteamSyncPanel'
 
 const running: SteamSyncJob = {
-	id: '00000000-0000-4000-8000-000000000001', state: 'running', createdAt: '2026-11-12T12:00:00Z',
-	totalGames: 1109, processedGames: 412, gamesUpdated: 400, achievementsUpdated: 15000, failedGames: 0, warningCount: 0,
+	id: '00000000-0000-4000-8000-000000000001',
+	state: 'running',
+	createdAt: '2026-11-12T12:00:00Z',
+	totalGames: 1109,
+	processedGames: 412,
+	gamesUpdated: 400,
+	achievementsUpdated: 15000,
+	failedGames: 0,
+	warningCount: 0,
 	currentGameName: 'Vampire Survivors',
 }
 const done: SteamSyncJob = { ...running, state: 'completed', processedGames: 1109, currentGameName: undefined }
@@ -14,8 +21,16 @@ const Harness = ({ userId = 1, linked = true }: { userId?: number; linked?: bool
 	const flow = useSteamSyncJob(userId, linked)
 	return <SteamSyncPanel job={flow.job} checking={flow.checking} starting={flow.starting} errorKey={flow.errorKey} onStart={flow.start} onRefresh={flow.refresh} />
 }
-const flush = async () => { await act(async () => { await Promise.resolve() }) }
-const advance = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms) }) }
+const flush = async () => {
+	await act(async () => {
+		await Promise.resolve()
+	})
+}
+const advance = async (ms: number) => {
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(ms)
+	})
+}
 
 beforeEach(() => {
 	vi.useFakeTimers()
@@ -23,7 +38,10 @@ beforeEach(() => {
 	vi.spyOn(steamService, 'startSyncJob').mockResolvedValue(running)
 	vi.spyOn(steamService, 'getSyncJob').mockResolvedValue(running)
 })
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
+afterEach(() => {
+	vi.useRealTimers()
+	vi.restoreAllMocks()
+})
 
 describe('on-demand Steam sync observer', () => {
 	it('reads status once when idle, never starts or polls an unsolicited sync', async () => {
@@ -105,13 +123,18 @@ describe('on-demand Steam sync observer', () => {
 	})
 	it('cancels observation on unmount and ignores another account’s late response', async () => {
 		let finish: (value: SteamSyncJob | null) => void = () => undefined
-		const pending = new Promise<SteamSyncJob | null>(resolve => { finish = resolve })
+		const pending = new Promise<SteamSyncJob | null>((resolve) => {
+			finish = resolve
+		})
 		vi.mocked(steamService.getCurrentSyncJob).mockReturnValueOnce(pending).mockResolvedValue(null)
 		const { rerender, unmount } = renderWithProviders(<Harness userId={1} />)
 		const signal = vi.mocked(steamService.getCurrentSyncJob).mock.calls[0][0]!
 		rerender(<Harness userId={2} />)
 		await flush()
-		await act(async () => { finish(running); await pending })
+		await act(async () => {
+			finish(running)
+			await pending
+		})
 		expect(signal.aborted).toBe(true)
 		expect(screen.queryByText(/Vampire Survivors/)).not.toBeInTheDocument()
 		unmount()

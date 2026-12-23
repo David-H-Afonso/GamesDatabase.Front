@@ -125,21 +125,21 @@ export const ThemeLanguageControls: React.FC = () => {
 	}, [open])
 
 	const themeLabels: Record<string, string> = {
-		gallery: t('gallery.theme.original'),
-		light: t('nav.themeLight'),
-		dark: t('nav.themeDark'),
-		steam: t('nav.themeSteam'),
-		wolverine: t('nav.themeWolverine'),
+		'gallery': t('gallery.theme.original'),
+		'light': t('nav.themeLight'),
+		'dark': t('nav.themeDark'),
+		'steam': t('nav.themeSteam'),
+		'wolverine': t('nav.themeWolverine'),
 		'wolverine-classic': t('nav.themeWolverineClassic'),
 		'wolverine-modern': t('nav.themeWolverineModern'),
-		gta: t('nav.themeGta'),
+		'gta': t('nav.themeGta'),
 		'gta-v': t('nav.themeGtaV'),
 		'gta-iv': t('nav.themeGtaIv'),
 		'gta-vice-city': t('nav.themeViceCity'),
 		'gta-vi': t('nav.themeGtaVi'),
-		nintendo: t('nav.themeNintendo'),
-		playstation: t('nav.themePlaystation'),
-		xbox: t('nav.themeXbox'),
+		'nintendo': t('nav.themeNintendo'),
+		'playstation': t('nav.themePlaystation'),
+		'xbox': t('nav.themeXbox'),
 	}
 	const themeLabel = (key: string) => themeLabels[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
 	const currentThemeFamily = getThemeFamilyKey(currentTheme) ?? 'dark'
@@ -200,7 +200,12 @@ export const ThemeLanguageControls: React.FC = () => {
 				<div className='tl-control'>
 					<span className='tl-control__label'>{t('nav.themeVariant')}</span>
 					<div className='tl-select'>
-						<button type='button' className='tl-select__trigger' aria-haspopup='listbox' aria-expanded={open === 'variant'} onClick={() => setOpen(open === 'variant' ? null : 'variant')}>
+						<button
+							type='button'
+							className='tl-select__trigger'
+							aria-haspopup='listbox'
+							aria-expanded={open === 'variant'}
+							onClick={() => setOpen(open === 'variant' ? null : 'variant')}>
 							<span className='tl-select__current'>
 								<span className='tl-select__icon'>{themeIcon(currentTheme)}</span>
 								{themeLabel(currentTheme)}
@@ -239,7 +244,12 @@ export const ThemeLanguageControls: React.FC = () => {
 				<div className='tl-control'>
 					<span className='tl-control__label'>{t('nav.background')}</span>
 					<div className='tl-select'>
-						<button type='button' className='tl-select__trigger' aria-haspopup='listbox' aria-expanded={open === 'background'} onClick={() => setOpen(open === 'background' ? null : 'background')}>
+						<button
+							type='button'
+							className='tl-select__trigger'
+							aria-haspopup='listbox'
+							aria-expanded={open === 'background'}
+							onClick={() => setOpen(open === 'background' ? null : 'background')}>
 							<span className='tl-select__current'>{backgroundLabel(currentBackgroundId)}</span>
 							<ChevronIcon className={`tl-select__chevron${open === 'background' ? ' is-open' : ''}`} />
 						</button>

@@ -9,12 +9,14 @@ export const readFocusPlaylistId = (userId?: number): number | null => {
 	try {
 		const id = Number(window.localStorage.getItem(getFocusStorageKey(userId)))
 		return Number.isInteger(id) && id > 0 ? id : null
-	} catch { return null }
+	} catch {
+		return null
+	}
 }
 
 export const resolveFocusPlaylist = (playlists: PlaylistSummary[], savedId: number | null) => {
-	const manual = playlists.filter(playlist => !playlist.isAutomatic)
-	return manual.find(playlist => playlist.id === savedId)
-		?? manual.find(playlist => playlist.name.trim().toLocaleLowerCase() === FOCUS_PLAYLIST_NAME.toLocaleLowerCase())
-		?? null
+	const manual = playlists.filter((playlist) => !playlist.isAutomatic)
+	return (
+		manual.find((playlist) => playlist.id === savedId) ?? manual.find((playlist) => playlist.name.trim().toLocaleLowerCase() === FOCUS_PLAYLIST_NAME.toLocaleLowerCase()) ?? null
+	)
 }

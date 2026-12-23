@@ -19,7 +19,7 @@ const adminState = {
 		isAuthenticated: true,
 		user: { id: 1, username: 'TestAdmin', role: 'Admin' },
 		token: 'tok',
-			refreshToken: null,
+		refreshToken: null,
 		loading: false,
 		error: null,
 	},
@@ -34,7 +34,7 @@ const standardState = {
 		isAuthenticated: true,
 		user: { id: 2, username: 'Player', role: 'Standard' },
 		token: 'tok',
-			refreshToken: null,
+		refreshToken: null,
 		loading: false,
 		error: null,
 	},
@@ -110,6 +110,6 @@ describe('Header', () => {
 	it('provides all five destinations in mobile navigation without hiding them in a burger menu', () => {
 		const { container } = renderWithProviders(<Header />, { preloadedState: adminState as any })
 		const links = [...container.querySelectorAll('.gdb-mobile-nav a')]
-		expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/library', '/focus', '/playlists', '/statistics'])
+		expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/library', '/focus', '/playlists', '/statistics'])
 	})
 })

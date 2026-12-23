@@ -57,7 +57,6 @@ export const useGamePlayWith = () => {
 		}
 	}, [dispatch])
 
-	// Create a new option
 	const createOption = useCallback(
 		async (payload: GamePlayWithCreateDto) => {
 			try {
@@ -77,7 +76,6 @@ export const useGamePlayWith = () => {
 		[dispatch, fetchActiveOptions]
 	)
 
-	// Update existing option
 	const updateOption = useCallback(
 		async (id: number, payload: GamePlayWithUpdateDto) => {
 			try {
@@ -116,7 +114,6 @@ export const useGamePlayWith = () => {
 		[dispatch]
 	)
 
-	// Pagination setter placeholder
 	const setPagination = useCallback((updater: any) => {
 		if (typeof updater === 'function') {
 			// Not implemented in slice; kept for compatibility
@@ -124,14 +121,12 @@ export const useGamePlayWith = () => {
 	}, [])
 
 	return {
-		// State (clear names)
 		options,
 		activeOptions,
 		loading: isLoading,
 		error: errorState,
 		pagination: paginationState,
 
-		// Actions (clear names)
 		fetchOptions,
 		fetchActiveOptions,
 		createOption,
