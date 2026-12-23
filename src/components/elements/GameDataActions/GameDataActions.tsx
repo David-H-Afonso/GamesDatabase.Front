@@ -36,7 +36,10 @@ const GameDataActions: React.FC<GameDataActionsProps> = ({ renderTrigger }) => {
 	useEffect(() => {
 		if (!menuOpen) return
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); setMenuOpen(false) }
+			if (e.key === 'Escape' && !e.defaultPrevented) {
+				e.preventDefault()
+				setMenuOpen(false)
+			}
 		}
 		window.addEventListener('keydown', onKey)
 		return () => window.removeEventListener('keydown', onKey)

@@ -42,7 +42,15 @@ vi.mock('./shared/GameSelectorPanel', () => ({
 }))
 
 vi.mock('./shared/PropertyConfigPanel', () => ({
-	default: ({ onChange, headingLabel }: { onChange: (config: { mode: 'customCleared' }) => void; headingLabel?: string }) => <div data-testid='property-config-panel'>{headingLabel && <button type='button' onClick={() => onChange({ mode: 'customCleared' })}>Set fixture override</button>}</div>,
+	default: ({ onChange, headingLabel }: { onChange: (config: { mode: 'customCleared' }) => void; headingLabel?: string }) => (
+		<div data-testid='property-config-panel'>
+			{headingLabel && (
+				<button type='button' onClick={() => onChange({ mode: 'customCleared' })}>
+					Set fixture override
+				</button>
+			)}
+		</div>
+	),
 }))
 
 vi.mock('./SelectiveExportModal.scss', () => ({}))
@@ -124,7 +132,8 @@ describe('SelectiveExportModal', () => {
 	})
 
 	it('keeps the active override Reset outside the disclosure button and restores local focus without changing export scope', async () => {
-		const C = await loadComponent(), user = userEvent.setup()
+		const C = await loadComponent(),
+			user = userEvent.setup()
 		render(<C isOpen onClose={mockOnClose} preSelectedGames={[{ id: 101, name: 'Fixture export game' }]} />)
 		const disclosure = screen.getByRole('button', { name: /Fixture export game/ })
 		await user.click(disclosure)

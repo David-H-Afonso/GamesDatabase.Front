@@ -365,7 +365,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 	if (!isOpen) return null
 	return (
 		<CollectionSheet open={isOpen} onClose={onClose} title={t('common.search')} className='gdb-global-search-sheet'>
-			<div className='command-palette' aria-busy={searching} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose() } }}>
+			<div
+				className='command-palette'
+				aria-busy={searching}
+				onKeyDown={(event) => {
+					if (event.key === 'Escape') {
+						event.preventDefault()
+						event.stopPropagation()
+						onClose()
+					}
+				}}>
 				<NameSearchField
 					value={phrases}
 					onChange={setPhrases}
@@ -402,7 +411,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 									role='option'
 									aria-selected={index === activeIndex}
 									className={`command-palette__item${index === activeIndex ? ' is-active' : ''}`}
-								onMouseMove={() => { keyboardSelection.current = false; setActiveIndex(index) }}
+									onMouseMove={() => {
+										keyboardSelection.current = false
+										setActiveIndex(index)
+									}}
 									onClick={() => item.run()}>
 									<span className='command-palette__item-icon'>{item.icon}</span>
 									<span className='command-palette__item-label'>

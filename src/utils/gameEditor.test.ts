@@ -13,7 +13,11 @@ describe('Gallery game editor dirty patches', () => {
 	})
 	it('keeps zero grades but restores automatic Steam when manual time is cleared or zero', () => {
 		const game = createGame({ developer: 'Studio', grade: 80, manualPlaytimeMinutes: 90 })
-		expect(gameEditorPatch(game, { ...gameEditorDraft(game), developer: '', grade: '0', manualHours: '0', manualMinutes: '0' })).toEqual({ developer: null, grade: 0, manualPlaytimeMinutes: null })
+		expect(gameEditorPatch(game, { ...gameEditorDraft(game), developer: '', grade: '0', manualHours: '0', manualMinutes: '0' })).toEqual({
+			developer: null,
+			grade: 0,
+			manualPlaytimeMinutes: null,
+		})
 		expect(gameEditorPatch(game, { ...gameEditorDraft(game), manualHours: '', manualMinutes: '' })).toEqual({ manualPlaytimeMinutes: null })
 	})
 	it('persists additive mode as a sparse choice without changing Steam totals or estimates', () => {

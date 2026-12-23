@@ -18,7 +18,8 @@ export const AdminLayout = () => {
 		const list = nav.current
 		const current = list?.querySelector<HTMLElement>('.nav-link.active')
 		if (!list || !current) return
-		const outer = list.getBoundingClientRect(), inner = current.getBoundingClientRect()
+		const outer = list.getBoundingClientRect(),
+			inner = current.getBoundingClientRect()
 		list.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2
 	}, [pathname])
 

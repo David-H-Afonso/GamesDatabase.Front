@@ -140,10 +140,19 @@ const RowView: FC<RowViewProps> = (props) => {
 	}
 	// The row has no room to keep the rejected value selected, so the notice names it.
 	const choiceName = () => {
-		const options = failure?.field === 'statusId' ? statusOptions : failure?.field === 'platformId' ? platformOptions : failure?.field === 'playedStatusId' ? playedStatusOptions : []
-		return options.find(option => option.id === failure?.value)?.name
+		const options =
+			failure?.field === 'statusId' ? statusOptions : failure?.field === 'platformId' ? platformOptions : failure?.field === 'playedStatusId' ? playedStatusOptions : []
+		return options.find((option) => option.id === failure?.value)?.name
 	}
-	const failureNotice = failure && <SaveFailure error={failure.error} choice={choiceName()} onRetry={() => { void handleFieldUpdate(failure.field, failure.value) }} />
+	const failureNotice = failure && (
+		<SaveFailure
+			error={failure.error}
+			choice={choiceName()}
+			onRetry={() => {
+				void handleFieldUpdate(failure.field, failure.value)
+			}}
+		/>
+	)
 
 	const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		e.stopPropagation()
@@ -151,7 +160,6 @@ const RowView: FC<RowViewProps> = (props) => {
 		onSelect?.(game.id, e.target.checked)
 	}
 
-	// Utilidades
 	const dash = '—'
 	const gradeText = game.grade ?? dash
 	const criticText = game.critic ?? dash
@@ -167,26 +175,106 @@ const RowView: FC<RowViewProps> = (props) => {
 	const hasLogo = Boolean(game.logo) && !logoFailed
 	const isPerfectCompletion = isGameCompleted(game)
 
-	const options = onAutoFill && <span className='gdb-row-tools' onClick={event => event.stopPropagation()}>
-		<CollectionMenu label={t('gallery.detail.gameOptions')}>{close => <>
-			<button type='button' onClick={() => { close(); onAutoFill() }}><CollectionIcon name='auto' />{t('metadata.action')}</button>
-			<button type='button' onClick={() => { close(); openDetails(game) }}><CollectionIcon name='arrow' />{t('gallery.detail.open')}</button>
-		</>}</CollectionMenu>
-	</span>
+	const options = onAutoFill && (
+		<span className='gdb-row-tools' onClick={(event) => event.stopPropagation()}>
+			<CollectionMenu label={t('gallery.detail.gameOptions')}>
+				{(close) => (
+					<>
+						<button
+							type='button'
+							onClick={() => {
+								close()
+								onAutoFill()
+							}}>
+							<CollectionIcon name='auto' />
+							{t('metadata.action')}
+						</button>
+						<button
+							type='button'
+							onClick={() => {
+								close()
+								openDetails(game)
+							}}>
+							<CollectionIcon name='arrow' />
+							{t('gallery.detail.open')}
+						</button>
+					</>
+				)}
+			</CollectionMenu>
+		</span>
+	)
 
 	if (props.expanded === false) {
 		const minutes = effectivePlaytime(game)
-		return <><article className={`gdb-game-row ${isSelected ? 'is-selected' : ''}`} aria-label={game.name}>
-			{!props.hideSelection && <input type='checkbox' checked={isSelected} onChange={handleCheckboxChange} aria-label={t('game.card.selectGame', { name: game.name })} />}
-			<GameTitle name={game.name} tooltip='hold' ariaLabel={t('gallery.home.openGame', { name: game.name })} className='gdb-game-row__art' onOpen={() => openDetails(game)}><GameArtwork game={game} width={90} eager={isPriority} /></GameTitle>
-			<div className='gdb-game-row__name'><div className='gdb-game-row__title'><h3><GameTitle name={game.name} onOpen={() => openDetails(game)} /></h3><button type='button' className={`gdb-icon-button gdb-game-row__favorite ${game.favorite ? 'is-active' : ''}`} aria-pressed={game.favorite} aria-label={t(game.favorite ? 'game.card.removeFavorite' : 'game.card.markFavorite')} onClick={() => { void handleFieldUpdate('favorite', !game.favorite) }}><CollectionIcon name='star' /></button></div><div className='gdb-game-row__meta'><span>{game.platformName}</span><span className='gdb-game-row__status'><i style={{ background: gameStatusColor }} />{game.statusName}</span><SampleBadge game={game} />{isPerfectCompletion && <span className='gdb-row-completion' data-completion={isGameFullyCompleted(game) ? 'full' : 'completed'}>{t(completionLabelKey(game))}</span>}</div></div>
-			<div className='gdb-game-row__duration'><strong>{game.story == null ? '—' : `${formatCollectionNumber(game.story, i18n.language)} h`}</strong><small>{t('gallery.detail.story')}</small></div>
-			<div className='gdb-game-row__time'><strong>{minutes == null ? '—' : `${formatCollectionNumber(minutes / 60, i18n.language)} h`}</strong><small>{t('gallery.home.played', { value: '' }).trim()}</small></div>
-			<div className='gdb-game-row__grade'><span className='sr-only'>{t('gallery.library.rowGrade')} </span><strong>{gradeText}</strong>{game.grade != null && <small>/100</small>}</div>
-			<div className='gdb-game-row__critic'><span className='sr-only'>{t('home.columns.critic')} </span><strong>{game.critic ?? '—'}</strong>{game.critic != null && <small>/100</small>}</div>
-			<div className='gdb-game-row__score'><span className='sr-only'>{t('home.columns.score')} </span><strong>{game.score == null ? '—' : formatCollectionNumber(game.score, i18n.language, 2)}</strong>{game.score != null && <small>/10</small>}</div>
-			{options || <button type='button' className='gdb-icon-button gdb-game-row__open' aria-label={t('gallery.home.openGame', { name: game.name })} onClick={() => openDetails(game)}><CollectionIcon name='arrow' /></button>}
-		</article>{failureNotice}</>
+		return (
+			<>
+				<article className={`gdb-game-row ${isSelected ? 'is-selected' : ''}`} aria-label={game.name}>
+					{!props.hideSelection && <input type='checkbox' checked={isSelected} onChange={handleCheckboxChange} aria-label={t('game.card.selectGame', { name: game.name })} />}
+					<GameTitle name={game.name} tooltip='hold' ariaLabel={t('gallery.home.openGame', { name: game.name })} className='gdb-game-row__art' onOpen={() => openDetails(game)}>
+						<GameArtwork game={game} width={90} eager={isPriority} />
+					</GameTitle>
+					<div className='gdb-game-row__name'>
+						<div className='gdb-game-row__title'>
+							<h3>
+								<GameTitle name={game.name} onOpen={() => openDetails(game)} />
+							</h3>
+							<button
+								type='button'
+								className={`gdb-icon-button gdb-game-row__favorite ${game.favorite ? 'is-active' : ''}`}
+								aria-pressed={game.favorite}
+								aria-label={t(game.favorite ? 'game.card.removeFavorite' : 'game.card.markFavorite')}
+								onClick={() => {
+									void handleFieldUpdate('favorite', !game.favorite)
+								}}>
+								<CollectionIcon name='star' />
+							</button>
+						</div>
+						<div className='gdb-game-row__meta'>
+							<span>{game.platformName}</span>
+							<span className='gdb-game-row__status'>
+								<i style={{ background: gameStatusColor }} />
+								{game.statusName}
+							</span>
+							<SampleBadge game={game} />
+							{isPerfectCompletion && (
+								<span className='gdb-row-completion' data-completion={isGameFullyCompleted(game) ? 'full' : 'completed'}>
+									{t(completionLabelKey(game))}
+								</span>
+							)}
+						</div>
+					</div>
+					<div className='gdb-game-row__duration'>
+						<strong>{game.story == null ? '—' : `${formatCollectionNumber(game.story, i18n.language)} h`}</strong>
+						<small>{t('gallery.detail.story')}</small>
+					</div>
+					<div className='gdb-game-row__time'>
+						<strong>{minutes == null ? '—' : `${formatCollectionNumber(minutes / 60, i18n.language)} h`}</strong>
+						<small>{t('gallery.home.played', { value: '' }).trim()}</small>
+					</div>
+					<div className='gdb-game-row__grade'>
+						<span className='sr-only'>{t('gallery.library.rowGrade')} </span>
+						<strong>{gradeText}</strong>
+						{game.grade != null && <small>/100</small>}
+					</div>
+					<div className='gdb-game-row__critic'>
+						<span className='sr-only'>{t('home.columns.critic')} </span>
+						<strong>{game.critic ?? '—'}</strong>
+						{game.critic != null && <small>/100</small>}
+					</div>
+					<div className='gdb-game-row__score'>
+						<span className='sr-only'>{t('home.columns.score')} </span>
+						<strong>{game.score == null ? '—' : formatCollectionNumber(game.score, i18n.language, 2)}</strong>
+						{game.score != null && <small>/10</small>}
+					</div>
+					{options || (
+						<button type='button' className='gdb-icon-button gdb-game-row__open' aria-label={t('gallery.home.openGame', { name: game.name })} onClick={() => openDetails(game)}>
+							<CollectionIcon name='arrow' />
+						</button>
+					)}
+				</article>
+				{failureNotice}
+			</>
+		)
 	}
 	return (
 		<div
@@ -209,14 +297,16 @@ const RowView: FC<RowViewProps> = (props) => {
 				onClick={(e) => {
 					e.stopPropagation()
 				}}>
-				{!props.hideSelection && <input
-					type='checkbox'
-					checked={isSelected}
-					onChange={handleCheckboxChange}
-					className='game-row-checkbox'
-					aria-label={t('game.card.selectRow')}
-					style={{ opacity: isSelected ? 1 : 0, transition: 'opacity .2s ease' }}
-				/>}
+				{!props.hideSelection && (
+					<input
+						type='checkbox'
+						checked={isSelected}
+						onChange={handleCheckboxChange}
+						className='game-row-checkbox'
+						aria-label={t('game.card.selectRow')}
+						style={{ opacity: isSelected ? 1 : 0, transition: 'opacity .2s ease' }}
+					/>
+				)}
 			</div>
 
 			{/* STATUS */}
@@ -266,13 +356,20 @@ const RowView: FC<RowViewProps> = (props) => {
 				<h3 title={game.name}>{game.name}</h3>
 				<SampleBadge game={game} />
 				{options}
-				{isPerfectCompletion && <span className='game-row-perfect-badge' data-completion={isGameFullyCompleted(game) ? 'full' : 'completed'}>{t(completionLabelKey(game))}</span>}
+				{isPerfectCompletion && (
+					<span className='game-row-perfect-badge' data-completion={isGameFullyCompleted(game) ? 'full' : 'completed'}>
+						{t(completionLabelKey(game))}
+					</span>
+				)}
 			</div>
 
 			{/* Grade */}
 			<div className='game-row-grade'>
 				<div aria-label={t('game.details.fieldGrade')} title={`${t('game.details.fieldGrade')}: ${gradeText}`}>
-					<span>{gradeText}{game.grade != null && <small> /100</small>}</span>
+					<span>
+						{gradeText}
+						{game.grade != null && <small> /100</small>}
+					</span>
 				</div>
 			</div>
 
@@ -283,7 +380,10 @@ const RowView: FC<RowViewProps> = (props) => {
 					title={t('game.card.searchOn', { provider: effectiveProvider })}
 					onClick={handleCriticScoreClick}
 					style={{ cursor: 'pointer' }}>
-					<span style={{ color: criticScoreColor, fontWeight: useScoreColors ? 600 : 'normal' }}>{criticText}{game.critic != null && <small> /100</small>}</span>
+					<span style={{ color: criticScoreColor, fontWeight: useScoreColors ? 600 : 'normal' }}>
+						{criticText}
+						{game.critic != null && <small> /100</small>}
+					</span>
 				</div>
 			</div>
 
@@ -299,7 +399,10 @@ const RowView: FC<RowViewProps> = (props) => {
 
 			{/* Score */}
 			<div className='game-row-score' aria-label={t('game.details.fieldScore')} title={`${t('game.details.fieldScore')}: ${scoreText}`}>
-				<span>{scoreText}{game.score != null && <small> /10</small>}</span>
+				<span>
+					{scoreText}
+					{game.score != null && <small> /10</small>}
+				</span>
 			</div>
 
 			{/* Platform */}
@@ -377,7 +480,16 @@ const RowView: FC<RowViewProps> = (props) => {
 
 			{/* Play With */}
 			<div className='game-row-play-with' onClick={(e) => e.stopPropagation()}>
-				<EditableMultiSelect label={t('game.details.fieldPlayWith')} hideLabel options={playWithOptions} values={game.playWithIds ?? []} fallbackNames={game.playWithNames} saveKey={`playWith-${game.id}`} disabled={!onFieldUpdate} onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)} />
+				<EditableMultiSelect
+					label={t('game.details.fieldPlayWith')}
+					hideLabel
+					options={playWithOptions}
+					values={game.playWithIds ?? []}
+					fallbackNames={game.playWithNames}
+					saveKey={`playWith-${game.id}`}
+					disabled={!onFieldUpdate}
+					onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
+				/>
 			</div>
 		</div>
 	)

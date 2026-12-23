@@ -59,7 +59,6 @@ export const useGamePlatform = () => {
 		[dispatch, fetchActiveList]
 	)
 
-	// Delete platform
 	const deleteItem = useCallback(
 		async (id: number) => {
 			await dispatchAndUnwrapAsync(dispatch, deletePlatformThunk(id))
@@ -68,7 +67,6 @@ export const useGamePlatform = () => {
 		[dispatch]
 	)
 
-	// Pagination setter placeholder
 	const setPagination = useCallback((updater: any) => {
 		if (typeof updater === 'function') {
 			// Not implemented in slice
@@ -76,14 +74,12 @@ export const useGamePlatform = () => {
 	}, [])
 
 	return {
-		// State
 		items,
 		activeItems,
 		loading: isLoading,
 		error: errorState,
 		pagination: paginationState,
 
-		// Actions
 		fetchList,
 		fetchActiveList,
 		createItem,

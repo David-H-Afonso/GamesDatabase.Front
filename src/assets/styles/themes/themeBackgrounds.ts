@@ -45,5 +45,4 @@ export const resolveThemeBackgroundUrl = (theme?: string | null, backgroundId?: 
 	return option ? option.url : null
 }
 
-export const resolveBackgroundValue = (theme?: string | null, backgroundId?: string | null): string | null =>
-	resolveThemeBackgroundUrl(theme, backgroundId)
+export const resolveBackgroundValue = (theme?: string | null, backgroundId?: string | null): string | null => resolveThemeBackgroundUrl(theme, backgroundId)

@@ -8,8 +8,7 @@
 	box-sizing: border-box;
 	color: var(--text-primary);
 	background:
-		radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 34rem),
-		linear-gradient(145deg, var(--bg-primary), var(--bg-secondary));
+		radial-gradient(circle at 12% 12%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 34rem), linear-gradient(145deg, var(--bg-primary), var(--bg-secondary));
 }
 
 .household-consent__card {
@@ -56,8 +55,12 @@
 			background: var(--primary);
 		}
 
-		&::before { left: 0; }
-		&::after { right: 0; }
+		&::before {
+			left: 0;
+		}
+		&::after {
+			right: 0;
+		}
 	}
 }
 
@@ -117,10 +120,18 @@
 	}
 
 	strong,
-	small { display: block; }
+	small {
+		display: block;
+	}
 
-	strong { font-size: 0.95rem; }
-	small { margin-top: 0.2rem; color: var(--text-secondary); line-height: 1.45; }
+	strong {
+		font-size: 0.95rem;
+	}
+	small {
+		margin-top: 0.2rem;
+		color: var(--text-secondary);
+		line-height: 1.45;
+	}
 }
 
 .household-consent__check {
@@ -143,8 +154,12 @@
 	font-size: 0.82rem;
 	line-height: 1.55;
 
-	span { color: var(--primary); }
-	p { margin: 0; }
+	span {
+		color: var(--primary);
+	}
+	p {
+		margin: 0;
+	}
 }
 
 .household-consent__error {
@@ -170,11 +185,22 @@
 		font: inherit;
 		font-weight: 750;
 		cursor: pointer;
-		transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+		transition:
+			transform 150ms ease,
+			background 150ms ease,
+			opacity 150ms ease;
 
-		&:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-		&:not(:disabled):active { transform: translateY(1px); }
-		&:disabled { cursor: wait; opacity: 0.65; }
+		&:focus-visible {
+			outline: 2px solid var(--focus-ring);
+			outline-offset: 3px;
+		}
+		&:not(:disabled):active {
+			transform: translateY(1px);
+		}
+		&:disabled {
+			cursor: wait;
+			opacity: 0.65;
+		}
 	}
 }
 
@@ -190,15 +216,21 @@
 	color: var(--gdb-button-ink);
 }
 
-.household-consent__note { font-size: 0.9rem; }
+.household-consent__note {
+	font-size: 0.9rem;
+}
 
 @media (max-width: 520px) {
 	.household-consent__actions {
 		flex-direction: column-reverse;
-		button { width: 100%; }
+		button {
+			width: 100%;
+		}
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.household-consent__actions button { transition: none; }
+	.household-consent__actions button {
+		transition: none;
+	}
 }

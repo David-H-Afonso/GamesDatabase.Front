@@ -39,9 +39,10 @@ const catalogs = [
 describe('i18n locale integrity', () => {
 	it.each(catalogs)('$name has complete nonempty EN/ES keys with matching interpolation variables', ({ en, es }) => {
 		expect(Object.keys(en).sort()).toEqual(Object.keys(es).sort())
-		const tokens = (value: string) => [...value.matchAll(/{{-?\s*(\w+)(?:\s*,[^}]*)?\s*}}/g)].map(match => match[1]).sort()
+		const tokens = (value: string) => [...value.matchAll(/{{-?\s*(\w+)(?:\s*,[^}]*)?\s*}}/g)].map((match) => match[1]).sort()
 		for (const [key, value] of Object.entries(en)) {
-			expect(value.trim(), `Empty English key: ${key}`).not.toBe(''); expect(es[key].trim(), `Empty Spanish key: ${key}`).not.toBe('')
+			expect(value.trim(), `Empty English key: ${key}`).not.toBe('')
+			expect(es[key].trim(), `Empty Spanish key: ${key}`).not.toBe('')
 			expect(tokens(value), `Different variables for ${key}`).toEqual(tokens(es[key]))
 		}
 	})
@@ -56,8 +57,12 @@ describe('i18n locale integrity', () => {
 
 	it('never embeds HTML tags inside translation values', () => {
 		const htmlTag = /<[a-zA-Z/][^>]*>/
-		const enOffenders = Object.entries(enFlat).filter(([, v]) => htmlTag.test(v)).map(([k]) => k)
-		const esOffenders = Object.entries(esFlat).filter(([, v]) => htmlTag.test(v)).map(([k]) => k)
+		const enOffenders = Object.entries(enFlat)
+			.filter(([, v]) => htmlTag.test(v))
+			.map(([k]) => k)
+		const esOffenders = Object.entries(esFlat)
+			.filter(([, v]) => htmlTag.test(v))
+			.map(([k]) => k)
 		expect(enOffenders, `HTML in en.json values: ${enOffenders.join(', ')}`).toEqual([])
 		expect(esOffenders, `HTML in es.json values: ${esOffenders.join(', ')}`).toEqual([])
 	})

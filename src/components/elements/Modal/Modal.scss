@@ -87,7 +87,10 @@
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	background-color: $color-bg-primary;
-	&[role='region']:focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: -4px; }
+	&[role='region']:focus-visible {
+		outline: 2px solid var(--gdb-accent);
+		outline-offset: -4px;
+	}
 }
 
 .modal-footer {

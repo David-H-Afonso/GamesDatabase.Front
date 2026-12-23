@@ -7,7 +7,11 @@ export const GameResearchLink = ({ link, fieldLabel }: { link: ResearchLink | nu
 	if (!link) return null
 	const provider = link.provider === 'Google Images' ? t('gallery.detail.googleImages') : link.provider
 	const label = t('gallery.detail.searchProvider', { field: fieldLabel, provider })
-	return <a className='gdb-research-link' href={link.href} target='_blank' rel='noopener noreferrer' aria-label={label} title={label}>
-		<CollectionIcon name='search' /><span>{provider}</span><CollectionIcon name='external' />
-	</a>
+	return (
+		<a className='gdb-research-link' href={link.href} target='_blank' rel='noopener noreferrer' aria-label={label} title={label}>
+			<CollectionIcon name='search' />
+			<span>{provider}</span>
+			<CollectionIcon name='external' />
+		</a>
+	)
 }

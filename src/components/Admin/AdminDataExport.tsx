@@ -74,9 +74,7 @@ interface DatabaseDuplicateGroup {
 
 const DuplicateGamePreview = ({ game }: { game: DatabaseDuplicateGameDetails }) => {
 	const preview = game.hero || game.cover || game.logo
-	return preview
-		? <img src={artworkImageUrl(preview) ?? preview} alt='' loading='lazy' />
-		: <span>{game.name.slice(0, 2).toUpperCase()}</span>
+	return preview ? <img src={artworkImageUrl(preview) ?? preview} alt='' loading='lazy' /> : <span>{game.name.slice(0, 2).toUpperCase()}</span>
 }
 
 export const AdminDataExport: React.FC = () => {
@@ -175,7 +173,6 @@ export const AdminDataExport: React.FC = () => {
 			showMessage(error instanceof Error ? error.message : 'Error importing database', 'error')
 		} finally {
 			setLoading(false)
-			// Reset file input
 			event.target.value = ''
 		}
 	}
@@ -369,7 +366,8 @@ Statistics:
 							totalFoldersInFilesystem: Math.max(0, current.totalFoldersInFilesystem - 1),
 							difference: current.difference - 1,
 							orphanFolders: entityType === 'Game' ? current.orphanFolders.filter((folder) => folder.folderName !== folderName) : current.orphanFolders,
-							playlistOrphanFolders: entityType === 'Playlist' ? current.playlistOrphanFolders?.filter((folder) => folder.folderName !== folderName) : current.playlistOrphanFolders,
+							playlistOrphanFolders:
+								entityType === 'Playlist' ? current.playlistOrphanFolders?.filter((folder) => folder.folderName !== folderName) : current.playlistOrphanFolders,
 						}
 					: current
 			)
@@ -512,7 +510,8 @@ Statistics:
 				<button className='duplicate-group-card__header' type='button' onClick={() => toggleDuplicateGroup(groupKey)}>
 					<span className='duplicate-group-card__title'>{group.games.map((game) => game.name).join(' / ')}</span>
 					<span className='duplicate-group-card__meta'>
-						{matchLabel} · {t('admin.dataExport.gamesCountLabel', { count: group.games.length })} · {expanded ? t('admin.dataExport.hideDetails') : t('admin.dataExport.showDetails')}
+						{matchLabel} · {t('admin.dataExport.gamesCountLabel', { count: group.games.length })} ·{' '}
+						{expanded ? t('admin.dataExport.hideDetails') : t('admin.dataExport.showDetails')}
 					</span>
 				</button>
 				{expanded && (
@@ -868,14 +867,43 @@ Statistics:
 								<div className='playlists-analysis-section'>
 									<h3>{t('admin.dataExport.playlistsStorageTitle')}</h3>
 									<p className='section-note'>{t('admin.dataExport.playlistsStorageNote')}</p>
-									{(analysisResult.playlistPotentialDuplicates?.length ?? 0) > 0 && <div className='duplicates-section'>
-										<h4>{t('admin.dataExport.playlistPotentialDuplicates', { count: analysisResult.playlistPotentialDuplicates!.length })}</h4>
-										{analysisResult.playlistPotentialDuplicates!.map((dup, index) => <div key={index} className='duplicate-item'><strong>{dup.gameName}</strong><ul className='folder-list'>{dup.folderNames.map(folder => <li key={folder}><code>{folder}</code></li>)}</ul></div>)}
-									</div>}
-									{(analysisResult.playlistOrphanFolders?.length ?? 0) > 0 && <div className='orphans-section'>
-										<h4>{t('admin.dataExport.playlistOrphanFolders', { count: analysisResult.playlistOrphanFolders!.length })}</h4>
-										<ul className='orphan-folder-list'>{analysisResult.playlistOrphanFolders!.map(orphan => <li key={orphan.folderName}><label className='orphan-folder-list__info'><span><strong>{orphan.folderName}</strong><code>{orphan.fullPath}</code></span></label><button className='btn btn-danger btn-small' onClick={() => void handleDeleteOrphanFolder(orphan.folderName, 'Playlist')}>{t('admin.dataExport.deleteFolder')}</button></li>)}</ul>
-									</div>}
+									{(analysisResult.playlistPotentialDuplicates?.length ?? 0) > 0 && (
+										<div className='duplicates-section'>
+											<h4>{t('admin.dataExport.playlistPotentialDuplicates', { count: analysisResult.playlistPotentialDuplicates!.length })}</h4>
+											{analysisResult.playlistPotentialDuplicates!.map((dup, index) => (
+												<div key={index} className='duplicate-item'>
+													<strong>{dup.gameName}</strong>
+													<ul className='folder-list'>
+														{dup.folderNames.map((folder) => (
+															<li key={folder}>
+																<code>{folder}</code>
+															</li>
+														))}
+													</ul>
+												</div>
+											))}
+										</div>
+									)}
+									{(analysisResult.playlistOrphanFolders?.length ?? 0) > 0 && (
+										<div className='orphans-section'>
+											<h4>{t('admin.dataExport.playlistOrphanFolders', { count: analysisResult.playlistOrphanFolders!.length })}</h4>
+											<ul className='orphan-folder-list'>
+												{analysisResult.playlistOrphanFolders!.map((orphan) => (
+													<li key={orphan.folderName}>
+														<label className='orphan-folder-list__info'>
+															<span>
+																<strong>{orphan.folderName}</strong>
+																<code>{orphan.fullPath}</code>
+															</span>
+														</label>
+														<button className='btn btn-danger btn-small' onClick={() => void handleDeleteOrphanFolder(orphan.folderName, 'Playlist')}>
+															{t('admin.dataExport.deleteFolder')}
+														</button>
+													</li>
+												))}
+											</ul>
+										</div>
+									)}
 								</div>
 							)}
 

@@ -200,7 +200,11 @@ const PropertyConfigPanel: React.FC<PropertyConfigPanelProps> = ({ panelMode, co
 						className='pcp__custom-input'
 						min={field.numberMin}
 						max={field.numberMax}
-						placeholder={field.numberMin !== undefined && field.numberMax !== undefined ? t('home.propertyConfig.numberPlaceholder', { min: field.numberMin, max: field.numberMax }) : t('home.propertyConfig.numberPlaceholderGeneric')}
+						placeholder={
+							field.numberMin !== undefined && field.numberMax !== undefined
+								? t('home.propertyConfig.numberPlaceholder', { min: field.numberMin, max: field.numberMax })
+								: t('home.propertyConfig.numberPlaceholderGeneric')
+						}
 						value={currentValue}
 						onChange={(e) => handleCustomValueChange(propKey, e.target.value || null)}
 					/>
@@ -262,11 +266,17 @@ const PropertyConfigPanel: React.FC<PropertyConfigPanelProps> = ({ panelMode, co
 				<p className='pcp__mode-desc'>
 					{panelMode === 'export' ? (
 						<>
-							{t('home.propertyConfig.customClearedExportDesc1')}<strong>{t('home.propertyConfig.customClearedExportFields')}</strong>{t('home.propertyConfig.customClearedExportDesc2')}
+							{t('home.propertyConfig.customClearedExportDesc1')}
+							<strong>{t('home.propertyConfig.customClearedExportFields')}</strong>
+							{t('home.propertyConfig.customClearedExportDesc2')}
 						</>
 					) : (
 						<>
-							{t('home.propertyConfig.customClearedImportDesc1')}<strong>{t('home.propertyConfig.customClearedImportFields')}</strong>{t('home.propertyConfig.customClearedImportDesc2')}<em>{t('home.propertyConfig.customClearedImportFallback')}</em>{t('home.propertyConfig.customClearedImportDesc3')}
+							{t('home.propertyConfig.customClearedImportDesc1')}
+							<strong>{t('home.propertyConfig.customClearedImportFields')}</strong>
+							{t('home.propertyConfig.customClearedImportDesc2')}
+							<em>{t('home.propertyConfig.customClearedImportFallback')}</em>
+							{t('home.propertyConfig.customClearedImportDesc3')}
 						</>
 					)}
 				</p>
@@ -293,11 +303,14 @@ const PropertyConfigPanel: React.FC<PropertyConfigPanelProps> = ({ panelMode, co
 											...(field.canCleanOnImport ? [{ value: 'clean', label: t('home.propertyConfig.perModeClean') }] : []),
 											...(field.canCustomOnImport ? [{ value: 'custom', label: t('home.propertyConfig.perModeCustom') }] : []),
 										]
-									: [{ value: 'asStored', label: t('home.propertyConfig.perModeAsStored') }, ...(field.canCleanOnExport ? [{ value: 'clean', label: t('home.propertyConfig.perModeClean') }] : [])]
+									: [
+											{ value: 'asStored', label: t('home.propertyConfig.perModeAsStored') },
+											...(field.canCleanOnExport ? [{ value: 'clean', label: t('home.propertyConfig.perModeClean') }] : []),
+										]
 
 							return (
 								<tr key={field.key} className={`pcp__row ${propMode !== 'asImported' && propMode !== 'asStored' ? 'pcp__row--modified' : ''}`}>
-									<td className='pcp__label'>{t(field.key === 'developer' ? 'gallery.detail.studio' : `home.propertyConfig.fields.${field.key}` as any)}</td>
+									<td className='pcp__label'>{t(field.key === 'developer' ? 'gallery.detail.studio' : (`home.propertyConfig.fields.${field.key}` as any))}</td>
 									<td className='pcp__mode-cell'>
 										<select
 											aria-label={t('home.propertyConfig.ariaMode', { field: field.label })}

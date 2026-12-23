@@ -9,9 +9,24 @@ import type { Game } from '@/models/api/Game'
 import { blankPlaylistRules } from '@/utils/playlistRules'
 import { playlistFromTemplate } from '@/utils/collectionTemplates'
 
-const emptyDraft = (): PlaylistCreateDto => ({ name: '', description: '', isAutomatic: false, maxLength: null, heroUrl: '', coverUrl: '', logoUrl: '', rules: blankPlaylistRules() })
+const emptyDraft = (): PlaylistCreateDto => ({
+	name: '',
+	description: '',
+	isAutomatic: false,
+	maxLength: null,
+	heroUrl: '',
+	coverUrl: '',
+	logoUrl: '',
+	rules: blankPlaylistRules(),
+})
 
-export const PlaylistForm = ({ initial, groups, onClose, onSave, draftCreated = false }: {
+export const PlaylistForm = ({
+	initial,
+	groups,
+	onClose,
+	onSave,
+	draftCreated = false,
+}: {
 	initial?: Playlist | null
 	groups: PlaylistGroup[]
 	onClose: () => void
@@ -29,42 +44,56 @@ export const PlaylistForm = ({ initial, groups, onClose, onSave, draftCreated = 
 		isAutomatic: initial?.isAutomatic ?? false,
 		rules: initial?.rules ? structuredClone(initial.rules) : blankPlaylistRules(),
 	}))
-	const [saving, setSaving] = useState(false), [error, setError] = useState(false)
+	const [saving, setSaving] = useState(false),
+		[error, setError] = useState(false)
 	const [groupId, setGroupId] = useState(initial?.groupId ?? null)
-	const [choosingTemplate, setChoosingTemplate] = useState(!initial), [hasDraft, setHasDraft] = useState(Boolean(initial))
+	const [choosingTemplate, setChoosingTemplate] = useState(!initial),
+		[hasDraft, setHasDraft] = useState(Boolean(initial))
 	const [template, setTemplate] = useState<PlaylistTemplateId>()
 	const [games, setGames] = useState<Pick<Game, 'id' | 'name'>[]>([])
 	const [pickerOpen, setPickerOpen] = useState(false)
 	const [missingTemplateInput, setMissingTemplateInput] = useState(false)
 	const rulesFields = useRef<PlaylistRulesFieldsHandle>(null)
 	const customName = useRef(false)
-	const titleInput = useRef<HTMLInputElement>(null), chooser = useRef<HTMLDivElement>(null)
+	const titleInput = useRef<HTMLInputElement>(null),
+		chooser = useRef<HTMLDivElement>(null)
 	useEffect(() => {
 		if (initial) return
 		if (choosingTemplate) chooser.current?.querySelector<HTMLButtonElement>('[data-template]')?.focus()
 		else titleInput.current?.focus()
 	}, [choosingTemplate, initial])
-	const update = (key: keyof PlaylistCreateDto, value: string) => setForm(current => ({ ...current, [key]: value }))
+	const update = (key: keyof PlaylistCreateDto, value: string) => setForm((current) => ({ ...current, [key]: value }))
 	const beginDraft = (draft: PlaylistCreateDto, id?: PlaylistTemplateId) => {
 		customName.current = false
-		setForm(draft); setTemplate(id); setGames([]); setHasDraft(true); setChoosingTemplate(false); setError(false); setMissingTemplateInput(false)
+		setForm(draft)
+		setTemplate(id)
+		setGames([])
+		setHasDraft(true)
+		setChoosingTemplate(false)
+		setError(false)
+		setMissingTemplateInput(false)
 	}
 	const beginPlaylistTemplate = (id: PlaylistTemplateId) => {
 		const draft = emptyDraft()
 		if (id === 'goty' || id === 'playedYear' || id === 'releaseYear') {
 			const year = new Date().getFullYear()
-			beginDraft({
-				...draft,
-				name: id === 'goty' ? `GOTY ${year}` : t(`gallery.templates.${id}.name`, { year }),
-				isAutomatic: true,
-				rules: {
-					...blankPlaylistRules(),
-					...(id === 'goty' ? { gotyYear: year, sortBy: 'EffectiveGrade' as const }
-						: id === 'playedYear' ? { playedYear: year, sortBy: 'EffectivePlayedDate' as const }
-							: { releaseYear: year, sortBy: 'Metacritic' as const }),
-					sortDescending: true,
+			beginDraft(
+				{
+					...draft,
+					name: id === 'goty' ? `GOTY ${year}` : t(`gallery.templates.${id}.name`, { year }),
+					isAutomatic: true,
+					rules: {
+						...blankPlaylistRules(),
+						...(id === 'goty'
+							? { gotyYear: year, sortBy: 'EffectiveGrade' as const }
+							: id === 'playedYear'
+								? { playedYear: year, sortBy: 'EffectivePlayedDate' as const }
+								: { releaseYear: year, sortBy: 'Metacritic' as const }),
+						sortDescending: true,
+					},
 				},
-			}, id)
+				id
+			)
 		} else if (id === 'saga') {
 			beginDraft({ ...draft, isAutomatic: true, rules: { ...blankPlaylistRules(), sortBy: 'Released' } }, id)
 		} else beginDraft(draft, id)
@@ -72,10 +101,13 @@ export const PlaylistForm = ({ initial, groups, onClose, onSave, draftCreated = 
 	const updateRules = (rules: PlaylistRules) => {
 		const yearTemplate = template === 'goty' || template === 'playedYear' || template === 'releaseYear'
 		const year = template === 'goty' ? rules.gotyYear : template === 'playedYear' ? rules.playedYear : template === 'releaseYear' ? rules.releaseYear : undefined
-		const suggestedName = !customName.current && yearTemplate && year != null && year >= 1900 && year <= 2100
-			? template === 'goty' ? `GOTY ${year}` : t(`gallery.templates.${template}.name`, { year })
-			: undefined
-		setForm(current => ({ ...current, rules, name: suggestedName ?? current.name }))
+		const suggestedName =
+			!customName.current && yearTemplate && year != null && year >= 1900 && year <= 2100
+				? template === 'goty'
+					? `GOTY ${year}`
+					: t(`gallery.templates.${template}.name`, { year })
+				: undefined
+		setForm((current) => ({ ...current, rules, name: suggestedName ?? current.name }))
 	}
 	const exceedsCapacity = !form.isAutomatic && form.maxLength != null && games.length > form.maxLength
 	const requiresSagaTerms = template === 'saga' && form.isAutomatic
@@ -88,58 +120,204 @@ export const PlaylistForm = ({ initial, groups, onClose, onSave, draftCreated = 
 			setMissingTemplateInput(true)
 			return
 		}
-		setSaving(true); setError(false); setMissingTemplateInput(false)
+		setSaving(true)
+		setError(false)
+		setMissingTemplateInput(false)
 		try {
-			if (!form.isAutomatic && games.length) await onSave(draft, groupId, games.map(game => game.id))
+			if (!form.isAutomatic && games.length)
+				await onSave(
+					draft,
+					groupId,
+					games.map((game) => game.id)
+				)
 			else await onSave(draft, groupId)
+		} catch {
+			setError(true)
+		} finally {
+			setSaving(false)
 		}
-		catch { setError(true) }
-		finally { setSaving(false) }
 	}
-	if (choosingTemplate) return <div ref={chooser}>
-		{hasDraft && <><button type='button' className='gdb-text-button gdb-template-back' onClick={() => setChoosingTemplate(false)}><CollectionIcon name='back' />{t('gallery.templates.resume')}</button><p className='gdb-hint'>{t('gallery.templates.replaceDraft')}</p></>}
-		<CollectionTemplatePicker scope='playlist' onSelect={id => beginDraft(playlistFromTemplate(id, t))} onCustom={() => beginDraft(emptyDraft())}
-			onPlaylistSelect={beginPlaylistTemplate} />
-		<button type='button' className='gdb-button gdb-template-cancel' onClick={onClose}>{t('common.cancel')}</button>
-	</div>
-	return <form className='playlist-form gdb-form' onSubmit={submit}>
-		{error && <p className='gdb-error' role='alert'>{t('gallery.common.saveError')}</p>}
-		{!initial && !draftCreated && <button type='button' className='gdb-text-button gdb-template-back' disabled={saving} onClick={() => {
-			const rules = form.isAutomatic ? rulesFields.current?.getValue() ?? form.rules : form.rules
-			setForm(current => ({ ...current, rules })); setChoosingTemplate(true)
-		}}><CollectionIcon name='back' />{t('gallery.templates.change')}</button>}
-		<h3>{t('gallery.playlist.yourPlaylist')}</h3>
-		<label>{t('playlists.name')}<input ref={titleInput} value={form.name} placeholder={template === 'saga' || template === 'event' ? t(`gallery.templates.${template}.example`) : undefined} maxLength={150} onChange={event => { customName.current = true; update('name', event.target.value) }} required /></label>
-		<label>{t('playlists.description')}<textarea value={form.description} onChange={event => update('description', event.target.value)} rows={3} /></label>
-		<div className='gdb-form-grid'>
-			<label>{t('gallery.rules.type')}<select aria-label={t('gallery.rules.type')} value={form.isAutomatic ? 'automatic' : 'manual'} disabled={saving || draftCreated} onChange={event => setForm(current => ({ ...current, isAutomatic: event.target.value === 'automatic' }))}><option value='manual'>{t('gallery.rules.manual')}</option><option value='automatic'>{t('gallery.rules.automatic')}</option></select></label>
-			<label>{t('gallery.rules.folder')}<select aria-label={t('gallery.rules.folder')} value={groupId ?? ''} onChange={event => setGroupId(event.target.value ? Number(event.target.value) : null)}><option value=''>{t('gallery.rules.noFolder')}</option>{groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
-		</div>
-		<label>{t('playlists.maxLength')}<input type='number' min='1' step='1' value={form.maxLength ?? ''} placeholder={t('playlists.unlimited')} onChange={event => setForm(current => ({ ...current, maxLength: event.target.value === '' ? null : Number(event.target.value) }))} /><small>{t('playlists.maxLengthHint')}</small></label>
-		{!initial && !form.isAutomatic && <fieldset className='playlist-draft-games'>
-			<legend>{t('gallery.playlist.draftGames')}</legend>
-			<p className='gdb-hint'>{t(template === 'event' ? 'gallery.templates.event.help' : 'gallery.playlist.draftGamesHelp')}</p>
-			{games.length > 0 && <ol>{games.map(game => <li key={game.id}>
-				<span>{game.name}</span>
-				<button type='button' className='gdb-icon-button' aria-label={t('gallery.playlist.removeDraftGame', { name: game.name })}
-					disabled={saving || draftCreated} onClick={() => setGames(current => current.filter(value => value.id !== game.id))}><CollectionIcon name='close' /></button>
-			</li>)}</ol>}
-			{exceedsCapacity && <p className='gdb-error' role='alert'>{t('gallery.playlist.draftCapacityError')}</p>}
-			<button type='button' className='gdb-button' disabled={saving || draftCreated || form.maxLength != null && games.length >= form.maxLength} onClick={() => setPickerOpen(true)}><CollectionIcon name='plus' />{t('gallery.playlist.chooseDraftGame')}</button>
-			<CollectionGamePicker open={pickerOpen} onClose={() => setPickerOpen(false)} title={t('gallery.playlist.chooseDraftGame')} query={{ metric: 'all' }}
-				disabledGameIds={games.map(game => game.id)} onChoose={game => {
-					setGames(current => current.some(value => value.id === game.id) ? current : [...current, { id: game.id, name: game.name }])
-					setPickerOpen(false)
-				}} />
-		</fieldset>}
-		<details className='gdb-rules-advanced'><summary>{t('gallery.rules.artwork')}<CollectionIcon name='down' /></summary><div className='playlist-form__grid'>
-			<label>{t('playlists.heroUrl')}<input type='url' value={form.heroUrl ?? ''} onChange={event => update('heroUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} /></label>
-			<label>{t('playlists.coverUrl')}<input type='url' value={form.coverUrl ?? ''} onChange={event => update('coverUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} /></label>
-			<label>{t('playlists.logoUrl')}<input type='url' value={form.logoUrl ?? ''} onChange={event => update('logoUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} /></label>
-		</div></details>
-		{form.isAutomatic && <PlaylistRulesFields ref={rulesFields} rules={form.rules!} maxLength={form.maxLength} requireNameTerm={requiresSagaTerms}
-			onChange={updateRules} />}
-		{requiresSagaTerms && missingTemplateInput && <p className='gdb-error' role='alert'>{t('gallery.templates.saga.help')}</p>}
-		<div className='playlist-form__actions'><button type='button' className='gdb-button' disabled={saving} onClick={onClose}>{t('common.cancel')}</button><button type='submit' className='gdb-button gdb-button--primary' disabled={saving || exceedsCapacity || missingEventGames}>{saving ? t('common.saving') : t('gallery.rules.savePlaylist')}<CollectionIcon name='check' /></button></div>
-	</form>
+	if (choosingTemplate)
+		return (
+			<div ref={chooser}>
+				{hasDraft && (
+					<>
+						<button type='button' className='gdb-text-button gdb-template-back' onClick={() => setChoosingTemplate(false)}>
+							<CollectionIcon name='back' />
+							{t('gallery.templates.resume')}
+						</button>
+						<p className='gdb-hint'>{t('gallery.templates.replaceDraft')}</p>
+					</>
+				)}
+				<CollectionTemplatePicker
+					scope='playlist'
+					onSelect={(id) => beginDraft(playlistFromTemplate(id, t))}
+					onCustom={() => beginDraft(emptyDraft())}
+					onPlaylistSelect={beginPlaylistTemplate}
+				/>
+				<button type='button' className='gdb-button gdb-template-cancel' onClick={onClose}>
+					{t('common.cancel')}
+				</button>
+			</div>
+		)
+	return (
+		<form className='playlist-form gdb-form' onSubmit={submit}>
+			{error && (
+				<p className='gdb-error' role='alert'>
+					{t('gallery.common.saveError')}
+				</p>
+			)}
+			{!initial && !draftCreated && (
+				<button
+					type='button'
+					className='gdb-text-button gdb-template-back'
+					disabled={saving}
+					onClick={() => {
+						const rules = form.isAutomatic ? (rulesFields.current?.getValue() ?? form.rules) : form.rules
+						setForm((current) => ({ ...current, rules }))
+						setChoosingTemplate(true)
+					}}>
+					<CollectionIcon name='back' />
+					{t('gallery.templates.change')}
+				</button>
+			)}
+			<h3>{t('gallery.playlist.yourPlaylist')}</h3>
+			<label>
+				{t('playlists.name')}
+				<input
+					ref={titleInput}
+					value={form.name}
+					placeholder={template === 'saga' || template === 'event' ? t(`gallery.templates.${template}.example`) : undefined}
+					maxLength={150}
+					onChange={(event) => {
+						customName.current = true
+						update('name', event.target.value)
+					}}
+					required
+				/>
+			</label>
+			<label>
+				{t('playlists.description')}
+				<textarea value={form.description} onChange={(event) => update('description', event.target.value)} rows={3} />
+			</label>
+			<div className='gdb-form-grid'>
+				<label>
+					{t('gallery.rules.type')}
+					<select
+						aria-label={t('gallery.rules.type')}
+						value={form.isAutomatic ? 'automatic' : 'manual'}
+						disabled={saving || draftCreated}
+						onChange={(event) => setForm((current) => ({ ...current, isAutomatic: event.target.value === 'automatic' }))}>
+						<option value='manual'>{t('gallery.rules.manual')}</option>
+						<option value='automatic'>{t('gallery.rules.automatic')}</option>
+					</select>
+				</label>
+				<label>
+					{t('gallery.rules.folder')}
+					<select aria-label={t('gallery.rules.folder')} value={groupId ?? ''} onChange={(event) => setGroupId(event.target.value ? Number(event.target.value) : null)}>
+						<option value=''>{t('gallery.rules.noFolder')}</option>
+						{groups.map((group) => (
+							<option key={group.id} value={group.id}>
+								{group.name}
+							</option>
+						))}
+					</select>
+				</label>
+			</div>
+			<label>
+				{t('playlists.maxLength')}
+				<input
+					type='number'
+					min='1'
+					step='1'
+					value={form.maxLength ?? ''}
+					placeholder={t('playlists.unlimited')}
+					onChange={(event) => setForm((current) => ({ ...current, maxLength: event.target.value === '' ? null : Number(event.target.value) }))}
+				/>
+				<small>{t('playlists.maxLengthHint')}</small>
+			</label>
+			{!initial && !form.isAutomatic && (
+				<fieldset className='playlist-draft-games'>
+					<legend>{t('gallery.playlist.draftGames')}</legend>
+					<p className='gdb-hint'>{t(template === 'event' ? 'gallery.templates.event.help' : 'gallery.playlist.draftGamesHelp')}</p>
+					{games.length > 0 && (
+						<ol>
+							{games.map((game) => (
+								<li key={game.id}>
+									<span>{game.name}</span>
+									<button
+										type='button'
+										className='gdb-icon-button'
+										aria-label={t('gallery.playlist.removeDraftGame', { name: game.name })}
+										disabled={saving || draftCreated}
+										onClick={() => setGames((current) => current.filter((value) => value.id !== game.id))}>
+										<CollectionIcon name='close' />
+									</button>
+								</li>
+							))}
+						</ol>
+					)}
+					{exceedsCapacity && (
+						<p className='gdb-error' role='alert'>
+							{t('gallery.playlist.draftCapacityError')}
+						</p>
+					)}
+					<button
+						type='button'
+						className='gdb-button'
+						disabled={saving || draftCreated || (form.maxLength != null && games.length >= form.maxLength)}
+						onClick={() => setPickerOpen(true)}>
+						<CollectionIcon name='plus' />
+						{t('gallery.playlist.chooseDraftGame')}
+					</button>
+					<CollectionGamePicker
+						open={pickerOpen}
+						onClose={() => setPickerOpen(false)}
+						title={t('gallery.playlist.chooseDraftGame')}
+						query={{ metric: 'all' }}
+						disabledGameIds={games.map((game) => game.id)}
+						onChoose={(game) => {
+							setGames((current) => (current.some((value) => value.id === game.id) ? current : [...current, { id: game.id, name: game.name }]))
+							setPickerOpen(false)
+						}}
+					/>
+				</fieldset>
+			)}
+			<details className='gdb-rules-advanced'>
+				<summary>
+					{t('gallery.rules.artwork')}
+					<CollectionIcon name='down' />
+				</summary>
+				<div className='playlist-form__grid'>
+					<label>
+						{t('playlists.heroUrl')}
+						<input type='url' value={form.heroUrl ?? ''} onChange={(event) => update('heroUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} />
+					</label>
+					<label>
+						{t('playlists.coverUrl')}
+						<input type='url' value={form.coverUrl ?? ''} onChange={(event) => update('coverUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} />
+					</label>
+					<label>
+						{t('playlists.logoUrl')}
+						<input type='url' value={form.logoUrl ?? ''} onChange={(event) => update('logoUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} />
+					</label>
+				</div>
+			</details>
+			{form.isAutomatic && <PlaylistRulesFields ref={rulesFields} rules={form.rules!} maxLength={form.maxLength} requireNameTerm={requiresSagaTerms} onChange={updateRules} />}
+			{requiresSagaTerms && missingTemplateInput && (
+				<p className='gdb-error' role='alert'>
+					{t('gallery.templates.saga.help')}
+				</p>
+			)}
+			<div className='playlist-form__actions'>
+				<button type='button' className='gdb-button' disabled={saving} onClick={onClose}>
+					{t('common.cancel')}
+				</button>
+				<button type='submit' className='gdb-button gdb-button--primary' disabled={saving || exceedsCapacity || missingEventGames}>
+					{saving ? t('common.saving') : t('gallery.rules.savePlaylist')}
+					<CollectionIcon name='check' />
+				</button>
+			</div>
+		</form>
+	)
 }

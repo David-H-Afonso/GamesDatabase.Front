@@ -84,8 +84,7 @@ export const AdminStatus: React.FC = () => {
 		crud.removeItem(status.id).catch((error) => console.error('Error deleting status:', error))
 	}
 
-	const statusMeta = (status: GameStatus) =>
-		status.statusType && status.statusType !== 'None' ? <span className='admin-crud-table__meta'>({status.statusType})</span> : null
+	const statusMeta = (status: GameStatus) => (status.statusType && status.statusType !== 'None' ? <span className='admin-crud-table__meta'>({status.statusType})</span> : null)
 
 	return (
 		<div className='admin-status'>
@@ -96,7 +95,20 @@ export const AdminStatus: React.FC = () => {
 				</button>
 			</div>
 
-			{crud.error && <div className='alert alert-error' role='alert'>{t('admin.crud.loadError')} <button type='button' className='btn btn-secondary' disabled={crud.loading} onClick={() => { void crud.reload().catch(() => undefined) }}>{t('common.retry')}</button></div>}
+			{crud.error && (
+				<div className='alert alert-error' role='alert'>
+					{t('admin.crud.loadError')}{' '}
+					<button
+						type='button'
+						className='btn btn-secondary'
+						disabled={crud.loading}
+						onClick={() => {
+							void crud.reload().catch(() => undefined)
+						}}>
+						{t('common.retry')}
+					</button>
+				</div>
+			)}
 
 			<AdminCrudTable
 				items={crud.items}

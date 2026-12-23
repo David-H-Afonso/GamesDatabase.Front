@@ -92,7 +92,7 @@ describe('useAdminCrud', () => {
 		await expect(result.current.reload()).rejects.toThrow('read unavailable')
 	})
 
-	it.each(['create', 'update', 'remove'] as const)('does not turn a confirmed %s into a failed write if its follow-up list read fails', async operation => {
+	it.each(['create', 'update', 'remove'] as const)('does not turn a confirmed %s into a failed write if its follow-up list read fails', async (operation) => {
 		const controller = makeController({ load: vi.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error('read unavailable')) })
 		const { result } = renderHook(() => useAdminCrud(controller))
 		await waitFor(() => expect(controller.load).toHaveBeenCalledOnce())

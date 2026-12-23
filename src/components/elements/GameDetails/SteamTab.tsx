@@ -101,9 +101,18 @@ export const SteamTab = ({ game, gallery = false }: { game: Game; gallery?: bool
 						</button>
 					</div>
 					<dl className='gdb-steam-playtime'>
-						<div><dt>{t('steamAchievements.playtime')}</dt><dd>{game.steamPlaytimeForever == null ? '—' : `${formatCollectionNumber(game.steamPlaytimeForever / 60, locale)} h`}</dd></div>
-						<div><dt>{t('steamAchievements.recentPlaytime')}</dt><dd>{game.steamPlaytime2Weeks == null ? '—' : `${formatCollectionNumber(game.steamPlaytime2Weeks / 60, locale)} h`}</dd></div>
-						<div><dt>{t('steamAchievements.lastSync')}</dt><dd>{cachedAt ? new Date(cachedAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
+						<div>
+							<dt>{t('steamAchievements.playtime')}</dt>
+							<dd>{game.steamPlaytimeForever == null ? '—' : `${formatCollectionNumber(game.steamPlaytimeForever / 60, locale)} h`}</dd>
+						</div>
+						<div>
+							<dt>{t('steamAchievements.recentPlaytime')}</dt>
+							<dd>{game.steamPlaytime2Weeks == null ? '—' : `${formatCollectionNumber(game.steamPlaytime2Weeks / 60, locale)} h`}</dd>
+						</div>
+						<div>
+							<dt>{t('steamAchievements.lastSync')}</dt>
+							<dd>{cachedAt ? new Date(cachedAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</dd>
+						</div>
 					</dl>
 					{total > 0 && (
 						<section className='gdb-steam-cache-summary'>
@@ -113,20 +122,16 @@ export const SteamTab = ({ game, gallery = false }: { game: Game; gallery?: bool
 								<small> / {formatCollectionNumber(total, locale, 0)}</small>
 							</strong>
 							<progress value={unlocked} max={total} aria-label={t('steamAchievements.totalProgress')} />
-							<p>
-								{formatCollectionNumber(percent, locale)}%
-							</p>
+							<p>{formatCollectionNumber(percent, locale)}%</p>
 						</section>
 					)}
-					{!dateReviewOpen && <div className='gdb-steam-data-tools'>
-						<button
-							type='button'
-							className='gdb-button'
-							disabled={syncLoading || loading}
-							onClick={() => setDateReviewOpen(true)}>
-							{t('gallery.tabs.steamDateSearch')}
-						</button>
-					</div>}
+					{!dateReviewOpen && (
+						<div className='gdb-steam-data-tools'>
+							<button type='button' className='gdb-button' disabled={syncLoading || loading} onClick={() => setDateReviewOpen(true)}>
+								{t('gallery.tabs.steamDateSearch')}
+							</button>
+						</div>
+					)}
 				</>
 			)}
 			{!gallery && (
@@ -174,7 +179,11 @@ export const SteamTab = ({ game, gallery = false }: { game: Game; gallery?: bool
 					</button>
 				</p>
 			)}
-			{loading && !progress ? <p role='status'>{t('steamAchievements.loading')}</p> : progress && <SteamAchievements key={`achievements-${game.id}`} progress={progress} hideSummary={gallery} />}
+			{loading && !progress ? (
+				<p role='status'>{t('steamAchievements.loading')}</p>
+			) : (
+				progress && <SteamAchievements key={`achievements-${game.id}`} progress={progress} hideSummary={gallery} />
+			)}
 		</div>
 	)
 }

@@ -80,7 +80,7 @@ const adminState = {
 		isAuthenticated: true,
 		user: { id: 1, username: 'Admin', role: 'Admin' },
 		token: 'tok',
-			refreshToken: null,
+		refreshToken: null,
 		loading: false,
 		error: null,
 	},

@@ -5,9 +5,11 @@ import { useDisplayedGamesScope } from '@/components/Collection/displayedGamesCo
 import type { Game } from '@/models/api/Game'
 
 export const useDisplayedGames = (games: Pick<Game, 'id'>[], query: string, loading = false) => {
-	const ownerId = useAppSelector(state => state.auth.isAuthenticated ? state.auth.user?.id : undefined)
-	const { pathname, search } = useLocation(), register = useDisplayedGamesScope()?.register
-	const ids = JSON.stringify(games.map(game => game.id)), route = pathname + search
+	const ownerId = useAppSelector((state) => (state.auth.isAuthenticated ? state.auth.user?.id : undefined))
+	const { pathname, search } = useLocation(),
+		register = useDisplayedGamesScope()?.register
+	const ids = JSON.stringify(games.map((game) => game.id)),
+		route = pathname + search
 	useEffect(() => {
 		if (!ownerId || !register) return
 		return register({ ownerId, route, signature: `${route}:${query}:${ids}`, gameIds: JSON.parse(ids), loading })

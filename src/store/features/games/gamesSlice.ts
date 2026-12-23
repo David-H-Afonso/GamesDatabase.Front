@@ -158,9 +158,12 @@ const gamesSlice = createSlice({
 			})
 			.addCase(createGame.fulfilled, (state, action) => {
 				state.loading = false
-				const existing = state.games.findIndex(game => game.id === action.payload.id)
+				const existing = state.games.findIndex((game) => game.id === action.payload.id)
 				if (existing >= 0) state.games[existing] = action.payload
-				else { state.games.unshift(action.payload); state.pagination.totalCount += 1 }
+				else {
+					state.games.unshift(action.payload)
+					state.pagination.totalCount += 1
+				}
 				// Invalidar caché porque la lista cambió
 				state.isDataFresh = false
 			})
@@ -209,7 +212,6 @@ const gamesSlice = createSlice({
 				state.loading = false
 			})
 
-		// Delete game
 		builder
 			.addCase(deleteGame.pending, (state) => {
 				state.loading = true
@@ -229,7 +231,10 @@ const gamesSlice = createSlice({
 				state.loading = false
 				state.error = (action.payload as string) || 'Failed to delete game'
 			})
-		builder.addMatcher(action => ['auth/forceLogout', 'auth/logout/pending', 'auth/login/fulfilled', 'auth/steamLogin/fulfilled'].includes(action.type), () => initialState)
+		builder.addMatcher(
+			(action) => ['auth/forceLogout', 'auth/logout/pending', 'auth/login/fulfilled', 'auth/steamLogin/fulfilled'].includes(action.type),
+			() => initialState
+		)
 	},
 })
 

@@ -12,7 +12,6 @@ export interface ElectronAPI {
 	platform: NodeJS.Platform
 	isElectron: boolean
 
-	// Utilidades
 	openExternal: (url: string) => Promise<void>
 }
 

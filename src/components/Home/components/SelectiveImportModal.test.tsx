@@ -24,7 +24,11 @@ vi.mock('@/services', () => ({
 vi.mock('./shared/PropertyConfigPanel', () => ({
 	default: ({ config, onChange, headingLabel }: { config: { mode: string }; onChange: (config: { mode: 'customCleared' }) => void; headingLabel?: string }) => (
 		<div data-testid='property-config-panel' data-mode={config.mode}>
-			{headingLabel && <button type='button' onClick={() => onChange({ mode: 'customCleared' })}>Set fixture override</button>}
+			{headingLabel && (
+				<button type='button' onClick={() => onChange({ mode: 'customCleared' })}>
+					Set fixture override
+				</button>
+			)}
 		</div>
 	),
 }))
@@ -137,7 +141,7 @@ describe('SelectiveImportModal', () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		const names = Array.from({ length: 55 }, (_, index) => `Preview game ${index + 1}`)
-		const csv = ['Type,Name', ...names.map(name => `Game,${name}`)].join('\n')
+		const csv = ['Type,Name', ...names.map((name) => `Game,${name}`)].join('\n')
 		mockParseCSV.mockResolvedValueOnce(names)
 		render(<C isOpen onClose={mockOnClose} />)
 		await user.click(screen.getByRole('radio', { name: i18n.t('home.importModal.pasteText') }))

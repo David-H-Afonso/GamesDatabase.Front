@@ -25,7 +25,7 @@ export interface UseAdminCrudOptions<T> {
 	getSortKey?: (item: T) => number
 }
 
-const defaultGetId = <T,>(item: T) => (item as { id: number }).id
+const defaultGetId = <T>(item: T) => (item as { id: number }).id
 
 export const useAdminCrud = <T, TCreate, TUpdate>(controller: AdminCrudController<T, TCreate, TUpdate>, options: UseAdminCrudOptions<T> = {}) => {
 	const { defaultPageSize = DEFAULT_PAGE_SIZE, getId = defaultGetId, getSortKey } = options

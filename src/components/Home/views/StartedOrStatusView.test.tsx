@@ -16,12 +16,18 @@ describe('StartedOrStatusView', () => {
 	beforeEach(() => vi.clearAllMocks())
 
 	it('renders heading', async () => {
-		await act(async () => { render(<StartedOrStatusView />); await mockRefreshGames.mock.results.at(-1)?.value })
+		await act(async () => {
+			render(<StartedOrStatusView />)
+			await mockRefreshGames.mock.results.at(-1)?.value
+		})
 		expect(screen.getByText("Started in 2025 or Status 'Games 2025'")).toBeInTheDocument()
 	})
 
 	it('calls refreshGames on mount with year filter', async () => {
-		await act(async () => { render(<StartedOrStatusView />); await mockRefreshGames.mock.results.at(-1)?.value })
+		await act(async () => {
+			render(<StartedOrStatusView />)
+			await mockRefreshGames.mock.results.at(-1)?.value
+		})
 		expect(mockRefreshGames).toHaveBeenCalledWith(expect.objectContaining({ startedYear: 2025 }))
 	})
 

@@ -26,7 +26,13 @@ vi.mock('@/hooks/useGames', () => ({
 	}),
 }))
 
-const catalogRequests = vi.hoisted(() => ({ active: vi.fn().mockResolvedValue([{ id: 1, name: 'Playing' }, { id: 8, name: 'Not Fulfilled' }]), special: vi.fn().mockResolvedValue([{ id: 8, name: 'Not Fulfilled', statusType: 'NotFulfilled' }]) }))
+const catalogRequests = vi.hoisted(() => ({
+	active: vi.fn().mockResolvedValue([
+		{ id: 1, name: 'Playing' },
+		{ id: 8, name: 'Not Fulfilled' },
+	]),
+	special: vi.fn().mockResolvedValue([{ id: 8, name: 'Not Fulfilled', statusType: 'NotFulfilled' }]),
+}))
 vi.mock('@/hooks', () => ({
 	useGameStatus: () => ({
 		fetchActiveStatusList: catalogRequests.active,
@@ -39,7 +45,9 @@ vi.mock('@/components/elements', () => ({
 		isOpen ? (
 			<div data-testid='modal'>
 				<h2>{title}</h2>
-				<button type='button' onClick={onClose}>Close modal</button>
+				<button type='button' onClick={onClose}>
+					Close modal
+				</button>
 				{children}
 			</div>
 		) : null,
@@ -97,7 +105,10 @@ describe('CreateGame', () => {
 
 	it('renders the Add Game button', async () => {
 		const CreateGame = await loadCreateGame()
-		await act(async () => { renderWithProviders(<CreateGame />); await Promise.all(Object.values(catalogRequests).map(request => request.mock.results.at(-1)?.value)) })
+		await act(async () => {
+			renderWithProviders(<CreateGame />)
+			await Promise.all(Object.values(catalogRequests).map((request) => request.mock.results.at(-1)?.value))
+		})
 
 		expect(screen.getByRole('button', { name: 'Añadir Juego' })).toBeInTheDocument()
 	})
@@ -220,7 +231,7 @@ describe('CreateGame', () => {
 					isAuthenticated: true,
 					user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
 					token: 'token',
-			refreshToken: null,
+					refreshToken: null,
 					loading: false,
 					error: null,
 				},
@@ -242,7 +253,7 @@ describe('CreateGame', () => {
 					isAuthenticated: true,
 					user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
 					token: 'token',
-			refreshToken: null,
+					refreshToken: null,
 					loading: false,
 					error: null,
 				},
@@ -259,11 +270,25 @@ describe('CreateGame', () => {
 		const CreateGame = await loadCreateGame()
 		const { user, modal } = await openCreateModal(CreateGame, {
 			preloadedState: {
-				auth: { isAuthenticated: true, user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
-					token: 'token', refreshToken: null, loading: false, error: null },
-				steam: { profile: null, library: [{ appId: 1569580, name: 'Blue Prince', playtimeForever: 180 }],
-					libraryLoading: false, profileLoading: false, syncLoading: false, importLoading: false,
-					lastSyncResult: null, lastImportResult: null, error: null },
+				auth: {
+					isAuthenticated: true,
+					user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
+					token: 'token',
+					refreshToken: null,
+					loading: false,
+					error: null,
+				},
+				steam: {
+					profile: null,
+					library: [{ appId: 1569580, name: 'Blue Prince', playtimeForever: 180 }],
+					libraryLoading: false,
+					profileLoading: false,
+					syncLoading: false,
+					importLoading: false,
+					lastSyncResult: null,
+					lastImportResult: null,
+					error: null,
+				},
 			},
 		})
 		await user.click(within(modal).getByTitle('Activar búsqueda de Steam para esta fila'))
@@ -293,7 +318,7 @@ describe('CreateGame', () => {
 					isAuthenticated: true,
 					user: { id: 1, username: 'david', role: 'Admin', steamId: '76561198000000000' },
 					token: 'token',
-			refreshToken: null,
+					refreshToken: null,
 					loading: false,
 					error: null,
 				},
@@ -316,7 +341,11 @@ describe('CreateGame', () => {
 		const librarySuggestion = await within(modal).findByText('Blue Prince', {}, { timeout: 3000 })
 		await user.click(librarySuggestion.closest('button')!)
 
-		expect(within(modal).getAllByAltText('').some((image) => image.getAttribute('src')?.includes('/steam/apps/1569580/header.jpg'))).toBe(true)
+		expect(
+			within(modal)
+				.getAllByAltText('')
+				.some((image) => image.getAttribute('src')?.includes('/steam/apps/1569580/header.jpg'))
+		).toBe(true)
 		expect(within(modal).queryByPlaceholderText('Título del juego')).not.toBeInTheDocument()
 
 		const statusSelects = within(modal).getAllByRole('combobox')

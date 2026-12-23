@@ -41,7 +41,7 @@ function loggedInState(): AuthState {
 			showPriceComparisonIcon: false,
 		},
 		token: 'jwt-token',
-			refreshToken: null,
+		refreshToken: null,
 		loading: false,
 		error: null,
 	}
@@ -352,10 +352,13 @@ describe('authSlice — thunk integration', () => {
 			updatedAt: '2026-05-09T00:00:00Z',
 		}
 		// Mock the fetch exchange call
-		vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
-			ok: true,
-			json: async () => exchangeData,
-		}))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValueOnce({
+				ok: true,
+				json: async () => exchangeData,
+			})
+		)
 		mockGetUserById.mockResolvedValueOnce(userData)
 
 		const store = configureStore({ reducer: { auth: authReducer } })

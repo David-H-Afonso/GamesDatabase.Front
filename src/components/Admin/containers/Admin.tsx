@@ -18,9 +18,9 @@ import AdminBackupScheduleUsers from '../AdminBackupScheduleUsers'
 import { AdminSteam } from '../AdminSteam'
 
 const TAB_ELEMENTS: Record<string, ReactElement> = {
-	users: <AdminUsers />,
-	platforms: <AdminPlatforms />,
-	status: <AdminStatus />,
+	'users': <AdminUsers />,
+	'platforms': <AdminPlatforms />,
+	'status': <AdminStatus />,
 	'play-with': <AdminPlayWith />,
 	'played-status': <AdminPlayedStatus />,
 	'replay-types': <AdminReplayTypes />,
@@ -28,8 +28,8 @@ const TAB_ELEMENTS: Record<string, ReactElement> = {
 	'game-views': <AdminGameViews />,
 	'audit-log': <AdminAuditLog />,
 	'backup-schedule-users': <AdminBackupScheduleUsers />,
-	preferences: <AdminPreferences />,
-	steam: <AdminSteam />,
+	'preferences': <AdminPreferences />,
+	'steam': <AdminSteam />,
 }
 
 const Admin = () => {

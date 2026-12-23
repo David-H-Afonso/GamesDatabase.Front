@@ -40,7 +40,7 @@ beforeEach(() => {
 	store = makeStore(null)
 	persistor = makePersistor()
 	forceLogout = vi.fn<() => { type: string }>().mockReturnValue({ type: 'auth/forceLogout' })
-	initCustomFetch(store, persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+	initCustomFetch(store, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 })
 
 // ── 1. initCustomFetch ────────────────────────────────────────────────────────
@@ -55,11 +55,11 @@ describe('initCustomFetch', () => {
 			})
 		)
 
-		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe')
 		expect(cap.auth).toBeNull()
 
-		initCustomFetch(makeStore('new-tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('new-tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe')
 		expect(cap.auth).toBe('Bearer new-tok')
 	})
@@ -91,7 +91,7 @@ describe('Authorization header', () => {
 				return HttpResponse.json({})
 			})
 		)
-		initCustomFetch(makeStore('my-jwt-token'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('my-jwt-token'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe')
 		expect(cap.auth).toBe('Bearer my-jwt-token')
 	})
@@ -104,7 +104,7 @@ describe('Authorization header', () => {
 				return HttpResponse.json({})
 			})
 		)
-		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe')
 		expect(cap.has).toBe(false)
 	})
@@ -117,7 +117,7 @@ describe('Authorization header', () => {
 				return HttpResponse.json({})
 			})
 		)
-		initCustomFetch(makeStore(''), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore(''), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe')
 		expect(cap.has).toBe(false)
 	})
@@ -441,7 +441,7 @@ describe('custom headers', () => {
 				return HttpResponse.json({})
 			})
 		)
-		initCustomFetch(makeStore('tok123'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok123'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await customFetch('/probe', { headers: { 'X-Request-Id': 'abc-123' } })
 		expect(cap.auth).toBe('Bearer tok123')
 		expect(cap.rid).toBe('abc-123')
@@ -524,21 +524,32 @@ describe('HTTP error handling', () => {
 		server.use(http.get(`${BASE}/down`, () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' })))
 		await expect(customFetch('/down')).rejects.toThrow('HTTP 503')
 	})
-	it.each(['2', '120'])('preserves Retry-After %s as typed evidence without retrying a request itself', async header => {
+	it.each(['2', '120'])('preserves Retry-After %s as typed evidence without retrying a request itself', async (header) => {
 		let seen = 0
-		server.use(http.get(`${BASE}/limited`, () => { seen++; return new HttpResponse(null, { status: 429, headers: { 'Retry-After': header } }) }))
-		await expect(customFetch('/limited')).rejects.toMatchObject({ status: 429, retryAfterSeconds: Number(header) }); expect(seen).toBe(1)
+		server.use(
+			http.get(`${BASE}/limited`, () => {
+				seen++
+				return new HttpResponse(null, { status: 429, headers: { 'Retry-After': header } })
+			})
+		)
+		await expect(customFetch('/limited')).rejects.toMatchObject({ status: 429, retryAfterSeconds: Number(header) })
+		expect(seen).toBe(1)
 	})
 	it('understands HTTP-date Retry-After but ignores malformed numeric or date values', async () => {
-		const now = Date.now(), clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+		const now = Date.now(),
+			clock = vi.spyOn(Date, 'now').mockReturnValue(now)
 		try {
 			server.use(http.get(`${BASE}/limited-date`, () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': new Date(now + 10000).toUTCString() } })))
 			await expect(customFetch('/limited-date')).rejects.toMatchObject({ status: 429, retryAfterSeconds: 10 })
 			for (const header of ['-2', 'not-a-date', 'Infinity', '1e100', '999999999999999999999']) {
 				server.use(http.get(`${BASE}/bad-limit`, () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': header } })))
-				const error = await customFetch('/bad-limit').catch(error => error); expect(error).toMatchObject({ status: 429 }); expect(error).not.toHaveProperty('retryAfterSeconds')
+				const error = await customFetch('/bad-limit').catch((error) => error)
+				expect(error).toMatchObject({ status: 429 })
+				expect(error).not.toHaveProperty('retryAfterSeconds')
 			}
-		} finally { clock.mockRestore() }
+		} finally {
+			clock.mockRestore()
+		}
 	})
 
 	it('includes the plain-text error body in the thrown message', async () => {
@@ -564,7 +575,7 @@ describe('401 unauthorized handling', () => {
 
 	it('throws "Session expired" message', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('expired'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('expired'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow('Session expired')
 	})
 
@@ -573,23 +584,35 @@ describe('401 unauthorized handling', () => {
 		['rate limited', () => new HttpResponse(null, { status: 429 })],
 		['unreachable', () => HttpResponse.error()],
 	])('keeps the session when the refresh endpoint is %s', async (_, respond) => {
-		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })), http.post(`${BASE}/users/refresh`, respond))
-		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
+		server.use(
+			http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })),
+			http.post(`${BASE}/users/refresh`, respond)
+		)
+		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({
+			type: 'auth/setRefreshedTokens',
+			payload: { token: '', refreshToken: '' },
+		}))
 		await expect(customFetch('/protected')).rejects.toMatchObject({ status: 503, code: 'sessionRenewalUnavailable' })
 		expect(forceLogout).not.toHaveBeenCalled()
 		expect(persistor.purge).not.toHaveBeenCalled()
 	})
 
 	it('ends the session when the refresh token is rejected', async () => {
-		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })), http.post(`${BASE}/users/refresh`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
+		server.use(
+			http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })),
+			http.post(`${BASE}/users/refresh`, () => new HttpResponse(null, { status: 401 }))
+		)
+		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({
+			type: 'auth/setRefreshedTokens',
+			payload: { token: '', refreshToken: '' },
+		}))
 		await expect(customFetch('/protected')).rejects.toThrow('Session expired')
 		expect(forceLogout).toHaveBeenCalled()
 	})
 
 	it('calls the forceLogout action creator', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 		expect(forceLogout).toHaveBeenCalled()
 	})
@@ -597,21 +620,21 @@ describe('401 unauthorized handling', () => {
 	it('dispatches the forceLogout action to the store', async () => {
 		const s = makeStore('tok')
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(s, persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(s, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 		expect(s.dispatch).toHaveBeenCalledWith({ type: 'auth/forceLogout' })
 	})
 
 	it('calls persistor.purge() to wipe persisted auth state', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 		expect(persistor.purge).toHaveBeenCalledTimes(1)
 	})
 
 	it('does NOT force logout for an unauthenticated 401 response', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore(null), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow('Authentication required')
 		expect(forceLogout).not.toHaveBeenCalled()
 		expect(persistor.purge).not.toHaveBeenCalled()
@@ -620,7 +643,7 @@ describe('401 unauthorized handling', () => {
 
 	it('navigates to /login after the redirect delay', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 
 		// Not yet — inside the setTimeout delay
@@ -632,7 +655,7 @@ describe('401 unauthorized handling', () => {
 	it('does NOT call forceLogout when already on the /login page', async () => {
 		globalThis.history.pushState({}, '', '/login')
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 		expect(forceLogout).not.toHaveBeenCalled()
 		globalThis.history.pushState({}, '', '/')
@@ -641,7 +664,7 @@ describe('401 unauthorized handling', () => {
 	it('does NOT navigate when already on the /login page', async () => {
 		globalThis.history.pushState({}, '', '/login')
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
-		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 		await expect(customFetch('/protected')).rejects.toThrow()
 		vi.runAllTimers()
 		expect(vi.mocked(router.navigate)).not.toHaveBeenCalled()
@@ -654,7 +677,7 @@ describe('401 unauthorized handling', () => {
 			http.get(`${BASE}/b`, () => new HttpResponse(null, { status: 401 }))
 		)
 		const s = makeStore('tok')
-		initCustomFetch(s, persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(s, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 
 		await Promise.allSettled([customFetch('/a'), customFetch('/b')])
 
@@ -701,7 +724,11 @@ describe('timeout', () => {
 			await customFetch('/job-status', { timeout: 15000, signal: controller.signal })
 			expect(vi.getTimerCount()).toBe(0)
 			expect(remove).toHaveBeenCalledWith('abort', expect.any(Function))
-		} finally { fetchSpy.mockRestore(); remove.mockRestore(); vi.useRealTimers() }
+		} finally {
+			fetchSpy.mockRestore()
+			remove.mockRestore()
+			vi.useRealTimers()
+		}
 	})
 
 	it('actually aborts a timed-out request instead of leaving it pending behind the UI', async () => {
@@ -718,7 +745,10 @@ describe('timeout', () => {
 			await rejected
 			expect(requestSignal!.aborted).toBe(true)
 			expect(vi.getTimerCount()).toBe(0)
-		} finally { fetchSpy.mockRestore(); vi.useRealTimers() }
+		} finally {
+			fetchSpy.mockRestore()
+			vi.useRealTimers()
+		}
 	})
 
 	it('resolves normally when the request completes before the timeout', async () => {
@@ -781,7 +811,7 @@ describe('network errors', () => {
 		let calls = 0
 		server.use(
 			http.get(`${BASE}/users/7`, () => HttpResponse.json({ calls: ++calls })),
-			http.put(`${BASE}/users/7`, () => new HttpResponse(null, { status: 204 })),
+			http.put(`${BASE}/users/7`, () => new HttpResponse(null, { status: 204 }))
 		)
 		const cancelled = new AbortController()
 		const reads = [customFetch('/users/7'), customFetch('/users/7'), customFetch('/users/7', { signal: cancelled.signal })]

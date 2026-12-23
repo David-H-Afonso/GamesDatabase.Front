@@ -8,7 +8,18 @@ import { AdminCrudModal } from './AdminCrudModal'
 const renderModal = (onSubmit = vi.fn(), onClose = vi.fn()) => {
 	const Fixture = () => {
 		const [name, setName] = useState('Retained catalog draft')
-		return <AdminCrudModal title='Catalog fixture' name={name} onNameChange={setName} color='#112233' onColorChange={vi.fn()} submitLabel='Save fixture' onSubmit={onSubmit} onClose={onClose} />
+		return (
+			<AdminCrudModal
+				title='Catalog fixture'
+				name={name}
+				onNameChange={setName}
+				color='#112233'
+				onColorChange={vi.fn()}
+				submitLabel='Save fixture'
+				onSubmit={onSubmit}
+				onClose={onClose}
+			/>
+		)
 	}
 	return renderWithProviders(<Fixture />)
 }
@@ -38,31 +49,43 @@ describe('shared catalog editor failure boundary', () => {
 
 	it('bounds a pending save to one request and prevents dismissal or draft changes until it settles', async () => {
 		let finish!: () => void
-		const pending = new Promise<void>(resolve => { finish = resolve })
-		const onSubmit = vi.fn(() => pending), onClose = vi.fn()
+		const pending = new Promise<void>((resolve) => {
+			finish = resolve
+		})
+		const onSubmit = vi.fn(() => pending),
+			onClose = vi.fn()
 		renderModal(onSubmit, onClose)
 		const form = screen.getByRole('button', { name: 'Save fixture' }).closest('form')!
-		fireEvent.submit(form); fireEvent.submit(form)
+		fireEvent.submit(form)
+		fireEvent.submit(form)
 		expect(onSubmit).toHaveBeenCalledOnce()
 		expect(screen.getByLabelText(i18n.t('admin.crud.form.nameLabel'))).toBeDisabled()
 		expect(screen.getByRole('button', { name: i18n.t('common.close') })).toBeDisabled()
 		fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
 		fireEvent.click(document.querySelector('.modal-overlay')!)
 		expect(onClose).not.toHaveBeenCalled()
-		await act(async () => { finish(); await pending })
+		await act(async () => {
+			finish()
+			await pending
+		})
 		expect(screen.getByRole('button', { name: 'Save fixture' })).toBeEnabled()
 	})
 
 	it('exposes a named read-only body to keyboard readers only while the catalog fields are disabled', async () => {
 		let finish!: () => void
-		const pending = new Promise<void>(resolve => { finish = resolve })
+		const pending = new Promise<void>((resolve) => {
+			finish = resolve
+		})
 		renderModal(vi.fn(() => pending))
 		expect(screen.queryByRole('region')).not.toBeInTheDocument()
 		await userEvent.click(screen.getByRole('button', { name: 'Save fixture' }))
 		const region = screen.getByRole('region', { name: i18n.t('admin.crud.pendingFormLabel', { title: 'Catalog fixture' }) })
 		expect(region).toHaveAttribute('tabindex', '0')
 		expect(region).toHaveFocus()
-		await act(async () => { finish(); await pending })
+		await act(async () => {
+			finish()
+			await pending
+		})
 		expect(screen.queryByRole('region')).not.toBeInTheDocument()
 	})
 })

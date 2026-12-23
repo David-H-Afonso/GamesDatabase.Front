@@ -31,7 +31,17 @@ const CHIPS = 2
 type Queue = { next: number[]; done: Promise<{ error: unknown } | null> }
 const queues = new Map<string, Queue>()
 
-export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label, options, values, onChange, fallbackNames = [], saveKey, hideLabel = false, disabled = false, className = '' }) => {
+export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
+	label,
+	options,
+	values,
+	onChange,
+	fallbackNames = [],
+	saveKey,
+	hideLabel = false,
+	disabled = false,
+	className = '',
+}) => {
 	const { t } = useTranslation()
 	const id = useId()
 	const key = saveKey ?? id
@@ -46,7 +56,15 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 	const selected = pending ?? values
 	const chosen = options.filter((option) => selected.includes(option.id))
 	const unknown = selected.length - chosen.length
-	const chips: Option[] = [...chosen, ...(unknown > 0 ? fallbackNames.filter((name) => !options.some((option) => option.name === name)).slice(0, unknown).map((name, index) => ({ id: -1 - index, name })) : [])]
+	const chips: Option[] = [
+		...chosen,
+		...(unknown > 0
+			? fallbackNames
+					.filter((name) => !options.some((option) => option.name === name))
+					.slice(0, unknown)
+					.map((name, index) => ({ id: -1 - index, name }))
+			: []),
+	]
 	// Without a visible label the selector sits in a narrow column: one chip and the count.
 	const limit = hideLabel ? 1 : CHIPS
 	const summary = chips.map((option) => option.name).join(', ') || t('gallery.multiSelect.none')
@@ -183,11 +201,15 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 		const items = [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
 		const index = items.indexOf(document.activeElement as HTMLElement)
 		const target =
-			event.key === 'ArrowDown' ? items[(index + 1) % items.length]
-			: event.key === 'ArrowUp' ? items[(index <= 0 ? items.length : index) - 1]
-			: event.key === 'Home' ? items[0]
-			: event.key === 'End' ? items[items.length - 1]
-			: undefined
+			event.key === 'ArrowDown'
+				? items[(index + 1) % items.length]
+				: event.key === 'ArrowUp'
+					? items[(index <= 0 ? items.length : index) - 1]
+					: event.key === 'Home'
+						? items[0]
+						: event.key === 'End'
+							? items[items.length - 1]
+							: undefined
 		if (target) {
 			event.preventDefault()
 			target.focus()
@@ -243,7 +265,14 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 			)}
 			{failure && <SaveFailure error={failure.error} onRetry={() => save(selected)} />}
 			{open && (
-				<div ref={list} id={`${id}-list`} popover={'showPopover' in HTMLElement.prototype ? 'manual' : undefined} className='gdb-picker__list' role='listbox' aria-multiselectable='true' aria-labelledby={`${id}-label`}>
+				<div
+					ref={list}
+					id={`${id}-list`}
+					popover={'showPopover' in HTMLElement.prototype ? 'manual' : undefined}
+					className='gdb-picker__list'
+					role='listbox'
+					aria-multiselectable='true'
+					aria-labelledby={`${id}-label`}>
 					{options.map((option) => {
 						const isSelected = selected.includes(option.id)
 						return (

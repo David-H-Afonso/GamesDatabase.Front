@@ -33,7 +33,7 @@ export const AdminUsers = () => {
 	const [passwordChangeUserId, setPasswordChangeUserId] = useState<number | null>(null)
 	const [newPassword, setNewPassword] = useState('')
 	const [deleteConfirm, setDeleteConfirm] = useState<User | null>(null)
-	const supportsLanguage = users.some(user => Object.hasOwn(user, 'preferredLanguage'))
+	const supportsLanguage = users.some((user) => Object.hasOwn(user, 'preferredLanguage'))
 
 	const loadUsers = async () => {
 		try {
@@ -72,8 +72,8 @@ export const AdminUsers = () => {
 			setFormData({
 				username: user.username,
 				role: user.role,
-					tutorialEnabled: user.tutorialEnabled ?? false,
-					preferredLanguage: user.preferredLanguage ?? null,
+				tutorialEnabled: user.tutorialEnabled ?? false,
+				preferredLanguage: user.preferredLanguage ?? null,
 			})
 		} else {
 			setEditingUser(null)
@@ -81,8 +81,8 @@ export const AdminUsers = () => {
 				username: '',
 				password: '',
 				role: 'Standard',
-					tutorialEnabled: true,
-					preferredLanguage: i18n.resolvedLanguage?.startsWith('es') ? 'es' : 'en',
+				tutorialEnabled: true,
+				preferredLanguage: i18n.resolvedLanguage?.startsWith('es') ? 'es' : 'en',
 			})
 		}
 		setIsModalOpen(true)
@@ -99,7 +99,6 @@ export const AdminUsers = () => {
 		try {
 			setActionLoading(true)
 			if (editingUser) {
-				// Update existing user
 				await userService.updateUser(editingUser.id, {
 					username: formData.username,
 					role: formData.role,
@@ -109,7 +108,6 @@ export const AdminUsers = () => {
 				if (editingUser.id === currentUser?.id && languageTouched) await accountLanguage?.refresh()
 				showToast(`${t('admin.users.toastUpdated', { username: formData.username })}`, 'success')
 			} else {
-				// Create new user
 				const { preferredLanguage, ...fields } = formData
 				await userService.createUser({ ...fields, ...(supportsLanguage ? { preferredLanguage } : {}) })
 				showToast(`${t('admin.users.toastCreated', { username: formData.username })}`, 'success')
@@ -186,8 +184,22 @@ export const AdminUsers = () => {
 			{/* Toast Notification */}
 			{toast && (
 				<div className={`toast toast-${toast.type}`}>
-					<svg className='toast-icon' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-						{toast.type === 'success' ? <path d='M20 6 9 17l-5-5' /> : <path d='M12 8v4M12 16h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' />}
+					<svg
+						className='toast-icon'
+						viewBox='0 0 24 24'
+						width='18'
+						height='18'
+						fill='none'
+						stroke='currentColor'
+						strokeWidth='2'
+						strokeLinecap='round'
+						strokeLinejoin='round'
+						aria-hidden='true'>
+						{toast.type === 'success' ? (
+							<path d='M20 6 9 17l-5-5' />
+						) : (
+							<path d='M12 8v4M12 16h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' />
+						)}
 					</svg>
 					{toast.message}
 				</div>
@@ -298,13 +310,26 @@ export const AdminUsers = () => {
 					</div>
 					<div className='form-group'>
 						<label htmlFor='gdb-user-language'>{t('accountLanguage.label')}</label>
-						<select id='gdb-user-language' value={formData.preferredLanguage ?? ''} disabled={!supportsLanguage || actionLoading} onChange={event => { setLanguageTouched(true); setFormData({ ...formData, preferredLanguage: event.target.value as UserLanguage }) }}>
-							<option value='' disabled>{t('accountLanguage.unassigned')}</option>
-								<option value='en'>English</option><option value='es'>Español</option>
+						<select
+							id='gdb-user-language'
+							value={formData.preferredLanguage ?? ''}
+							disabled={!supportsLanguage || actionLoading}
+							onChange={(event) => {
+								setLanguageTouched(true)
+								setFormData({ ...formData, preferredLanguage: event.target.value as UserLanguage })
+							}}>
+							<option value='' disabled>
+								{t('accountLanguage.unassigned')}
+							</option>
+							<option value='en'>English</option>
+							<option value='es'>Español</option>
 						</select>
 						<small>{t(supportsLanguage ? 'accountLanguage.adminHelp' : 'accountLanguage.unsupported')}</small>
 					</div>
-					<label className='gdb-check-label'><input type='checkbox' checked={formData.tutorialEnabled ?? false} onChange={event => setFormData({ ...formData, tutorialEnabled: event.target.checked })} />{t('guide.enableForUser')}</label>
+					<label className='gdb-check-label'>
+						<input type='checkbox' checked={formData.tutorialEnabled ?? false} onChange={(event) => setFormData({ ...formData, tutorialEnabled: event.target.checked })} />
+						{t('guide.enableForUser')}
+					</label>
 					<p className='gdb-hint'>{t('guide.enableForUserHelp')}</p>
 
 					<div className='modal-actions'>
@@ -348,8 +373,14 @@ export const AdminUsers = () => {
 			<Modal isOpen={isPasswordModalOpen} onClose={() => setIsPasswordModalOpen(false)} title={t('admin.users.changePasswordTitle')} maxWidth='500px'>
 				<form onSubmit={handleChangePassword} className='admin-users-modal'>
 					<div className='form-group'>
-							<label htmlFor='gdb-user-new-password'>{t('admin.users.newPasswordLabel')}</label>
-							<input id='gdb-user-new-password' type='password' value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={t('admin.users.newPasswordPlaceholder')} />
+						<label htmlFor='gdb-user-new-password'>{t('admin.users.newPasswordLabel')}</label>
+						<input
+							id='gdb-user-new-password'
+							type='password'
+							value={newPassword}
+							onChange={(e) => setNewPassword(e.target.value)}
+							placeholder={t('admin.users.newPasswordPlaceholder')}
+						/>
 						<small>{t('admin.users.passwordSmallHint')}</small>
 					</div>
 

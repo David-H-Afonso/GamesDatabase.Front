@@ -8,7 +8,10 @@ import CollectionHome from './CollectionHome'
 
 const mocks = vi.hoisted(() => ({ config: vi.fn(), resolve: vi.fn(), save: vi.fn() }))
 vi.mock('@/services/CollectionService/CollectionService', () => ({ getHomeConfig: mocks.config, resolveHomeRows: mocks.resolve, saveHomeConfig: mocks.save }))
-vi.mock('@/services/PlaylistService/PlaylistService', () => ({ getPlaylists: vi.fn().mockResolvedValue([]), previewPlaylist: vi.fn().mockResolvedValue({ totalMatches: 0, returnedCount: 0, games: [] }) }))
+vi.mock('@/services/PlaylistService/PlaylistService', () => ({
+	getPlaylists: vi.fn().mockResolvedValue([]),
+	previewPlaylist: vi.fn().mockResolvedValue({ totalMatches: 0, returnedCount: 0, games: [] }),
+}))
 vi.mock('@/services/GameViewService/GameViewService', () => ({ getGameViews: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/services/GamesService/GamesService', () => ({ getGamesSummary: vi.fn().mockResolvedValue({ totalGames: 0 }) }))
 vi.mock('./CollectionGameDetailsLazy', () => ({ CollectionGameDetails: () => null }))
@@ -25,9 +28,12 @@ const customize = async () => {
 
 describe('Home templates preserve the two-level draft', () => {
 	beforeEach(async () => {
-		vi.clearAllMocks(); await i18n.changeLanguage('en')
+		vi.clearAllMocks()
+		await i18n.changeLanguage('en')
 		mocks.config.mockResolvedValue({ version: 1, revision: 7, rows: [] })
-		mocks.resolve.mockImplementation(async (rows: HomeRow[]) => rows.map(row => ({ rowId: row.id, state: 'empty', totalMatches: 0, returnedCount: 0, hasMore: false, items: [] })))
+		mocks.resolve.mockImplementation(async (rows: HomeRow[]) =>
+			rows.map((row) => ({ rowId: row.id, state: 'empty', totalMatches: 0, returnedCount: 0, hasMore: false, items: [] }))
+		)
 		mocks.save.mockImplementation(async (config: HomeConfig) => ({ ...config, revision: config.revision + 1 }))
 	})
 	it('adds an editable favorite row to the draft, never creates a playlist, and persists only on Save home', async () => {
@@ -42,7 +48,11 @@ describe('Home templates preserve the two-level draft', () => {
 		expect(mocks.save).not.toHaveBeenCalled()
 		await userEvent.click(screen.getByRole('button', { name: 'Save home' }))
 		await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce())
-		expect(mocks.save.mock.calls[0][0]).toMatchObject({ version: 1, revision: 7, rows: [{ title: 'My personal favorites', source: { kind: 'filter', rules: { favorite: true } } }] })
+		expect(mocks.save.mock.calls[0][0]).toMatchObject({
+			version: 1,
+			revision: 7,
+			rows: [{ title: 'My personal favorites', source: { kind: 'filter', rules: { favorite: true } } }],
+		})
 	})
 	it('keeps upcoming membership unlimited and leaves saved Home unchanged on Cancel', async () => {
 		await customize()

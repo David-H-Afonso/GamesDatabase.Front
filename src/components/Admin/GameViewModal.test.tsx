@@ -4,7 +4,11 @@ import { renderWithProviders as render } from '@/test/utils/renderWithProviders'
 import { getActiveGameReplayTypes } from '@/services/GameReplayTypeService'
 import i18n from '@/i18n'
 
-const settleReplayTypeFixture = async () => { await act(async () => { await vi.mocked(getActiveGameReplayTypes).mock.results.at(-1)?.value }) }
+const settleReplayTypeFixture = async () => {
+	await act(async () => {
+		await vi.mocked(getActiveGameReplayTypes).mock.results.at(-1)?.value
+	})
+}
 
 const mockCreateGameView = vi.fn().mockResolvedValue({ id: 1 })
 const mockUpdateGameView = vi.fn().mockResolvedValue(undefined)
@@ -99,16 +103,22 @@ describe('GameViewModal', () => {
 	})
 
 	it('names its filter/value/sort controls and exposes playtime filter values explicitly in minutes', async () => {
-		const C = await loadComponent(), user = userEvent.setup()
-		render(<C onClose={mockOnClose} onSave={mockOnSave} />); await settleReplayTypeFixture()
+		const C = await loadComponent(),
+			user = userEvent.setup()
+		render(<C onClose={mockOnClose} onSave={mockOnSave} />)
+		await settleReplayTypeFixture()
 		expect(screen.getByLabelText(/Nombre/)).toBeInTheDocument()
 		await user.click(screen.getAllByRole('button', { name: i18n.t('game.filters.addFilter') })[0])
 		const field = screen.getByRole('combobox', { name: i18n.t('game.filters.fieldLabel') })
 		expect(screen.getByRole('option', { name: i18n.t('game.filters.fieldSteamPlaytime') })).toHaveTextContent('minutos')
 		expect(screen.getByRole('combobox', { name: i18n.t('game.filters.operatorLabel') })).toBeInTheDocument()
-		await user.selectOptions(field, screen.getByRole('option', { name: i18n.t('game.filters.fieldFavorite') })); expect(screen.getByRole('combobox', { name: i18n.t('game.filters.valueLabel') })).toBeInTheDocument()
-		await user.click(screen.getByRole('button', { name: i18n.t('game.sorting.addSort') })); expect(screen.getByRole('combobox', { name: i18n.t('game.sorting.fieldLabel') })).toBeInTheDocument(); expect(screen.getByRole('combobox', { name: i18n.t('game.sorting.directionLabel') })).toBeInTheDocument()
-		expect(mockCreateGameView).not.toHaveBeenCalled(); expect(mockUpdateGameView).not.toHaveBeenCalled()
+		await user.selectOptions(field, screen.getByRole('option', { name: i18n.t('game.filters.fieldFavorite') }))
+		expect(screen.getByRole('combobox', { name: i18n.t('game.filters.valueLabel') })).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: i18n.t('game.sorting.addSort') }))
+		expect(screen.getByRole('combobox', { name: i18n.t('game.sorting.fieldLabel') })).toBeInTheDocument()
+		expect(screen.getByRole('combobox', { name: i18n.t('game.sorting.directionLabel') })).toBeInTheDocument()
+		expect(mockCreateGameView).not.toHaveBeenCalled()
+		expect(mockUpdateGameView).not.toHaveBeenCalled()
 	})
 
 	it('shows empty state for sorting', async () => {

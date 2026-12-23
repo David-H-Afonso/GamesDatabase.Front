@@ -47,7 +47,15 @@ createRoot(document.getElementById('root')!).render(
 		<Provider store={store}>
 			<PersistGate loading={null} persistor={persistor}>
 				<ThemeProvider>
-					<AccountLanguageProvider><OnboardingProvider><GameMetadataProvider><DisplayedGamesProvider><RouterProvider router={router} /></DisplayedGamesProvider></GameMetadataProvider></OnboardingProvider></AccountLanguageProvider>
+					<AccountLanguageProvider>
+						<OnboardingProvider>
+							<GameMetadataProvider>
+								<DisplayedGamesProvider>
+									<RouterProvider router={router} />
+								</DisplayedGamesProvider>
+							</GameMetadataProvider>
+						</OnboardingProvider>
+					</AccountLanguageProvider>
 				</ThemeProvider>
 			</PersistGate>
 		</Provider>

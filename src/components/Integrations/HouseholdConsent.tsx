@@ -135,7 +135,9 @@ export const HouseholdConsent = ({ onRedirect }: HouseholdConsentProps) => {
 							<ul>
 								{parsed.request!.scopes.map((scope) => (
 									<li key={scope}>
-										<span className='household-consent__check' aria-hidden='true'>✓</span>
+										<span className='household-consent__check' aria-hidden='true'>
+											✓
+										</span>
 										<span>
 											<strong>{t(`entryflows.household.scopes.${allowedScopes[scope]}.title`)}</strong>
 											<small>{t(`entryflows.household.scopes.${allowedScopes[scope]}.description`)}</small>
@@ -152,13 +154,17 @@ export const HouseholdConsent = ({ onRedirect }: HouseholdConsentProps) => {
 							</p>
 						</div>
 
-						{submitError && <p className='household-consent__error' role='alert'>{t('entryflows.household.submitFailed')}</p>}
+						{submitError && (
+							<p className='household-consent__error' role='alert'>
+								{t('entryflows.household.submitFailed')}
+							</p>
+						)}
 
 						<div className='household-consent__actions'>
-							<button type='button' className='household-consent__deny' onClick={event => void submitDecision(false, event.currentTarget)} disabled={submitting !== null}>
+							<button type='button' className='household-consent__deny' onClick={(event) => void submitDecision(false, event.currentTarget)} disabled={submitting !== null}>
 								{submitting === 'deny' ? t('entryflows.household.denying') : t('entryflows.household.deny')}
 							</button>
-							<button type='button' className='household-consent__approve' onClick={event => void submitDecision(true, event.currentTarget)} disabled={submitting !== null}>
+							<button type='button' className='household-consent__approve' onClick={(event) => void submitDecision(true, event.currentTarget)} disabled={submitting !== null}>
 								{submitting === 'approve' ? t('entryflows.household.approving') : t('entryflows.household.allow')}
 							</button>
 						</div>

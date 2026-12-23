@@ -103,7 +103,9 @@ export const GameHistoryTab: React.FC<Props> = ({ gameId, gallery = false }) => 
 	}
 	const historyValue = (field: string, value: string) => {
 		const boolean = value.trim().toLowerCase()
-		return ['ManualPlaytimeIsAdditive', 'Favorite', 'IsManuallyCompleted'].includes(field) && ['true', 'false'].includes(boolean) ? t(boolean === 'true' ? 'common.yes' : 'common.no') : value
+		return ['ManualPlaytimeIsAdditive', 'Favorite', 'IsManuallyCompleted'].includes(field) && ['true', 'false'].includes(boolean)
+			? t(boolean === 'true' ? 'common.yes' : 'common.no')
+			: value
 	}
 
 	const formatEntry = (entry: GameHistoryEntry): string => {

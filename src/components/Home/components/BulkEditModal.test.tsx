@@ -4,9 +4,18 @@ import { renderWithProviders as render } from '@/test/utils/renderWithProviders'
 import i18n from '@/i18n'
 
 const requests = vi.hoisted(() => ({
-	statuses: vi.fn().mockResolvedValue([{ id: 1, name: 'Playing' }, { id: 2, name: 'Completed' }]),
-	platforms: vi.fn().mockResolvedValue([{ id: 10, name: 'PC' }, { id: 11, name: 'PS5' }]),
-	people: vi.fn().mockResolvedValue([{ id: 20, name: 'Solo' }, { id: 21, name: 'Online' }]),
+	statuses: vi.fn().mockResolvedValue([
+		{ id: 1, name: 'Playing' },
+		{ id: 2, name: 'Completed' },
+	]),
+	platforms: vi.fn().mockResolvedValue([
+		{ id: 10, name: 'PC' },
+		{ id: 11, name: 'PS5' },
+	]),
+	people: vi.fn().mockResolvedValue([
+		{ id: 20, name: 'Solo' },
+		{ id: 21, name: 'Online' },
+	]),
 	played: vi.fn().mockResolvedValue([{ id: 30, name: 'Finished' }]),
 }))
 vi.mock('@/hooks/useGameStatus/useGameStatus', () => ({

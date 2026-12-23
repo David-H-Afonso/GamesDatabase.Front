@@ -158,7 +158,9 @@ export const AdminAuditLog: React.FC = () => {
 
 	useEffect(() => {
 		void load(page, filters)
-		return () => { readRevision.current++ }
+		return () => {
+			readRevision.current++
+		}
 	}, [load, page, filters])
 
 	const handleFilterChange = (key: keyof GameHistoryQueryParameters, value: string) => {
@@ -217,7 +219,9 @@ export const AdminAuditLog: React.FC = () => {
 				try {
 					const refreshed = await fetchGameDetails(entry.gameId)
 					setSelectedGame(refreshed as Game)
-				} catch { setOpenFailed(true) }
+				} catch {
+					setOpenFailed(true)
+				}
 			}
 		} catch {
 			setRevertFailed(true)
@@ -251,16 +255,31 @@ export const AdminAuditLog: React.FC = () => {
 						</option>
 					))}
 				</select>
-				<input type='text' aria-label={t('admin.audit.filterSearchPlaceholder')} placeholder={t('admin.audit.filterSearchPlaceholder')} value={filters.search ?? ''} onChange={(e) => handleFilterChange('search', e.target.value)} />
+				<input
+					type='text'
+					aria-label={t('admin.audit.filterSearchPlaceholder')}
+					placeholder={t('admin.audit.filterSearchPlaceholder')}
+					value={filters.search ?? ''}
+					onChange={(e) => handleFilterChange('search', e.target.value)}
+				/>
 				<input type='date' value={filters.from ?? ''} onChange={(e) => handleFilterChange('from', e.target.value)} title={t('admin.audit.dateFrom')} />
 				<input type='date' value={filters.to ?? ''} onChange={(e) => handleFilterChange('to', e.target.value)} title={t('admin.audit.dateTo')} />
 			</div>
 
-			{openFailed && <p className='aal-error' role='alert'>{t('admin.audit.openError')}</p>}
+			{openFailed && (
+				<p className='aal-error' role='alert'>
+					{t('admin.audit.openError')}
+				</p>
+			)}
 			{loading ? (
 				<div className='loading'>{t('common.loading')}</div>
 			) : readFailed ? (
-				<div className='aal-error' role='alert'><p>{t('admin.audit.loadError')}</p><button type='button' className='btn btn-secondary' onClick={() => void load(page, filters)}>{t('common.retry')}</button></div>
+				<div className='aal-error' role='alert'>
+					<p>{t('admin.audit.loadError')}</p>
+					<button type='button' className='btn btn-secondary' onClick={() => void load(page, filters)}>
+						{t('common.retry')}
+					</button>
+				</div>
 			) : (
 				<>
 					<div className='aal-table-wrapper' role='region' aria-label={t('admin.audit.tableLabel')} tabIndex={0}>
@@ -344,7 +363,16 @@ export const AdminAuditLog: React.FC = () => {
 			<ConfirmDialog
 				isOpen={revertTarget !== null}
 				title={t('admin.audit.revertChange')}
-				message={<>{revertTarget ? t('admin.audit.revertConfirm', { game: revertTarget.gameName, field: revertTarget.field }) : ''}{revertFailed && <p className='aal-error' role='alert'>{t('admin.audit.revertError')}</p>}</>}
+				message={
+					<>
+						{revertTarget ? t('admin.audit.revertConfirm', { game: revertTarget.gameName, field: revertTarget.field }) : ''}
+						{revertFailed && (
+							<p className='aal-error' role='alert'>
+								{t('admin.audit.revertError')}
+							</p>
+						)}
+					</>
+				}
 				variant='primary'
 				isConfirming={revertingEntryId !== null}
 				onConfirm={confirmRevert}

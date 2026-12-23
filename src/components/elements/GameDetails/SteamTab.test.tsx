@@ -7,8 +7,16 @@ import { SteamTab } from './SteamTab'
 
 const game: Game = { id: 1, name: 'Game', statusId: 1, steamAppId: 620, playWithIds: [], playWithNames: [], favorite: false }
 const progress: SteamAchievementProgress = {
-	gameId: 1, source: 'sets', isCompleted: true, isFullyCompleted: false, completionPreserved: true,
-	lastSynced: '2026-11-12T10:00:00Z', totalAchievements: 2, unlockedAchievements: 1, eligibleAchievementsTotal: 2, eligibleAchievementsUnlocked: 1,
+	gameId: 1,
+	source: 'sets',
+	isCompleted: true,
+	isFullyCompleted: false,
+	completionPreserved: true,
+	lastSynced: '2026-11-12T10:00:00Z',
+	totalAchievements: 2,
+	unlockedAchievements: 1,
+	eligibleAchievementsTotal: 2,
+	eligibleAchievementsUnlocked: 1,
 	sets: [{ groupId: 0, displayName: 'Saved set', archived: false, isAchievable: true, isCompleted: true, totalAchievements: 2, unlockedAchievements: 1 }],
 	achievements: [{ apiName: 'ONE', displayName: 'Saved achievement', achieved: true, hidden: false, groupId: 0 }],
 }
@@ -43,12 +51,19 @@ describe('Steam tab synchronization', () => {
 	})
 	it('keeps date review and achievement progress as distinct keyed children for the same game', async () => {
 		const warnings = vi.spyOn(console, 'error')
-		renderWithProviders(<SteamTab game={game} />, { preloadedState: { auth: { user: { id: 1, username: 'Public fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
-		await screen.findByText('Saved achievement'); await waitFor(() => expect(steamService.getDateSuggestions).toHaveBeenCalled())
+		renderWithProviders(<SteamTab game={game} />, {
+			preloadedState: {
+				auth: { user: { id: 1, username: 'Public fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
+		await screen.findByText('Saved achievement')
+		await waitFor(() => expect(steamService.getDateSuggestions).toHaveBeenCalled())
 		expect(warnings).not.toHaveBeenCalled()
 	})
 	it('upgrades a cached legacy game to sets once and refreshes the game summary', async () => {
-		vi.mocked(steamService.getAchievementProgress).mockResolvedValueOnce({ ...progress, source: 'legacy', lastSynced: undefined, sets: [] }).mockResolvedValue(progress)
+		vi.mocked(steamService.getAchievementProgress)
+			.mockResolvedValueOnce({ ...progress, source: 'legacy', lastSynced: undefined, sets: [] })
+			.mockResolvedValue(progress)
 		const { rerender } = renderWithProviders(<SteamTab game={game} />)
 		await screen.findByText('Conjuntos completados: 1')
 		expect(steamService.syncGame).toHaveBeenCalledExactlyOnceWith(1)
@@ -56,7 +71,16 @@ describe('Steam tab synchronization', () => {
 		expect(steamService.syncGame).toHaveBeenCalledTimes(1)
 	})
 	it('does not repeatedly auto-sync confirmed empty games or private profiles', async () => {
-		vi.mocked(steamService.getAchievementProgress).mockResolvedValue({ ...progress, source: 'none', lastSynced: undefined, lastError: 'profilePrivate', sets: [], achievements: [], totalAchievements: 0, unlockedAchievements: 0 })
+		vi.mocked(steamService.getAchievementProgress).mockResolvedValue({
+			...progress,
+			source: 'none',
+			lastSynced: undefined,
+			lastError: 'profilePrivate',
+			sets: [],
+			achievements: [],
+			totalAchievements: 0,
+			unlockedAchievements: 0,
+		})
 		const { rerender } = renderWithProviders(<SteamTab game={game} />)
 		await screen.findByRole('alert')
 		expect(steamService.syncGame).not.toHaveBeenCalled()
@@ -76,13 +100,22 @@ describe('Steam tab synchronization', () => {
 	})
 	it('ignores a late response from the previously selected game', async () => {
 		let finishOld: (value: SteamAchievementProgress) => void = () => undefined
-		const old = new Promise<SteamAchievementProgress>(resolve => { finishOld = resolve })
-		vi.mocked(steamService.getAchievementProgress).mockImplementation(id => id === 1 ? old : Promise.resolve({ ...progress, gameId: 2, achievements: [{ apiName: 'NEW', displayName: 'New game achievement', hidden: false, achieved: true, groupId: 0 }] }))
+		const old = new Promise<SteamAchievementProgress>((resolve) => {
+			finishOld = resolve
+		})
+		vi.mocked(steamService.getAchievementProgress).mockImplementation((id) =>
+			id === 1
+				? old
+				: Promise.resolve({ ...progress, gameId: 2, achievements: [{ apiName: 'NEW', displayName: 'New game achievement', hidden: false, achieved: true, groupId: 0 }] })
+		)
 		const { rerender } = renderWithProviders(<SteamTab game={game} />)
 		await waitFor(() => expect(steamService.getAchievementProgress).toHaveBeenCalledWith(1, expect.any(AbortSignal)))
 		rerender(<SteamTab game={{ ...game, id: 2 }} />)
 		await screen.findByText('New game achievement')
-		await act(async () => { finishOld(progress); await old })
+		await act(async () => {
+			finishOld(progress)
+			await old
+		})
 		expect(screen.getByText('New game achievement')).toBeInTheDocument()
 		expect(screen.queryByText('Saved achievement')).not.toBeInTheDocument()
 	})

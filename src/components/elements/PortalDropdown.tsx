@@ -25,7 +25,20 @@ export default function PortalDropdown({ children, style, containerId = 'dropdow
 	}, [containerId])
 
 	return createPortal(
-		<div style={document.querySelector('dialog[open]') && style ? { ...style, position: 'fixed', ...(style.left ? { left: `${parseFloat(String(style.left)) - window.scrollX}px` } : {}), ...(style.top ? { top: `${parseFloat(String(style.top)) - window.scrollY}px` } : {}) } : style} ref={contentRef} onClick={onClick} onMouseDown={(e) => e.stopPropagation()}>
+		<div
+			style={
+				document.querySelector('dialog[open]') && style
+					? {
+							...style,
+							position: 'fixed',
+							...(style.left ? { left: `${parseFloat(String(style.left)) - window.scrollX}px` } : {}),
+							...(style.top ? { top: `${parseFloat(String(style.top)) - window.scrollY}px` } : {}),
+						}
+					: style
+			}
+			ref={contentRef}
+			onClick={onClick}
+			onMouseDown={(e) => e.stopPropagation()}>
 			{children}
 		</div>,
 		elRef.current

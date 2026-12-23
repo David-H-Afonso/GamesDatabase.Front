@@ -10,17 +10,23 @@ import { PlaylistForm } from './PlaylistForm'
 const mocks = vi.hoisted(() => ({ preview: vi.fn() }))
 vi.mock('@/services/PlaylistService/PlaylistService', () => ({ previewPlaylist: mocks.preview }))
 const setup = (initial?: Playlist) => {
-	const save = vi.fn().mockResolvedValue(undefined), close = vi.fn()
+	const save = vi.fn().mockResolvedValue(undefined),
+		close = vi.fn()
 	renderWithProviders(<PlaylistForm groups={[]} initial={initial} onSave={save} onClose={close} />)
 	return { save, close }
 }
 const useTemplate = (name: string) => userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.templates.use', { name }) }))
 
 describe('playlist template onboarding and explicit save', () => {
-	beforeEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('en'); mocks.preview.mockResolvedValue({ totalMatches: 0, returnedCount: 0, games: [] }) })
+	beforeEach(async () => {
+		vi.clearAllMocks()
+		await i18n.changeLanguage('en')
+		mocks.preview.mockResolvedValue({ totalMatches: 0, returnedCount: 0, games: [] })
+	})
 	it('shows separate educational options and creates nothing just by opening or cancelling', async () => {
 		const { save, close } = setup()
-		for (const id of ['favorites', 'playingNow', 'upcoming']) expect(screen.getByRole('button', { name: i18n.t('gallery.templates.use', { name: i18n.t(`gallery.templates.${id}.title`) }) })).toBeVisible()
+		for (const id of ['favorites', 'playingNow', 'upcoming'])
+			expect(screen.getByRole('button', { name: i18n.t('gallery.templates.use', { name: i18n.t(`gallery.templates.${id}.title`) }) })).toBeVisible()
 		expect(screen.queryByRole('button', { name: i18n.t('gallery.rules.savePlaylist') })).not.toBeInTheDocument()
 		await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 		expect(close).toHaveBeenCalledOnce()
@@ -35,7 +41,12 @@ describe('playlist template onboarding and explicit save', () => {
 		expect(screen.getByLabelText('Favorite')).toHaveValue('true')
 		fireEvent.change(screen.getByLabelText(i18n.t('playlists.name')), { target: { value: 'My renamed favorites' } })
 		await userEvent.click(screen.getByRole('button', { name: 'Save playlist' }))
-		await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'My renamed favorites', isAutomatic: true, maxLength: null, rules: expect.objectContaining({ favorite: true, statusIds: [] }) }), null))
+		await waitFor(() =>
+			expect(save).toHaveBeenCalledWith(
+				expect.objectContaining({ name: 'My renamed favorites', isAutomatic: true, maxLength: null, rules: expect.objectContaining({ favorite: true, statusIds: [] }) }),
+				null
+			)
+		)
 	})
 	it('keeps upcoming releases rolling and unlimited until the user changes those settings', async () => {
 		const { save } = setup()
@@ -65,14 +76,29 @@ describe('playlist template onboarding and explicit save', () => {
 		fireEvent.change(yearInput, { target: { value: '2024' } })
 		expect(screen.getByLabelText(i18n.t('playlists.name'))).toHaveValue(i18n.t('gallery.templates.releaseYear.name', { year: 2024 }))
 		await userEvent.click(screen.getByRole('button', { name: 'Save playlist' }))
-		await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({
-			name: i18n.t('gallery.templates.releaseYear.name', { year: 2024 }),
-			isAutomatic: true,
-			rules: expect.objectContaining({ releaseYear: 2024, sortBy: 'Steam', sortDescending: true }),
-		}), null))
+		await waitFor(() =>
+			expect(save).toHaveBeenCalledWith(
+				expect.objectContaining({
+					name: i18n.t('gallery.templates.releaseYear.name', { year: 2024 }),
+					isAutomatic: true,
+					rules: expect.objectContaining({ releaseYear: 2024, sortBy: 'Steam', sortDescending: true }),
+				}),
+				null
+			)
+		)
 	})
 	it('does not silently replace an existing playlist with a template', () => {
-		const initial: Playlist = { id: 41, name: 'Existing list', isAutomatic: true, rules: { ...blankPlaylistRules(), minGrade: 87, excludedGameIds: [9] }, sortOrder: 1, gameCount: 0, createdAt: '', updatedAt: '', items: [] }
+		const initial: Playlist = {
+			id: 41,
+			name: 'Existing list',
+			isAutomatic: true,
+			rules: { ...blankPlaylistRules(), minGrade: 87, excludedGameIds: [9] },
+			sortOrder: 1,
+			gameCount: 0,
+			createdAt: '',
+			updatedAt: '',
+			items: [],
+		}
 		const { save } = setup(initial)
 		expect(screen.queryByRole('button', { name: /Use .* template/ })).not.toBeInTheDocument()
 		expect(screen.getByLabelText(i18n.t('playlists.name'))).toHaveValue('Existing list')

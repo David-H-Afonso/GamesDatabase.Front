@@ -8,7 +8,10 @@
 	min-width: 0;
 	text-align: left;
 
-	&__label { font-size: 12px; color: var(--gdb-secondary); }
+	&__label {
+		font-size: 12px;
+		color: var(--gdb-secondary);
+	}
 
 	// Doubled class: the hosting menus style every button they contain.
 	&__trigger.gdb-picker__trigger {
@@ -28,15 +31,39 @@
 		text-align: left;
 		cursor: pointer;
 
-		> .gdb-icon { width: 16px; height: 16px; flex-shrink: 0; margin-left: auto; color: var(--gdb-secondary); }
-		&[aria-expanded='true'] { border-color: var(--gdb-accent); }
-		&[aria-expanded='true'] > .gdb-icon { transform: rotate(180deg); }
-		&:focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: 2px; }
-		&:disabled { opacity: .6; cursor: default; }
+		> .gdb-icon {
+			width: 16px;
+			height: 16px;
+			flex-shrink: 0;
+			margin-left: auto;
+			color: var(--gdb-secondary);
+		}
+		&[aria-expanded='true'] {
+			border-color: var(--gdb-accent);
+		}
+		&[aria-expanded='true'] > .gdb-icon {
+			transform: rotate(180deg);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--gdb-accent);
+			outline-offset: 2px;
+		}
+		&:disabled {
+			opacity: 0.6;
+			cursor: default;
+		}
 	}
 
-	&__value { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; min-width: 0; }
-	&__none { color: var(--gdb-secondary); }
+	&__value {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		gap: 4px;
+		min-width: 0;
+	}
+	&__none {
+		color: var(--gdb-secondary);
+	}
 
 	&__chip {
 		display: inline-flex;
@@ -51,14 +78,36 @@
 		font-size: 12px;
 		line-height: 1.4;
 
-		> span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		> span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
 	}
 
-	&__more { align-self: center; font-size: 12px; color: var(--gdb-secondary); }
-	i { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
-	&__saving, &__error { font-size: 11px; }
-	&__saving { color: var(--gdb-secondary); }
-	&__error { color: var(--gdb-text); border-left: 2px solid var(--error); padding-left: 8px; }
+	&__more {
+		align-self: center;
+		font-size: 12px;
+		color: var(--gdb-secondary);
+	}
+	i {
+		width: 8px;
+		height: 8px;
+		flex-shrink: 0;
+		border-radius: 50%;
+	}
+	&__saving,
+	&__error {
+		font-size: 11px;
+	}
+	&__saving {
+		color: var(--gdb-secondary);
+	}
+	&__error {
+		color: var(--gdb-text);
+		border-left: 2px solid var(--error);
+		padding-left: 8px;
+	}
 
 	&__list {
 		position: fixed;
@@ -88,9 +137,17 @@
 		border-radius: 5px;
 		cursor: pointer;
 
-		> span:last-child { min-width: 0; overflow-wrap: anywhere; }
-		&[aria-selected='true'] { background: var(--gdb-accent-soft); }
-		&:focus-visible { outline: 2px solid var(--gdb-accent); outline-offset: -2px; }
+		> span:last-child {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+		&[aria-selected='true'] {
+			background: var(--gdb-accent-soft);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--gdb-accent);
+			outline-offset: -2px;
+		}
 	}
 
 	&__check {
@@ -102,12 +159,20 @@
 		border: 1px solid var(--gdb-control);
 		border-radius: 4px;
 
-		.gdb-icon { width: 14px; height: 14px; stroke-width: 2.4; }
+		.gdb-icon {
+			width: 14px;
+			height: 14px;
+			stroke-width: 2.4;
+		}
 	}
 
-	[aria-selected='true'] &__check { border-color: var(--gdb-accent); }
+	[aria-selected='true'] &__check {
+		border-color: var(--gdb-accent);
+	}
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.gdb-picker__option:hover { background: var(--gdb-raised); }
+	.gdb-picker__option:hover {
+		background: var(--gdb-raised);
+	}
 }

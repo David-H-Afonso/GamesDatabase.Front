@@ -16,12 +16,18 @@ describe('ReleasedAndStartedView', () => {
 	beforeEach(() => vi.clearAllMocks())
 
 	it('renders heading', async () => {
-		await act(async () => { render(<ReleasedAndStartedView />); await mockRefreshGames.mock.results.at(-1)?.value })
+		await act(async () => {
+			render(<ReleasedAndStartedView />)
+			await mockRefreshGames.mock.results.at(-1)?.value
+		})
 		expect(screen.getByText('Released and Started (2025)')).toBeInTheDocument()
 	})
 
 	it('calls refreshGames on mount with year filters', async () => {
-		await act(async () => { render(<ReleasedAndStartedView />); await mockRefreshGames.mock.results.at(-1)?.value })
+		await act(async () => {
+			render(<ReleasedAndStartedView />)
+			await mockRefreshGames.mock.results.at(-1)?.value
+		})
 		expect(mockRefreshGames).toHaveBeenCalledWith(expect.objectContaining({ releasedYear: 2025, startedYear: 2025 }))
 	})
 

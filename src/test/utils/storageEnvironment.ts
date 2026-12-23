@@ -8,7 +8,10 @@ if (!browser) throw new Error('The Storage test bootstrap requires the jsdom env
 export const testLocalStorage = browser.localStorage
 export const testSessionStorage = browser.sessionStorage
 
-for (const [name, value] of [['localStorage', testLocalStorage], ['sessionStorage', testSessionStorage]] as const) {
+for (const [name, value] of [
+	['localStorage', testLocalStorage],
+	['sessionStorage', testSessionStorage],
+] as const) {
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
 	Object.defineProperty(window, name, { configurable: true, writable: true, value })
 }

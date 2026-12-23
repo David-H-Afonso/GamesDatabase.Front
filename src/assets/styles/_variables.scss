@@ -2,9 +2,7 @@
 // Import themes system
 @use './themes/index.scss';
 
-// =============================================================================
 // TYPOGRAPHY SYSTEM - Clean font system
-// =============================================================================
 
 $font-family-primary: 'Inter', sans-serif;
 $font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -30,9 +28,7 @@ $line-height-tight: 1.2;
 $line-height-normal: 1.5;
 $line-height-relaxed: 1.75;
 
-// =============================================================================
 // SPACING SYSTEM - Consistent spacing scale
-// =============================================================================
 
 $space-xs: 0.25rem; // 4px
 $space-sm: 0.5rem; // 8px
@@ -41,9 +37,7 @@ $space-lg: 1.5rem; // 24px
 $space-xl: 2rem; // 32px
 $space-2xl: 3rem; // 48px
 
-// =============================================================================
 // LAYOUT & BREAKPOINTS
-// =============================================================================
 
 $container-max-width: 1200px;
 // Max content width for the header
@@ -54,9 +48,7 @@ $breakpoint-md: 768px;
 $breakpoint-lg: 1024px;
 $breakpoint-xl: 1280px;
 
-// =============================================================================
 // BORDER & RADIUS - Consistent styling
-// =============================================================================
 
 $border-width: 1px;
 $border-width-thick: 2px;
@@ -67,18 +59,14 @@ $border-radius-lg: 0.5rem; // 8px
 $border-radius-xl: 0.75rem; // 12px
 $border-radius-full: 9999px;
 
-// =============================================================================
 // SHADOWS
-// =============================================================================
 
 $shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
 $shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
 $shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 $shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
 
-// =============================================================================
 // Z-INDEX SCALE
-// =============================================================================
 
 $z-dropdown: 1000;
 $z-sticky: 1020;
@@ -89,9 +77,7 @@ $z-popover: 1060;
 $z-tooltip: 1070;
 $z-toast: 1100;
 
-// =============================================================================
 // TRANSITIONS
-// =============================================================================
 
 $transition-fast: 0.15s ease;
 $transition-base: 0.2s ease;
@@ -100,9 +86,7 @@ $transition-slow: 0.3s ease;
 // Easing for menus and indicators
 $ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
 
-// =============================================================================
 // COLOR SYSTEM - Shared colors across components
-// =============================================================================
 
 // Background Colors - theme-aware via CSS custom properties
 $color-bg-primary: var(--bg-primary);
@@ -149,9 +133,7 @@ $color-metacritic-high: #66cc33; // 75-100 (Green)
 $color-metacritic-medium: #ffcc33; // 50-74 (Yellow)
 $color-metacritic-low: #ff0000; // 0-49 (Red)
 
-// =============================================================================
 // LEGACY SCSS VARIABLES - Bridge to CSS Custom Properties
-// =============================================================================
 
 // These SCSS variables reference CSS custom properties for compatibility
 $card-bg: var(--card-bg);
@@ -162,9 +144,7 @@ $input-border: var(--input-border);
 $input-text: var(--input-text);
 $interactive: var(--interactive);
 
-// =============================================================================
 // MIXINS
-// =============================================================================
 
 // Visible keyboard focus ring.
 @mixin focus-ring($offset: 2px) {

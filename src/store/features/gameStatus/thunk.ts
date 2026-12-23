@@ -42,7 +42,6 @@ export const fetchSpecialStatuses = createAsyncThunk('gameStatus/fetchSpecialSta
 	}
 })
 
-// Create a new status
 export const createStatus = createAsyncThunk('gameStatus/createStatus', async (statusData: GameStatusCreateDto, { rejectWithValue }) => {
 	try {
 		const created = await createGameStatus(statusData)

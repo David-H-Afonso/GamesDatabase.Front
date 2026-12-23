@@ -245,7 +245,6 @@ const GameViewModal: React.FC<Props> = ({ gameView, onClose, onSave }) => {
 			const updated = [...prev]
 			const [moved] = updated.splice(fromIndex, 1)
 			updated.splice(toIndex, 0, moved)
-			// Reorder all items
 			return updated.map((sort, i) => ({ ...sort, order: i + 1 }))
 		})
 	}
@@ -638,12 +637,17 @@ const GameViewModal: React.FC<Props> = ({ gameView, onClose, onSave }) => {
 				}
 			}
 
-			return <input type='datetime-local' aria-label={t('game.filters.valueLabel')} value={value} onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value)} />
+			return (
+				<input type='datetime-local' aria-label={t('game.filters.valueLabel')} value={value} onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value)} />
+			)
 		}
 
 		if (filter.field === FilterField.Favorite) {
 			return (
-				<select aria-label={t('game.filters.valueLabel')} value={String(filter.value ?? true)} onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value === 'true')}>
+				<select
+					aria-label={t('game.filters.valueLabel')}
+					value={String(filter.value ?? true)}
+					onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value === 'true')}>
 					<option value='true'>{t('common.yes')}</option>
 					<option value='false'>{t('common.no')}</option>
 				</select>
@@ -651,7 +655,15 @@ const GameViewModal: React.FC<Props> = ({ gameView, onClose, onSave }) => {
 		}
 
 		// Default text input
-		return <input type='text' aria-label={t('game.filters.valueLabel')} value={filter.value} onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value)} placeholder={t('common.value')} />
+		return (
+			<input
+				type='text'
+				aria-label={t('game.filters.valueLabel')}
+				value={filter.value}
+				onChange={(e) => updateFilter(groupIndex, filterIndex, 'value', e.target.value)}
+				placeholder={t('common.value')}
+			/>
+		)
 	}
 
 	return (
@@ -752,7 +764,10 @@ const GameViewModal: React.FC<Props> = ({ gameView, onClose, onSave }) => {
 														))}
 													</select>
 												)}
-												<select aria-label={t('game.filters.operatorLabel')} value={filter.operator} onChange={(e) => updateFilter(groupIndex, filterIndex, 'operator', e.target.value)}>
+												<select
+													aria-label={t('game.filters.operatorLabel')}
+													value={filter.operator}
+													onChange={(e) => updateFilter(groupIndex, filterIndex, 'operator', e.target.value)}>
 													{getOperatorsForField(filter.field).map((option) => (
 														<option key={option.value} value={option.value}>
 															{option.label}

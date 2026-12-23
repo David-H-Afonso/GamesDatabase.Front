@@ -1,15 +1,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo, type FormEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { useTranslation } from 'react-i18next'
-import {
-	fetchSteamLibrary,
-	importSteamGames,
-	clearLastImportResult,
-	fetchSteamProfile,
-	unlinkSteam,
-	clearSteamError,
-	markSteamGameLinked,
-} from '@/store/features/steam/steamSlice'
+import { fetchSteamLibrary, importSteamGames, clearLastImportResult, fetchSteamProfile, unlinkSteam, clearSteamError, markSteamGameLinked } from '@/store/features/steam/steamSlice'
 import { setSteamProfile } from '@/store/features/auth/authSlice'
 import { steamService, type SteamMatchSuggestion, type SteamStoreSearchResult } from '@/services/SteamService/SteamService'
 import { getGames } from '@/services/GamesService/GamesService'
@@ -161,7 +153,10 @@ export const AdminSteamImport = () => {
 		setTimeout(() => setMessage(null), 3000)
 	}
 
-	const handleClearError = () => { dispatch(clearSteamError()); setMessage(null) }
+	const handleClearError = () => {
+		dispatch(clearSteamError())
+		setMessage(null)
+	}
 
 	const loadSuggestions = async () => {
 		setSuggestionsLoading(true)
@@ -435,7 +430,6 @@ export const AdminSteamImport = () => {
 			return
 		}
 
-		// Link actions
 		if (toLink.length > 0) {
 			setLinkLoading(true)
 			const errors: string[] = []
@@ -473,18 +467,28 @@ export const AdminSteamImport = () => {
 	}
 
 	const handleQuickImport = async (appId: number) => {
-		if (quickImportRef.current || importLoading || linkLoading || libraryLoading || library.find(game => game.appId === appId)?.gdbGameId) return
+		if (quickImportRef.current || importLoading || linkLoading || libraryLoading || library.find((game) => game.appId === appId)?.gdbGameId) return
 		quickImportRef.current = true
 		setQuickImportId(appId)
 		setMessage(null)
 		try {
 			const result = await dispatch(importSteamGames({ appIds: [appId], createMissing: true })).unwrap()
-			const imported = result.importedGames?.find(game => game.appId === appId)
+			const imported = result.importedGames?.find((game) => game.appId === appId)
 			if (!result.success || !imported?.gdbGameId || imported.action === 'error') throw new Error('Unconfirmed Steam import')
 			dispatch(markSteamGameLinked({ appId, gameId: imported.gdbGameId, gameName: imported.name }))
-			setRowActions(current => { const next = new Map(current); next.delete(appId); return next })
-			setLinkTargets(current => { const next = new Map(current); next.delete(appId); return next })
-			dispatch(invalidateCache()); dispatch(triggerGamesRefresh()); invalidateCollection()
+			setRowActions((current) => {
+				const next = new Map(current)
+				next.delete(appId)
+				return next
+			})
+			setLinkTargets((current) => {
+				const next = new Map(current)
+				next.delete(appId)
+				return next
+			})
+			dispatch(invalidateCache())
+			dispatch(triggerGamesRefresh())
+			invalidateCollection()
 			await dispatch(fetchSteamLibrary()).unwrap()
 		} catch {
 			setMessage(t('admin.steam.libraryView.quickCreateError'))
@@ -572,7 +576,7 @@ export const AdminSteamImport = () => {
 	const pagedLibrary = filteredLibrary.slice((clampedLibraryPage - 1) * LIBRARY_PAGE_SIZE, clampedLibraryPage * LIBRARY_PAGE_SIZE)
 	const handleSelectVisible = () => {
 		// Exact current page/filter only: do not leave hidden create/link actions armed.
-		setRowActions(new Map(pagedLibrary.filter(game => !game.gdbGameId).map(game => [game.appId, 'create' as const])))
+		setRowActions(new Map(pagedLibrary.filter((game) => !game.gdbGameId).map((game) => [game.appId, 'create' as const])))
 		setLinkTargets(new Map())
 	}
 	const libraryBusy = libraryLoading || importLoading || linkLoading || quickImportId !== null
@@ -589,7 +593,12 @@ export const AdminSteamImport = () => {
 	const toCreateCount = library.filter((g) => getAction(g.appId) === 'create').length
 	const toLinkCount = library.filter((g) => getAction(g.appId) === 'link' && linkTargets.has(g.appId)).length
 	const totalActionCount = toCreateCount + toLinkCount
-	const applyCounts = [toCreateCount > 0 && t('admin.steam.libraryView.applyCreate', { count: toCreateCount }), toLinkCount > 0 && t('admin.steam.libraryView.applyLink', { count: toLinkCount })].filter(Boolean).join(', ')
+	const applyCounts = [
+		toCreateCount > 0 && t('admin.steam.libraryView.applyCreate', { count: toCreateCount }),
+		toLinkCount > 0 && t('admin.steam.libraryView.applyLink', { count: toLinkCount }),
+	]
+		.filter(Boolean)
+		.join(', ')
 
 	const renderAccountContent = () =>
 		!isSteamLinked ? (
@@ -630,13 +639,22 @@ export const AdminSteamImport = () => {
 					</div>
 				) : null}
 
-				<SteamSyncPanel job={syncJob.job} checking={syncJob.checking} starting={syncJob.starting} errorKey={syncJob.errorKey} onStart={() => { handleClearError(); void syncJob.start() }} onRefresh={syncJob.refresh} />
+				<SteamSyncPanel
+					job={syncJob.job}
+					checking={syncJob.checking}
+					starting={syncJob.starting}
+					errorKey={syncJob.errorKey}
+					onStart={() => {
+						handleClearError()
+						void syncJob.start()
+					}}
+					onRefresh={syncJob.refresh}
+				/>
 				<div className='steam-actions'>
 					<button className='btn btn-danger' onClick={() => setUnlinkConfirmOpen(true)} disabled={syncJob.busy}>
 						{t('admin.steam.account.disconnect')}
 					</button>
 				</div>
-
 			</div>
 		)
 
@@ -685,14 +703,18 @@ export const AdminSteamImport = () => {
 
 			{(activeTab === 'account' || !isSteamLinked) && (error || message) && (
 				<div className={`alert ${isSuccess && !error ? 'alert--success' : 'alert--error'}`} role={isSuccess && !error ? 'status' : 'alert'}>
-					<button type='button' className='steam-alert-dismiss' aria-label={t('common.close')} onClick={handleClearError}>×</button>
+					<button type='button' className='steam-alert-dismiss' aria-label={t('common.close')} onClick={handleClearError}>
+						×
+					</button>
 					{error ? t(steamErrorKey(error)) : message}
 				</div>
 			)}
 
-			{activeTab !== 'account' && isSteamLinked && (error || !isSuccess && message) && (
+			{activeTab !== 'account' && isSteamLinked && (error || (!isSuccess && message)) && (
 				<div className='alert alert--error' role='alert'>
-					<button type='button' className='steam-alert-dismiss' aria-label={t('common.close')} onClick={handleClearError}>×</button>
+					<button type='button' className='steam-alert-dismiss' aria-label={t('common.close')} onClick={handleClearError}>
+						×
+					</button>
 					{!isSuccess && message ? message : t(steamErrorKey(error))}
 				</div>
 			)}
@@ -803,9 +825,9 @@ export const AdminSteamImport = () => {
 										<tr>
 											<th className='check-cell'>
 												<input
-														type='checkbox'
-														aria-label={t('admin.steam.common.selectVisibleSuggestions')}
-														checked={filteredStoreSuggestions.length > 0 && filteredStoreSuggestions.every((s) => selectedStoreSuggestionIds.has(getSuggestionKey(s)))}
+													type='checkbox'
+													aria-label={t('admin.steam.common.selectVisibleSuggestions')}
+													checked={filteredStoreSuggestions.length > 0 && filteredStoreSuggestions.every((s) => selectedStoreSuggestionIds.has(getSuggestionKey(s)))}
 													onChange={toggleAllVisibleStoreSuggestions}
 												/>
 											</th>
@@ -825,9 +847,9 @@ export const AdminSteamImport = () => {
 													onClick={() => toggleStoreSuggestionSelection(s)}>
 													<td className='check-cell'>
 														<input
-																type='checkbox'
-																aria-label={t('admin.steam.common.selectSuggestion', { steam: s.steamName, game: s.gdbGameName })}
-																checked={selectedStoreSuggestionIds.has(key)}
+															type='checkbox'
+															aria-label={t('admin.steam.common.selectSuggestion', { steam: s.steamName, game: s.gdbGameName })}
+															checked={selectedStoreSuggestionIds.has(key)}
 															onClick={(event) => event.stopPropagation()}
 															onChange={() => toggleStoreSuggestionSelection(s)}
 														/>
@@ -881,7 +903,13 @@ export const AdminSteamImport = () => {
 						<>
 							<p className='suggestions-hint'>{t('admin.steam.suggestionsView.hint', { count: suggestions.length })}</p>
 							<div className='suggestions-toolbar'>
-								<input className='search-input' type='text' placeholder={t('admin.steam.common.searchByName')} value={suggestionSearch} onChange={(e) => setSuggestionSearch(e.target.value)} />
+								<input
+									className='search-input'
+									type='text'
+									placeholder={t('admin.steam.common.searchByName')}
+									value={suggestionSearch}
+									onChange={(e) => setSuggestionSearch(e.target.value)}
+								/>
 								{selectedSuggestionIds.size > 0 && (
 									<div className='bulk-actions'>
 										<span className='bulk-count'>{t('admin.steam.suggestionsView.selectedCount', { count: selectedSuggestionIds.size })}</span>
@@ -900,9 +928,9 @@ export const AdminSteamImport = () => {
 										<tr>
 											<th className='check-cell'>
 												<input
-														type='checkbox'
-														aria-label={t('admin.steam.common.selectVisibleSuggestions')}
-														checked={filteredSuggestions.length > 0 && filteredSuggestions.every((s) => selectedSuggestionIds.has(s.steamAppId))}
+													type='checkbox'
+													aria-label={t('admin.steam.common.selectVisibleSuggestions')}
+													checked={filteredSuggestions.length > 0 && filteredSuggestions.every((s) => selectedSuggestionIds.has(s.steamAppId))}
 													onChange={toggleAllVisibleSuggestions}
 												/>
 											</th>
@@ -920,9 +948,9 @@ export const AdminSteamImport = () => {
 												onClick={() => toggleSuggestionSelection(s.steamAppId)}>
 												<td className='check-cell'>
 													<input
-															type='checkbox'
-															aria-label={t('admin.steam.common.selectSuggestion', { steam: s.steamName, game: s.gdbGameName })}
-															checked={selectedSuggestionIds.has(s.steamAppId)}
+														type='checkbox'
+														aria-label={t('admin.steam.common.selectSuggestion', { steam: s.steamName, game: s.gdbGameName })}
+														checked={selectedSuggestionIds.has(s.steamAppId)}
 														onClick={(event) => event.stopPropagation()}
 														onChange={() => toggleSuggestionSelection(s.steamAppId)}
 													/>
@@ -989,7 +1017,7 @@ export const AdminSteamImport = () => {
 							{t('admin.steam.libraryView.showOnlyUnmatched')}
 						</label>
 						<div className='import-actions'>
-							<button type='button' className='btn btn-secondary' onClick={handleSelectVisible} disabled={libraryBusy || !pagedLibrary.some(game => !game.gdbGameId)}>
+							<button type='button' className='btn btn-secondary' onClick={handleSelectVisible} disabled={libraryBusy || !pagedLibrary.some((game) => !game.gdbGameId)}>
 								{t('admin.steam.libraryView.selectVisible')}
 							</button>
 							<button className='btn btn-secondary' onClick={handleSelectAllUnmatched} disabled={libraryBusy}>
@@ -1050,9 +1078,41 @@ export const AdminSteamImport = () => {
 											const action = getAction(game.appId)
 											return (
 												<tr key={game.appId} className={action === 'create' ? 'row--selected' : action === 'link' ? 'row--link' : ''}>
-													<td>{game.gdbGameId ? (game.iconUrl ? <img src={game.iconUrl} alt='' width={32} height={32} style={{ borderRadius: 2 }} /> : <div className='no-icon' />) : <button type='button' className='steam-library-quick-create' aria-label={t('admin.steam.libraryView.quickCreate', { game: game.name })} disabled={libraryBusy} onClick={() => { void handleQuickImport(game.appId) }}>{game.iconUrl ? <img src={game.iconUrl} alt='' width={32} height={32} style={{ borderRadius: 2 }} /> : <span aria-hidden='true'>＋</span>}</button>}</td>
 													<td>
-														{game.gdbGameId ? <span className='game-name'>{game.name}</span> : <button type='button' className='game-name steam-library-quick-create' disabled={libraryBusy} title={t('admin.steam.libraryView.quickCreate', { game: game.name })} onClick={() => { void handleQuickImport(game.appId) }}>{quickImportId === game.appId ? t('admin.steam.libraryView.processing') : game.name}</button>}
+														{game.gdbGameId ? (
+															game.iconUrl ? (
+																<img src={game.iconUrl} alt='' width={32} height={32} style={{ borderRadius: 2 }} />
+															) : (
+																<div className='no-icon' />
+															)
+														) : (
+															<button
+																type='button'
+																className='steam-library-quick-create'
+																aria-label={t('admin.steam.libraryView.quickCreate', { game: game.name })}
+																disabled={libraryBusy}
+																onClick={() => {
+																	void handleQuickImport(game.appId)
+																}}>
+																{game.iconUrl ? <img src={game.iconUrl} alt='' width={32} height={32} style={{ borderRadius: 2 }} /> : <span aria-hidden='true'>＋</span>}
+															</button>
+														)}
+													</td>
+													<td>
+														{game.gdbGameId ? (
+															<span className='game-name'>{game.name}</span>
+														) : (
+															<button
+																type='button'
+																className='game-name steam-library-quick-create'
+																disabled={libraryBusy}
+																title={t('admin.steam.libraryView.quickCreate', { game: game.name })}
+																onClick={() => {
+																	void handleQuickImport(game.appId)
+																}}>
+																{quickImportId === game.appId ? t('admin.steam.libraryView.processing') : game.name}
+															</button>
+														)}
 														<span className='game-appid'>App {game.appId}</span>
 													</td>
 													<td>{game.playtimeForever > 0 ? `${Math.round(game.playtimeForever / 60)}h` : '—'}</td>
@@ -1064,7 +1124,12 @@ export const AdminSteamImport = () => {
 														)}
 													</td>
 													<td className='action-cell'>
-														<select aria-label={t('admin.steam.common.actionFor', { game: game.name })} value={action} disabled={libraryBusy} onChange={(e) => setAction(game.appId, e.target.value as ImportAction)} className='action-select'>
+														<select
+															aria-label={t('admin.steam.common.actionFor', { game: game.name })}
+															value={action}
+															disabled={libraryBusy}
+															onChange={(e) => setAction(game.appId, e.target.value as ImportAction)}
+															className='action-select'>
 															<option value='skip'>{t('admin.steam.libraryView.actionSkip')}</option>
 															<option value='create'>{t('admin.steam.libraryView.actionCreate')}</option>
 															<option value='link'>{t('admin.steam.libraryView.actionLink')}</option>
@@ -1085,9 +1150,13 @@ export const AdminSteamImport = () => {
 										{t('common.previous')}
 									</button>
 									<span className='library-pagination__info'>
-										{t('admin.steam.libraryView.pageInfo', { page: clampedLibraryPage, pages: libraryPageCount })} · {t('admin.steam.libraryView.rowsInfo', { count: filteredLibrary.length })}
+										{t('admin.steam.libraryView.pageInfo', { page: clampedLibraryPage, pages: libraryPageCount })} ·{' '}
+										{t('admin.steam.libraryView.rowsInfo', { count: filteredLibrary.length })}
 									</span>
-									<button className='btn btn-secondary btn-sm' onClick={() => setLibraryPage((p) => Math.min(libraryPageCount, p + 1))} disabled={clampedLibraryPage >= libraryPageCount}>
+									<button
+										className='btn btn-secondary btn-sm'
+										onClick={() => setLibraryPage((p) => Math.min(libraryPageCount, p + 1))}
+										disabled={clampedLibraryPage >= libraryPageCount}>
 										{t('common.next')}
 									</button>
 								</div>

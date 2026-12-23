@@ -488,5 +488,8 @@
 		background-color: var(--gdb-surface, var(--surface));
 	}
 
-	.admin-users table td .actions { flex-direction: column; align-items: stretch; }
+	.admin-users table td .actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
 }

@@ -73,7 +73,6 @@ export const useGameStatus = () => {
 		}
 	}, [dispatch])
 
-	// Create a new status
 	const createNewStatus = useCallback(
 		async (payload: GameStatusCreateDto) => {
 			try {
@@ -93,7 +92,6 @@ export const useGameStatus = () => {
 		[dispatch, fetchActiveStatusList]
 	)
 
-	// Update existing status
 	const updateExistingStatus = useCallback(
 		async (id: number, payload: GameStatusUpdateDto) => {
 			try {
@@ -159,7 +157,6 @@ export const useGameStatus = () => {
 	)
 
 	return {
-		// State
 		statuses: statusList,
 		activeStatuses: activeStatusList,
 		specialStatuses: specialStatusList,
@@ -167,7 +164,6 @@ export const useGameStatus = () => {
 		error: errorState,
 		pagination: paginationState,
 
-		// Actions (clear names)
 		fetchStatusList,
 		fetchActiveStatusList,
 		fetchSpecialStatusList,

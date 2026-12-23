@@ -132,7 +132,20 @@ export const AppearanceSheet = ({ open, onClose }: { open: boolean; onClose: () 
 						<option value='es'>Español</option>
 					</select>
 				</label>
-				{accountLanguage?.error && <p className='gdb-error' role='alert'>{t(accountLanguage.error === 'save' ? 'accountLanguage.saveError' : 'accountLanguage.loadError')} <button type='button' className='gdb-text-button' disabled={accountLanguage.busy} onClick={() => { void accountLanguage.refresh() }}>{t('gallery.common.retry')}</button></p>}
+				{accountLanguage?.error && (
+					<p className='gdb-error' role='alert'>
+						{t(accountLanguage.error === 'save' ? 'accountLanguage.saveError' : 'accountLanguage.loadError')}{' '}
+						<button
+							type='button'
+							className='gdb-text-button'
+							disabled={accountLanguage.busy}
+							onClick={() => {
+								void accountLanguage.refresh()
+							}}>
+							{t('gallery.common.retry')}
+						</button>
+					</p>
+				)}
 			</div>
 		</CollectionSheet>
 	)

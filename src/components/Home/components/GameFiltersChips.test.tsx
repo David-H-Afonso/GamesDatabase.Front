@@ -117,7 +117,12 @@ vi.mock('react-i18next', () => ({
 	}),
 }))
 
-const loaders = vi.hoisted(() => ({ platforms: vi.fn().mockResolvedValue([{ id: 1, name: 'PC' }]), people: vi.fn().mockResolvedValue([{ id: 1, name: 'Solo' }]), statuses: vi.fn().mockResolvedValue([{ id: 1, name: 'Playing' }]), played: vi.fn().mockResolvedValue([{ id: 1, name: 'Finished' }]) }))
+const loaders = vi.hoisted(() => ({
+	platforms: vi.fn().mockResolvedValue([{ id: 1, name: 'PC' }]),
+	people: vi.fn().mockResolvedValue([{ id: 1, name: 'Solo' }]),
+	statuses: vi.fn().mockResolvedValue([{ id: 1, name: 'Playing' }]),
+	played: vi.fn().mockResolvedValue([{ id: 1, name: 'Finished' }]),
+}))
 vi.mock('@/hooks', () => ({
 	useGamePlatform: () => ({ fetchList: loaders.platforms }),
 	useGamePlayWith: () => ({ fetchOptions: loaders.people }),
@@ -163,20 +168,34 @@ const renderLoaded = async (...args: Parameters<typeof renderWithProviders>) => 
 describe('GameFiltersChips', () => {
 	const user = userEvent.setup()
 	it('puts page size immediately before favorites and completion choices after them, outside More filters', async () => {
-		const GameFiltersChips = await loadGameFiltersChips(), onFiltersChange = vi.fn()
-		await renderLoaded(<GameFiltersChips filters={{ pageSize: 12, fullCompletion: false }} onFiltersChange={onFiltersChange} onSearchChange={vi.fn()} onSortChange={vi.fn()} />, { preloadedState: defaultState })
+		const GameFiltersChips = await loadGameFiltersChips(),
+			onFiltersChange = vi.fn()
+		await renderLoaded(<GameFiltersChips filters={{ pageSize: 12, fullCompletion: false }} onFiltersChange={onFiltersChange} onSearchChange={vi.fn()} onSortChange={vi.fn()} />, {
+			preloadedState: defaultState,
+		})
 		await user.click(screen.getByRole('button', { name: 'Filters' }))
-		const page = screen.getByRole('combobox', { name: 'Page size' }), favorite = screen.getByRole('checkbox', { name: 'Only my favorites' }), completion = screen.getByRole('group', { name: 'Completion' })
-		expect(page.closest('details')).toBeNull(); expect(completion.closest('details')).toBeNull(); expect(page.closest('label')?.nextElementSibling).toBe(favorite.closest('label')); expect(favorite.closest('label')?.nextElementSibling).toBe(completion)
-		expect(page).toHaveValue('12'); expect(screen.getByRole('radio', { name: 'gallery.library.unfinished' })).toBeChecked()
-		await user.selectOptions(page, '50'); await user.click(screen.getByRole('radio', { name: '100% total' })); expect(onFiltersChange).not.toHaveBeenCalled()
-		await user.click(screen.getByRole('button', { name: 'View games' })); expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ pageSize: 50, page: 1, allAchievements: true, fullCompletion: undefined }))
+		const page = screen.getByRole('combobox', { name: 'Page size' }),
+			favorite = screen.getByRole('checkbox', { name: 'Only my favorites' }),
+			completion = screen.getByRole('group', { name: 'Completion' })
+		expect(page.closest('details')).toBeNull()
+		expect(completion.closest('details')).toBeNull()
+		expect(page.closest('label')?.nextElementSibling).toBe(favorite.closest('label'))
+		expect(favorite.closest('label')?.nextElementSibling).toBe(completion)
+		expect(page).toHaveValue('12')
+		expect(screen.getByRole('radio', { name: 'gallery.library.unfinished' })).toBeChecked()
+		await user.selectOptions(page, '50')
+		await user.click(screen.getByRole('radio', { name: '100% total' }))
+		expect(onFiltersChange).not.toHaveBeenCalled()
+		await user.click(screen.getByRole('button', { name: 'View games' }))
+		expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ pageSize: 50, page: 1, allAchievements: true, fullCompletion: undefined }))
 	})
 
 	it('puts the mobile sort direction icon beside the live sort selector', async () => {
 		const onSortChange = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()
-		const { container } = await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, { preloadedState: defaultState })
+		const { container } = await renderLoaded(<GameFiltersChips filters={defaultFilters} onFiltersChange={vi.fn()} onSearchChange={vi.fn()} onSortChange={onSortChange} />, {
+			preloadedState: defaultState,
+		})
 
 		const mobileDirection = container.querySelector('.gdb-phone-sort-direction')!
 		const sort = container.querySelector('#sort-select') as HTMLSelectElement
@@ -335,8 +354,18 @@ describe('GameFiltersChips', () => {
 	})
 
 	it('forwards confirmed Autofill mode and resets it on exact selection changes without changing search or layout controls', async () => {
-		const GameFiltersChips = await loadGameFiltersChips(), onBulkAutofill = vi.fn()
-		const props = { filters: defaultFilters, onFiltersChange: vi.fn(), onSearchChange: vi.fn(), onSortChange: vi.fn(), onViewModeChange: vi.fn(), viewMode: 'cover' as const, selectedCount: 2, onBulkAutofill }
+		const GameFiltersChips = await loadGameFiltersChips(),
+			onBulkAutofill = vi.fn()
+		const props = {
+			filters: defaultFilters,
+			onFiltersChange: vi.fn(),
+			onSearchChange: vi.fn(),
+			onSortChange: vi.fn(),
+			onViewModeChange: vi.fn(),
+			viewMode: 'cover' as const,
+			selectedCount: 2,
+			onBulkAutofill,
+		}
 		const view = await renderLoaded(<GameFiltersChips {...props} selectionKey='owner:1/query:a/11,12' />, { preloadedState: defaultState })
 		await user.click(screen.getByRole('button', { name: 'Autofill' }))
 		expect(onBulkAutofill).toHaveBeenCalledExactlyOnceWith({ overwrite: false })
@@ -354,7 +383,8 @@ describe('GameFiltersChips', () => {
 		expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveAttribute('type', 'search')
 		expect(screen.getByRole('button', { name: 'Cards' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Row' })).toBeInTheDocument()
-		expect(props.onFiltersChange).not.toHaveBeenCalled(); expect(props.onSearchChange).not.toHaveBeenCalled()
+		expect(props.onFiltersChange).not.toHaveBeenCalled()
+		expect(props.onSearchChange).not.toHaveBeenCalled()
 	})
 
 	it('also resets replacement mode on an applied Library query change when the optional selection key is absent', async () => {
@@ -417,7 +447,9 @@ describe('GameFiltersChips', () => {
 	it('keeps primary edits and Reset as a cancellable draft, including manual zero bounds', async () => {
 		const onFiltersChange = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()
-		await renderLoaded(<GameFiltersChips filters={{ favorite: true, maxStory: 20 }} onFiltersChange={onFiltersChange} onSearchChange={vi.fn()} onSortChange={vi.fn()} />, { preloadedState: defaultState })
+		await renderLoaded(<GameFiltersChips filters={{ favorite: true, maxStory: 20 }} onFiltersChange={onFiltersChange} onSearchChange={vi.fn()} onSortChange={vi.fn()} />, {
+			preloadedState: defaultState,
+		})
 		await user.click(screen.getByRole('button', { name: 'Filters' }))
 		await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), '1')
 		await user.clear(screen.getByRole('spinbutton', { name: 'Estimated story, at most' }))

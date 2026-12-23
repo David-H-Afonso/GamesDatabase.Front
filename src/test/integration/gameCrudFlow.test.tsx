@@ -161,7 +161,9 @@ describe('Game CRUD Flow — Integration', () => {
 	// This suite checks the real detail interactions, not cold module compilation.
 	// Preload its module before the timed user assertions; production stays lazy
 	// and the browser journeys separately exercise that lazy loading boundary.
-	beforeAll(async () => { await import('@/components/Collection/CollectionGameDetails') }, 20000)
+	beforeAll(async () => {
+		await import('@/components/Collection/CollectionGameDetails')
+	}, 20000)
 
 	beforeEach(() => {
 		store = createTestStore(authenticatedState)
@@ -172,7 +174,7 @@ describe('Game CRUD Flow — Integration', () => {
 			http.get(`${BASE}/gameviews`, () => HttpResponse.json([])),
 			http.get(`${BASE}/games/summary`, () => HttpResponse.json({ totalGames: 2 })),
 			http.get(`${BASE}/games`, () => HttpResponse.json(GAMES_RESPONSE)),
-			http.get(`${BASE}/games/:id`, ({ params }) => HttpResponse.json(GAMES_RESPONSE.data.find(game => game.id === Number(params.id))))
+			http.get(`${BASE}/games/:id`, ({ params }) => HttpResponse.json(GAMES_RESPONSE.data.find((game) => game.id === Number(params.id))))
 		)
 	})
 

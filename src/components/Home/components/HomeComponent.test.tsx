@@ -64,7 +64,9 @@ const mockFetchGameDetails = vi.fn()
 const mockLoadPublicGameViews = vi.fn().mockResolvedValue(undefined)
 const mockMetadata = vi.hoisted(() => ({ start: vi.fn(), artwork: vi.fn() }))
 let metadataBatch: { busy: boolean; artworkField?: 'cover' } | null = null
-vi.mock('@/components/Collection/gameMetadataContext', () => ({ useGameMetadata: () => ({ batch: metadataBatch, openBatch: mockMetadata.start, openArtworkBatch: mockMetadata.artwork }) }))
+vi.mock('@/components/Collection/gameMetadataContext', () => ({
+	useGameMetadata: () => ({ batch: metadataBatch, openBatch: mockMetadata.start, openArtworkBatch: mockMetadata.artwork }),
+}))
 const mockSteamService = vi.hoisted(() => ({
 	syncGame: vi.fn().mockResolvedValue({}),
 }))
@@ -125,8 +127,12 @@ vi.mock('./GameFiltersChips', () => ({
 			<button data-testid='bulk-refresh-cover' onClick={() => props.onBulkRefreshImages?.('cover')} disabled={props.bulkImagesDisabled}>
 				Bulk Refresh Cover
 			</button>
-			<button data-testid='bulk-autofill' onClick={() => props.onBulkAutofill?.({ overwrite: false })} disabled={props.bulkAutofillBusy}>Autofill empty</button>
-			<button data-testid='bulk-replace' onClick={() => props.onBulkAutofill?.({ overwrite: true })} disabled={props.bulkAutofillBusy}>Autofill replace</button>
+			<button data-testid='bulk-autofill' onClick={() => props.onBulkAutofill?.({ overwrite: false })} disabled={props.bulkAutofillBusy}>
+				Autofill empty
+			</button>
+			<button data-testid='bulk-replace' onClick={() => props.onBulkAutofill?.({ overwrite: true })} disabled={props.bulkAutofillBusy}>
+				Autofill replace
+			</button>
 			<span data-testid='selected-count'>{props.selectedCount}</span>
 			<span data-testid='selection-key'>{props.selectionKey}</span>
 		</div>
@@ -190,7 +196,9 @@ describe('HomeComponent', () => {
 		currentGames = mockGames
 		currentError = null
 		currentPagination = mockPagination
-		metadataBatch = null; mockMetadata.start.mockReturnValue(true); mockMetadata.artwork.mockReturnValue(true)
+		metadataBatch = null
+		mockMetadata.start.mockReturnValue(true)
+		mockMetadata.artwork.mockReturnValue(true)
 	})
 
 	// Import dynamically so mocks are applied
@@ -218,11 +226,22 @@ describe('HomeComponent', () => {
 		expect(screen.getByText('No games found.')).toBeInTheDocument()
 	})
 	it('keeps a failed read distinct from empty results, hides raw server errors and retries the current query', async () => {
-		currentError = 'INTERNAL fixture detail must not be shown'; currentGames = []
-		const HomeComponent = await loadHomeComponent(), user = userEvent.setup()
-		renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Error fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
-		expect(screen.getByRole('alert')).toHaveTextContent('gallery.common.loadError'); expect(screen.queryByText('No games found.')).not.toBeInTheDocument(); expect(screen.queryByText(/INTERNAL fixture/)).not.toBeInTheDocument()
-		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledOnce()); await user.click(screen.getByRole('button', { name: 'gallery.common.retry' })); await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
+		currentError = 'INTERNAL fixture detail must not be shown'
+		currentGames = []
+		const HomeComponent = await loadHomeComponent(),
+			user = userEvent.setup()
+		renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'Error fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
+		expect(screen.getByRole('alert')).toHaveTextContent('gallery.common.loadError')
+		expect(screen.queryByText('No games found.')).not.toBeInTheDocument()
+		expect(screen.queryByText(/INTERNAL fixture/)).not.toBeInTheDocument()
+		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledOnce())
+		await user.click(screen.getByRole('button', { name: 'gallery.common.retry' }))
+		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
 	})
 
 	it('renders pagination controls with page info', async () => {
@@ -258,7 +277,12 @@ describe('HomeComponent', () => {
 
 	it('refreshes Library membership after a successful collection mutation outside its local handlers', async () => {
 		const HomeComponent = await loadHomeComponent()
-		renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'test', role: 'Admin' }, token: 'test', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
+		renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'test', role: 'Admin' }, token: 'test', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
 		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledOnce())
 		act(invalidateCollection)
 		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
@@ -276,21 +300,49 @@ describe('HomeComponent', () => {
 	})
 
 	it('prunes IDs no longer displayed before a bulk action instead of retaining hidden selections', async () => {
-		const user = userEvent.setup(), HomeComponent = await loadHomeComponent(), view = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
-		await user.click(screen.getByTestId('select-1')); await user.click(screen.getByTestId('select-2')); expect(screen.getByTestId('selected-count')).toHaveTextContent('2')
-		currentGames = mockGames.slice(1); view.rerender(<HomeComponent />); expect(screen.getByTestId('selected-count')).toHaveTextContent('1'); expect(screen.getByTestId('select-2')).toBeChecked()
-		await user.click(screen.getByTestId('bulk-delete')); await user.click(screen.getByTestId('confirm-ok')); expect(mockDeleteGameById).toHaveBeenCalledExactlyOnceWith(2)
+		const user = userEvent.setup(),
+			HomeComponent = await loadHomeComponent(),
+			view = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
+		await user.click(screen.getByTestId('select-1'))
+		await user.click(screen.getByTestId('select-2'))
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('2')
+		currentGames = mockGames.slice(1)
+		view.rerender(<HomeComponent />)
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
+		expect(screen.getByTestId('select-2')).toBeChecked()
+		await user.click(screen.getByTestId('bulk-delete'))
+		await user.click(screen.getByTestId('confirm-ok'))
+		expect(mockDeleteGameById).toHaveBeenCalledExactlyOnceWith(2)
 	})
 
 	it('clears selection on a page/query transition rather than operating on the preceding page', async () => {
-		const user = userEvent.setup(), HomeComponent = await loadHomeComponent(), { store } = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
-		await user.click(screen.getByTestId('select-1')); expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
-		act(() => { store.dispatch({ type: 'games/setFilters', payload: { ...defaultState.games!.filters, page: 2 } }) }); expect(screen.getByTestId('selected-count')).toHaveTextContent('0'); expect(screen.getByTestId('select-1')).not.toBeChecked()
+		const user = userEvent.setup(),
+			HomeComponent = await loadHomeComponent(),
+			{ store } = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
+		await user.click(screen.getByTestId('select-1'))
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
+		act(() => {
+			store.dispatch({ type: 'games/setFilters', payload: { ...defaultState.games!.filters, page: 2 } })
+		})
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('0')
+		expect(screen.getByTestId('select-1')).not.toBeChecked()
 	})
 
 	it('keeps selection through a silent token refresh for the same owner and dataset', async () => {
-		const user = userEvent.setup(), HomeComponent = await loadHomeComponent(), { store } = renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Selection fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
-		await user.click(screen.getByTestId('select-1')); act(() => { store.dispatch({ type: 'auth/setRefreshedTokens', payload: { token: 'new-fixture-token', refreshToken: 'new-fixture-refresh' } }) }); expect(screen.getByTestId('selected-count')).toHaveTextContent('1'); expect(screen.getByTestId('select-1')).toBeChecked()
+		const user = userEvent.setup(),
+			HomeComponent = await loadHomeComponent(),
+			{ store } = renderWithProviders(<HomeComponent />, {
+				preloadedState: {
+					...defaultState,
+					auth: { user: { id: 1, username: 'Selection fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+				},
+			})
+		await user.click(screen.getByTestId('select-1'))
+		act(() => {
+			store.dispatch({ type: 'auth/setRefreshedTokens', payload: { token: 'new-fixture-token', refreshToken: 'new-fixture-refresh' } })
+		})
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
+		expect(screen.getByTestId('select-1')).toBeChecked()
 	})
 
 	it('dispatches card style change when view mode toggle is clicked', async () => {
@@ -324,20 +376,33 @@ describe('HomeComponent', () => {
 
 	it('cancels a superseded mutation refresh when the Library search changes', async () => {
 		let rejectEarlier!: (error: Error) => void
-		const earlier = new Promise((_, reject) => { rejectEarlier = reject })
+		const earlier = new Promise((_, reject) => {
+			rejectEarlier = reject
+		})
 		mockRefreshGames.mockResolvedValueOnce(undefined).mockReturnValueOnce(earlier)
-		const HomeComponent = await loadHomeComponent(), user = userEvent.setup()
-		const { store } = renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Search fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
+		const HomeComponent = await loadHomeComponent(),
+			user = userEvent.setup()
+		const { store } = renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'Search fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
 		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(1))
 		const initialSignal = mockRefreshGames.mock.calls[0][1] as AbortSignal
-		act(() => { store.dispatch(triggerGamesRefresh()); invalidateCollection() })
+		act(() => {
+			store.dispatch(triggerGamesRefresh())
+			invalidateCollection()
+		})
 		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
 		expect(initialSignal.aborted).toBe(true)
 		const refreshSignal = mockRefreshGames.mock.calls[1][1] as AbortSignal
 		await user.click(screen.getByTestId('search-trigger'))
 		expect(refreshSignal.aborted).toBe(true)
 		expect(mockRefreshGames).toHaveBeenLastCalledWith(expect.objectContaining({ nameSearch: expect.objectContaining({ includeTerms: ['test'] }) }), expect.any(AbortSignal))
-		await act(async () => { rejectEarlier(new Error('Late failure')) })
+		await act(async () => {
+			rejectEarlier(new Error('Late failure'))
+		})
 		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 	})
 
@@ -393,7 +458,12 @@ describe('HomeComponent', () => {
 			invalidateCollection()
 		})
 		const HomeComponent = await loadHomeComponent()
-		renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Delete fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
+		renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'Delete fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
 
 		await user.click(screen.getByTestId('select-1'))
 		await user.click(screen.getByTestId('select-2'))
@@ -404,7 +474,11 @@ describe('HomeComponent', () => {
 		await waitFor(() => expect(mockRefreshGames).toHaveBeenCalledTimes(2))
 		expect(mockRefreshGames).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal))
 		expect(screen.getByRole('status')).toHaveTextContent('Some selected games could not be deleted.')
-		try { expect(log).toHaveBeenCalledExactlyOnceWith('Error deleting game 1', expect.objectContaining({ message: 'database is busy' })) } finally { log.mockRestore() }
+		try {
+			expect(log).toHaveBeenCalledExactlyOnceWith('Error deleting game 1', expect.objectContaining({ message: 'database is busy' }))
+		} finally {
+			log.mockRestore()
+		}
 	})
 
 	it('hands only the exact selected linked IDs to safe role-only artwork review, never clear-then-sync', async () => {
@@ -421,7 +495,9 @@ describe('HomeComponent', () => {
 		await user.click(screen.getByTestId('bulk-refresh-cover'))
 
 		expect(mockMetadata.artwork).toHaveBeenCalledExactlyOnceWith([{ id: 1, name: 'Dark Souls' }], 'cover')
-		expect(mockUpdateGameById).not.toHaveBeenCalled(); expect(mockSteamService.syncGame).not.toHaveBeenCalled(); expect(mockFetchGameDetails).not.toHaveBeenCalled()
+		expect(mockUpdateGameById).not.toHaveBeenCalled()
+		expect(mockSteamService.syncGame).not.toHaveBeenCalled()
+		expect(mockFetchGameDetails).not.toHaveBeenCalled()
 		expect(screen.getByTestId('selected-count')).toHaveTextContent('2')
 	})
 
@@ -435,32 +511,66 @@ describe('HomeComponent', () => {
 		await user.click(screen.getByTestId('select-1'))
 		await user.click(screen.getByTestId('bulk-refresh-cover'))
 
-		expect(screen.getByRole('status')).toHaveTextContent('metadata.batch.startFailed'); expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
-		expect(currentGames[0].cover).toBe('https://artwork.invalid/kept-cover.jpg'); expect(mockUpdateGameById).not.toHaveBeenCalled(); expect(mockSteamService.syncGame).not.toHaveBeenCalled()
+		expect(screen.getByRole('status')).toHaveTextContent('metadata.batch.startFailed')
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('1')
+		expect(currentGames[0].cover).toBe('https://artwork.invalid/kept-cover.jpg')
+		expect(mockUpdateGameById).not.toHaveBeenCalled()
+		expect(mockSteamService.syncGame).not.toHaveBeenCalled()
 	})
 
 	it('freezes metadata scope for selected displayed games, including unlinked games, in either explicit mode', async () => {
-		const HomeComponent = await loadHomeComponent(), user = userEvent.setup()
+		const HomeComponent = await loadHomeComponent(),
+			user = userEvent.setup()
 		renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
-		await user.click(screen.getByTestId('select-1')); await user.click(screen.getByTestId('select-3')); await user.click(screen.getByTestId('bulk-autofill'))
-		const expected = [{ id: 1, name: 'Dark Souls' }, { id: 3, name: 'Celeste' }]
-		expect(mockMetadata.start).toHaveBeenCalledExactlyOnceWith(expected, { overwrite: false }); expect(mockMetadata.artwork).not.toHaveBeenCalled()
-		await user.click(screen.getByTestId('bulk-replace')); expect(mockMetadata.start).toHaveBeenLastCalledWith(expected, { overwrite: true })
-		expect(mockUpdateGameById).not.toHaveBeenCalled(); expect(mockSteamService.syncGame).not.toHaveBeenCalled()
+		await user.click(screen.getByTestId('select-1'))
+		await user.click(screen.getByTestId('select-3'))
+		await user.click(screen.getByTestId('bulk-autofill'))
+		const expected = [
+			{ id: 1, name: 'Dark Souls' },
+			{ id: 3, name: 'Celeste' },
+		]
+		expect(mockMetadata.start).toHaveBeenCalledExactlyOnceWith(expected, { overwrite: false })
+		expect(mockMetadata.artwork).not.toHaveBeenCalled()
+		await user.click(screen.getByTestId('bulk-replace'))
+		expect(mockMetadata.start).toHaveBeenLastCalledWith(expected, { overwrite: true })
+		expect(mockUpdateGameById).not.toHaveBeenCalled()
+		expect(mockSteamService.syncGame).not.toHaveBeenCalled()
 	})
 
 	it('binds Replace authorization to owner, query and exact IDs rather than only selection count', async () => {
-		const HomeComponent = await loadHomeComponent(), user = userEvent.setup()
-		const { store } = renderWithProviders(<HomeComponent />, { preloadedState: { ...defaultState, auth: { user: { id: 1, username: 'Selection fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null } } })
-		await user.click(screen.getByTestId('select-1')); const first = screen.getByTestId('selection-key').textContent
-		expect(first).toMatch(/^1:/); expect(first).toMatch(/:1$/)
-		await user.click(screen.getByTestId('select-1')); await user.click(screen.getByTestId('select-2')); expect(screen.getByTestId('selection-key').textContent).not.toBe(first); expect(screen.getByTestId('selection-key').textContent).toMatch(/:2$/)
-		act(() => { store.dispatch({ type: 'games/setFilters', payload: { ...defaultState.games!.filters, page: 2 } }) }); expect(screen.getByTestId('selected-count')).toHaveTextContent('0'); expect(screen.getByTestId('selection-key').textContent).not.toBe(first)
+		const HomeComponent = await loadHomeComponent(),
+			user = userEvent.setup()
+		const { store } = renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'Selection fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+		})
+		await user.click(screen.getByTestId('select-1'))
+		const first = screen.getByTestId('selection-key').textContent
+		expect(first).toMatch(/^1:/)
+		expect(first).toMatch(/:1$/)
+		await user.click(screen.getByTestId('select-1'))
+		await user.click(screen.getByTestId('select-2'))
+		expect(screen.getByTestId('selection-key').textContent).not.toBe(first)
+		expect(screen.getByTestId('selection-key').textContent).toMatch(/:2$/)
+		act(() => {
+			store.dispatch({ type: 'games/setFilters', payload: { ...defaultState.games!.filters, page: 2 } })
+		})
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('0')
+		expect(screen.getByTestId('selection-key').textContent).not.toBe(first)
 	})
 	it('does not start a second information or artwork operation while the shared batch is busy', async () => {
-		const HomeComponent = await loadHomeComponent(), user = userEvent.setup(), view = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
-		await user.click(screen.getByTestId('select-1')); metadataBatch = { busy: true }; view.rerender(<HomeComponent />)
-		expect(screen.getByTestId('bulk-autofill')).toBeDisabled(); await user.click(screen.getByTestId('bulk-refresh-cover')); expect(mockMetadata.start).not.toHaveBeenCalled(); expect(mockMetadata.artwork).not.toHaveBeenCalled()
+		const HomeComponent = await loadHomeComponent(),
+			user = userEvent.setup(),
+			view = renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
+		await user.click(screen.getByTestId('select-1'))
+		metadataBatch = { busy: true }
+		view.rerender(<HomeComponent />)
+		expect(screen.getByTestId('bulk-autofill')).toBeDisabled()
+		await user.click(screen.getByTestId('bulk-refresh-cover'))
+		expect(mockMetadata.start).not.toHaveBeenCalled()
+		expect(mockMetadata.artwork).not.toHaveBeenCalled()
 	})
 
 	it('retains the extended sortable row columns behind More columns', async () => {

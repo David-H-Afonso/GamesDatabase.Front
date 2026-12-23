@@ -37,7 +37,8 @@ describe('themeSlice — initial state', () => {
 	})
 	it('uses four Cards by default while retaining an explicit three-column choice on initialization', () => {
 		expect(initialState.cardColumns).toBe(4)
-		const chosen = themeReducer(initialState, setCardColumns(3)); expect(themeReducer(chosen, initializeTheme()).cardColumns).toBe(3)
+		const chosen = themeReducer(initialState, setCardColumns(3))
+		expect(themeReducer(chosen, initializeTheme()).cardColumns).toBe(3)
 		expect(themeReducer({ ...initialState, cardColumns: undefined }, initializeTheme()).cardColumns).toBe(4)
 	})
 

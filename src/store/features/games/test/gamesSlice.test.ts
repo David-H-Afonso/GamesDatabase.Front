@@ -251,7 +251,8 @@ describe('gamesSlice — extraReducers', () => {
 	})
 
 	it('keeps the newest search when a superseded response or cancellation arrives late', () => {
-		const earlierQuery = { search: 'earlier fixture' }, latestQuery = { search: 'latest fixture' }
+		const earlierQuery = { search: 'earlier fixture' },
+			latestQuery = { search: 'latest fixture' }
 		const games = [makeGame({ name: 'Latest fixture' })]
 		const earlier = gamesReducer(state, fetchGames.pending('earlier', earlierQuery))
 		const loading = gamesReducer(earlier, fetchGames.pending('latest', latestQuery))

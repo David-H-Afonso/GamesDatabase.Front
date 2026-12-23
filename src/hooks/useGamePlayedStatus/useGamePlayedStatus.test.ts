@@ -91,7 +91,7 @@ describe('useGamePlayedStatus', () => {
 	beforeEach(() => {
 		resetIdCounter()
 		store = createTestStore()
-		initCustomFetch(store, mockPersistor, mockForceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
+		initCustomFetch(store, mockPersistor, mockForceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
 	})
 
 	// ── Initial state ──────────────────────────────────────────────────────────
@@ -180,20 +180,32 @@ describe('useGamePlayedStatus', () => {
 	})
 
 	// ── updateItem ─────────────────────────────────────────────────────────────
-	it.each(['create', 'update'] as const)('keeps the confirmed %s receipt when active played-status refresh fails', async operation => {
+	it.each(['create', 'update'] as const)('keeps the confirmed %s receipt when active played-status refresh fails', async (operation) => {
 		const saved = createGamePlayedStatus({ id: 100, name: 'Confirmed played status', isActive: true })
 		const writes = vi.fn()
 		server.use(
-			http.post(`${BASE}/gameplayedstatus`, () => { writes(); return HttpResponse.json(saved) }),
-			http.put(`${BASE}/gameplayedstatus/100`, () => { writes(); return HttpResponse.json(saved) }),
+			http.post(`${BASE}/gameplayedstatus`, () => {
+				writes()
+				return HttpResponse.json(saved)
+			}),
+			http.put(`${BASE}/gameplayedstatus/100`, () => {
+				writes()
+				return HttpResponse.json(saved)
+			}),
 			http.get(`${BASE}/gameplayedstatus/100`, () => HttpResponse.json(saved)),
-			http.get(`${BASE}/gameplayedstatus/active`, () => HttpResponse.json({ message: 'Fixture read unavailable' }, { status: 503 })),
+			http.get(`${BASE}/gameplayedstatus/active`, () => HttpResponse.json({ message: 'Fixture read unavailable' }, { status: 503 }))
 		)
 		const { result } = renderHook(() => useGamePlayedStatus(), { wrapper: createWrapperWithStore(store) })
 		let receipt: unknown
-		await act(async () => { receipt = operation === 'create' ? await result.current.createItem({ name: saved.name, isActive: true }) : await result.current.updateItem(100, { id: 100, name: saved.name, isActive: true }) })
+		await act(async () => {
+			receipt =
+				operation === 'create'
+					? await result.current.createItem({ name: saved.name, isActive: true })
+					: await result.current.updateItem(100, { id: 100, name: saved.name, isActive: true })
+		})
 		expect(receipt).toMatchObject({ id: 100, name: saved.name })
-		expect(writes).toHaveBeenCalledOnce(); expect(result.current.error).toBeTruthy()
+		expect(writes).toHaveBeenCalledOnce()
+		expect(result.current.error).toBeTruthy()
 	})
 
 	it('updateItem() calls update thunk and returns updated item', async () => {

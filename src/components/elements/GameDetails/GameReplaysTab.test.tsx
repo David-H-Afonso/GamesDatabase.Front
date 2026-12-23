@@ -88,7 +88,9 @@ describe('GameReplaysTab', () => {
 		renderWithProviders(<GameReplaysTab gameId={1} />)
 
 		expect(screen.getByText('Loading replays...')).toBeInTheDocument()
-		await act(async () => { await Promise.all([vi.mocked(getActiveGameReplayTypes).mock.results.at(-1)?.value, vi.mocked(getSpecialGameReplayType).mock.results.at(-1)?.value]) })
+		await act(async () => {
+			await Promise.all([vi.mocked(getActiveGameReplayTypes).mock.results.at(-1)?.value, vi.mocked(getSpecialGameReplayType).mock.results.at(-1)?.value])
+		})
 	})
 
 	it('renders replays after loading', async () => {

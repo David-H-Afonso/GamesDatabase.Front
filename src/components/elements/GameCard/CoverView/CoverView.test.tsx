@@ -47,7 +47,13 @@ describe('CoverView', () => {
 
 	it('shows completed sets without claiming that every achievement is unlocked', async () => {
 		const { default: CoverView } = await import('./CoverView')
-		renderWithProviders(<CoverView game={{ ...game, steamAppId: 1794680, steamAchievementsUnlocked: 197, steamAchievementsTotal: 243, steamSetsCompleted: 4, isCompleted: true, isFullyCompleted: false }} openDetails={vi.fn()} />, { preloadedState })
+		renderWithProviders(
+			<CoverView
+				game={{ ...game, steamAppId: 1794680, steamAchievementsUnlocked: 197, steamAchievementsTotal: 243, steamSetsCompleted: 4, isCompleted: true, isFullyCompleted: false }}
+				openDetails={vi.fn()}
+			/>,
+			{ preloadedState }
+		)
 		expect(screen.getByText('Completado')).toBeInTheDocument()
 		expect(screen.queryByText('100%')).not.toBeInTheDocument()
 	})

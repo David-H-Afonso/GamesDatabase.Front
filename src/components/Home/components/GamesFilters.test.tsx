@@ -33,7 +33,12 @@ async function loadGamesFilters() {
 
 describe('GamesFilters', () => {
 	const user = userEvent.setup()
-	beforeEach(() => { requests.platforms.mockResolvedValue(mockPlatforms); requests.playWith.mockResolvedValue(mockPlayWith); requests.statuses.mockResolvedValue(mockStatuses); requests.played.mockResolvedValue(mockPlayedStatuses) })
+	beforeEach(() => {
+		requests.platforms.mockResolvedValue(mockPlatforms)
+		requests.playWith.mockResolvedValue(mockPlayWith)
+		requests.statuses.mockResolvedValue(mockStatuses)
+		requests.played.mockResolvedValue(mockPlayedStatuses)
+	})
 
 	it('renders all filter inputs and selects', async () => {
 		const GamesFilters = await loadGamesFilters()

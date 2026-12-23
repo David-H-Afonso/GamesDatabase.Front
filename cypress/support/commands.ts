@@ -69,11 +69,20 @@ Cypress.Commands.add('login', (username: string, role: 'Admin' | 'Standard' = 'A
  */
 Cypress.Commands.add('mockApiRoutes', () => {
 	// Fail closed: no unhandled Cypress request can reach a real API/data store.
-	cy.intercept({ pathname: /^\/api(?:\/|$)/ }, request => {
+	cy.intercept({ pathname: /^\/api(?:\/|$)/ }, (request) => {
 		if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) throw new Error(`Unmatched Cypress mutation: ${request.method} ${new URL(request.url).pathname}`)
 		request.reply({ statusCode: 404, body: { code: 'unmatchedCypressFixture' } })
 	})
-	cy.intercept('GET', `${API}/onboarding`, { version: '3.0.0', revision: 0, enabled: false, step: 'welcome', hasSamples: false, sampleGames: [], samplePlaylists: 0, sampleLists: [] }).as('getOnboarding')
+	cy.intercept('GET', `${API}/onboarding`, {
+		version: '3.0.0',
+		revision: 0,
+		enabled: false,
+		step: 'welcome',
+		hasSamples: false,
+		sampleGames: [],
+		samplePlaylists: 0,
+		sampleLists: [],
+	}).as('getOnboarding')
 	cy.intercept('GET', `${API}/metadata-autofill/jobs/current*`, { statusCode: 200, body: 'null', headers: { 'content-type': 'application/json' } }).as('getCurrentMetadataJob')
 	cy.intercept('GET', `${API}/metadata-autofill/jobs?*`, []).as('getMetadataJobHistory')
 	cy.intercept('GET', `${API}/users/setup-status`, { defaultCredentialsAvailable: false, defaultUsername: null }).as('setupStatus')
@@ -81,14 +90,16 @@ Cypress.Commands.add('mockApiRoutes', () => {
 	cy.intercept('GET', `${API}/playlists*`, []).as('getPlaylists')
 	cy.intercept('GET', `${API}/playlist-groups*`, [])
 	cy.intercept('GET', `${API}/home/config`, { version: 1, revision: 1, rows: [] }).as('homeConfig')
-	cy.intercept('POST', `${API}/home/rows/resolve`, (request) => request.reply((request.body.rows ?? request.body ?? []).map((row: any) => ({ rowId: row.id, state: 'empty', totalMatches: 0, returnedCount: 0, hasMore: false, items: [] }))))
+	cy.intercept('POST', `${API}/home/rows/resolve`, (request) =>
+		request.reply((request.body.rows ?? request.body ?? []).map((row: any) => ({ rowId: row.id, state: 'empty', totalMatches: 0, returnedCount: 0, hasMore: false, items: [] })))
+	)
 	cy.intercept('GET', `${API}/steam/search*`, [])
 	cy.intercept('GET', `${API}/steam/store-search*`, [])
 	cy.intercept('GET', `${API}/steam/library-search*`, [])
 	// Users / preferences
 	cy.fixture('auth.json').then((auth) => {
 		cy.intercept('POST', `${API}/users/login`, auth.admin).as('loginRequest')
-		cy.intercept('GET', /\/api\/users\/\d+(\?.*)?$/, request => {
+		cy.intercept('GET', /\/api\/users\/\d+(\?.*)?$/, (request) => {
 			const id = Number(new URL(request.url).pathname.split('/').at(-1)) || 1
 			request.reply({ ...auth.preferences, id, userId: id, username: id === 2 ? 'StandardUser' : 'Admin', role: id === 2 ? 'Standard' : 'Admin' })
 		}).as('getUserPreferences')
@@ -97,10 +108,29 @@ Cypress.Commands.add('mockApiRoutes', () => {
 	// Games list (paged result)
 	cy.fixture('games.json').then((result) => {
 		cy.intercept('GET', /\/api\/games(\?.*)?$/, result).as('getGames')
-		cy.intercept('GET', /\/api\/games\/\d+(\?.*)?$/, (req) => req.reply(result.data.find((game: any) => game.id === Number(new URL(req.url).pathname.split('/').at(-1))) ?? result.data[0])).as('getGameDetail')
-		cy.intercept('GET', `${API}/games/summary`, { totalGames: result.data.length, completedGames: 0, fullyCompletedGames: 0, favoriteGames: 1, timedGames: 1, effectivePlaytimeMinutes: 180, steamPlaytimeMinutes: 600, ratedGames: 3, averageGrade: 91, achievementsUnlocked: 0, achievementsTotal: 0, lastUpdatedAt: null })
-		cy.intercept('POST', `${API}/games`, (req) => req.reply({ statusCode: 201, body: { ...result.data[0], ...req.body, id: 99, score: null, grade: null, critic: null } })).as('createGame')
-		cy.intercept('PUT', `${API}/games/*`, (req) => req.reply({ statusCode: 200, body: { ...(result.data.find((game: any) => game.id === Number(new URL(req.url).pathname.split('/').at(-1))) ?? result.data[0]), ...req.body } })).as('updateGame')
+		cy.intercept('GET', /\/api\/games\/\d+(\?.*)?$/, (req) =>
+			req.reply(result.data.find((game: any) => game.id === Number(new URL(req.url).pathname.split('/').at(-1))) ?? result.data[0])
+		).as('getGameDetail')
+		cy.intercept('GET', `${API}/games/summary`, {
+			totalGames: result.data.length,
+			completedGames: 0,
+			fullyCompletedGames: 0,
+			favoriteGames: 1,
+			timedGames: 1,
+			effectivePlaytimeMinutes: 180,
+			steamPlaytimeMinutes: 600,
+			ratedGames: 3,
+			averageGrade: 91,
+			achievementsUnlocked: 0,
+			achievementsTotal: 0,
+			lastUpdatedAt: null,
+		})
+		cy.intercept('POST', `${API}/games`, (req) => req.reply({ statusCode: 201, body: { ...result.data[0], ...req.body, id: 99, score: null, grade: null, critic: null } })).as(
+			'createGame'
+		)
+		cy.intercept('PUT', `${API}/games/*`, (req) =>
+			req.reply({ statusCode: 200, body: { ...(result.data.find((game: any) => game.id === Number(new URL(req.url).pathname.split('/').at(-1))) ?? result.data[0]), ...req.body } })
+		).as('updateGame')
 	})
 	cy.intercept('DELETE', `${API}/games/*`, { statusCode: 204, body: null }).as('deleteGame')
 
@@ -124,9 +154,13 @@ Cypress.Commands.add('mockApiRoutes', () => {
 	})
 	cy.intercept('GET', `${API}/gameplaywith*`, { data: [], page: 1, pageSize: 200, totalCount: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false }).as('getAllPlayWith')
 	cy.intercept('GET', `${API}/gameplaywith/active`, []).as('getPlayWith')
-	cy.intercept('GET', `${API}/gameplayedstatus*`, { data: [], page: 1, pageSize: 200, totalCount: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false }).as('getAllPlayedStatus')
+	cy.intercept('GET', `${API}/gameplayedstatus*`, { data: [], page: 1, pageSize: 200, totalCount: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false }).as(
+		'getAllPlayedStatus'
+	)
 	cy.intercept('GET', `${API}/gameplayedstatus/active`, []).as('getPlayedStatus')
-	cy.intercept('GET', `${API}/gamereplaytypes*`, { data: [], page: 1, pageSize: 200, totalCount: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false }).as('getAllReplayTypes')
+	cy.intercept('GET', `${API}/gamereplaytypes*`, { data: [], page: 1, pageSize: 200, totalCount: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false }).as(
+		'getAllReplayTypes'
+	)
 	cy.intercept('GET', `${API}/gamereplaytypes/active`, []).as('getReplayTypes')
 
 	// Game views — must return an array, NOT a paged object

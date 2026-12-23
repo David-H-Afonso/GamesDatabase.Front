@@ -46,17 +46,23 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	})
 	const refreshDetails = resource.refresh
 	useEffect(() => {
-		const recover = () => { if (document.visibilityState !== 'hidden') refreshDetails() }
+		const recover = () => {
+			if (document.visibilityState !== 'hidden') refreshDetails()
+		}
 		window.addEventListener('focus', recover)
 		document.addEventListener('visibilitychange', recover)
-		return () => { window.removeEventListener('focus', recover); document.removeEventListener('visibilitychange', recover) }
+		return () => {
+			window.removeEventListener('focus', recover)
+			document.removeEventListener('visibilitychange', recover)
+		}
 	}, [refreshDetails])
 	useEffect(() => {
 		if (unavailable) closeDetails()
 	}, [unavailable, closeDetails])
 	const game = resource.data ?? initial
 	const metadata = useGameMetadata()
-	const [tab, setTab] = useState<Tab>('info'), [options, setOptions] = useState(false)
+	const [tab, setTab] = useState<Tab>('info'),
+		[options, setOptions] = useState(false)
 	const [editing, setEditing] = useState<{ section: GameEditorSection; field?: keyof GameEditorDraft } | null>(null)
 	const [saving, setSaving] = useState(false),
 		[failure, setFailure] = useState<{ patch?: GameUpdateDto; error: unknown } | null>(null),
@@ -75,7 +81,10 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 		}
 		document.addEventListener('pointerdown', outside)
 		document.addEventListener('focusin', outside)
-		return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', outside) }
+		return () => {
+			document.removeEventListener('pointerdown', outside)
+			document.removeEventListener('focusin', outside)
+		}
 	}, [options])
 	const edit = (section: GameEditorSection = 'personal', field?: keyof GameEditorDraft) => {
 		if (options) trigger.current?.focus()
@@ -133,7 +142,10 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const timeSource = minutes == null ? '—' : t(playtimeSourceKey(game))
 	const fact = (label: string, value: string | number, section: GameEditorSection, field?: keyof GameEditorDraft) => (
 		<div>
-			<dt>{label}{field && <GameResearchLink fieldLabel={label} link={gameResearchLink(field, game, scoreProvider)} />}</dt>
+			<dt>
+				{label}
+				{field && <GameResearchLink fieldLabel={label} link={gameResearchLink(field, game, scoreProvider)} />}
+			</dt>
 			<dd>
 				<button type='button' onClick={() => edit(section, field)}>
 					{value}
@@ -184,7 +196,18 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 									<CollectionIcon name='edit' />
 									{t('gallery.detail.edit')}
 								</button>
-								{metadata && <button type='button' onClick={() => { setOptions(false); trigger.current?.focus(); metadata.open(game) }}><CollectionIcon name='auto' />{t('metadata.action')}</button>}
+								{metadata && (
+									<button
+										type='button'
+										onClick={() => {
+											setOptions(false)
+											trigger.current?.focus()
+											metadata.open(game)
+										}}>
+										<CollectionIcon name='auto' />
+										{t('metadata.action')}
+									</button>
+								)}
 								<button type='button' className='gdb-detail-delete' onClick={requestDelete}>
 									<CollectionIcon name='trash' />
 									{t('game.details.deleteGame')}
@@ -212,7 +235,12 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					</div>
 				</div>
 				<div className='gdb-detail-actions'>
-					{steamLaunchUrl(game.steamAppId) && <a className='gdb-button gdb-button--primary gdb-detail-play' href={steamLaunchUrl(game.steamAppId)!} title={t('gallery.detail.steamRequired')}><CollectionIcon name='play' />{t('gallery.detail.playSteam')}</a>}
+					{steamLaunchUrl(game.steamAppId) && (
+						<a className='gdb-button gdb-button--primary gdb-detail-play' href={steamLaunchUrl(game.steamAppId)!} title={t('gallery.detail.steamRequired')}>
+							<CollectionIcon name='play' />
+							{t('gallery.detail.playSteam')}
+						</a>
+					)}
 					<label className='gdb-detail-status'>
 						<i style={{ background: statuses.find((value) => value.id === game.statusId)?.color }} />
 						<span className='sr-only'>{t('game.details.fieldStatus')}</span>
@@ -246,7 +274,15 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					</button>
 					<CollectionFocusAction game={game} />
 				</div>
-				{failure && <SaveFailure error={failure.error} disabled={saving} onRetry={() => { void (failure.patch ? quickSave(failure.patch) : remove()) }} />}
+				{failure && (
+					<SaveFailure
+						error={failure.error}
+						disabled={saving}
+						onRetry={() => {
+							void (failure.patch ? quickSave(failure.patch) : remove())
+						}}
+					/>
+				)}
 				<nav className='gdb-detail-tabs' aria-label={t('gallery.detail.yourGame')}>
 					{(['info', 'replays', 'history', ...(game.steamAppId ? ['steam'] : [])] as Tab[]).map((value) => (
 						<button type='button' key={value} aria-current={activeTab === value ? 'page' : undefined} onClick={() => setTab(value)}>
@@ -294,8 +330,21 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 									{fact(t('gallery.detail.companions'), game.playWithNames?.join(', ') || '—', 'personal')}
 									{fact(t('gallery.statCopy.started'), formatCollectionDate(game.started, i18n.language), 'personal', 'started')}
 									{fact(t('gallery.statCopy.finished'), formatCollectionDate(game.finished, i18n.language), 'personal', 'finished')}
-									{fact(t('gallery.detail.manualTime'), (game.manualPlaytimeMinutes ?? 0) > 0 ? hours(game.manualPlaytimeMinutes! / 60) : t('gallery.detail.useSteam'), 'personal', 'manualHours')}
-									{fact(t('gallery.detail.manualCompleted'), t(({ none: 'gallery.detail.manualCompletionNone', completed: 'gallery.detail.manualCompletionCompleted', full: 'gallery.detail.manualCompletionFull' } as const)[gameManualCompletion(game)]), 'personal')}
+									{fact(
+										t('gallery.detail.manualTime'),
+										(game.manualPlaytimeMinutes ?? 0) > 0 ? hours(game.manualPlaytimeMinutes! / 60) : t('gallery.detail.useSteam'),
+										'personal',
+										'manualHours'
+									)}
+									{fact(
+										t('gallery.detail.manualCompleted'),
+										t(
+											(
+												{ none: 'gallery.detail.manualCompletionNone', completed: 'gallery.detail.manualCompletionCompleted', full: 'gallery.detail.manualCompletionFull' } as const
+											)[gameManualCompletion(game)]
+										),
+										'personal'
+									)}
 								</dl>
 							</section>
 							{game.comment && (
@@ -316,14 +365,20 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 									<span>{t('gallery.detail.notProgress')}</span>
 								</div>
 								<div className='gdb-duration-estimates'>
-									<div><button type='button' onClick={() => edit('game', 'story')}>
-										<span>{t('gallery.detail.story')}</span>
-										<strong>{hours(game.story)}</strong>
-									</button><GameResearchLink fieldLabel={t('gallery.detail.story')} link={gameResearchLink('story', game)} /></div>
-									<div><button type='button' onClick={() => edit('game', 'completion')}>
-										<span>{t('gallery.detail.completionist')}</span>
-										<strong>{hours(game.completion)}</strong>
-									</button><GameResearchLink fieldLabel={t('gallery.detail.completionist')} link={gameResearchLink('completion', game)} /></div>
+									<div>
+										<button type='button' onClick={() => edit('game', 'story')}>
+											<span>{t('gallery.detail.story')}</span>
+											<strong>{hours(game.story)}</strong>
+										</button>
+										<GameResearchLink fieldLabel={t('gallery.detail.story')} link={gameResearchLink('story', game)} />
+									</div>
+									<div>
+										<button type='button' onClick={() => edit('game', 'completion')}>
+											<span>{t('gallery.detail.completionist')}</span>
+											<strong>{hours(game.completion)}</strong>
+										</button>
+										<GameResearchLink fieldLabel={t('gallery.detail.completionist')} link={gameResearchLink('completion', game)} />
+									</div>
 								</div>
 							</section>
 							<section className='gdb-detail-section'>
@@ -360,16 +415,19 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 								</div>
 								<div className='gdb-detail-artwork'>
 									{(['logo', 'hero', 'cover'] as const).map((role) => (
-										<div key={role}><button type='button' onClick={() => edit('media', role)}>
-											<span className={`gdb-detail-artwork-mini is-${role}`}>
-												<GameArtwork game={game} role={role} width={180} />
-											</span>
-											<span>
-												<b>{t(`game.details.field${role[0].toUpperCase()}${role.slice(1)}`)}</b>
-												<code>{game[role] || '—'}</code>
-											</span>
-											<CollectionIcon name='edit' />
-										</button><GameResearchLink fieldLabel={t(`game.details.field${role[0].toUpperCase()}${role.slice(1)}`)} link={gameResearchLink(role, game)} /></div>
+										<div key={role}>
+											<button type='button' onClick={() => edit('media', role)}>
+												<span className={`gdb-detail-artwork-mini is-${role}`}>
+													<GameArtwork game={game} role={role} width={180} />
+												</span>
+												<span>
+													<b>{t(`game.details.field${role[0].toUpperCase()}${role.slice(1)}`)}</b>
+													<code>{game[role] || '—'}</code>
+												</span>
+												<CollectionIcon name='edit' />
+											</button>
+											<GameResearchLink fieldLabel={t(`game.details.field${role[0].toUpperCase()}${role.slice(1)}`)} link={gameResearchLink(role, game)} />
+										</div>
 									))}
 								</div>
 							</section>

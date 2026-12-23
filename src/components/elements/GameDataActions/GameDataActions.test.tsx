@@ -9,7 +9,12 @@ vi.mock('@/components/Home/components/SelectiveExportModal', () => ({
 }))
 
 vi.mock('@/components/Home/components/SelectiveImportModal', () => ({
-	default: ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => (isOpen ? <div data-testid='import-modal'>Import Modal<button onClick={onClose}>Close import</button></div> : null),
+	default: ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) =>
+		isOpen ? (
+			<div data-testid='import-modal'>
+				Import Modal<button onClick={onClose}>Close import</button>
+			</div>
+		) : null,
 }))
 
 async function loadComponent() {
@@ -58,7 +63,7 @@ describe('GameDataActions', () => {
 	it('uses the persistent custom trigger as the focus-return target instead of a removed menu item', async () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
-		renderWithProviders(<C renderTrigger={toggle => <button onClick={toggle}>Data tools</button>} />)
+		renderWithProviders(<C renderTrigger={(toggle) => <button onClick={toggle}>Data tools</button>} />)
 		const trigger = screen.getByRole('button', { name: 'Data tools' })
 		await user.click(trigger)
 		await user.click(screen.getByText('Importar'))

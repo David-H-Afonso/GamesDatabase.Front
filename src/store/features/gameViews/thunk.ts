@@ -40,7 +40,6 @@ export const fetchGameViewById = createAsyncThunk('gameViews/fetchGameViewById',
 	}
 })
 
-// Create new GameView
 export const createGameViewThunk = createAsyncThunk('gameViews/createGameView', async (gameViewData: GameViewCreateDto, { rejectWithValue }) => {
 	try {
 		const created = await createGameView(gameViewData)
@@ -50,7 +49,6 @@ export const createGameViewThunk = createAsyncThunk('gameViews/createGameView', 
 	}
 })
 
-// Update existing GameView
 export const updateGameViewThunk = createAsyncThunk(
 	'gameViews/updateGameView',
 	async ({ id, gameViewData }: { id: number; gameViewData: GameViewUpdateDto }, { rejectWithValue }) => {

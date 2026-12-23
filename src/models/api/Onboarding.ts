@@ -1,7 +1,7 @@
 import type { Game } from './Game'
 
 export const ONBOARDING_STEPS = ['welcome', 'library', 'views', 'organize', 'progress', 'home', 'discover', 'finish'] as const
-export type OnboardingStep = typeof ONBOARDING_STEPS[number]
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 export interface OnboardingState {
 	version: string
 	revision: number

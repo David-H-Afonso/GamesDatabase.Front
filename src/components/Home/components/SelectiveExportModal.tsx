@@ -87,7 +87,6 @@ const SelectiveExportModal: React.FC<Props> = ({ isOpen, onClose, preSelectedGam
 
 	const updatePerGameConfig = (gameId: number, config: GameExportConfig | null) => {
 		if (config === null) {
-			// Remove override
 			const next = { ...perGameConfig }
 			delete next[gameId]
 			setPerGameConfig(next)
@@ -142,11 +141,15 @@ const SelectiveExportModal: React.FC<Props> = ({ isOpen, onClose, preSelectedGam
 					<h3 className='sem__section-title'>{t('home.exportModal.section3')}</h3>
 					<div className='filename-controls'>
 						<div className='filename-row'>
-							<label className='filename-label' htmlFor={`${filenameId}-prefix`}>{t('home.exportModal.filePrefix')}</label>
+							<label className='filename-label' htmlFor={`${filenameId}-prefix`}>
+								{t('home.exportModal.filePrefix')}
+							</label>
 							<input id={`${filenameId}-prefix`} type='text' className='filename-input' value={filePrefix} onChange={(e) => setFilePrefix(e.target.value)} />
 						</div>
 						<div className='filename-row'>
-							<label className='filename-label' htmlFor={`${filenameId}-suffix`}>{t('home.exportModal.fileSuffix')}</label>
+							<label className='filename-label' htmlFor={`${filenameId}-suffix`}>
+								{t('home.exportModal.fileSuffix')}
+							</label>
 							<input id={`${filenameId}-suffix`} type='text' className='filename-input' value={fileSuffix} onChange={(e) => setFileSuffix(e.target.value)} />
 						</div>
 						<p className='filename-preview'>
@@ -170,26 +173,26 @@ const SelectiveExportModal: React.FC<Props> = ({ isOpen, onClose, preSelectedGam
 								return (
 									<div key={game.id} className={`sem__per-game-item ${hasOverride ? 'sem__per-game-item--overridden' : ''}`}>
 										<div className='sem__per-game-controls'>
-										<button
-											type='button'
-											id={`sem-game-header-${game.id}`}
-											className='sem__per-game-header'
-											aria-expanded={isExpanded}
-											aria-controls={`sem-game-body-${game.id}`}
-											onClick={() => togglePerGameExpand(game.id)}>
-											<span className='sem__per-game-arrow'>{isExpanded ? '▾' : '▸'}</span>
-											<span className='sem__per-game-name'>{game.name}</span>
-											<span className='sem__per-game-badge'>{hasOverride ? t('home.exportModal.overrideActive') : t('home.exportModal.usingGlobal')}</span>
-										</button>
+											<button
+												type='button'
+												id={`sem-game-header-${game.id}`}
+												className='sem__per-game-header'
+												aria-expanded={isExpanded}
+												aria-controls={`sem-game-body-${game.id}`}
+												onClick={() => togglePerGameExpand(game.id)}>
+												<span className='sem__per-game-arrow'>{isExpanded ? '▾' : '▸'}</span>
+												<span className='sem__per-game-name'>{game.name}</span>
+												<span className='sem__per-game-badge'>{hasOverride ? t('home.exportModal.overrideActive') : t('home.exportModal.usingGlobal')}</span>
+											</button>
 											{hasOverride && (
 												<button
 													type='button'
 													className='sem__per-game-reset'
 													title={t('home.exportModal.removeOverride')}
 													onClick={(e) => {
-															e.stopPropagation()
-															e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.sem__per-game-header')?.focus()
-															updatePerGameConfig(game.id, null)
+														e.stopPropagation()
+														e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.sem__per-game-header')?.focus()
+														updatePerGameConfig(game.id, null)
 													}}>
 													{t('home.exportModal.resetOverride')}
 												</button>
