@@ -15,15 +15,6 @@ import type { MetadataArtworkOption } from '@/models/api/GameMetadata'
 
 export type GameEditorSection = 'personal' | 'game' | 'media' | 'studio'
 const sections: GameEditorSection[] = ['personal', 'game', 'media', 'studio']
-const sectionFor = (key: keyof GameEditorDraft): GameEditorSection =>
-	key === 'developer'
-		? 'studio'
-		: ['hero', 'cover', 'logo', 'steamAppId', 'isCheaperByKey', 'keyStoreUrl'].includes(key)
-			? 'media'
-			: ['name', 'platformId', 'released', 'grade', 'critic', 'criticProvider', 'story', 'completion'].includes(key)
-				? 'game'
-				: 'personal'
-
 export const CollectionGameEditor = ({
 	game,
 	initialSection = 'personal',
@@ -39,8 +30,7 @@ export const CollectionGameEditor = ({
 }) => {
 	const { t } = useTranslation(),
 		base = useRef(game)
-	const [draft, setDraft] = useState(() => gameEditorDraft(game)),
-		[section, setSection] = useState(initialSection)
+	const [draft, setDraft] = useState(() => gameEditorDraft(game))
 	const [saving, setSaving] = useState(false),
 		[error, setError] = useState(false),
 		[invalid, setInvalid] = useState<Array<keyof GameEditorDraft>>([])
@@ -57,8 +47,10 @@ export const CollectionGameEditor = ({
 	})
 	const validAppId = Number.isSafeInteger(Number(draft.steamAppId)) && Number(draft.steamAppId) > 0 && Number(draft.steamAppId) <= 2147483647
 	const form = useRef<HTMLFormElement>(null),
-		pendingFocus = useRef(initialField),
-		tabs = useRef<Array<HTMLButtonElement | null>>([])
+		pendingFocus = useRef(initialField)
+	const scrollToSection = (value: GameEditorSection) => {
+		document.getElementById(`gdb-editor-section-${game.id}-${value}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' })
+	}
 	const statuses = useAppSelector((state) => (state.gameStatus.statuses.length ? state.gameStatus.statuses : state.gameStatus.activeStatuses))
 	const platforms = useAppSelector((state) => (state.gamePlatform.platforms.length ? state.gamePlatform.platforms : state.gamePlatform.activePlatforms))
 	const played = useAppSelector((state) => state.gamePlayedStatus.playedStatuses),
@@ -77,10 +69,17 @@ export const CollectionGameEditor = ({
 	useEffect(() => {
 		const field = pendingFocus.current && form.current?.elements.namedItem(pendingFocus.current)
 		if (field instanceof HTMLElement) {
-			field.focus({ preventScroll: true })
+			field.focus()
 			pendingFocus.current = undefined
 		}
-	}, [section, invalid])
+	}, [invalid])
+	useEffect(() => {
+		if (!initialField && initialSection !== 'personal') {
+			const frame = requestAnimationFrame(() => scrollToSection(initialSection))
+			return () => cancelAnimationFrame(frame)
+		}
+		// Initial navigation is only needed when the editor opens.
+	}, [])
 	useEffect(() => {
 		if (!artworkSearchRole && returnFocusRole.current) {
 			alternativeTriggers.current[returnFocusRole.current]?.focus({ preventScroll: true })
@@ -100,7 +99,6 @@ export const CollectionGameEditor = ({
 		if (fields.length) {
 			pendingFocus.current = fields[0]
 			setInvalid(fields)
-			setSection(sectionFor(fields[0]))
 			return
 		}
 		if (!event.currentTarget.reportValidity()) return
@@ -161,7 +159,7 @@ export const CollectionGameEditor = ({
 				onReturn={() => { returnFocusRole.current = role; setArtworkSearchRole(null) }} />
 				: <>
 					<div className='gdb-editor-artwork-result'>
-						<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions />
+						<GameArtworkPreview key={`${role}:${draft[role]}:${artworkRevision[role]}`} role={role} value={draft[role]} label={label} name={draft.name} showDimensions loading='lazy' />
 						<div className='gdb-editor-artwork-actions'>
 							<button type='button' className='gdb-text-button' disabled={!validAppId || artwork.loading !== null && artwork.loading !== role} aria-disabled={artwork.loading === role || undefined} onClick={() => { void artwork.refresh(role) }} aria-label={t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}>
 								<CollectionIcon name='refresh' />{artwork.loading === role ? t('gallery.detail.checkingArtwork') : t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)}
@@ -230,37 +228,13 @@ export const CollectionGameEditor = ({
 					</button>
 				</>
 			}>
-			<nav className='gdb-editor-tabs' role='tablist' aria-label={t('gallery.detail.chooseSection')}>
-				{sections.map((value, index) => (
+			<nav className='gdb-editor-tabs' aria-label={t('gallery.detail.chooseSection')}>
+				{sections.map((value) => (
 					<button
 						key={value}
-						ref={(element) => {
-							tabs.current[index] = element
-						}}
-						id={`gdb-editor-${game.id}-${value}`}
 						type='button'
-						role='tab'
-						aria-selected={value === section}
-						aria-controls={`gdb-editor-panel-${game.id}`}
-						tabIndex={value === section ? 0 : -1}
-						onClick={() => setSection(value)}
-						onKeyDown={(event) => {
-							const next =
-								event.key === 'Home'
-									? 0
-									: event.key === 'End'
-										? sections.length - 1
-										: event.key === 'ArrowRight'
-											? (index + 1) % sections.length
-											: event.key === 'ArrowLeft'
-												? (index + sections.length - 1) % sections.length
-												: -1
-							if (next >= 0) {
-								event.preventDefault()
-								setSection(sections[next])
-								tabs.current[next]?.focus()
-							}
-						}}>
+						aria-controls={`gdb-editor-section-${game.id}-${value}`}
+						onClick={() => scrollToSection(value)}>
 						{labelFor(value)}
 					</button>
 				))}
@@ -269,6 +243,7 @@ export const CollectionGameEditor = ({
 				ref={form}
 				id={`gdb-game-editor-${game.id}`}
 				className='gdb-form gdb-editor-form'
+				noValidate
 				onSubmit={(event) => {
 					void submit(event)
 				}}>
@@ -282,9 +257,8 @@ export const CollectionGameEditor = ({
 						{t('gallery.common.saveError')}
 					</p>
 				)}
-				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-panel-${game.id}`} role='tabpanel' aria-labelledby={`gdb-editor-${game.id}-${section}`}>
-					{section === 'personal' ? (
-						<>
+				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-personal`}>
+					<legend>{labelFor('personal')}</legend>
 							<div className='gdb-form-grid'>
 								<label>
 									{t('game.details.fieldStatus')}
@@ -350,9 +324,9 @@ export const CollectionGameEditor = ({
 								{t('gallery.detail.notes')}
 								<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
 							</label>
-						</>
-					) : section === 'game' ? (
-						<>
+				</fieldset>
+				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-game`}>
+					<legend>{labelFor('game')}</legend>
 							{input('name', t('gallery.create.titleLabel'), 'text', { required: true, pattern: '.*\\S.*' })}
 							<div className='gdb-form-grid'>
 								{catalog('platformId', t('game.details.fieldPlatform'), platforms)}
@@ -381,9 +355,9 @@ export const CollectionGameEditor = ({
 							<p className='gdb-hint'>
 								{t('gallery.detail.scoreHelp')} {t('gallery.detail.notProgress')}
 							</p>
-						</>
-					) : section === 'media' ? (
-						<>
+				</fieldset>
+				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-media`}>
+					<legend>{labelFor('media')}</legend>
 							<p className='gdb-hint'>{t('gallery.detail.artworkDraftHelp')}</p>
 							{(['logo', 'hero', 'cover'] as const).map(artworkField)}
 							<div className='gdb-form-grid'>
@@ -399,13 +373,11 @@ export const CollectionGameEditor = ({
 							</div>
 							{input('keyStoreUrl', t('game.details.fieldKeyUrl'))}
 							<p className='gdb-hint'>{t('gallery.detail.artworkHelp')}</p>
-						</>
-					) : (
-						<>
+				</fieldset>
+				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-studio`}>
+					<legend>{labelFor('studio')}</legend>
 							{input('developer', t('gallery.detail.studio'), 'text', { maxLength: 150 })}
 							<p className='gdb-hint'>{t('gallery.detail.developerHelp')}</p>
-						</>
-					)}
 				</fieldset>
 			</form>
 		</CollectionSheet>

@@ -34,6 +34,45 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.get('.gdb-editor-artwork-preview--hero img').should('have.attr', 'src', url).and('be.visible')
 		cy.get('dialog.gdb-game-editor').contains('button', /^Cancel$/).click(); cy.then(() => expect(saves).to.equal(0)); cy.get('dialog.gdb-game-sheet[open]').should('be.visible')
 	})
+	for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+		it(`keeps editor sections in one form with working navigation at ${width}px`, () => {
+			cy.viewport(width, height)
+			cy.visit(LIBRARY); cy.wait('@getGames'); openFirstGame()
+			cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click()
+			cy.get('dialog.gdb-game-editor').within(() => {
+				cy.get('input[name="name"]').should('exist')
+				cy.get('input[name="hero"]').should('exist')
+				cy.get('textarea[name="comment"]').should('exist')
+				cy.get('nav').contains('button', /^Artwork$/).click()
+				cy.get('fieldset[id$="-media"] > legend').should('be.visible').then($section => {
+					const rect = $section[0].getBoundingClientRect()
+					const nav = $section.closest('dialog').find('nav')[0].getBoundingClientRect()
+					expect(rect.top).to.be.at.least(nav.bottom - 3)
+				})
+				cy.get('input[name="hero"]').should('exist')
+				cy.get('nav').contains('button', /^Game$/).click()
+				cy.get('input[name="name"]').should('be.visible')
+			})
+			cy.screenshot(`editor-continuous-${width}`, { capture: 'viewport' })
+		})
+	}
+	it('does not close the editor when a gesture begins inside and ends on the backdrop', () => {
+		cy.visit(LIBRARY); cy.wait('@getGames'); openFirstGame()
+		cy.get('dialog.gdb-game-sheet').contains('button', /^Edit game$/).click()
+		cy.window().then(win => {
+			const dialog = win.document.querySelector('dialog.gdb-game-editor')!
+			const field = dialog.querySelector('textarea[name="comment"]')!
+			field.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: 1000, clientY: 400 }))
+			dialog.dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }))
+		})
+		cy.get('dialog.gdb-game-editor[open]').should('exist')
+		cy.window().then(win => {
+			const dialog = win.document.querySelector('dialog.gdb-game-editor')!
+			dialog.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerId: 2, clientX: 0, clientY: 0 }))
+			dialog.dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: 0, clientY: 0 }))
+		})
+		cy.get('dialog.gdb-game-editor').should('not.exist')
+	})
 	it('a linked App ID stays locked and Steam artwork is a read-only draft lookup', () => {
 		const linked = { ...firstGame, steamAppId: 100 }
 		// This scenario is an already-linked game. Keep list/detail fixtures

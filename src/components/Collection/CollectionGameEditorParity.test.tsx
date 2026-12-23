@@ -36,13 +36,15 @@ const setup = (item: Game = game) => {
 	return { save, close, ...render }
 }
 const ui = () => within(screen.getByRole('dialog', { name: 'Edit game' }))
-const tab = (name: string) => userEvent.click(ui().getByRole('tab', { name }))
+const tab = (name: string) => userEvent.click(within(ui().getByRole('navigation', { name: 'Editor sections' })).getByRole('button', { name }))
 const refreshName = (role: string) => i18n.t(`game.details.refreshSteam${role[0].toUpperCase()}${role.slice(1)}`)
 
 describe('one editor — migrated fields and safe Steam artwork', () => {
 	beforeEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('en'); mocks.assets.mockResolvedValue(candidate); mocks.preload.mockResolvedValue(true); mocks.preference.mockResolvedValue(true) })
-	it('keeps the personal fields, catalogs, companions, prices and artwork editable in their real tabs', async () => {
+	it('keeps every section and its fields available together while navigation remains usable', async () => {
 		setup()
+		expect(ui().getByLabelText('Title', { exact: true })).toBeVisible()
+		expect(ui().getByLabelText('Hero image', { exact: true })).toBeVisible()
 		for (const label of ['Status', 'Played']) expect(ui().getByLabelText(label, { exact: true })).toBeInTheDocument()
 		expect(ui().getByLabelText('Partner')).toBeInTheDocument()
 		expect(ui().getByLabelText('Personal comment')).toHaveValue('Excellent game')
