@@ -84,7 +84,7 @@
 .gdb-game-editor>.gdb-sheet__body{padding:0}
 .gdb-game-editor>.gdb-sheet__head{z-index:10}
 .gdb-editor-tabs{position:sticky;top:var(--gdb-sheet-head-height,118px);z-index:9;display:flex;gap:3px;margin:0;padding:0 20px;border-bottom:1px solid var(--gdb-line);background:var(--gdb-surface)}
-.gdb-editor-tabs>button{position:relative;flex:1;min-height:48px;margin:0;padding:11px 8px;border:0;background:transparent;color:var(--gdb-secondary);font:450 13px/1.5 var(--gdb-body);text-align:center;cursor:pointer}
+.gdb-editor-tabs>button{position:relative;flex:1 1 auto;white-space:nowrap;min-height:48px;margin:0;padding:11px 8px;border:0;background:transparent;color:var(--gdb-secondary);font:450 13px/1.5 var(--gdb-body);text-align:center;cursor:pointer}
 .gdb-editor-tabs>button:hover{color:var(--gdb-text)}
 .gdb-editor-tabs>button:focus-visible{outline:2px solid var(--gdb-accent);outline-offset:-3px}
 .gdb-editor-form{display:flex;flex-direction:column;gap:32px;padding:24px}

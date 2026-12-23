@@ -274,7 +274,12 @@ export const CollectionGameEditor = ({
 								{catalog('playedStatusId', t('game.details.fieldPlayed'), played)}
 								{input('started', t('gallery.detail.startDate'), 'date')}
 								{input('finished', t('gallery.detail.finishDate'), 'date')}
+								{input('grade', t('gallery.detail.grade'), 'number', { min: 0, max: 100, step: 1 })}
 							</div>
+							<label>
+								{t('gallery.detail.notes')}
+								<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
+							</label>
 							<div className='gdb-form-grid'>
 								{base.current.manualCompletion == null ? <label className='gdb-check-label'>
 									<input name='isManuallyCompleted' type='checkbox' checked={draft.manualCompletion !== 'none'} onChange={event => update('manualCompletion', event.target.checked ? (draft.steamAppId ? 'completed' : 'full') : 'none')} />
@@ -320,18 +325,12 @@ export const CollectionGameEditor = ({
 								<p className='gdb-hint'>{t('gallery.detail.manualTimeHelp')}</p>
 								<label className='gdb-check-label'><input name='manualPlaytimeIsAdditive' type='checkbox' checked={draft.manualPlaytimeIsAdditive} onChange={event => update('manualPlaytimeIsAdditive', event.target.checked)} />{t('gallery.detail.addManualToSteam')}</label>
 							</fieldset>
-							<label>
-								{t('gallery.detail.notes')}
-								<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
-							</label>
 				</fieldset>
 				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-game`}>
 					<legend>{labelFor('game')}</legend>
 							{input('name', t('gallery.create.titleLabel'), 'text', { required: true, pattern: '.*\\S.*' })}
 							<div className='gdb-form-grid'>
-								{catalog('platformId', t('game.details.fieldPlatform'), platforms)}
 								{input('released', t('game.details.fieldReleased'), 'date')}
-								{input('grade', t('gallery.detail.grade'), 'number', { min: 0, max: 100, step: 1 })}
 								{input('critic', t('gallery.detail.critic'), 'number', { min: 0, max: 100, step: 1 })}
 								<label>
 									{t('game.details.fieldCriticLogo')}
@@ -345,12 +344,13 @@ export const CollectionGameEditor = ({
 										))}
 									</select>
 								</label>
+								{input('story', t('gallery.detail.story'), 'number', { min: 0, step: 1 })}
+								{input('completion', t('gallery.detail.completionist'), 'number', { min: 0, step: 1 })}
 								<div className='gdb-editor-readonly'>
 									<span>{t('gallery.detail.score')}</span>
 									<strong>{base.current.score ?? '—'}</strong>
 								</div>
-								{input('story', t('gallery.detail.story'), 'number', { min: 0, step: 1 })}
-								{input('completion', t('gallery.detail.completionist'), 'number', { min: 0, step: 1 })}
+								{catalog('platformId', t('game.details.fieldPlatform'), platforms)}
 							</div>
 							<p className='gdb-hint'>
 								{t('gallery.detail.scoreHelp')} {t('gallery.detail.notProgress')}
@@ -361,7 +361,6 @@ export const CollectionGameEditor = ({
 							<p className='gdb-hint'>{t('gallery.detail.artworkDraftHelp')}</p>
 							{(['logo', 'hero', 'cover'] as const).map(artworkField)}
 							<div className='gdb-form-grid'>
-								{input('steamAppId', t('game.details.fieldSteamAppId'), 'number', { min: 1, max: 2147483647, step: 1, readOnly: steamIdLocked || Boolean(artwork.loading) }, <button type='button' className='gdb-icon-button' disabled={Boolean(artwork.loading)} aria-label={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')} title={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')} aria-pressed={!steamIdLocked} aria-controls={`gdb-editor-field-${game.id}-steamAppId`} onClick={() => setSteamIdLocked(current => !current)}><CollectionIcon name={steamIdLocked ? 'lock' : 'unlock'} /></button>)}
 								<label>
 									{t('game.details.fieldCheaper')}
 									<select name='isCheaperByKey' value={draft.isCheaperByKey} onChange={(event) => update('isCheaperByKey', event.target.value)}>
@@ -370,8 +369,9 @@ export const CollectionGameEditor = ({
 										<option value='false'>{t('game.details.cheaperStore')}</option>
 									</select>
 								</label>
-							</div>
 							{input('keyStoreUrl', t('game.details.fieldKeyUrl'))}
+								{input('steamAppId', t('game.details.fieldSteamAppId'), 'number', { min: 1, max: 2147483647, step: 1, readOnly: steamIdLocked || Boolean(artwork.loading) }, <button type='button' className='gdb-icon-button' disabled={Boolean(artwork.loading)} aria-label={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')} title={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')} aria-pressed={!steamIdLocked} aria-controls={`gdb-editor-field-${game.id}-steamAppId`} onClick={() => setSteamIdLocked(current => !current)}><CollectionIcon name={steamIdLocked ? 'lock' : 'unlock'} /></button>)}
+							</div>
 							<p className='gdb-hint'>{t('gallery.detail.artworkHelp')}</p>
 				</fieldset>
 				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-studio`}>
