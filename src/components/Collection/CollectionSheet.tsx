@@ -8,6 +8,7 @@ interface Props { open: boolean; onClose: () => void; title: string; subtitle?: 
 export const CollectionSheet = ({ open, onClose, title, subtitle, children, footer, header, wide = false, className = '', initialFocusRef, closeDisabled = false, bodyLabel }: Props) => {
 	const { t } = useTranslation()
 	const dialog = useRef<HTMLDialogElement>(null), sheetHead = useRef<HTMLElement>(null), titleId = useId()
+	const backdropPointer = useRef<number | null>(null)
 	useEffect(() => {
 		const element = dialog.current
 		if (!open || !element) return
@@ -36,11 +37,16 @@ export const CollectionSheet = ({ open, onClose, title, subtitle, children, foot
 			const first = targets[0], last = targets[targets.length - 1]
 			if (first && last && (event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last)) { event.preventDefault(); (event.shiftKey ? last : first).focus() }
 		}}
-		onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!closeDisabled) onClose() }} onClick={event => {
+		onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!closeDisabled) onClose() }} onPointerDown={event => {
+			const rect = event.currentTarget.getBoundingClientRect()
+			backdropPointer.current = event.target === event.currentTarget && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) ? event.pointerId : null
+		}} onPointerCancel={() => { backdropPointer.current = null }} onClick={event => {
 			event.stopPropagation()
+			const startedOnBackdrop = backdropPointer.current !== null
+			backdropPointer.current = null
 			if (event.target !== event.currentTarget) return
 			const rect = event.currentTarget.getBoundingClientRect()
-			if (!closeDisabled && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) onClose()
+			if (startedOnBackdrop && !closeDisabled && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) onClose()
 		}}>
 		<header ref={sheetHead} className='gdb-sheet__head'>{header === undefined ? <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div> : <><h2 id={titleId} className='sr-only'>{title}</h2>{header}</>}<button type='button' className='gdb-icon-button' onClick={onClose} disabled={closeDisabled} aria-label={t('common.close')}><CollectionIcon name='close' /></button></header>
 		<div className='gdb-sheet__body' role={bodyLabel ? 'region' : undefined} aria-label={bodyLabel} tabIndex={bodyLabel ? 0 : undefined}>{children}</div>{footer && <footer className='gdb-sheet__footer'>{footer}</footer>}<div data-gdb-modal-layer />
