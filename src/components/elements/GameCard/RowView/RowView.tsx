@@ -16,6 +16,7 @@ import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { effectivePlaytime, formatCollectionNumber } from '@/utils/collectionFormatting'
+import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 
 interface RowViewProps {
 	game: Game
@@ -40,6 +41,7 @@ const RowView: FC<RowViewProps> = (props) => {
 	const { t, i18n } = useTranslation()
 	const [activeSelector, setActiveSelector] = useState<'status' | 'platform' | 'playStatus' | null>(null)
 	const [logoFailed, setLogoFailed] = useState(false)
+	const [failure, setFailure] = useState<{ field: string; value: number | number[] | boolean | undefined; error: unknown } | null>(null)
 
 	useEffect(() => {
 		setLogoFailed(false)
@@ -128,9 +130,20 @@ const RowView: FC<RowViewProps> = (props) => {
 	}
 
 	const handleFieldUpdate = async (field: string, value: number | number[] | boolean | undefined) => {
-		if (onFieldUpdate) await onFieldUpdate(game.id, field, value)
+		setFailure(null)
+		try {
+			if (onFieldUpdate) await onFieldUpdate(game.id, field, value)
+		} catch (error) {
+			setFailure({ field, value, error })
+		}
 		setActiveSelector(null)
 	}
+	// The row has no room to keep the rejected value selected, so the notice names it.
+	const choiceName = () => {
+		const options = failure?.field === 'statusId' ? statusOptions : failure?.field === 'platformId' ? platformOptions : failure?.field === 'playedStatusId' ? playedStatusOptions : []
+		return options.find(option => option.id === failure?.value)?.name
+	}
+	const failureNotice = failure && <SaveFailure error={failure.error} choice={choiceName()} onRetry={() => { void handleFieldUpdate(failure.field, failure.value) }} />
 
 	const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		e.stopPropagation()
@@ -163,7 +176,7 @@ const RowView: FC<RowViewProps> = (props) => {
 
 	if (props.expanded === false) {
 		const minutes = effectivePlaytime(game)
-		return <article className={`gdb-game-row ${isSelected ? 'is-selected' : ''}`} aria-label={game.name}>
+		return <><article className={`gdb-game-row ${isSelected ? 'is-selected' : ''}`} aria-label={game.name}>
 			{!props.hideSelection && <input type='checkbox' checked={isSelected} onChange={handleCheckboxChange} aria-label={t('game.card.selectGame', { name: game.name })} />}
 			<GameTitle name={game.name} tooltip='hold' ariaLabel={t('gallery.home.openGame', { name: game.name })} className='gdb-game-row__art' onOpen={() => openDetails(game)}><GameArtwork game={game} width={90} eager={isPriority} /></GameTitle>
 			<div className='gdb-game-row__name'><div className='gdb-game-row__title'><h3><GameTitle name={game.name} onOpen={() => openDetails(game)} /></h3><button type='button' className={`gdb-icon-button gdb-game-row__favorite ${game.favorite ? 'is-active' : ''}`} aria-pressed={game.favorite} aria-label={t(game.favorite ? 'game.card.removeFavorite' : 'game.card.markFavorite')} onClick={() => { void handleFieldUpdate('favorite', !game.favorite) }}><CollectionIcon name='star' /></button></div><div className='gdb-game-row__meta'><span>{game.platformName}</span><span className='gdb-game-row__status'><i style={{ background: gameStatusColor }} />{game.statusName}</span><SampleBadge game={game} />{isPerfectCompletion && <span className='gdb-row-completion' data-completion={isGameFullyCompleted(game) ? 'full' : 'completed'}>{t(completionLabelKey(game))}</span>}</div></div>
@@ -173,7 +186,7 @@ const RowView: FC<RowViewProps> = (props) => {
 			<div className='gdb-game-row__critic'><span className='sr-only'>{t('home.columns.critic')} </span><strong>{game.critic ?? '—'}</strong>{game.critic != null && <small>/100</small>}</div>
 			<div className='gdb-game-row__score'><span className='sr-only'>{t('home.columns.score')} </span><strong>{game.score == null ? '—' : formatCollectionNumber(game.score, i18n.language, 2)}</strong>{game.score != null && <small>/10</small>}</div>
 			{options || <button type='button' className='gdb-icon-button gdb-game-row__open' aria-label={t('gallery.home.openGame', { name: game.name })} onClick={() => openDetails(game)}><CollectionIcon name='arrow' /></button>}
-		</article>
+		</article>{failureNotice}</>
 	}
 	return (
 		<div

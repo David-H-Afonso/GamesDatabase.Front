@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './EditableMultiSelect.scss'
 
 interface Option {
@@ -27,7 +28,7 @@ interface EditableMultiSelectProps {
 const MAX_HEIGHT = 320
 const CHIPS = 2
 
-type Queue = { next: number[]; done: Promise<boolean> }
+type Queue = { next: number[]; done: Promise<{ error: unknown } | null> }
 const queues = new Map<string, Queue>()
 
 export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label, options, values, onChange, fallbackNames = [], saveKey, hideLabel = false, disabled = false, className = '' }) => {
@@ -36,7 +37,7 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 	const key = saveKey ?? id
 	const [open, setOpen] = useState(false)
 	const [pending, setPending] = useState<number[] | null>(() => queues.get(key)?.next ?? null)
-	const [failed, setFailed] = useState(false)
+	const [failure, setFailure] = useState<{ error: unknown } | null>(null)
 	const root = useRef<HTMLDivElement>(null)
 	const trigger = useRef<HTMLButtonElement>(null)
 	const list = useRef<HTMLDivElement>(null)
@@ -50,11 +51,12 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 	const limit = hideLabel ? 1 : CHIPS
 	const summary = chips.map((option) => option.name).join(', ') || t('gallery.multiSelect.none')
 
-	const settle = useCallback((done: Promise<boolean>) => {
-		void done.then((ok) => {
+	const settle = useCallback((done: Queue['done']) => {
+		void done.then((result) => {
 			if (!mounted.current) return
-			setPending(null)
-			setFailed(!ok)
+			// A rejected selection stays visible so it can be retried.
+			if (!result) setPending(null)
+			setFailure(result)
 		})
 	}, [])
 
@@ -72,16 +74,21 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 		const running = queues.get(key)
 		const current = running?.next ?? selected
 		const next = current.includes(optionId) ? current.filter((value) => value !== optionId) : [...current, optionId]
-		setFailed(false)
+		setFailure(null)
 		if (running) {
 			// One request at a time: the running save picks up the latest selection.
 			running.next = next
 			setPending(next)
 			return
 		}
+		save(next)
+	}
+
+	const save = (next: number[]) => {
+		setFailure(null)
 		const result = onChange(next)
 		if (!(result instanceof Promise)) return
-		const queue: Queue = { next, done: Promise.resolve(true) }
+		const queue: Queue = { next, done: Promise.resolve(null) }
 		queues.set(key, queue)
 		setPending(next)
 		queue.done = (async () => {
@@ -92,10 +99,10 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 					sent = queue.next
 					await onChange(sent)
 				}
-				return true
+				return null
 			} catch (error) {
 				console.error('Error saving selection:', error)
-				return false
+				return { error }
 			} finally {
 				queues.delete(key)
 			}
@@ -229,16 +236,12 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({ label,
 				</span>
 				<CollectionIcon name='down' />
 			</button>
-			{pending && (
+			{pending && !failure && (
 				<span className='gdb-picker__saving' role='status'>
 					{t('gallery.multiSelect.saving')}
 				</span>
 			)}
-			{failed && (
-				<span className='gdb-picker__error' role='alert'>
-					{t('gallery.common.saveError')}
-				</span>
-			)}
+			{failure && <SaveFailure error={failure.error} onRetry={() => save(selected)} />}
 			{open && (
 				<div ref={list} id={`${id}-list`} popover={'showPopover' in HTMLElement.prototype ? 'manual' : undefined} className='gdb-picker__list' role='listbox' aria-multiselectable='true' aria-labelledby={`${id}-label`}>
 					{options.map((option) => {

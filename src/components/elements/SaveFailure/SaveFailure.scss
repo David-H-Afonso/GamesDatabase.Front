@@ -1,0 +1,11 @@
+.gdb-save-failure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	white-space: normal;
+	text-align: left;
+
+	> span { flex: 1 1 180px; min-width: 0; }
+	> button.gdb-text-button { min-height: 44px; }
+}

@@ -192,6 +192,8 @@
 		"loading": "Loading your collection…",
 		"loadError": "This part of your collection could not be loaded.",
 		"saveError": "Changes could not be saved. Check your connection and try again.",
+		"databaseBusy": "The database is busy, so this change was not saved. Try again in a moment.",
+		"choiceKept": "Your choice is kept: {{value}}.",
 		"conflict": "Your preferences may have changed in another window. Reload the latest version before saving again.",
 		"reload": "Reload latest",
 		"games_one": "{{count}} game",
