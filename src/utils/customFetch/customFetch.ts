@@ -4,6 +4,9 @@ import { router } from '@/navigation/router'
 type AnyStore = { getState(): any; dispatch(action: any): any }
 type AnyPersistor = { purge(): Promise<any> }
 
+/** Only `rejected` ends the session; `unavailable` means the server could not answer right now. */
+type RefreshOutcome = 'refreshed' | 'rejected' | 'unavailable'
+
 type FetchRefs = {
 	store: AnyStore | null
 	persistor: AnyPersistor | null
@@ -12,7 +15,7 @@ type FetchRefs = {
 	handlingUnauthorized: boolean
 	pending: Set<AbortController>
 	/** Shared promise while a refresh is in-flight — prevents multiple parallel refresh calls */
-	refreshPromise: Promise<boolean> | null
+	refreshPromise: Promise<RefreshOutcome> | null
 	refreshStore?: AnyStore | null
 	refreshUserId?: number
 }
@@ -83,16 +86,15 @@ const handleUnauthorizedAccess = () => {
 /**
  * Attempts to obtain a new access token using the stored refresh token.
  * Multiple concurrent 401 responses share the same in-flight refresh call.
- * Returns true if the token was refreshed and stored, false otherwise.
  */
-const tryRefreshToken = (): Promise<boolean> => {
+const tryRefreshToken = (): Promise<RefreshOutcome> => {
 	const requestStore = refs.store, userId = requestStore?.getState().auth?.user?.id
 	if (refs.refreshPromise && refs.refreshStore === requestStore && refs.refreshUserId === userId) return refs.refreshPromise
 
-	const promise = (async (): Promise<boolean> => {
+	const promise = (async (): Promise<RefreshOutcome> => {
 		try {
 			const refreshToken = requestStore?.getState().auth?.refreshToken
-			if (!refreshToken) return false
+			if (!refreshToken) return 'rejected'
 
 			const baseUrl = environment.baseUrl
 			const response = await fetch(`${baseUrl}/users/refresh`, {
@@ -101,18 +103,18 @@ const tryRefreshToken = (): Promise<boolean> => {
 				body: JSON.stringify({ refreshToken }),
 			})
 
-			if (!response.ok) return false
+			if (!response.ok) return [400, 401, 403].includes(response.status) ? 'rejected' : 'unavailable'
 
 			const data: { token: string; refreshToken: string } = await response.json()
-			if (refs.store !== requestStore || requestStore?.getState().auth?.user?.id !== userId || requestStore?.getState().auth?.refreshToken !== refreshToken) return false
+			if (refs.store !== requestStore || requestStore?.getState().auth?.user?.id !== userId || requestStore?.getState().auth?.refreshToken !== refreshToken) return 'rejected'
 
 			if (refs.store && refs.setRefreshedTokens) {
 				refs.store.dispatch(refs.setRefreshedTokens({ token: data.token, refreshToken: data.refreshToken }))
 			}
 
-			return true
+			return 'refreshed'
 		} catch {
-			return false
+			return 'unavailable'
 		}
 	})()
 	refs.refreshStore = requestStore; refs.refreshUserId = userId; refs.refreshPromise = promise
@@ -257,12 +259,16 @@ export const customFetch = async <T = any>(endpoint: string, requestOptions: Cus
 				if (hasAuthToken && !_skipRefresh) {
 					const refreshed = await tryRefreshToken()
 					assertOwner()
-					if (refreshed) {
+					if (refreshed === 'unavailable') {
+						// A busy, restarting or unreachable server says nothing about the session.
+						throw Object.assign(new Error('The session could not be renewed. Try again shortly.'), { status: 503, code: 'sessionRenewalUnavailable' })
+					}
+					if (refreshed === 'refreshed') {
 						// Retry the original request with the newly stored token
 						return customFetch<T>(endpoint, { ...requestOptions, _skipRefresh: true })
 					}
 				}
-				// Refresh failed or no refresh token — force logout
+				// Refresh rejected or no refresh token — force logout
 				if (hasAuthToken) {
 					handleUnauthorizedAccess()
 					throw new Error('Session expired. Please login again.')

@@ -568,6 +568,25 @@ describe('401 unauthorized handling', () => {
 		await expect(customFetch('/protected')).rejects.toThrow('Session expired')
 	})
 
+	it.each([
+		['busy', () => new HttpResponse(null, { status: 503 })],
+		['rate limited', () => new HttpResponse(null, { status: 429 })],
+		['unreachable', () => HttpResponse.error()],
+	])('keeps the session when the refresh endpoint is %s', async (_, respond) => {
+		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })), http.post(`${BASE}/users/refresh`, respond))
+		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
+		await expect(customFetch('/protected')).rejects.toMatchObject({ status: 503, code: 'sessionRenewalUnavailable' })
+		expect(forceLogout).not.toHaveBeenCalled()
+		expect(persistor.purge).not.toHaveBeenCalled()
+	})
+
+	it('ends the session when the refresh token is rejected', async () => {
+		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })), http.post(`${BASE}/users/refresh`, () => new HttpResponse(null, { status: 401 })))
+		initCustomFetch({ getState: () => ({ auth: { token: 'tok', refreshToken: 'fixture' } }), dispatch: vi.fn() }, persistor, forceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
+		await expect(customFetch('/protected')).rejects.toThrow('Session expired')
+		expect(forceLogout).toHaveBeenCalled()
+	})
+
 	it('calls the forceLogout action creator', async () => {
 		server.use(http.get(`${BASE}/protected`, () => new HttpResponse(null, { status: 401 })))
 		initCustomFetch(makeStore('tok'), persistor, forceLogout, () => ({ type: "auth/setRefreshedTokens", payload: { token: "", refreshToken: "" } }))
