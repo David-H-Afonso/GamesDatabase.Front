@@ -1,0 +1,60 @@
+// Synthetic library for the isolated environment. Every name is invented.
+const WORDS = ['Amber', 'Harbor', 'Orbit', 'Cinder', 'Willow', 'Quartz', 'Lantern', 'Meridian', 'Tundra', 'Velvet']
+const NOUNS = ['Signal', 'Chronicle', 'Crossing', 'Garden', 'Protocol', 'Odyssey', 'Foundry', 'Tides']
+const ART = ['amber', 'harbor', 'orbit']
+
+export async function seed({ api, web, games, uuid }) {
+	let token = ''
+	const call = async (path, body, method = body ? 'POST' : 'GET') => {
+		const response = await fetch(`${api}${path}`, {
+			method,
+			headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
+			body: body && JSON.stringify(body),
+		})
+		if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`)
+		return response.status === 204 ? null : response.json()
+	}
+	token = (await call('/users/login', { username: 'Admin', password: '' })).token
+
+	// The first-run tour would cover every screen.
+	const onboarding = await call('/onboarding')
+	await call('/onboarding', { revision: onboarding.revision, step: onboarding.step, enabled: false, complete: false }, 'PUT')
+
+	const statuses = await call('/gamestatus/active')
+	const platforms = await call('/gameplatforms/active')
+	let playWith = await call('/gameplaywith/active')
+	// More than ten options, so long selectors are exercised.
+	for (const name of ['Alex', 'Robin', 'Sam', 'Noor', 'Online friends', 'Couch co-op', 'Family', 'Discord group', 'Charlie', 'Kim'].slice(playWith.length ? 2 : 0))
+		if (!playWith.some((item) => item.name === name)) await call('/gameplaywith', { name, isActive: true, color: ['#24c2b7', '#c99aff', '#de4660', '#be9c23'][name.length % 4] })
+	playWith = await call('/gameplaywith/active')
+
+	const created = []
+	for (let index = 0; index < games; index++) {
+		const art = ART[index % ART.length]
+		const year = 2014 + (index % 12)
+		const finished = index % 3 === 0
+		created.push(await call('/games', {
+			creationRequestId: uuid(),
+			name: `${WORDS[index % WORDS.length]} ${NOUNS[(index * 3) % NOUNS.length]}${index >= 40 ? ` ${Math.floor(index / 40) + 1}` : ''}`,
+			statusId: statuses[index % statuses.length].id,
+			platformId: platforms[index % platforms.length].id,
+			developer: `Studio ${WORDS[(index + 4) % WORDS.length]}`,
+			grade: 40 + ((index * 7) % 61),
+			critic: 55 + ((index * 11) % 41),
+			story: 4 + (index % 30),
+			completion: 10 + (index % 60),
+			released: `${year}-0${1 + (index % 9)}-15`,
+			started: finished ? `${2020 + (index % 7)}-03-02` : null,
+			finished: finished ? `${2020 + (index % 7)}-0${4 + (index % 5)}-20` : null,
+			comment: index % 4 === 0 ? 'Synthetic note used to check long text in cards and the editor.' : null,
+			playWithIds: playWith.slice(index % 4, (index % 4) + (index % 3)).map((item) => item.id),
+			logo: `${web}/sample-artwork/${art}-logo.svg`,
+			hero: `${web}/sample-artwork/${art}-hero.svg`,
+			cover: `${web}/sample-artwork/${art}-cover.svg`,
+		}))
+	}
+
+	const playlist = await call('/playlists', { name: 'Weekend shortlist', isAutomatic: false })
+	for (const game of created.slice(0, 8)) await call(`/playlists/${playlist.id}/items`, { gameId: game.id })
+	return { token, gameIds: created.map((game) => game.id), playlistId: playlist.id, statusIds: statuses.map((status) => status.id) }
+}
