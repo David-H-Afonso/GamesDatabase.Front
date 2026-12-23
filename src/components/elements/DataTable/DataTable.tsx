@@ -84,7 +84,7 @@ export function DataTable<T>({ columns, items, getRowId, loading = false, skelet
 
 	const renderCells = (item: T, index: number) =>
 		columns.map((col) => (
-			<td key={col.key} className={cellClass(col, 'data-table__td')}>
+			<td key={col.key} className={cellClass(col, 'data-table__td')} data-column={col.key} data-label={typeof col.header === 'string' ? col.header : undefined}>
 				{col.render(item, index)}
 			</td>
 		))

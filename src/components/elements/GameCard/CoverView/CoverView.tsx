@@ -7,7 +7,7 @@ import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { GameTitle } from '@/components/Collection/GameTitle'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { isGameCompleted, isGameFullyCompleted, completionLabelKey, completionTitleKey } from '@/utils/gameCompletion'
-import { EditableMultiSelect } from '../../EditableMultiSelect/EditableMultiSelect'
+import { GameMenu } from '../GameMenu/GameMenu'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './CoverView.scss'
 
@@ -33,7 +33,6 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 		panel = useRef<HTMLDivElement>(null),
 		opener = useRef<HTMLButtonElement | null>(null)
 	const statuses = useAppSelector((state) => state.gameStatus.activeStatuses)
-	const playWith = useAppSelector((state) => state.gamePlayWith.playWithOptions)
 	const edit = (value: typeof editor, event: MouseEvent<HTMLButtonElement>) => {
 		opener.current = event.currentTarget
 		setEditor((current) => (current === value ? null : value))
@@ -56,7 +55,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 	}, [editor])
 	useEffect(() => {
 		if (!editor) return
-		panel.current?.querySelector<HTMLElement>('button[aria-pressed="true"], button, input')?.focus({ preventScroll: true })
+		panel.current?.querySelector<HTMLElement>('button[aria-pressed="true"], button, input, select')?.focus({ preventScroll: true })
 		const outside = (event: PointerEvent) => {
 			if (!cover.current?.contains(event.target as Node)) setEditor(null)
 		}
@@ -107,10 +106,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 					onOpen={() => openDetails(game)}
 					ariaLabel={t('gallery.home.openGame', { name: game.name })}>
 					<GameArtwork game={game} role='cover' className='game-cover-view__art' eager={index < 8} />
-					<span className='gdb-art-hover'>
-						{t('gallery.detail.open')}
-						<CollectionIcon name='arrow' />
-					</span>
+					<span className='gdb-art-hover'>{t('gallery.detail.open')}</span>
 				</GameTitle>
 				<button
 					type='button'
@@ -183,42 +179,28 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 					</div>
 					{failureNotice}
 					{editor === 'options' ? (
-						<>
-							{onAutoFill && (
-								<button
-									type='button'
-									onClick={() => {
-										close()
-										onAutoFill()
-									}}>
-									{t('metadata.action')}
-									<CollectionIcon name='auto' />
-								</button>
-							)}
-							<button type='button' onClick={() => setEditor('status')}>
-								{t('game.details.fieldStatus')}
-								<span>{game.statusName}</span>
-							</button>
-							{playWith.length > 0 && (
-								<EditableMultiSelect
-									label={t('game.details.fieldPlayWith')}
-									options={playWith}
-									values={game.playWithIds ?? []}
-									fallbackNames={game.playWithNames}
-									saveKey={`playWith-${game.id}`}
-									onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
-								/>
-							)}
-							<button
-								type='button'
-								onClick={() => {
-									setEditor(null)
-									openDetails(game)
-								}}>
-								{t('gallery.detail.open')}
-								<CollectionIcon name='arrow' />
-							</button>
-						</>
+						<GameMenu
+							game={game}
+							statusId={chosenStatusId as number}
+							platformId={failure?.field === 'platformId' ? (failure.value as number) : (game.platformId ?? '')}
+							saving={saving}
+							editable={Boolean(onFieldUpdate)}
+							onUpdate={(field, value) => {
+								void update(field, value as number)
+							}}
+							onUpdatePlayWith={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
+							onOpen={() => {
+								setEditor(null)
+								openDetails(game)
+							}}
+							onAutoFill={
+								onAutoFill &&
+								(() => {
+									close()
+									onAutoFill()
+								})
+							}
+						/>
 					) : (
 						statuses.map((status) => (
 							<button

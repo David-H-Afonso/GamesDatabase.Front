@@ -26,7 +26,6 @@ interface EditableMultiSelectProps {
 }
 
 const MAX_HEIGHT = 320
-const CHIPS = 2
 
 type Queue = { next: number[]; done: Promise<{ error: unknown } | null> }
 const queues = new Map<string, Queue>()
@@ -54,20 +53,10 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 	const mounted = useRef(true)
 
 	const selected = pending ?? values
-	const chosen = options.filter((option) => selected.includes(option.id))
+	const chosen = options.filter((option) => selected.includes(option.id)).map((option) => option.name)
 	const unknown = selected.length - chosen.length
-	const chips: Option[] = [
-		...chosen,
-		...(unknown > 0
-			? fallbackNames
-					.filter((name) => !options.some((option) => option.name === name))
-					.slice(0, unknown)
-					.map((name, index) => ({ id: -1 - index, name }))
-			: []),
-	]
-	// Without a visible label the selector sits in a narrow column: one chip and the count.
-	const limit = hideLabel ? 1 : CHIPS
-	const summary = chips.map((option) => option.name).join(', ') || t('gallery.multiSelect.none')
+	const names = unknown > 0 ? [...chosen, ...fallbackNames.filter((name) => !options.some((option) => option.name === name)).slice(0, unknown)] : chosen
+	const summary = names.join(', ') || t('gallery.multiSelect.none')
 
 	const settle = useCallback((done: Queue['done']) => {
 		void done.then((result) => {
@@ -241,22 +230,12 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 				aria-controls={open ? `${id}-list` : undefined}
 				aria-labelledby={`${id}-label ${id}-value`}
 				disabled={disabled}
-				title={chips.length ? summary : undefined}
+				title={names.length ? summary : undefined}
 				onClick={() => setOpen((value) => !value)}>
-				<span id={`${id}-value`} className='sr-only'>
+				<span id={`${id}-value`} className='gdb-picker__value'>
 					{summary}
 				</span>
-				<span className='gdb-picker__value' aria-hidden='true'>
-					{chips.length === 0 && <span className='gdb-picker__none'>{t('gallery.multiSelect.none')}</span>}
-					{chips.slice(0, limit).map((option) => (
-						<span key={option.id} className='gdb-picker__chip'>
-							{option.color && <i style={{ background: option.color }} />}
-							<span>{option.name}</span>
-						</span>
-					))}
-					{chips.length > limit && <span className='gdb-picker__more'>+{chips.length - limit}</span>}
-				</span>
-				<CollectionIcon name='down' />
+				<span className='gdb-picker__icon' aria-hidden='true' />
 			</button>
 			{pending && !failure && (
 				<span className='gdb-picker__saving' role='status'>
@@ -277,11 +256,8 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 						const isSelected = selected.includes(option.id)
 						return (
 							<div key={option.id} role='option' aria-selected={isSelected} tabIndex={-1} className='gdb-picker__option' onClick={() => toggle(option.id)}>
-								<span className='gdb-picker__check' aria-hidden='true'>
-									{isSelected && <CollectionIcon name='check' />}
-								</span>
-								{option.color && <i style={{ background: option.color }} aria-hidden='true' />}
 								<span>{option.name}</span>
+								{isSelected && <CollectionIcon name='check' />}
 							</div>
 						)
 					})}

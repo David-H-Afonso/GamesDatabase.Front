@@ -88,7 +88,6 @@ export default function CollectionShelves() {
 								</div>
 								<Link className='gdb-text-button' to={`/playlists/${playlist.id}`} aria-label={t('gallery.shelves.openNamedList', { name: playlist.name })}>
 									{t('gallery.shelves.openList')}
-									<CollectionIcon name='arrow' />
 								</Link>
 							</div>
 							{state === 'error' ? (
@@ -136,7 +135,6 @@ export default function CollectionShelves() {
 						<p>{t('gallery.shelves.emptyHelp')}</p>
 						<Link className='gdb-button gdb-button--primary' to='/playlists'>
 							{t('gallery.shelves.viewLists')}
-							<CollectionIcon name='arrow' />
 						</Link>
 					</div>
 				)

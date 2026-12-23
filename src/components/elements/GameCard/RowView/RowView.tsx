@@ -195,7 +195,6 @@ const RowView: FC<RowViewProps> = (props) => {
 								close()
 								openDetails(game)
 							}}>
-							<CollectionIcon name='arrow' />
 							{t('gallery.detail.open')}
 						</button>
 					</>

@@ -52,28 +52,20 @@
 	align-items: center;
 	gap: 12px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	padding: 0 12px;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	position: relative;
 }
 .gdb-year-select select {
-	appearance: none;
 	min-height: 44px;
 	background: transparent;
 	border: 0;
-	padding: 4px 21px 4px 0;
+	padding: 4px 0;
 	color: var(--gdb-text);
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 	font-weight: 550;
-}
-.gdb-year-select .gdb-icon {
-	position: absolute;
-	right: 9px;
-	width: 13px;
-	height: 13px;
-	pointer-events: none;
 }
 .gdb-year-select option,
 .gdb-period-controls option,
@@ -82,14 +74,14 @@
 	color: var(--gdb-text);
 }
 .gdb-all-years {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	min-height: 44px;
 	display: flex;
 	align-items: center;
 	padding: 0 12px;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	white-space: nowrap;
 }
 .gdb-statistics-heading {
@@ -105,7 +97,7 @@
 .gdb-statistics-panel {
 	padding: 23px 25px;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
 	min-width: 0;
 }
@@ -124,7 +116,7 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
 	margin-bottom: 30px;
 	background: var(--gdb-surface);
@@ -146,11 +138,11 @@
 	border-left: 1px solid var(--gdb-subtle-line);
 }
 .gdb-overview-metrics > button > span {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-overview-metrics strong {
-	font: 500 49px/1.1 var(--gdb-display);
+	font: 500 32px/1.2 var(--gdb-display);
 	letter-spacing: -1.6px;
 	font-variant-numeric: tabular-nums;
 }
@@ -164,7 +156,7 @@
 	display: flex;
 	gap: 9px;
 	align-items: center;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-accent);
 	margin-top: 5px;
 }
@@ -194,7 +186,7 @@
 	min-width: 0;
 	min-height: 164px;
 	position: relative;
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	padding: 5px 0 0;
 	color: var(--gdb-secondary);
 	font: 450 10px var(--gdb-body);
@@ -203,7 +195,7 @@
 	cursor: pointer;
 }
 .gdb-activity-bars__value {
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	font-variant-numeric: tabular-nums;
 	color: var(--gdb-text);
 }
@@ -229,7 +221,7 @@
 	outline: 1px solid var(--gdb-accent);
 }
 .gdb-chart-caption {
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 	line-height: 1.7;
 	margin-top: 13px !important;
@@ -240,7 +232,7 @@
 	align-items: flex-start;
 }
 .gdb-achievements-overview > strong {
-	font: 500 48px/1.2 var(--gdb-display);
+	font: 500 32px/1.2 var(--gdb-display);
 	letter-spacing: -1.5px;
 	margin-top: 23px;
 }
@@ -252,7 +244,7 @@
 .gdb-achievement-track {
 	height: 6px;
 	width: 100%;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 	background: var(--gdb-line);
 	margin-top: 19px;
@@ -264,7 +256,7 @@
 	border-radius: inherit;
 }
 .gdb-achievements-overview > p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	margin-top: 13px !important;
 }
@@ -286,66 +278,47 @@
 	gap: 16px;
 	align-items: center;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 11px;
+	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
 	background: var(--gdb-surface);
 	padding: 27px 28px;
 }
 .gdb-year-preview h2 {
-	font-size: 76px;
-	line-height: 1;
-	letter-spacing: -3px;
+	font-size: 36px;
+	line-height: 1.1;
+	letter-spacing: -1px;
 	margin: 9px 0 13px;
 	font-weight: 500;
 }
 .gdb-year-preview > div > p {
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	line-height: 1.7;
 	max-width: 240px;
 	color: var(--gdb-secondary);
 }
 .gdb-year-preview > div > small {
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 	line-height: 1.7;
 	display: block;
 	margin: 10px 0 20px;
 }
 .gdb-year-preview .gdb-button {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	gap: 20px;
 }
 .gdb-year-preview__covers {
 	display: flex;
-	align-items: center;
-	justify-content: center;
+	justify-content: flex-end;
+	gap: 8px;
 	min-width: 0;
-	padding: 6px 0 6px 10px;
-	isolation: isolate;
 }
 .gdb-year-preview__covers > span {
 	display: block;
-	width: 52%;
+	width: 30%;
 	aspect-ratio: 2/3;
-	flex-shrink: 0;
 	overflow: hidden;
-	border-radius: 4px;
-	box-shadow: -7px 8px 18px #0005;
-	border: 1px solid #ffffff22;
-	transform: rotate(5deg);
-	margin-left: -26%;
-	position: relative;
-}
-.gdb-year-preview__covers > span:first-child {
-	margin-left: 0;
-	transform: rotate(-9deg) translateY(9px);
-}
-.gdb-year-preview__covers > span:nth-child(2) {
-	transform: translateY(-8px);
-	z-index: 2;
-}
-.gdb-year-preview__covers > span:last-child {
-	transform: rotate(10deg) translateY(9px);
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-year-preview__covers .optimized-image-container,
 .gdb-year-preview__covers img {
@@ -359,7 +332,7 @@
 	gap: 19px;
 	border: 1px solid var(--gdb-subtle-line);
 	background: var(--gdb-surface);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	padding: 22px;
 	margin-top: 25px;
 	min-width: 0;
@@ -371,7 +344,7 @@
 	place-items: center;
 	flex-shrink: 0;
 	overflow: hidden;
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-accent-soft);
 	color: var(--gdb-accent);
 }
@@ -396,7 +369,7 @@
 	margin: 6px 0 9px;
 }
 .gdb-personal-goty p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.7;
 	color: var(--gdb-secondary);
 	max-width: 340px;
@@ -408,7 +381,7 @@
 	margin-top: 6px;
 }
 .gdb-personal-goty .gdb-text-button {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	padding-left: 0;
 	min-height: 44px;
 }
@@ -433,7 +406,7 @@
 .gdb-collection-breakdown {
 	padding: 25px;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
 	min-width: 0;
 }
@@ -446,7 +419,7 @@
 	height: 8px;
 	display: flex;
 	gap: 3px;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 	margin: 22px 0 16px;
 }
@@ -461,7 +434,7 @@
 	gap: 10px;
 	min-height: 44px;
 	width: 100%;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	background: transparent;
 	border: 0;
@@ -485,7 +458,7 @@
 	color: var(--gdb-accent);
 }
 .gdb-status-legend details > summary {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-accent);
 	min-height: 44px;
 	cursor: pointer;
@@ -497,7 +470,7 @@
 	padding-top: 22px;
 }
 .gdb-steam-time > span {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-steam-time > strong {
@@ -511,7 +484,7 @@
 	color: var(--gdb-secondary);
 }
 .gdb-steam-time > p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.7;
 	color: var(--gdb-secondary);
 	margin-top: 13px !important;
@@ -545,7 +518,7 @@
 	color: var(--gdb-text);
 }
 .gdb-data-quality > button > span {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.6;
 	flex: 1;
 }
@@ -572,11 +545,11 @@
 	letter-spacing: -0.5px;
 }
 .gdb-period-controls > div > span {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-quiet);
 }
 .gdb-period-controls > div > strong {
-	font-size: 15px;
+	font-size: var(--gdb-font-md);
 	font-weight: 550;
 }
 .gdb-period-controls > label,
@@ -584,17 +557,17 @@
 	display: flex;
 	gap: 9px;
 	align-items: center;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 }
 .gdb-period-controls select,
 .gdb-ranking-controls select {
 	min-height: 44px;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	max-width: 190px;
 	background: var(--gdb-input);
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	padding: 7px 9px;
 	color: var(--gdb-text);
 }
@@ -629,7 +602,7 @@
 	gap: 5px;
 	border: 1px solid var(--gdb-subtle-line);
 	background: var(--gdb-surface);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	overflow: hidden;
 	min-height: 99px;
 	position: relative;
@@ -658,7 +631,7 @@
 	margin-left: 6px;
 }
 .gdb-month-navigation > button > span {
-	font-size: 9px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-secondary);
 	white-space: nowrap;
 }
@@ -685,7 +658,7 @@
 	object-fit: cover;
 }
 .gdb-month-art .gdb-art-empty {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	padding: 3px;
 }
 .gdb-month-art .gdb-art-empty small {
@@ -708,7 +681,7 @@
 	min-width: 0;
 }
 .gdb-period-metrics strong {
-	font: 500 36px/1.2 var(--gdb-display);
+	font: 500 28px/1.2 var(--gdb-display);
 	letter-spacing: -1px;
 	white-space: nowrap;
 }
@@ -718,7 +691,7 @@
 	letter-spacing: -0.3px;
 }
 .gdb-period-metrics > div > span {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	line-height: 1.6;
 	max-width: none;
@@ -742,7 +715,7 @@
 	margin-top: 0;
 }
 .gdb-year-awards .gdb-section-heading h3 {
-	font-size: 22px;
+	font-size: var(--gdb-font-xl);
 	letter-spacing: -0.4px;
 }
 .gdb-period-game-grid {
@@ -769,7 +742,7 @@
 	height: 63px;
 	display: block;
 	flex-shrink: 0;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 	background: var(--gdb-surface);
 }
@@ -787,11 +760,11 @@
 	gap: 5px;
 }
 .gdb-period-game__info time {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 }
 .gdb-period-game__info > strong {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.4;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -799,7 +772,7 @@
 	overflow: hidden;
 }
 .gdb-period-game__info > span {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-secondary);
 	line-height: 1.5;
 }
@@ -817,7 +790,7 @@
 .gdb-stats-more {
 	display: flex;
 	margin: 25px auto 0;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	gap: 15px;
 	min-width: 190px;
 }
@@ -826,7 +799,7 @@
 	padding: 35px 20px;
 	text-align: center;
 	border: 1px dashed var(--gdb-line);
-	border-radius: 9px;
+	border-radius: var(--gdb-radius-lg);
 	width: 100%;
 }
 .gdb-period-empty h3 {
@@ -834,7 +807,7 @@
 	letter-spacing: -0.5px;
 }
 .gdb-period-empty p {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	line-height: 1.8;
 	max-width: 530px;
@@ -864,13 +837,13 @@
 .gdb-progress-distribution > button > span {
 	width: 55px;
 	flex-shrink: 0;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-progress-distribution > button > i {
 	height: 7px;
 	background: var(--gdb-input);
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	flex: 1;
 	overflow: hidden;
 }
@@ -881,7 +854,7 @@
 	border-radius: inherit;
 }
 .gdb-progress-distribution > button > strong {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	width: 35px;
 	text-align: right;
 	font-variant-numeric: tabular-nums;
@@ -913,7 +886,7 @@
 	flex: 1;
 }
 .gdb-near-complete strong {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.5;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -922,7 +895,7 @@
 }
 .gdb-near-complete small {
 	display: block;
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-secondary);
 	line-height: 1.6;
 	margin-top: 4px;
@@ -935,7 +908,7 @@
 .gdb-near-complete > button > b > small {
 	display: inline;
 	margin-left: 3px;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 }
 .gdb-completion-choices {
 	display: grid;
@@ -949,7 +922,7 @@
 	gap: 14px;
 	padding: 22px 24px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	min-width: 0;
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
@@ -963,7 +936,7 @@
 .gdb-completion-choices > button > span {
 	grid-column: 1/-1;
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-completion-choices > button > strong {
 	font: 500 40px var(--gdb-display);
@@ -983,7 +956,7 @@
 }
 .gdb-metric-help > summary {
 	min-height: 44px;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-accent);
 	cursor: pointer;
 	padding: 12px 0;
@@ -995,12 +968,12 @@
 	gap: 25px;
 }
 .gdb-metric-help dt {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	font-weight: 550;
 }
 .gdb-metric-help dd,
 .gdb-metric-help > p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	line-height: 1.8;
 	margin: 9px 0 0 !important;
@@ -1023,7 +996,7 @@
 	display: block;
 	width: 100%;
 	aspect-ratio: 2/3;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	overflow: hidden;
 	position: relative;
 	background: var(--gdb-surface);
@@ -1042,8 +1015,8 @@
 	border: 1px solid #c9b9d8;
 	color: #f7ecff;
 	padding: 5px 8px;
-	border-radius: 4px;
-	font-size: 10px;
+	border-radius: var(--gdb-radius-sm);
+	font-size: var(--gdb-font-xs);
 	font-weight: 550;
 }
 .gdb-completion-grid > button > strong {
@@ -1052,13 +1025,13 @@
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 	margin-top: 12px;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.5;
 	min-height: 39px;
 }
 .gdb-completion-grid > button > small {
 	display: block;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	line-height: 1.5;
 	color: var(--gdb-quiet);
 	margin-top: 3px;
@@ -1086,7 +1059,7 @@
 	min-width: 0;
 }
 .gdb-playtime-ranking strong {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.5;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -1094,7 +1067,7 @@
 	overflow: hidden;
 }
 .gdb-playtime-ranking small {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-secondary);
 	display: block;
 	margin-top: 4px;
@@ -1102,7 +1075,7 @@
 .gdb-playtime-ranking i {
 	display: block;
 	height: 4px;
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 	background: var(--gdb-input);
 	overflow: hidden;
 	margin-top: 10px;
@@ -1111,7 +1084,7 @@
 	display: block;
 	height: 100%;
 	background: var(--gdb-accent);
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 }
 .gdb-playtime-ranking > button > b {
 	font: 500 18px var(--gdb-display);
@@ -1128,7 +1101,7 @@
 	align-items: center;
 	padding: 26px;
 	border: 1px dashed var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	margin-top: 26px;
 }
 .gdb-monthly-time-state > .gdb-icon {
@@ -1142,11 +1115,11 @@
 	min-width: 0;
 }
 .gdb-monthly-time-state h3 {
-	font-size: 20px;
+	font-size: var(--gdb-font-xl);
 	margin-bottom: 9px;
 }
 .gdb-monthly-time-state p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.8;
 	color: var(--gdb-secondary);
 	max-width: 700px;
@@ -1196,7 +1169,7 @@
 	gap: 20px;
 	border: 1px solid var(--gdb-subtle-line);
 	background: var(--gdb-surface);
-	border-radius: 9px;
+	border-radius: var(--gdb-radius-lg);
 	padding: 18px;
 	min-width: 0;
 	color: var(--gdb-text);
@@ -1209,7 +1182,7 @@
 	aspect-ratio: 2/3;
 	position: relative;
 	flex-shrink: 0;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 }
 .gdb-ranking-podium__cover .optimized-image-container,
@@ -1244,7 +1217,7 @@
 	overflow-wrap: anywhere;
 }
 .gdb-ranking-podium > button > span:last-child > small {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-secondary);
 	line-height: 1.6;
 }
@@ -1290,11 +1263,11 @@
 	min-width: 0;
 }
 .gdb-ranking-list strong {
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	line-height: 1.5;
 }
 .gdb-ranking-list small {
-	font-size: 10px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 	line-height: 1.7;
 }
@@ -1314,7 +1287,7 @@
 	margin-left: 3px;
 }
 .gdb-stats-honesty {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	line-height: 1.8;
 	max-width: 1000px;
@@ -1329,11 +1302,11 @@
 	border-top: 1px solid var(--gdb-line);
 	border-bottom: 1px solid var(--gdb-subtle-line);
 	margin-bottom: 27px;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-developer-coverage .gdb-button {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-developer-heading h2 {
 	font-size: 38px;
@@ -1348,7 +1321,7 @@
 	text-align: center;
 	padding: 45px 25px;
 	border: 1px dashed var(--gdb-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 }
 .gdb-developer-empty > svg {
 	width: 34px;
@@ -1368,7 +1341,7 @@
 	color: var(--gdb-secondary);
 }
 .gdb-developer-empty > .gdb-button {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-developer-groups {
 	display: grid;
@@ -1377,7 +1350,7 @@
 }
 .gdb-developer-groups > section {
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
 	background: var(--gdb-surface);
 }
@@ -1408,7 +1381,7 @@
 	margin: 9px 0 !important;
 }
 .gdb-developer-groups p {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.7;
 	color: var(--gdb-secondary);
 }
@@ -1461,7 +1434,7 @@
 @media (max-width: 1050px) {
 	.gdb-statistics-panel h2,
 	.gdb-statistics-panel h3 {
-		font-size: 21px;
+		font-size: var(--gdb-font-xl);
 	}
 	.gdb-activity-bars {
 		gap: 4px;
@@ -1476,7 +1449,7 @@
 		font-size: 40px;
 	}
 	.gdb-achievements-overview > strong > small {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-overview-columns {
 		grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr);
@@ -1496,7 +1469,7 @@
 		width: 65px;
 	}
 	.gdb-ranking-podium > button > span:last-child > strong {
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-year-awards {
 		gap: 20px;
@@ -1543,7 +1516,7 @@
 		padding: 20px;
 	}
 	.gdb-completion-choices > button > span {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-monthly-time-state {
 		flex-wrap: wrap;
@@ -1577,7 +1550,7 @@
 		object-position: center 25%;
 	}
 	.gdb-ranking-podium > button > span:last-child > strong {
-		font-size: 17px;
+		font-size: var(--gdb-font-lg);
 	}
 }
 @media (min-width: 651px) and (max-width: 850px) {
@@ -1616,14 +1589,14 @@
 		margin-bottom: 23px;
 	}
 	.gdb-statistics-navigation > button {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		min-height: 48px;
 	}
 	.gdb-statistics-page > .gdb-page-heading .gdb-count {
 		display: none;
 	}
 	.gdb-all-years {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		padding-inline: 10px;
 	}
 	.gdb-overview-metrics {
@@ -1658,10 +1631,10 @@
 		font-size: 34px;
 	}
 	.gdb-overview-metrics > button > span {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-overview-metrics > button > small {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-overview-charts,
 	.gdb-statistics-two-columns {
@@ -1671,35 +1644,35 @@
 	}
 	.gdb-statistics-panel {
 		padding: 20px 17px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 	}
 	.gdb-statistics-panel h2,
 	.gdb-statistics-panel h3 {
-		font-size: 22px;
+		font-size: var(--gdb-font-xl);
 		letter-spacing: -0.45px;
 	}
 	.gdb-statistics-panel .gdb-section-heading {
 		gap: 13px;
 	}
 	.gdb-statistics-panel .gdb-section-heading > .gdb-text-button {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		gap: 4px;
 		flex-shrink: 0;
 	}
 	.gdb-statistics-panel .gdb-eyebrow {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-activity-bars {
 		gap: 5px;
 		margin-top: 19px;
 	}
 	.gdb-activity-bars > button {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 		min-height: 150px;
 		gap: 7px;
 	}
 	.gdb-activity-bars__value {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-activity-bars__track {
 		height: 99px;
@@ -1709,7 +1682,7 @@
 		font-size: 44px;
 	}
 	.gdb-achievements-overview > strong > small {
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-achievements-overview > p {
 		margin-top: 13px;
@@ -1722,7 +1695,7 @@
 		letter-spacing: -0.85px;
 	}
 	.gdb-statistics-heading > .gdb-eyebrow {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-period-metrics {
 		gap: 18px 12px;
@@ -1732,25 +1705,24 @@
 		font-size: 31px;
 	}
 	.gdb-period-metrics > div > span {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		line-height: 1.7;
 	}
 	.gdb-period-metrics strong > small {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-year-preview {
 		padding: 22px 20px;
 		grid-template-columns: 1fr 42%;
 	}
 	.gdb-year-preview h2 {
-		font-size: 61px;
-		letter-spacing: -2px;
+		font-size: 30px;
 	}
 	.gdb-year-preview > div > p {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-year-preview > div > small {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-personal-goty {
 		padding: 18px 17px;
@@ -1764,12 +1736,12 @@
 		height: 82px;
 	}
 	.gdb-personal-goty .gdb-text-button {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-collection-breakdown {
 		display: block;
 		padding: 22px 21px;
-		border-radius: 9px;
+		border-radius: var(--gdb-radius-lg);
 	}
 	.gdb-steam-time {
 		border-left: 0;
@@ -1801,16 +1773,16 @@
 		scroll-snap-align: start;
 	}
 	.gdb-month-navigation strong {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-month-label {
 		margin-bottom: 12px;
 	}
 	.gdb-month-label > h3 {
-		font-size: 17px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-month-label > span {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 		max-width: 145px;
 		text-align: right;
 	}
@@ -1825,7 +1797,7 @@
 	}
 	.gdb-period-controls select,
 	.gdb-ranking-controls select {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-year-awards {
 		grid-template-columns: 1fr;
@@ -1841,7 +1813,7 @@
 		padding: 15px 0;
 	}
 	.gdb-period-game__info strong {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-period-empty h3 {
 		font-size: 23px;
@@ -1854,7 +1826,7 @@
 		gap: 8px;
 	}
 	.gdb-completion-choices > button > span {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		line-height: 1.5;
 		min-height: 30px;
 	}
@@ -1876,16 +1848,16 @@
 		font-size: 8px;
 	}
 	.gdb-completion-grid > button > strong {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		min-height: 36px;
 		line-height: 1.5;
 		margin-top: 9px;
 	}
 	.gdb-completion-grid > button > small {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-metric-help > summary {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-metric-help dl {
 		grid-template-columns: 1fr;
@@ -1902,7 +1874,7 @@
 		gap: 13px;
 	}
 	.gdb-playtime-ranking > button > b {
-		font-size: 18px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-monthly-time-state {
 		padding: 20px;
@@ -1919,12 +1891,12 @@
 		margin-top: 3px;
 	}
 	.gdb-monthly-time-state p {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.8;
 	}
 	.gdb-monthly-time-state > .gdb-text-button {
 		margin-left: 35px;
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-ranking-controls {
 		display: grid;
@@ -1977,7 +1949,7 @@
 		font-size: 29px;
 	}
 	.gdb-ranking-podium > button > span:last-child > small {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 		min-height: 29px;
 	}
 	.gdb-ranking-list {
@@ -1990,7 +1962,7 @@
 		align-items: flex-start;
 		gap: 15px;
 		flex-wrap: wrap;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-developer-groups {
 		grid-template-columns: 1fr;

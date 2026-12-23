@@ -163,12 +163,10 @@ describe('automatic information is a reviewed sparse update', () => {
 	it('preserves selected non-artwork fields when changing the image source from review', async () => {
 		const developer = { field: 'developer', current: null, value: 'Team Cherry', source: 'steam', url: 'https://store.steampowered.com/app/367520/' }
 		const logo = { field: 'logo', current: game.logo, value: '/sample-artwork/harbor-logo.svg', source: 'steamgriddb', url: 'https://www.steamgriddb.com/game/100' }
-		mocks.preview
-			.mockResolvedValueOnce({ ...preview, fields: [developer, logo] })
-			.mockResolvedValueOnce({
-				...preview,
-				fields: [developer, { ...logo, value: '/sample-artwork/amber-logo.svg', source: 'nintendo', url: 'https://www.nintendo.com/us/store/products/verified-game-switch-2/' }],
-			})
+		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [developer, logo] }).mockResolvedValueOnce({
+			...preview,
+			fields: [developer, { ...logo, value: '/sample-artwork/amber-logo.svg', source: 'nintendo', url: 'https://www.nintendo.com/us/store/products/verified-game-switch-2/' }],
+		})
 		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		await screen.findByRole('figure', { name: 'Suggested Logo' })
@@ -432,16 +430,14 @@ describe('automatic information is a reviewed sparse update', () => {
 			{ field: 'critic', current: 0, value: 90, source: 'steam', url: matches[0].url },
 			...(['logo', 'hero', 'cover'] as const).map((role) => ({ field: role, current: '', value: `/sample-artwork/amber-${role}.svg`, source: 'steam', url: matches[0].url })),
 		]
-		mocks.preview
-			.mockResolvedValueOnce({ ...preview, fields: [], matches, token: null })
-			.mockResolvedValueOnce({
-				...preview,
-				fields: fields.map((field) => ({
-					...field,
-					source: field.field === 'developer' ? 'wikidata' : 'steam',
-					url: field.field === 'developer' ? 'https://www.wikidata.org/wiki/Q7889' : field.url,
-				})),
-			})
+		mocks.preview.mockResolvedValueOnce({ ...preview, fields: [], matches, token: null }).mockResolvedValueOnce({
+			...preview,
+			fields: fields.map((field) => ({
+				...field,
+				source: field.field === 'developer' ? 'wikidata' : 'steam',
+				url: field.field === 'developer' ? 'https://www.wikidata.org/wiki/Q7889' : field.url,
+			})),
+		})
 		renderWithProviders(<GameMetadataSheet game={{ ...game, steamAppId: 100 }} onClose={vi.fn()} />)
 		await userEvent.click(screen.getByRole('button', { name: 'Look up information' }))
 		expect(await screen.findByRole('button', { name: /Different linked edition/ })).toBeDisabled()

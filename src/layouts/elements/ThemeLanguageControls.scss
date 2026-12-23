@@ -30,7 +30,7 @@
 		padding: 0.5rem 0.6rem;
 		background: var(--segment-bg);
 		border: 1px solid var(--control-border);
-		border-radius: 9px;
+		border-radius: var(--gdb-radius-lg);
 		color: var(--text-primary);
 		font-size: 0.85rem;
 		font-weight: 500;
@@ -84,7 +84,7 @@
 		padding: 0.3rem;
 		background: var(--menu-bg);
 		border: 1px solid var(--menu-border);
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		box-shadow: var(--menu-shadow);
 		animation: tl-menu-pop 0.14s $ease-premium;
 
@@ -112,7 +112,7 @@
 		padding: 0.5rem 0.55rem;
 		background: transparent;
 		border: none;
-		border-radius: 7px;
+		border-radius: var(--gdb-radius-md);
 		color: var(--text-secondary);
 		font-size: 0.85rem;
 		font-weight: 500;

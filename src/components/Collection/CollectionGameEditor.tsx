@@ -371,6 +371,15 @@ export const CollectionGameEditor = ({
 						{input('started', t('gallery.detail.startDate'), 'date')}
 						{input('finished', t('gallery.detail.finishDate'), 'date')}
 						{input('grade', t('gallery.detail.grade'), 'number', { min: 0, max: 100, step: 1 })}
+						{people.length > 0 && (
+							<EditableMultiSelect
+								label={t('gallery.detail.people')}
+								options={people}
+								values={draft.playWithIds}
+								fallbackNames={game.playWithNames}
+								onChange={(ids) => update('playWithIds', ids)}
+							/>
+						)}
 					</div>
 					<label>
 						{t('gallery.detail.notes')}
@@ -404,22 +413,12 @@ export const CollectionGameEditor = ({
 								</small>
 							</label>
 						)}
-						<label className='gdb-check-label'>
+						<label className='gdb-check-label gdb-star-toggle'>
 							<input name='favorite' type='checkbox' checked={draft.favorite} onChange={(event) => update('favorite', event.target.checked)} />
 							{t('home.filters.favorite')}
 							<CollectionIcon name='star' />
 						</label>
 					</div>
-					{people.length > 0 && (
-						<EditableMultiSelect
-							className='gdb-editor-people'
-							label={t('gallery.detail.people')}
-							options={people}
-							values={draft.playWithIds}
-							fallbackNames={game.playWithNames}
-							onChange={(ids) => update('playWithIds', ids)}
-						/>
-					)}
 					<fieldset className='gdb-editor-manual'>
 						<legend>{t('gallery.detail.manualTime')}</legend>
 						<div className='gdb-form-grid'>

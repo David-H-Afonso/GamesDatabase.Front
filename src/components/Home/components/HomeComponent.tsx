@@ -345,9 +345,6 @@ const HomeComponent = () => {
 				</div>
 				<div className='gdb-saved-views'>
 					<div>
-						<button type='button' aria-pressed={!savedView} onClick={() => chooseView('default')}>
-							{t('gallery.library.allGames')}
-						</button>
 						{quickViews.map((view) => (
 							<span
 								className='gdb-quick-view'

@@ -5,7 +5,7 @@
 	height: fit-content;
 	max-height: calc(100dvh - 48px);
 	border: 1px solid var(--gdb-line);
-	border-radius: 14px;
+	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
 }
 .gdb-create-game-sheet[open] {
@@ -133,7 +133,7 @@
 	padding: 14px;
 	background: var(--gdb-input);
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-create-options[hidden] {
 	display: none;
@@ -144,7 +144,7 @@
 .gdb-create-game-sheet .add-game-row__status-select {
 	height: auto;
 	min-height: 46px;
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 	background: var(--gdb-input);
 	color: var(--gdb-text);
 	border-color: var(--gdb-control);
@@ -155,7 +155,7 @@
 .gdb-create-add-row {
 	align-self: flex-start;
 	padding-inline: 0;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	gap: 8px;
 }
 .gdb-create-add-row > .gdb-icon {
@@ -196,14 +196,14 @@
 	align-items: center;
 	gap: 10px;
 	min-width: 0;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	color: var(--gdb-text);
 }
 .gdb-create-steam-identity > img {
 	width: 54px;
 	aspect-ratio: 1.9;
 	object-fit: cover;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 }
 .gdb-create-steam-identity > span {
 	min-width: 0;
@@ -211,7 +211,7 @@
 }
 .gdb-create-steam-identity small {
 	display: block;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	margin-top: 4px;
 }
@@ -256,7 +256,7 @@
 	margin: 8px 0 0;
 	padding: 5px;
 	border-color: var(--gdb-control);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	max-width: 100%;
 	min-width: 0;
@@ -266,7 +266,7 @@
 	min-height: 60px;
 	background: transparent;
 	color: var(--gdb-text);
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	grid-template-columns: 64px minmax(0, 1fr);
 	gap: 10px;
 }
@@ -275,17 +275,17 @@
 }
 .gdb-create-game-sheet .steam-suggestion__name {
 	color: var(--gdb-text);
-	font-size: 15px;
+	font-size: var(--gdb-font-md);
 }
 .gdb-create-game-sheet .steam-suggestions__header,
 .gdb-create-game-sheet .steam-suggestion__meta {
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-create-game-sheet .steam-suggestions__empty,
 .gdb-create-game-sheet .steam-suggestions__error {
 	color: var(--gdb-secondary);
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 }
 .gdb-create-game-sheet .steam-suggestions__error > .gdb-text-button {
 	margin-left: 12px;
@@ -294,7 +294,7 @@
 	flex-wrap: wrap;
 }
 .gdb-create-game-sheet .steam-source-badge {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	background: var(--gdb-raised);
 	color: var(--gdb-secondary);
 	border: 1px solid var(--gdb-subtle-line);
@@ -316,13 +316,13 @@
 		width: calc(100vw - 24px);
 		height: fit-content;
 		max-height: calc(100dvh - 24px);
-		border-radius: 12px;
+		border-radius: var(--gdb-radius-lg);
 	}
 	.gdb-create-game-sheet > .gdb-sheet__head {
 		padding: 10px 14px;
 	}
 	.gdb-create-game-sheet > .gdb-sheet__head h2 {
-		font-size: 22px;
+		font-size: var(--gdb-font-xl);
 		padding: 0;
 	}
 	.gdb-create-game-sheet > .gdb-sheet__body {
@@ -333,10 +333,10 @@
 	}
 	.gdb-create-game-sheet .gdb-form label,
 	.gdb-create-add-row {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-create-game-sheet .gdb-create-autofill-help {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-create-row__main {
 		gap: 4px;
@@ -349,9 +349,9 @@
 		grid-column: 1/-1;
 	}
 	.gdb-create-game-sheet .steam-suggestion__name {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-create-game-sheet .steam-suggestion__meta {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 }

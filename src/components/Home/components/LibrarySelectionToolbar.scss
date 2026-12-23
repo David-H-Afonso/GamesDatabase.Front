@@ -10,7 +10,7 @@
 	margin-block-end: 8px;
 	padding: 10px 12px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	box-shadow: 0 5px 20px #0002;
@@ -24,7 +24,7 @@
 		min-height: 44px;
 		padding: 6px 10px;
 		border: 1px solid var(--gdb-subtle-line);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--gdb-input);
 		font-weight: 650;
 		font-variant-numeric: tabular-nums;
@@ -84,7 +84,7 @@
 		margin: 0;
 		padding: 6px 8px;
 		border: 1px solid var(--gdb-control);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--gdb-input);
 		color: var(--gdb-text);
 		font: 500 13px/1.5 var(--gdb-body);
@@ -151,7 +151,7 @@
 	margin: 0;
 	padding: 9px 10px;
 	border: 1px solid transparent;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--gdb-text);
 	font: 500 13px/1.5 var(--gdb-body);
@@ -194,7 +194,7 @@
 	margin: 0;
 	padding: 8px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	color: var(--gdb-text);
 	font: 450 13px/1.5 var(--gdb-body);
@@ -243,11 +243,11 @@
 .gdb-bulk-toolbar-menu .gdb-bulk-toolbar__artwork select {
 	flex-basis: auto;
 	width: 100%;
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 }
 @media (max-width: 650px) {
 	.gdb-bulk-toolbar-menu .gdb-bulk-toolbar__button {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 }
 @media (hover: hover) and (pointer: fine) {

@@ -148,8 +148,8 @@ export const AdminPreferences = () => {
 							<p className='admin-preferences__option-description'>
 								{t('admin.preferences.scoreColorsDesc')}
 								<br />
-								<span className='admin-preferences__score-example admin-preferences__score-example--green'>{t('admin.preferences.scoreColorsGreen')}</span>,{' '}
-								<span className='admin-preferences__score-example admin-preferences__score-example--yellow'>{t('admin.preferences.scoreColorsYellow')}</span>,{' '}
+								<span className='admin-preferences__score-example admin-preferences__score-example--green'>{t('admin.preferences.scoreColorsGreen')}</span>{' '}
+								<span className='admin-preferences__score-example admin-preferences__score-example--yellow'>{t('admin.preferences.scoreColorsYellow')}</span>{' '}
 								<span className='admin-preferences__score-example admin-preferences__score-example--red'>{t('admin.preferences.scoreColorsRed')}</span>
 							</p>
 						</div>

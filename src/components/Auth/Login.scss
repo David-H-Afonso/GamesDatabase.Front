@@ -9,7 +9,7 @@
 
 .login-card {
 	background: var(--bg-primary);
-	border-radius: 12px;
+	border-radius: var(--gdb-radius-lg);
 	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 	padding: 2.5rem;
 	width: 100%;
@@ -46,7 +46,7 @@
 
 .login-alert {
 	padding: 1rem;
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	margin-bottom: 1.5rem;
 	font-size: 0.9rem;
 
@@ -133,7 +133,7 @@
 			width: 100%;
 			padding: 0.75rem 1rem;
 			border: 1px solid var(--border-primary);
-			border-radius: 6px;
+			border-radius: var(--gdb-radius-md);
 			background: var(--bg-secondary);
 			color: var(--text-primary);
 			font-size: 1rem;
@@ -167,7 +167,7 @@
 		padding: 0.875rem 1.5rem;
 		font-size: 1rem;
 		font-weight: 600;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		cursor: pointer;
 		transition: all 0.2s;
 		border: none;
@@ -245,7 +245,7 @@
 	background: #1b2838;
 	color: #c6d4df;
 	border: 1px solid #4a90d9;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	padding: 0.65rem 1rem;
 	font-size: 0.9rem;
 	cursor: pointer;

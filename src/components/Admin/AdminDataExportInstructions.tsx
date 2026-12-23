@@ -19,10 +19,10 @@ export const AdminDataExportInstructions: React.FC = () => {
 	)
 
 	return (
-		<div className='section instructions-section'>
-			<div className='section-toolbar'>
+		<div className='de-section de-instructions'>
+			<div className='de-head'>
 				<h2>{t('admin.dataExport.instructionsTitle')}</h2>
-				<button className='btn btn-secondary btn-compact' onClick={() => setOpen((value) => !value)}>
+				<button type='button' className='gdb-button' aria-expanded={open} onClick={() => setOpen((value) => !value)}>
 					{open ? t('admin.dataExport.instrHide') : t('admin.dataExport.instrShow')}
 				</button>
 			</div>

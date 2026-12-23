@@ -1,7 +1,7 @@
 .data-table {
 	background: var(--surface);
 	border: 1px solid var(--border-light);
-	border-radius: 12px;
+	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
 }
 
@@ -12,7 +12,7 @@
 .data-table__table {
 	width: 100%;
 	border-collapse: collapse;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 }
 
 .data-table__th {
@@ -22,7 +22,7 @@
 	background-color: var(--bg-secondary);
 	padding: 12px 14px;
 	font-weight: 600;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
 	color: var(--text-tertiary);
@@ -79,7 +79,7 @@
 	height: 28px;
 	padding: 0;
 	border: none;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--text-tertiary);
 	cursor: grab;
@@ -114,7 +114,7 @@
 	padding: 48px 16px;
 	text-align: center;
 	color: var(--text-secondary);
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 }
 
 .data-table__row--skeleton:hover {
@@ -124,7 +124,7 @@
 .data-table__skeleton {
 	display: block;
 	height: 16px;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--surface-hover) 37%, var(--bg-secondary) 63%);
 	background-size: 400% 100%;
 	animation: data-table-shimmer 1.4s ease infinite;
@@ -155,7 +155,7 @@
 .color-cell__swatch {
 	width: 22px;
 	height: 22px;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--border);
 	flex-shrink: 0;
 
@@ -183,7 +183,7 @@
 	align-items: center;
 	padding: 3px 10px;
 	border-radius: 999px;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.02em;
@@ -199,24 +199,60 @@
 	}
 }
 
-// On phones the table scrolls sideways: keep the row actions in view.
+// On phones every row is a card: order and name, then the remaining values with their label.
 @media (max-width: 650px) {
-	.data-table__cell--actions {
-		position: sticky;
-		right: 0;
-		max-width: 132px;
-		padding-inline: 8px;
-		background-color: var(--gdb-surface, var(--surface));
-		border-left: 1px solid var(--border-light);
-
-		> * {
-			flex-wrap: wrap;
-			justify-content: flex-end;
-		}
+	.data-table__table,
+	.data-table__table tbody,
+	.data-table__table tbody tr:not(.data-table__row) {
+		display: block;
 	}
-
-	.data-table__th.data-table__cell--actions {
-		z-index: 2;
-		background-color: var(--bg-secondary);
+	.data-table__table thead {
+		display: none;
+	}
+	.data-table__table tbody tr.data-table__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 12px;
+		padding: 10px 12px;
+		border-bottom: 1px solid var(--border-light);
+	}
+	.data-table__table tbody tr.data-table__row .data-table__td {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		order: 3;
+		height: auto;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		overflow-wrap: anywhere;
+	}
+	.data-table__table tbody tr.data-table__row .data-table__td[data-label]::before {
+		content: attr(data-label);
+		font-size: var(--gdb-font-sm);
+		color: var(--text-tertiary);
+	}
+	.data-table__table
+		tbody
+		tr.data-table__row
+		.data-table__td:is([data-column='__order'], [data-column='name'], [data-column='color'], [data-column='status'], [data-column='actions'])::before {
+		content: none;
+	}
+	.data-table__table tbody tr.data-table__row .data-table__td[data-column='__order'] {
+		order: 0;
+	}
+	.data-table__table tbody tr.data-table__row .data-table__td[data-column='name'] {
+		order: 1;
+		flex: 1 1 40%;
+		font-weight: 600;
+	}
+	.data-table__table tbody tr.data-table__row .data-table__td[data-column='actions'] {
+		order: 2;
+		margin-left: auto;
+	}
+	// Rows are reordered by dragging the handle; the arrow pair only crowds the card.
+	.data-table__td[data-column='__order'] .reorder-buttons {
+		display: none;
 	}
 }

@@ -31,7 +31,6 @@ export const CollectionTemplatePicker = ({
 				<span>{t(`gallery.templates.${id}.description`)}</span>
 				<small>{t(`gallery.templates.${kind}`)}</small>
 			</span>
-			<CollectionIcon name='arrow' />
 		</button>
 	)
 	return (

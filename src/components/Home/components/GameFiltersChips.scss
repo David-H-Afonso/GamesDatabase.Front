@@ -21,7 +21,7 @@
 
 	&__reset-btn {
 		padding: 7px 14px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-primary;
 		background: $color-bg-secondary;
 		color: $color-text-secondary;
@@ -30,7 +30,7 @@
 			background: rgba(255, 255, 255, 0.05);
 			border: 1px solid rgba(255, 255, 255, 0.12);
 		}
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		font-weight: 600;
 		cursor: pointer;
 		transition: all 0.15s ease;
@@ -61,22 +61,22 @@
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		color: $color-text-muted;
 
 		label {
-			font-size: 11px;
+			font-size: var(--gdb-font-xs);
 			font-weight: 500;
 			letter-spacing: 0.02em;
 		}
 
 		input,
 		select {
-			border-radius: 8px;
+			border-radius: var(--gdb-radius-md);
 			border: 1px solid $color-border-primary;
 			background: $color-bg-secondary;
 			color: $color-text-primary;
-			font-size: 13px;
+			font-size: var(--gdb-font-sm);
 			padding: 8px 12px;
 			min-width: 120px;
 			transition: all 0.15s ease;
@@ -169,11 +169,11 @@
 	}
 
 	&__select-pill {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-primary;
 		background: $color-bg-secondary;
 		color: $color-text-primary;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		padding: 8px 14px;
 		min-width: 160px;
 		transition: all 0.15s ease;
@@ -200,11 +200,11 @@
 	}
 
 	&__select-view {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-primary;
 		background: $color-bg-secondary;
 		color: $color-text-primary;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		padding: 8px 14px;
 		min-width: 160px;
 		transition: all 0.15s ease;
@@ -228,7 +228,7 @@
 	}
 
 	&__sort-direction {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 0;
 		background: transparent;
 		color: $color-text-secondary;
@@ -277,7 +277,7 @@
 		border-radius: 999px;
 		border: none;
 		padding: 6px 14px;
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		font-weight: 500;
 		background: transparent;
 		color: $color-text-muted;
@@ -297,7 +297,7 @@
 	}
 
 	&__advanced-btn {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-quaternary;
 		color: $color-text-muted;
@@ -306,7 +306,7 @@
 			background: rgba(255, 255, 255, 0.05);
 			border: 1px solid rgba(255, 255, 255, 0.12);
 		}
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		font-weight: 500;
 		padding: 8px 14px;
 		cursor: pointer;
@@ -337,7 +337,7 @@
 		@media (max-width: 768px) {
 			padding: 8px;
 			min-width: 36px;
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 
 			&__text {
 				display: none;
@@ -350,11 +350,11 @@
 	}
 
 	&__action-btn {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-primary;
 		background: $color-bg-secondary;
 		color: $color-text-primary;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		font-weight: 500;
 		padding: 8px 14px;
 		cursor: pointer;
@@ -502,7 +502,7 @@
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-secondary;
 		color: $color-text-tertiary;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		padding: 6px 14px;
 		cursor: pointer;
 		display: inline-flex;
@@ -545,7 +545,7 @@
 		margin-top: 4px;
 		align-self: flex-start;
 		background: $color-bg-surface;
-		border-radius: 14px;
+		border-radius: var(--gdb-radius-lg);
 		border: 1px solid $color-border-secondary;
 		box-shadow: var(--menu-shadow);
 		padding: 14px 16px;
@@ -562,7 +562,7 @@
 
 		.game-filters-chips__popover-title {
 			margin: 0 0 10px;
-			font-size: 11px;
+			font-size: var(--gdb-font-xs);
 			text-transform: uppercase;
 			letter-spacing: 0.08em;
 			color: $color-text-muted;
@@ -578,7 +578,7 @@
 		.game-filters-chips__popover-subtitle {
 			display: block;
 			margin: 0 0 8px;
-			font-size: 10px;
+			font-size: var(--gdb-font-xs);
 			text-transform: uppercase;
 			letter-spacing: 0.08em;
 			color: $color-text-muted;
@@ -624,7 +624,7 @@
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-quaternary;
 		color: $color-text-secondary;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		padding: 6px 12px;
 		cursor: pointer;
 		transition: all 0.15s ease;
@@ -645,11 +645,11 @@
 
 	&__clear-btn {
 		width: 100%;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-quaternary;
 		color: $color-text-muted;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		padding: 7px;
 		cursor: pointer;
 		transition: all 0.15s ease;
@@ -675,7 +675,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		color: $color-text-secondary;
 		cursor: pointer;
 		user-select: none;
@@ -794,7 +794,7 @@
 				flex: 1;
 				width: 100%;
 				min-width: 0;
-				font-size: 16px;
+				font-size: var(--gdb-font-lg);
 				min-height: 44px;
 			}
 		}
@@ -850,7 +850,7 @@
 		&__advanced-btn {
 			padding: 8px;
 			min-width: 36px;
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 
 			&__text {
 				display: none;

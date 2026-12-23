@@ -759,7 +759,6 @@ const GameFiltersChips: React.FC<Props> = ({
 							</button>
 							<button type='submit' form='gdb-library-filters' className='gdb-button gdb-button--primary'>
 								{t('gallery.library.viewGames')}
-								<CollectionIcon name='arrow' />
 							</button>
 						</>
 					}>
@@ -867,7 +866,7 @@ const GameFiltersChips: React.FC<Props> = ({
 								))}
 							</select>
 						</label>
-						<label className='gdb-check-label gdb-filter-favorites'>
+						<label className='gdb-check-label gdb-filter-favorites gdb-star-toggle'>
 							<input type='checkbox' checked={filters.favorite === true} onChange={(event) => setFilters({ favorite: event.target.checked ? true : undefined })} />
 							<span>{t('gallery.library.onlyFavorites')}</span>
 							<CollectionIcon name='star' />

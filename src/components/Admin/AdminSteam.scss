@@ -8,7 +8,7 @@
 
 	.alert {
 		padding: 0.75rem 1rem;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		margin-bottom: 1rem;
 		cursor: pointer;
 
@@ -38,7 +38,7 @@
 	.steam-connect-card {
 		background: var(--bg-secondary);
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		padding: 1.25rem;
 		display: flex;
 		flex-direction: column;
@@ -77,7 +77,7 @@
 			min-width: 0;
 			padding: 0.65rem 0.75rem;
 			border: 1px solid var(--border-color);
-			border-radius: 6px;
+			border-radius: var(--gdb-radius-md);
 			background: var(--bg-primary);
 			color: var(--text-primary);
 			font: inherit;
@@ -106,14 +106,14 @@
 		gap: 1rem;
 		background: var(--bg-secondary);
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		padding: 1rem;
 	}
 
 	.steam-avatar {
 		width: 64px;
 		height: 64px;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 	}
 
 	.steam-profile-info {
@@ -138,7 +138,7 @@
 	.steam-sync-result {
 		background: var(--bg-secondary);
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		padding: 1rem;
 
 		h4 {
@@ -164,7 +164,7 @@
 	background: #1b2838;
 	color: #c6d4df;
 	border: 1px solid #4a90d9;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	padding: 0.65rem 1.25rem;
 	font-size: 0.9rem;
 	cursor: pointer;
@@ -179,7 +179,7 @@
 	background: var(--error-bg, #dc3545);
 	color: white;
 	border: none;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	padding: 0.65rem 1.25rem;
 	cursor: pointer;
 

@@ -143,3 +143,15 @@ html:not([data-experience='gallery']) body.has-app-bg .playlists-page h1 {
 		background-attachment: scroll;
 	}
 }
+
+// Shared scale for every theme: three radii and five type sizes.
+:root {
+	--gdb-radius-sm: 4px;
+	--gdb-radius-md: 7px;
+	--gdb-radius-lg: 11px;
+	--gdb-font-xs: 11px;
+	--gdb-font-sm: 13px;
+	--gdb-font-md: 14px;
+	--gdb-font-lg: 16px;
+	--gdb-font-xl: 20px;
+}

@@ -32,7 +32,7 @@
 	margin-block: 22px;
 	padding: 18px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-raised);
 	color: var(--gdb-text);
 	strong {
@@ -89,7 +89,7 @@
 	.gdb-metadata-batch-results strong,
 	.gdb-metadata-batch-results span,
 	.gdb-metadata-batch-results p {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-metadata-batch-results li {
 		flex-wrap: wrap;

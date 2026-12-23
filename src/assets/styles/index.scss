@@ -29,7 +29,7 @@ html.preload * {
 }
 
 html {
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 	scroll-behavior: smooth;
 	overflow-x: hidden;
 	scrollbar-color: var(--border-color-light) transparent;
@@ -74,7 +74,7 @@ body {
 		BlinkMacSystemFont,
 		'Segoe UI',
 		sans-serif;
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 	font-weight: 400;
 	line-height: 1.6;
 	color: var(--text-primary);
@@ -107,19 +107,19 @@ h2 {
 }
 
 h3 {
-	font-size: 20px;
+	font-size: var(--gdb-font-xl);
 }
 
 h4 {
-	font-size: 18px;
+	font-size: var(--gdb-font-lg);
 }
 
 h5 {
-	font-size: 16px;
+	font-size: var(--gdb-font-lg);
 }
 
 h6 {
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 }
 
 p {
@@ -220,7 +220,7 @@ p {
 .form-label {
 	display: block;
 	font-weight: 500;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	color: var(--text-primary);
 	margin-bottom: 8px;
 }
@@ -231,8 +231,8 @@ p {
 	width: 100%;
 	padding: 12px 16px;
 	border: 1px solid var(--input-border);
-	border-radius: 6px;
-	font-size: 16px;
+	border-radius: var(--gdb-radius-md);
+	font-size: var(--gdb-font-lg);
 	font-family: inherit;
 	background-color: var(--input-bg);
 	transition: all 0.15s ease;
@@ -262,9 +262,9 @@ p {
 	justify-content: center;
 	padding: 12px 24px;
 	border: none;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	font-family: inherit;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	font-weight: 500;
 	text-decoration: none;
 	cursor: pointer;
@@ -316,7 +316,7 @@ p {
 // Card styles
 .card {
 	background-color: var(--card-bg);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	box-shadow: var(--card-shadow);
 	border: 1px solid var(--card-border);
 	overflow: hidden;
@@ -374,7 +374,7 @@ p {
 	background-color: var(--error-light);
 	color: var(--error);
 	padding: 20px;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	margin: 20px 0;
 }
 

@@ -5,7 +5,7 @@
 	margin-bottom: 32px;
 }
 .gdb-shelves-page > .gdb-page-heading > .gdb-button {
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	font-weight: 500;
 	flex-shrink: 0;
 }
@@ -26,7 +26,7 @@
 	min-height: 44px;
 	padding: 8px 12px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	color: var(--gdb-text);
 	font: 450 16px/1.5 var(--gdb-body);
@@ -121,7 +121,7 @@
 	min-height: 0;
 	padding: 0;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	overflow: hidden;
 	box-shadow: 0 6px 12px -8px #000b;
 	background: var(--gdb-raised);
@@ -173,7 +173,7 @@
 	max-width: 100%;
 	padding: 20px;
 	border: 1px dashed var(--gdb-control);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-secondary);
 	font: 450 14px/1.7 var(--gdb-body);
 	text-decoration: none;
@@ -186,7 +186,7 @@
 .gdb-shelves-loading > .gdb-skeleton {
 	height: 310px;
 	background: var(--gdb-raised);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-shelves-page .gdb-error {
 	margin-bottom: 20px;
@@ -223,18 +223,18 @@
 	}
 	.gdb-shelves-page > .gdb-page-heading .gdb-count {
 		display: block;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.5;
 		margin-top: 5px;
 	}
 	.gdb-shelves-page > .gdb-page-heading > .gdb-button {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		padding: 8px 11px;
 		gap: 7px;
 	}
 	.gdb-shelves-index {
 		margin-top: 0;
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-personal-shelves {
 		gap: 26px;
@@ -253,7 +253,7 @@
 		gap: 5px;
 	}
 	.gdb-shelf-title > .gdb-text-button {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		gap: 5px;
 	}
 	.gdb-shelf-rail {
@@ -264,13 +264,13 @@
 		width: 140px;
 	}
 	.gdb-shelved-title {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 		margin-top: 8px;
 	}
 	.gdb-shelved-game > span {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-shelves-page .gdb-shelf-description {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 }

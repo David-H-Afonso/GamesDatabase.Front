@@ -97,7 +97,7 @@
 	&__bulk-delete-button,
 	&__bulk-edit-button {
 		padding: 8px 12px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid transparent;
 		font-weight: 600;
 		cursor: pointer;
@@ -215,7 +215,7 @@
 		gap: 6px;
 		background: $color-primary;
 		border: 1px solid $color-primary;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		color: $color-white;
 		padding: 0.5rem 1rem;
 		cursor: pointer;
@@ -256,7 +256,7 @@
 		margin-bottom: 4px;
 		padding: 16px;
 		background-color: var(--bg-secondary);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid var(--border);
 		flex-wrap: wrap;
 		gap: 12px;
@@ -290,7 +290,7 @@
 			select {
 				padding: 8px 12px;
 				border: 1px solid var(--input-border);
-				border-radius: 6px;
+				border-radius: var(--gdb-radius-md);
 				background-color: var(--input-bg);
 				color: var(--text-primary);
 				min-width: 120px;
@@ -305,9 +305,9 @@
 				padding: 8px 12px;
 				background-color: var(--bg-tertiary);
 				border: 1px solid var(--border);
-				border-radius: 6px;
+				border-radius: var(--gdb-radius-md);
 				cursor: pointer;
-				font-size: 14px;
+				font-size: var(--gdb-font-md);
 				font-weight: bold;
 
 				&:hover {
@@ -445,12 +445,12 @@
 				&:focus-visible {
 					outline: 2px solid var(--primary);
 					outline-offset: 2px;
-					border-radius: 4px;
+					border-radius: var(--gdb-radius-sm);
 				}
 
 				&__indicator {
 					flex: 0 0 auto;
-					font-size: 12px;
+					font-size: var(--gdb-font-sm);
 					line-height: 1;
 				}
 			}
@@ -519,11 +519,11 @@
 
 		// Responsive para el modo row
 		@media (max-width: 1023px) {
-			border-radius: 8px;
+			border-radius: var(--gdb-radius-md);
 			margin: 0 $space-sm;
 
 			&-header {
-				font-size: 13px;
+				font-size: var(--gdb-font-sm);
 				padding: 8px;
 				gap: 8px;
 			}
@@ -551,7 +551,7 @@
 			padding: 0.5rem 0.75rem;
 			background: $color-bg-secondary;
 			border: 1px solid $color-border-primary;
-			border-radius: 8px;
+			border-radius: var(--gdb-radius-md);
 			color: $color-text-primary;
 			cursor: pointer;
 			font-size: 0.875rem;
@@ -647,7 +647,7 @@
 				gap: 10px;
 
 				label {
-					font-size: 14px;
+					font-size: var(--gdb-font-md);
 				}
 
 				select,
@@ -770,7 +770,7 @@
 				input,
 				select,
 				button {
-					font-size: 14px;
+					font-size: var(--gdb-font-md);
 					padding: 8px 10px;
 				}
 			}
@@ -786,12 +786,12 @@
 
 			.pagination-btn {
 				padding: 6px 12px;
-				font-size: 14px;
+				font-size: var(--gdb-font-md);
 				min-width: 38px;
 			}
 
 			.pagination-info {
-				font-size: 13px;
+				font-size: var(--gdb-font-sm);
 			}
 		}
 	}
@@ -811,7 +811,7 @@
 .controls-input {
 	padding: 8px 12px;
 	border: 1px solid var(--input-border);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background-color: var(--input-bg);
 	color: var(--text-primary);
 
@@ -825,7 +825,7 @@
 .controls-button {
 	padding: 8px 12px;
 	border: 1px solid var(--input-border);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background-color: var(--input-bg);
 	color: var(--text-primary);
 

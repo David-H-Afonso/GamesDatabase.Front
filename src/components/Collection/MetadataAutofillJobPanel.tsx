@@ -46,7 +46,6 @@ export const MetadataAutofillJobBanner = ({ observer }: { observer: MetadataJobO
 						observer.show()
 					}}>
 					{t('metadata.jobs.details')}
-					<CollectionIcon name='arrow' />
 				</button>
 				{job?.active && (
 					<button
@@ -327,7 +326,6 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 													onReview(item.gameId)
 												}}>
 												{t(reviewLoadingId === item.gameId ? 'gallery.common.loading' : 'metadata.jobs.resolve')}
-												<CollectionIcon name='arrow' />
 											</button>
 										)}
 									</li>

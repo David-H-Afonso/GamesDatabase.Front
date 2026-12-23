@@ -105,7 +105,7 @@
 	width: 28px;
 	height: 42px;
 	overflow: hidden;
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 	background: var(--gdb-raised);
 	.optimized-image-container,
 	img {
@@ -115,7 +115,7 @@
 	}
 	.gdb-art-empty {
 		min-height: 100%;
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 		padding: 2px;
 	}
 	.gdb-art-empty small {
@@ -130,7 +130,7 @@
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		line-height: 1.4;
 		font-weight: 450;
 		overflow-wrap: anywhere;
@@ -139,7 +139,7 @@
 		display: block;
 		margin-top: 3px;
 		color: var(--gdb-quiet);
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		line-height: 1.4;
 	}
 }
@@ -163,7 +163,7 @@
 		flex-shrink: 0;
 		min-height: 18px;
 		padding: 1px 4px;
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 }
 .gdb-playing-list__games.is-complete {
@@ -194,14 +194,14 @@
 		padding-inline: 5px;
 	}
 	.gdb-playing-list__label b {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 @media (max-width: 650px) {
 	.gdb-playing-heading-actions {
 		gap: 0;
 		> .gdb-text-button {
-			font-size: 11px;
+			font-size: var(--gdb-font-xs);
 			white-space: nowrap;
 			padding: 0;
 			gap: 4px;

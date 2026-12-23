@@ -217,7 +217,6 @@ export const CollectionFocusAction = ({ game }: { game: Game }) => {
 									if (busy) event.preventDefault()
 								}}>
 								{t('focus.editFullPlaylist')}
-								<CollectionIcon name='arrow' />
 							</Link>
 						</>
 					)}

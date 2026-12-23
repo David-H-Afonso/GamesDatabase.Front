@@ -5,7 +5,7 @@
 	gap: 12px;
 	padding: 16px;
 	border: 1px solid var(--border-color-light);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .playlist-ordering p {
 	margin: 0;
@@ -30,7 +30,7 @@
 	gap: 6px;
 	padding: 6px 10px;
 	background: var(--surface-hover);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 }
 .playlist-ordering li span {
 	flex: 1;
@@ -41,7 +41,7 @@
 	border: 1px solid var(--border-color-light);
 	background: var(--surface);
 	color: var(--text-primary);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	cursor: pointer;
 }
 .playlist-ordering li button:disabled {
@@ -82,7 +82,7 @@
 	padding: 12px;
 	min-height: 44px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-surface);
 	cursor: pointer;
 }
@@ -95,7 +95,7 @@
 	padding-left: 10px;
 }
 .playlist-add-dialog__hint {
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 }
 .playlist-games__empty,
 .playlist-detail__empty {
@@ -107,7 +107,7 @@
 	min-height: 280px;
 	padding: 30px;
 	border: 1px dashed var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	text-align: center;
 }
 .playlist-games__empty h3,
@@ -117,7 +117,7 @@
 .playlist-games__empty p,
 .playlist-detail__empty p {
 	color: var(--gdb-secondary);
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	line-height: 1.7;
 }
 .playlist-button {
@@ -128,7 +128,7 @@
 	min-height: 44px;
 	padding: 10px 13px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-text);
 	background: transparent;
 	font: 500 13px/1.5 var(--gdb-body);
@@ -164,7 +164,7 @@
 	min-height: 46px;
 	padding: 10px 12px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-text);
 	background: var(--gdb-input);
 	font: 450 16px/1.5 var(--gdb-body);
@@ -213,7 +213,7 @@
 	margin: 0;
 	padding: 14px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .playlist-rules legend {
 	padding: 0 6px;
@@ -248,7 +248,7 @@
 	width: 100%;
 	resize: vertical;
 	border: 1px solid var(--gdb-control);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	padding: 12px;
 	color: var(--gdb-text);
 	background: var(--gdb-input);
@@ -269,14 +269,14 @@
 }
 .playlist-import__file-name {
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 }
 .playlist-game-preview--visual {
 	width: 300px;
 	padding: 0;
 	overflow: hidden;
 	border: 1px solid var(--gdb-accent);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	box-shadow: 0 12px 35px #0005;
@@ -302,7 +302,7 @@
 	bottom: 20px;
 	padding: 12px;
 	border: 1px solid var(--gdb-accent);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	font: 450 13px var(--gdb-body);
@@ -315,7 +315,7 @@
 		bottom: 86px;
 	}
 	.playlist-add-dialog {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

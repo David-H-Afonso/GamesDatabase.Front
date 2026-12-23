@@ -24,7 +24,7 @@
 	align-items: center;
 	gap: 11px 9px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	padding: 12px;
 	cursor: pointer;
 	background: var(--gdb-input);
@@ -61,7 +61,7 @@
 	background: var(--preview-page);
 	color: var(--preview-ink);
 	padding: 6px 12px;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	border: 1px solid #8080803b;
 	overflow: hidden;
 }
@@ -146,15 +146,15 @@
 		min-height: 112px;
 	}
 	.gdb-theme-option__name > strong {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		min-height: 32px;
 	}
 	.gdb-theme-option__name > small {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-theme-options:first-of-type .gdb-theme-option__name > strong {
 		min-height: 0;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-theme-options:first-of-type > .gdb-theme-option {
 		grid-template-columns: 18px 74px 1fr;
@@ -165,7 +165,7 @@
 		margin-top: 23px;
 	}
 	.gdb-appearance-sheet .gdb-sheet__footer > .gdb-button {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		padding: 10px;
 	}
 }

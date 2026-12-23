@@ -7,7 +7,7 @@
 	margin: 0;
 	padding: 0;
 	border: 1px solid var(--gdb-card-line);
-	border-radius: 13px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-card-surface);
 	color: var(--gdb-card-ink);
 	box-shadow: none;
@@ -115,7 +115,7 @@
 		left: 13px;
 		padding: 4px 8px;
 		border: 1px solid #ffffff30;
-		border-radius: 5px;
+		border-radius: var(--gdb-radius-md);
 		background: #121a1ce6;
 		color: #fff;
 		font: 450 11px/1.4 var(--gdb-body);
@@ -132,7 +132,7 @@
 	.game-card-title {
 		min-width: 0;
 		margin: 0;
-		padding: 0 31px 0 0;
+		padding: 0 42px 0 0;
 		font: 600 20px/1.25 var(--gdb-body);
 		letter-spacing: -0.4px;
 		color: var(--gdb-card-ink);
@@ -178,7 +178,7 @@
 		align-items: center;
 		gap: 5px;
 		min-width: 0;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		white-space: nowrap;
 	}
 	.gdb-card-status > i {
@@ -198,10 +198,10 @@
 		color: var(--gdb-card-secondary);
 	}
 	.game-card-score--grade small {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 	}
 	.game-card-score--grade small:first-child {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		margin-right: 3px;
 	}
 	.game-card-score--grade b {
@@ -243,77 +243,19 @@
 		z-index: 10;
 	}
 	.gdb-card-tools > .gdb-icon-button {
-		color: var(--gdb-card-secondary);
-		opacity: 0;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--gdb-control);
+		border-radius: var(--gdb-radius-md);
+		color: var(--gdb-card-ink);
 	}
-	.gdb-card-tools:focus-within > .gdb-icon-button,
 	.gdb-card-tools > [aria-expanded='true'] {
-		opacity: 1;
+		border-color: var(--gdb-accent);
 	}
-}
-.gdb-card-tools-panel {
-	display: flex;
-	gap: 12px;
-	padding: 12px;
-}
-.gdb-card-tools-panel label {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	min-height: 44px;
-	font: 450 14px/1.5 var(--gdb-body);
-}
-.gdb-card-tools-panel .gdb-picker {
-	padding-top: 10px;
-	border-top: 1px solid var(--gdb-line);
-}
-.gdb-card-tools-panel .gdb-picker__label {
-	font: 450 14px/1.5 var(--gdb-body);
-	color: var(--gdb-text);
-}
-.gdb-card-tools-panel select {
-	width: 58%;
-	min-width: 0;
-	min-height: 44px;
-	padding: 7px;
-	border: 1px solid var(--gdb-control);
-	border-radius: 5px;
-	background: var(--gdb-input);
-	color: var(--gdb-text);
-	font: 450 14px var(--gdb-body);
-}
-.gdb-card-facts {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px 20px;
-	font: 450 14px/1.5 var(--gdb-body);
-}
-.gdb-card-facts .game-card-score {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-}
-.gdb-card-facts button {
-	min-height: 44px;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-.gdb-card-facts .gdb-icon {
-	width: 16px;
-	height: 16px;
 }
 @media (hover: hover) and (pointer: fine) {
 	.gallery-app .game-card-view-container .game-card-title > button:hover {
 		color: var(--gdb-accent);
-	}
-	.gallery-app .game-card-view-container:hover .gdb-card-tools > .gdb-icon-button {
-		opacity: 1;
 	}
 }
 @media (hover: hover) and (pointer: fine) {
@@ -328,15 +270,9 @@
 		opacity: 1;
 		pointer-events: auto;
 	}
-	.gallery-app .gdb-card-tools > .gdb-icon-button {
-		opacity: 1;
-	}
 }
 @media (max-width: 650px) {
 	.gallery-app .game-card-view-container .game-card-header {
 		aspect-ratio: 2.22;
-	}
-	.gdb-card-tools-panel :is(label, select) {
-		font-size: 16px;
 	}
 }
