@@ -1,5 +1,5 @@
 import type { Game } from '@/models/api/Game'
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppSelector } from '@/store/hooks'
 import { GameArtwork } from '@/components/Collection/GameArtwork'
@@ -41,6 +41,18 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 		setEditor(null)
 		if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
 	}
+	// Keep the menu on screen: cards at the right or bottom edge would otherwise open it outside.
+	useLayoutEffect(() => {
+		const menu = panel.current
+		if (!editor || !menu || getComputedStyle(menu).position === 'fixed') return
+		menu.classList.remove('is-above')
+		menu.style.translate = ''
+		const below = menu.getBoundingClientRect()
+		const top = cover.current?.getBoundingClientRect().bottom ?? 0
+		menu.classList.toggle('is-above', below.bottom > window.innerHeight - 12 && top - 62 >= below.height)
+		const overflow = below.right - (document.documentElement.clientWidth - 12)
+		if (overflow > 0) menu.style.translate = `${-overflow}px 0`
+	}, [editor])
 	useEffect(() => {
 		if (!editor) return
 		panel.current?.querySelector<HTMLElement>('button[aria-pressed="true"], button, input')?.focus({ preventScroll: true })

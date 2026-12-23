@@ -100,17 +100,18 @@ const backupIcon = (
 
 const preferencesIcon = (
 	<svg {...iconProps}>
-		<circle cx='12' cy='12' r='3' />
-		<path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15H4a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 6 9.4a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 11 4.6V4a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9H20a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z' />
+		<path d='M12 2.5 20.2 7.25v9.5L12 21.5l-8.2-4.75v-9.5Z' />
+		<circle cx='12' cy='12' r='3.5' />
 	</svg>
 )
 
+// Outline of the Steam mark: the large crank wheel, the small one and the arm entering from the left.
 const steamIcon = (
 	<svg {...iconProps}>
-		<circle cx='12' cy='12' r='9' />
-		<circle cx='15.5' cy='9' r='2.5' />
-		<circle cx='9' cy='15' r='2' />
-		<path d='m11 14-3.5-1.5M17.5 9 11 14' />
+		<circle cx='12' cy='12' r='9.5' />
+		<circle cx='15' cy='9' r='3' />
+		<circle cx='9.5' cy='15.5' r='2.25' />
+		<path d='m2.8 12.8 4.6 1.9 M11.2 14.1l2.7-2.3' />
 	</svg>
 )
 
