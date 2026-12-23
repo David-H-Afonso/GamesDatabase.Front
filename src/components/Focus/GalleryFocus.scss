@@ -36,7 +36,7 @@
 	min-height: 44px;
 	padding: 9px 16px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--gdb-text);
 }
@@ -79,7 +79,7 @@
 	isolation: isolate;
 	min-height: 348px;
 	overflow: hidden;
-	border-radius: 13px;
+	border-radius: var(--gdb-radius-lg);
 	background: #19191d;
 	color: #fff;
 }
@@ -195,7 +195,7 @@
 	justify-content: center;
 	gap: 30px;
 	min-height: 44px;
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	font: 550 13px/1.35 var(--gdb-body);
 	background: var(--gdb-button);
 	color: var(--gdb-button-ink);
@@ -225,7 +225,7 @@
 .focus-queue-card {
 	position: relative;
 	min-width: 0;
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-text);
 }
 .focus-queue-card__main {
@@ -244,7 +244,7 @@
 	display: block;
 	width: 100%;
 	height: 108px;
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	overflow: hidden;
 	background: var(--gdb-surface);
 }
@@ -338,7 +338,7 @@
 	min-width: 32px;
 	min-height: 25px;
 	padding: 3px 7px;
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	background: #cda038;
 	color: #161109;
 	font: 650 12px/1 var(--gdb-body);
@@ -356,13 +356,13 @@
 	height: 108px;
 	padding: 12px;
 	border: 1px dashed var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--gdb-quiet);
 	font: 450 13px/1.5 var(--gdb-body);
 }
 .focus-queue-empty__plus {
-	font-size: 21px;
+	font-size: var(--gdb-font-xl);
 }
 .focus-queue-empty strong {
 	font: inherit;
@@ -391,7 +391,7 @@
 	flex: 0 0 41px;
 	width: 41px;
 	height: 60px;
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 	background: var(--gdb-raised);
 }
@@ -444,7 +444,7 @@
 	gap: 10px;
 	min-height: 48px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	padding: 0 12px;
 	margin-bottom: 14px;
@@ -509,7 +509,7 @@
 	width: 44px;
 	min-height: 44px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--gdb-accent);
 	padding: 0;
@@ -541,7 +541,7 @@
 	padding: 40px 24px;
 	text-align: center;
 	border: 1px solid var(--gdb-line);
-	border-radius: 9px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
 }
 .focus-setup__mark {
@@ -596,7 +596,7 @@
 		padding: 35px 42px;
 	}
 	.focus-spotlight .focus-spotlight__note {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.focus-queue-card__cover,
 	.focus-queue-empty {
@@ -637,10 +637,10 @@
 		height: 94px;
 	}
 	.focus-queue-card__copy > strong {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 	.focus-queue-card__metadata {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 @media (max-width: 800px) {
@@ -688,7 +688,7 @@
 		top: 9px;
 	}
 	.focus-add-trigger {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		padding: 9px 12px;
 		gap: 7px;
 	}
@@ -696,7 +696,7 @@
 		display: flex;
 		align-items: flex-end;
 		min-height: 250px;
-		border-radius: 11px;
+		border-radius: var(--gdb-radius-lg);
 	}
 	.focus-spotlight__art {
 		position: absolute;
@@ -728,7 +728,7 @@
 		margin-bottom: 9px;
 	}
 	.focus-spotlight__metadata {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		margin-inline-start: 8px;
 	}
 	.focus-spotlight__stats {
@@ -739,21 +739,21 @@
 		justify-content: space-between;
 	}
 	.focus-spotlight__stats > span > small {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.4;
 	}
 	.focus-spotlight__stats strong {
-		font-size: 22px;
+		font-size: var(--gdb-font-xl);
 		letter-spacing: -0.5px;
 	}
 	.focus-spotlight__stats .focus-spotlight__suffix {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.focus-spotlight__actions {
 		margin-top: 13px;
 	}
 	.focus-spotlight__actions > .focus-primary-button {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		padding: 8px 12px;
 		gap: 16px;
 	}
@@ -773,10 +773,10 @@
 		gap: 4px;
 	}
 	.focus-queue-card__copy > strong {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.focus-queue-card__metadata {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.5;
 		margin: 0;
 	}
@@ -800,10 +800,10 @@
 	}
 	.focus-manage-list strong,
 	.focus-manage-list span:not(.focus-manage-cover, .gdb-art-empty) {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.focus-library > h3 {
-		font-size: 19px;
+		font-size: var(--gdb-font-xl);
 		margin: 26px 0 13px;
 	}
 }

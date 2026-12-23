@@ -317,9 +317,15 @@ export const AdminAuditLog: React.FC = () => {
 												<td>
 													<span className={`aal-badge ${ACTION_CLASS[entry.actionType] ?? ''}`}>{t(`admin.audit.badge${entry.actionType}`)}</span>
 												</td>
-												<td className='aal-field'>{entry.field}</td>
-												<td className='aal-value aal-old'>{entry.oldValue ?? '—'}</td>
-												<td className='aal-value aal-new'>{entry.newValue ?? '—'}</td>
+												<td className='aal-field' data-label={t('admin.audit.tableField')}>
+													{entry.field}
+												</td>
+												<td className='aal-value aal-old' data-label={t('admin.audit.tableBefore')}>
+													{entry.oldValue ?? '—'}
+												</td>
+												<td className='aal-value aal-new' data-label={t('admin.audit.tableAfter')}>
+													{entry.newValue ?? '—'}
+												</td>
 												<td className='aal-actions' onClick={(e) => e.stopPropagation()}>
 													<button
 														type='button'

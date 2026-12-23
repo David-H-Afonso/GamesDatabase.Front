@@ -14,7 +14,7 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		border: 1px solid var(--color-border, #444);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		padding: 0.75rem;
 		background: var(--color-bg-panel, #1e1e1e);
 		min-height: 200px;
@@ -46,7 +46,7 @@
 
 	&__search-input {
 		padding: 0.4rem 0.6rem;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		border: 1px solid var(--color-border, #444);
 		background: var(--color-bg-input, #2d2d2d);
 		color: var(--color-text, #eee);
@@ -86,7 +86,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0.35rem 0.6rem;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		border: 1px solid transparent;
 		background: transparent;
 		color: var(--color-text, #eee);
@@ -123,7 +123,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.3rem 0.5rem;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		background: rgba(97, 175, 239, 0.08);
 		border: 1px solid rgba(97, 175, 239, 0.2);
 	}
@@ -146,7 +146,7 @@
 		cursor: pointer;
 		line-height: 1;
 		padding: 0 0.2rem;
-		border-radius: 3px;
+		border-radius: var(--gdb-radius-sm);
 
 		&:hover {
 			color: var(--color-error, #e06c75);

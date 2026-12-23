@@ -17,7 +17,7 @@
 		position: relative;
 		aspect-ratio: 2/3;
 		width: 100%;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		overflow: hidden;
 		background: var(--gdb-raised);
 		isolation: isolate;
@@ -232,60 +232,47 @@
 	.game-cover-view__options-trigger {
 		position: absolute;
 		right: 0;
-		top: -55px;
+		top: 8px;
 		z-index: 5;
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
+		width: 36px;
+		height: 36px;
 		padding: 0;
-		border: 0;
-		border-radius: 50%;
+		border: 1px solid var(--gdb-control);
+		border-radius: var(--gdb-radius-md);
 		background: transparent;
-		color: #e2dce5;
-		isolation: isolate;
-		opacity: 0;
-		pointer-events: none;
+		color: var(--gdb-text);
 		cursor: pointer;
 	}
-	.game-cover-view__options-trigger::before {
-		content: '';
-		position: absolute;
-		inset: 6px;
-		z-index: -1;
-		background: #17141ee8;
-		border: 1px solid #ffffff2b;
-		border-radius: 50%;
-	}
-	.game-cover-view__options-trigger[aria-expanded='true']::before {
-		border-color: #fff;
+	.game-cover-view__options-trigger[aria-expanded='true'] {
+		border-color: var(--gdb-accent);
 	}
 	.game-cover-view__options-trigger .gdb-icon {
-		width: 19px;
-		height: 19px;
-		stroke-width: 2.6;
+		width: 18px;
+		height: 18px;
+		stroke-width: 2.4;
+	}
+	.game-cover-view__meta h3,
+	.game-cover-view__meta-line {
+		padding-right: 44px;
 	}
 	.game-cover-view__art-frame > .game-cover-view__badge {
 		right: auto;
 		left: 7px;
-	}
-	.game-cover-view:focus-within .game-cover-view__options-trigger,
-	.game-cover-view__options-trigger[aria-expanded='true'] {
-		opacity: 1;
-		pointer-events: auto;
 	}
 	.game-cover-view__quick-editor {
 		position: absolute;
 		left: 0;
 		top: calc(100% + 8px);
 		z-index: 30;
-		width: 260px;
+		width: 300px;
 		max-width: calc(100vw - 36px);
-		max-height: 340px;
+		max-height: min(520px, 70dvh);
 		overflow: auto;
 		padding: 7px;
 		border: 1px solid var(--gdb-control);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--gdb-surface);
 		color: var(--gdb-text);
 		box-shadow: 0 12px 30px #0005;
@@ -305,7 +292,7 @@
 		margin: 0;
 		padding: 9px 10px;
 		border: 0;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		background: transparent;
 		color: inherit;
 		font: inherit;
@@ -315,7 +302,7 @@
 	.game-cover-view__quick-editor > button > span {
 		margin-left: auto;
 		color: var(--gdb-secondary);
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.game-cover-view__quick-editor > button > i {
 		height: 6px;
@@ -331,9 +318,6 @@
 		margin: 0;
 		accent-color: var(--gdb-accent);
 	}
-	.game-cover-view__quick-editor > .gdb-picker {
-		padding: 7px 10px;
-	}
 	.game-cover-view__editor-head {
 		display: flex;
 		align-items: center;
@@ -343,7 +327,7 @@
 		border-bottom: 1px solid var(--gdb-subtle-line);
 	}
 	.game-cover-view__editor-head > strong {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		font-weight: 550;
 	}
 	.game-cover-view__editor-head > button {
@@ -363,10 +347,6 @@
 		opacity: 1;
 		pointer-events: auto;
 	}
-	.gallery-app .game-cover-view:hover .game-cover-view__options-trigger {
-		opacity: 1;
-		pointer-events: auto;
-	}
 	.gallery-app .game-cover-view__meta h3 > button:hover,
 	.gallery-app .game-cover-view__status:hover {
 		color: var(--gdb-accent);
@@ -376,26 +356,22 @@
 	}
 }
 @media (hover: none) and (pointer: coarse) {
-	.gallery-app .game-cover-view__favorite,
-	.gallery-app .game-cover-view__options-trigger {
+	.gallery-app .game-cover-view__favorite {
 		opacity: 1;
 		pointer-events: auto;
 	}
 }
 @media (max-width: 1250px) {
 	.gallery-app .game-cover-view__meta h3 {
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 	}
 }
 @media (max-width: 650px) {
 	.gallery-app .game-cover-view__meta h3 {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gallery-app .game-cover-view__meta-line {
-		font-size: 11px;
-	}
-	.gallery-app .game-cover-view__options-trigger {
-		display: none;
+		font-size: var(--gdb-font-xs);
 	}
 	.gallery-app .game-cover-view__status::before {
 		inset: -5px;

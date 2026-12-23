@@ -22,7 +22,7 @@
 		flex-wrap: wrap;
 		gap: 4px 12px;
 		margin: 0;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		line-height: 1.5;
 	}
 	&__copy p > span {
@@ -31,7 +31,7 @@
 	&__copy small {
 		display: block;
 		color: var(--gdb-secondary);
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.5;
 	}
 	&__actions {
@@ -62,7 +62,7 @@
 	}
 	&__help {
 		color: var(--gdb-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		line-height: 1.65;
 	}
 	select {
@@ -72,7 +72,7 @@
 		max-width: 100%;
 		padding: 8px 12px;
 		border: 1px solid var(--gdb-line);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--gdb-input);
 		color: var(--gdb-text);
 		font: inherit;
@@ -86,7 +86,7 @@
 	flex-wrap: wrap;
 	margin-block: 18px;
 	color: var(--gdb-secondary);
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	label {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -106,7 +106,7 @@
 .gdb-metadata-job-summary {
 	padding: 18px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-raised);
 	> div {
 		display: flex;
@@ -117,7 +117,7 @@
 	> div span,
 	> p {
 		color: var(--gdb-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		overflow-wrap: anywhere;
 	}
 	progress {
@@ -134,11 +134,11 @@
 	}
 	dt {
 		color: var(--gdb-secondary);
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 	dd {
 		margin: 4px 0 0;
-		font-size: 20px;
+		font-size: var(--gdb-font-xl);
 		font-weight: 700;
 	}
 }
@@ -146,10 +146,10 @@
 	padding: 14px;
 	border-inline-start: 3px solid var(--gdb-accent);
 	background: var(--gdb-raised);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	p {
 		margin: 0 0 8px;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		line-height: 1.6;
 	}
 }
@@ -175,12 +175,12 @@
 	}
 	span {
 		margin-top: 5px;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		color: var(--gdb-secondary);
 	}
 	p {
 		margin: 8px 0 0;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.6;
 		overflow-wrap: anywhere;
 	}
@@ -188,7 +188,7 @@
 		margin: 8px 0 0;
 		padding-inline-start: 17px;
 		color: var(--gdb-secondary);
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.6;
 	}
 	&__saved {
@@ -209,7 +209,7 @@
 	border-bottom: 1px solid var(--gdb-line);
 	span {
 		color: var(--gdb-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 }
 .gdb-metadata-job-notice,
@@ -233,10 +233,10 @@
 			flex-basis: calc(100% - 35px);
 		}
 		&__copy p {
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 		}
 		&__copy small {
-			font-size: 14px;
+			font-size: var(--gdb-font-md);
 		}
 		&__actions {
 			margin-inline-start: 31px;
@@ -244,10 +244,10 @@
 	}
 	.gdb-metadata-job-sheet {
 		select {
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 		}
 		&__help {
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 		}
 	}
 	.gdb-metadata-job-results > li {

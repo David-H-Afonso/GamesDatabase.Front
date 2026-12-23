@@ -13,22 +13,22 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--text-secondary);
 
 	select {
 		padding: 6px 10px;
 		border: 1px solid var(--input-border);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		background-color: var(--input-bg);
 		color: var(--text-primary);
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		cursor: pointer;
 	}
 }
 
 .table-pagination__info {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--text-secondary);
 	font-variant-numeric: tabular-nums;
 }
@@ -41,10 +41,10 @@
 .table-pagination__btn {
 	padding: 6px 14px;
 	border: 1px solid var(--border);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background-color: var(--surface);
 	color: var(--text-primary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	font-weight: 500;
 	cursor: pointer;
 	transition:

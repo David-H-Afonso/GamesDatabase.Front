@@ -5,7 +5,7 @@
 
 	&__message {
 		padding: 0.6rem 1rem;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		font-size: 0.84rem;
 		font-weight: 500;
 
@@ -51,7 +51,7 @@
 
 	&__per-game-item {
 		border: 1px solid var(--color-border, #444);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		overflow: hidden;
 
 		&--overridden {
@@ -120,7 +120,7 @@
 	&__per-game-reset {
 		background: var(--gdb-input);
 		border: 1px solid var(--gdb-control);
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		color: var(--gdb-text);
 		font-size: 0.72rem;
 		cursor: pointer;
@@ -157,7 +157,7 @@
 
 		&-btn {
 			padding: 0.3rem 0.75rem;
-			border-radius: 4px;
+			border-radius: var(--gdb-radius-sm);
 			font-size: 0.8rem;
 			background: transparent;
 			border: 1px solid var(--color-border, #555);
@@ -193,7 +193,7 @@
 		gap: 0.65rem;
 		padding: 0.85rem 1rem;
 		background: var(--color-surface-2, rgba(255, 255, 255, 0.03));
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid var(--color-border, #555);
 	}
 
@@ -215,7 +215,7 @@
 		flex: 1;
 		min-width: 140px;
 		padding: 0.3rem 0.55rem;
-		border-radius: 5px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid var(--color-border, #555);
 		background: var(--color-surface, #1e2127);
 		color: var(--color-text, #eee);
@@ -241,14 +241,14 @@
 			color: var(--gdb-accent);
 			background: var(--gdb-input);
 			padding: 0.1rem 0.4rem;
-			border-radius: 4px;
+			border-radius: var(--gdb-radius-sm);
 			font-size: 0.78rem;
 		}
 	}
 
 	&__btn {
 		padding: 0.45rem 1.1rem;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		font-size: 0.85rem;
 		font-weight: 500;
 		cursor: pointer;

@@ -106,7 +106,7 @@
 	min-width: 20px;
 	padding: 1px 5px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 	background: var(--gdb-input);
 	font: 450 10px var(--gdb-body);
 }
@@ -117,9 +117,9 @@
 }
 @media (max-width: 650px) {
 	.command-palette__item-label > strong {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-command-hint {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 }

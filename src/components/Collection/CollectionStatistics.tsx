@@ -163,7 +163,6 @@ export default function CollectionStatistics() {
 				{goty.data ? (
 					<button type='button' className='gdb-goty-title' onClick={() => setGame(goty.data!)}>
 						{goty.data.name}
-						<CollectionIcon name='arrow' />
 					</button>
 				) : (
 					<p>{t('gallery.statistics.gotyQuestion')}</p>
@@ -311,7 +310,6 @@ export default function CollectionStatistics() {
 						</div>
 						<button type='button' className='gdb-text-button' onClick={() => changeTab('ranking')}>
 							{t('gallery.statistics.ranking')}
-							<CollectionIcon name='arrow' />
 						</button>
 					</div>
 					{stats.ranking.slice(0, 3).map(activityCard)}
@@ -396,7 +394,6 @@ export default function CollectionStatistics() {
 									<b style={{ width: `${stats.totals.achievementGames ? (bin.count / stats.totals.achievementGames) * 100 : 0}%` }} />
 								</i>
 								<strong>{bin.count}</strong>
-								<CollectionIcon name='arrow' />
 							</button>
 						))}
 					</div>
@@ -474,7 +471,6 @@ export default function CollectionStatistics() {
 					<button type='button' key={key} aria-pressed={criterion === key} onClick={() => setQuery({ criterion: key })}>
 						<span>{t(label)}</span>
 						<strong>{count ?? '—'}</strong>
-						<CollectionIcon name='arrow' />
 					</button>
 				))}
 			</div>
@@ -580,7 +576,6 @@ export default function CollectionStatistics() {
 									</i>
 								</span>
 								<b>{hours(effectivePlaytime(item))}</b>
-								<CollectionIcon name='arrow' />
 							</button>
 						))}
 					</div>
@@ -593,7 +588,6 @@ export default function CollectionStatistics() {
 					</div>
 					<button type='button' className='gdb-text-button' onClick={() => metric('timed', t('gallery.statistics.recorded'))}>
 						{t('gallery.common.viewAll')}
-						<CollectionIcon name='arrow' />
 					</button>
 				</section>
 			</>
@@ -676,7 +670,6 @@ export default function CollectionStatistics() {
 							{entry.grade}
 							<small>/100</small>
 						</b>
-						<CollectionIcon name='arrow' />
 					</button>
 				))}
 			</div>
@@ -727,7 +720,6 @@ export default function CollectionStatistics() {
 									</p>
 									<button type='button' className='gdb-text-button' onClick={() => metric('developer', group.name, undefined, group.name)}>
 										{t('gallery.common.viewAll')}
-										<CollectionIcon name='arrow' />
 									</button>
 								</div>
 							</section>
@@ -775,10 +767,7 @@ export default function CollectionStatistics() {
 							{value}
 							<small>{unit}</small>
 						</strong>
-						<small>
-							{t(hint)}
-							<CollectionIcon name='arrow' />
-						</small>
+						<small>{t(hint)}</small>
 					</button>
 				))}
 			</div>
@@ -797,7 +786,6 @@ export default function CollectionStatistics() {
 						</div>
 						<button type='button' className='gdb-text-button' onClick={() => changeTab('year')}>
 							{t('gallery.statCopy.explore')}
-							<CollectionIcon name='arrow' />
 						</button>
 					</div>
 					{bars(stats, 'records')}
@@ -821,7 +809,6 @@ export default function CollectionStatistics() {
 					<p>{t('gallery.statCopy.trackedGames', { count: stats.totals.achievementGames })}</p>
 					<button type='button' className='gdb-text-button' onClick={() => changeTab('achievements')}>
 						{t('gallery.statCopy.viewAchievements')}
-						<CollectionIcon name='arrow' />
 					</button>
 				</section>
 			</div>
@@ -840,7 +827,6 @@ export default function CollectionStatistics() {
 							<small>{t('gallery.statistics.records', { main: stats.mainRecords, replays: stats.replayRecords })}</small>
 							<button type='button' className='gdb-button gdb-button--primary' onClick={() => changeTab('year')}>
 								{t('gallery.common.viewAll')}
-								<CollectionIcon name='arrow' />
 							</button>
 						</div>
 						<div className='gdb-year-preview__covers' aria-hidden='true'>
@@ -871,7 +857,6 @@ export default function CollectionStatistics() {
 								<i style={{ background: safeColor(status.color) }} />
 								<span>{status.name}</span>
 								<b>{status.count}</b>
-								<CollectionIcon name='arrow' />
 							</button>
 						))}
 						{stats.byStatus.length > 5 && (
@@ -882,7 +867,6 @@ export default function CollectionStatistics() {
 										<i style={{ background: safeColor(status.color) }} />
 										<span>{status.name}</span>
 										<b>{status.count}</b>
-										<CollectionIcon name='arrow' />
 									</button>
 								))}
 							</details>
@@ -910,7 +894,6 @@ export default function CollectionStatistics() {
 					<button type='button' key={key} onClick={() => metric(key, t(label))}>
 						<b>{count}</b>
 						<span>{t(label)}</span>
-						<CollectionIcon name='arrow' />
 					</button>
 				))}
 			</div>
@@ -942,7 +925,6 @@ export default function CollectionStatistics() {
 									</option>
 								))}
 						</select>
-						<CollectionIcon name='down' />
 					</label>
 				) : (
 					<span className='gdb-all-years'>{t('gallery.statistics.allYears')}</span>

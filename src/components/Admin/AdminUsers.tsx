@@ -255,11 +255,11 @@ export const AdminUsers = () => {
 										{user.username}
 										{user.id === currentUser?.id && <span className='badge badge-info'>{t('admin.users.badgeYou')}</span>}
 									</td>
-									<td>
+									<td data-label={t('admin.users.roleLabel')}>
 										<span className={`badge badge-${user.role === 'Admin' ? 'admin' : 'standard'}`}>{user.role}</span>
 									</td>
-									<td>{user.isDefault ? t('common.yes') : ''}</td>
-									<td>{new Date(user.createdAt).toLocaleDateString()}</td>
+									<td data-label={t('admin.users.tableDefault')}>{user.isDefault ? t('common.yes') : ''}</td>
+									<td data-label={t('admin.users.tableCreated')}>{new Date(user.createdAt).toLocaleDateString()}</td>
 									<td>
 										<div className='actions'>
 											<button className='btn btn-small btn-secondary' onClick={() => handleOpenModal(user)} disabled={actionLoading}>

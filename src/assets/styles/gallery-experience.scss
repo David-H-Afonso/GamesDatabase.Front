@@ -117,7 +117,7 @@ html[data-experience='gallery'] {
 	display: none;
 }
 .gdb-count {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	white-space: nowrap;
 }
@@ -174,12 +174,12 @@ html[data-experience='gallery'] {
 .gdb-empty p {
 	max-width: 470px;
 	color: var(--gdb-secondary);
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	line-height: 1.7;
 }
 .gdb-skeleton {
 	background: var(--gdb-raised);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	min-height: 200px;
 }
 .gdb-footer {
@@ -209,7 +209,7 @@ html[data-experience='gallery'] {
 	margin-top: 30px;
 	padding: 20px 0;
 	border-top: 1px solid var(--gdb-subtle-line);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-pagination > div {
@@ -218,7 +218,7 @@ html[data-experience='gallery'] {
 	gap: 18px;
 }
 .gdb-pagination .gdb-button {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-mini-cover {
 	width: 33px;
@@ -226,7 +226,7 @@ html[data-experience='gallery'] {
 	display: block;
 	overflow: hidden;
 	flex-shrink: 0;
-	border-radius: 3px;
+	border-radius: var(--gdb-radius-sm);
 	background: var(--gdb-raised);
 }
 .gdb-mini-cover img {
@@ -271,7 +271,7 @@ html[data-experience='gallery'] {
 	display: block;
 }
 .gdb-game-picker small {
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.6;
 	color: var(--gdb-secondary);
 	display: block;
@@ -335,7 +335,7 @@ html[data-experience='gallery'] {
 		gap: 11px;
 	}
 	.gdb-count {
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 @media (max-width: 800px) {
@@ -366,7 +366,7 @@ html[data-experience='gallery'] {
 	}
 	.gdb-count {
 		display: block;
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 		margin-top: 5px;
 	}
 	.gdb-section-heading h2 {
@@ -374,11 +374,11 @@ html[data-experience='gallery'] {
 		letter-spacing: -0.45px;
 	}
 	.gdb-section-heading .gdb-eyebrow {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		margin-bottom: 2px;
 	}
 	.gdb-footer {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		align-items: center;
 		margin-top: 27px;
 		padding-top: 19px;
@@ -424,5 +424,47 @@ html[data-experience='gallery'] {
 		background: var(--gdb-secondary);
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4z M4 16l5-5 4 4 2-2 5 5 M15 9h.01'/%3E%3C/svg%3E")
 			center/contain no-repeat;
+	}
+}
+
+.gallery-app .gdb-star-toggle.gdb-star-toggle,
+.gdb-sheet .gdb-star-toggle.gdb-star-toggle {
+	position: relative;
+	justify-self: start;
+	align-self: flex-start;
+	justify-content: center;
+	width: fit-content;
+	height: 46px;
+	gap: 9px;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--gdb-control);
+	border-radius: var(--gdb-radius-md);
+	cursor: pointer;
+
+	> input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	> .gdb-icon {
+		order: -1;
+		width: 17px;
+		height: 17px;
+	}
+	&:has(> input:checked) {
+		border-color: var(--gdb-accent);
+	}
+	&:has(> input:checked) > .gdb-icon {
+		fill: currentColor;
+		color: var(--gdb-favorite, var(--gdb-accent));
+	}
+	&:has(> input:focus-visible) {
+		outline: 2px solid var(--gdb-accent);
+		outline-offset: 2px;
 	}
 }

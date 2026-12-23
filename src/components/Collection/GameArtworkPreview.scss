@@ -14,7 +14,7 @@
 	width: 100%;
 	aspect-ratio: 1;
 	border: 1px solid var(--gdb-line);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-page);
 	overflow: hidden;
 }

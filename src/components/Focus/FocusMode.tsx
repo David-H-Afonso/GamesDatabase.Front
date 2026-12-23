@@ -550,7 +550,6 @@ function OwnedFocusMode() {
 											<div className='focus-spotlight__actions'>
 												<button type='button' className='focus-primary-button' onClick={() => setDetailGame(currentGame)}>
 													{t('gallery.detail.open')}
-													<CollectionIcon name='arrow' />
 												</button>
 											</div>
 										</>

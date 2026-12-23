@@ -43,7 +43,8 @@ describe('EditableMultiSelect', () => {
 		expect(trigger()).toHaveAccessibleName('People Solo')
 		rerender(<EditableMultiSelect label='People' options={options} values={[1, 2, 3]} onChange={vi.fn()} />)
 		expect(trigger()).toHaveAccessibleName('People Solo, Co-op, Online')
-		expect(screen.getByText('+1')).toBeInTheDocument()
+		// Like the single selects beside it: the names are plain text, cut with an ellipsis when long.
+		expect(trigger()).toHaveTextContent('Solo, Co-op, Online')
 		rerender(<EditableMultiSelect label='People' options={options} values={[1, 9]} fallbackNames={['Solo', 'Retired']} onChange={vi.fn()} />)
 		expect(trigger()).toHaveAccessibleName('People Solo, Retired')
 	})

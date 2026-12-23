@@ -462,7 +462,6 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			<Link className='gdb-playlist-shelves-link' to='/shelves'>
 				<CollectionIcon name='playlists' />
 				<span>{t('gallery.shelves.title')}</span>
-				<CollectionIcon name='arrow' />
 			</Link>
 			<header className='playlist-library__header'>
 				<button

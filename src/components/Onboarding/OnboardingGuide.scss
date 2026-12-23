@@ -40,7 +40,7 @@
 		border-radius: 50%;
 		background: var(--gdb-surface);
 		color: var(--gdb-secondary);
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		z-index: 1;
 	}
 	b {
@@ -80,7 +80,7 @@
 	> div {
 		padding: 22px 18px;
 		border: 1px solid var(--gdb-line);
-		border-radius: 9px;
+		border-radius: var(--gdb-radius-lg);
 		background: var(--gdb-input);
 		display: flex;
 		flex-direction: column;
@@ -98,13 +98,13 @@
 	}
 	p {
 		color: var(--gdb-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		line-height: 1.6;
 		margin-bottom: 20px;
 	}
 	.gdb-button {
 		margin-top: auto;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		width: 100%;
 		justify-content: space-between;
 	}
@@ -138,7 +138,7 @@
 	padding: 20px;
 	background: var(--gdb-input);
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	> button {
 		min-width: 0;
 		border: 0;
@@ -152,7 +152,7 @@
 	.gdb-art-empty {
 		aspect-ratio: 2/3;
 		width: 100%;
-		border-radius: 5px;
+		border-radius: var(--gdb-radius-md);
 		overflow: hidden;
 	}
 	img {
@@ -163,23 +163,23 @@
 	b {
 		display: block;
 		margin-top: 9px;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		font-weight: 550;
 		line-height: 1.4;
 	}
 	small {
 		color: var(--gdb-secondary);
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 .gdb-guide-password {
 	padding: 18px;
 	margin-bottom: 20px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	h4 {
 		margin: 0 0 9px;
-		font-size: 17px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-form-grid {
 		margin-block: 15px;
@@ -188,7 +188,7 @@
 .gdb-guide-samples {
 	padding: 20px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	h4 {
 		margin: 0 0 10px;
@@ -203,7 +203,7 @@
 	margin-bottom: 20px;
 	padding: 15px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	p {
 		margin-bottom: 10px;
 	}
@@ -241,7 +241,7 @@
 	}
 	b {
 		display: block;
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 		font-weight: 550;
 		line-height: 1.5;
 	}
@@ -249,7 +249,7 @@
 		display: block;
 		margin-top: 3px;
 		color: var(--gdb-secondary);
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		line-height: 1.5;
 	}
 }
@@ -268,9 +268,9 @@
 	padding: 8px var(--gdb-gutter);
 	border-bottom: 1px solid var(--gdb-subtle-line);
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	.gdb-text-button {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		min-height: 44px;
 	}
 }
@@ -285,12 +285,12 @@
 		}
 		p,
 		.gdb-button {
-			font-size: 16px;
+			font-size: var(--gdb-font-lg);
 		}
 	}
 	.gdb-guide-actions .gdb-button {
 		flex: 1;
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-guide-game-preview {
 		padding: 14px;
@@ -301,6 +301,6 @@
 	}
 	.gdb-learning-notice {
 		gap: 10px;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 }

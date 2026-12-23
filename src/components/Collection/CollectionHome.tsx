@@ -217,10 +217,7 @@ export default function CollectionHome() {
 				<button type='button' key={label} onClick={() => navigate(path)}>
 					<span>{t(label)}</span>
 					<strong>{formatCollectionNumber(count, i18n.language, 0)}</strong>
-					<small>
-						{t(label === 'gallery.statistics.unlocked' ? 'gallery.statistics.goStatistics' : 'gallery.common.viewAll')}
-						<CollectionIcon name='arrow' />
-					</small>
+					<small>{t(label === 'gallery.statistics.unlocked' ? 'gallery.statistics.goStatistics' : 'gallery.common.viewAll')}</small>
 				</button>
 			))}
 		</div>
@@ -274,7 +271,6 @@ export default function CollectionHome() {
 						<span>{t('gallery.common.games', { count: result.totalMatches })}</span>
 						<button type='button' className='gdb-text-button' onClick={() => viewAll(row)}>
 							{t('gallery.common.viewAll')}
-							<CollectionIcon name='arrow' />
 						</button>
 					</div>
 				</div>
@@ -309,7 +305,6 @@ export default function CollectionHome() {
 								<h2>{title(row, result)}</h2>
 								<button type='button' className='gdb-text-button' onClick={() => navigate('/statistics')}>
 									{t('gallery.statistics.goStatistics')}
-									<CollectionIcon name='arrow' />
 								</button>
 							</div>
 							{stats(result.summary)}

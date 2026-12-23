@@ -92,7 +92,6 @@ export const CollectionGamePicker = ({ open, onClose, title, note, query, onChoo
 								<strong>{game.name}</strong>
 								<small>{game.platformName}</small>
 							</span>
-							<CollectionIcon name='arrow' />
 						</button>
 					))
 				) : (

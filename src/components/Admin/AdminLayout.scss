@@ -40,7 +40,7 @@
 		gap: 9px;
 		min-height: 44px;
 		padding: 8px 9px;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		color: var(--gdb-secondary);
 		text-decoration: none;
 		font: 450 13px/1.45 var(--gdb-body);
@@ -115,7 +115,7 @@
 	.admin-content .admin-header button {
 		min-height: 44px;
 		font: 550 13px/1.4 var(--gdb-body);
-		border-radius: 7px;
+		border-radius: var(--gdb-radius-md);
 		white-space: normal;
 	}
 	.admin-content .admin-header .btn-primary {
@@ -146,7 +146,7 @@
 		outline-offset: 3px;
 	}
 	.admin-content .data-table {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		box-shadow: none;
 	}
 }
@@ -246,11 +246,11 @@ body.has-app-bg .admin-layout {
 		width: 100%;
 		max-width: 100%;
 		min-width: 0;
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 		min-height: 44px;
 	}
 	.admin-layout .admin-content :is(input:not([type='checkbox'], [type='radio'], [type='color']), select, textarea) {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 		max-width: 100%;
 	}
 	.admin-layout .admin-content .admin-crud-table__order button,
@@ -258,4 +258,11 @@ body.has-app-bg .admin-layout {
 		min-width: 44px;
 		min-height: 44px;
 	}
+}
+
+.admin-layout .admin-content h1 {
+	margin: 0;
+	font: 600 28px/1.25 var(--gdb-display);
+	letter-spacing: -0.5px;
+	color: var(--gdb-text);
 }

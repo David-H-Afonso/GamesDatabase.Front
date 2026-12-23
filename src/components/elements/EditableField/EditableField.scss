@@ -1,6 +1,6 @@
 .editable-field {
 	align-items: center;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	cursor: pointer;
 	display: flex;
 	justify-content: space-between;
@@ -31,7 +31,7 @@
 .editable-field-input {
 	align-items: center;
 	background: var(--bg-primary);
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	border: 2px solid var(--accent-primary);
 	box-sizing: border-box;
 	color: var(--text-primary);
@@ -58,7 +58,7 @@
 .editable-field-textarea {
 	background: var(--bg-primary);
 	border: 2px solid var(--accent-primary);
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	padding: 8px;
 	font-size: inherit;
 	font-family: inherit;

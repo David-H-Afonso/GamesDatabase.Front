@@ -105,7 +105,6 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 							onViewAll()
 						}}>
 						{t('gallery.common.games', { count: total })}
-						<CollectionIcon name='arrow' />
 					</button>
 				</div>
 			</div>
@@ -131,7 +130,6 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 						</div>
 						<button type='button' className='gdb-button gdb-button--primary' onClick={open}>
 							{t('gallery.detail.open')}
-							<CollectionIcon name='arrow' />
 						</button>
 						{items.length > 1 && (
 							<label className='gdb-playing-picker__mobile'>

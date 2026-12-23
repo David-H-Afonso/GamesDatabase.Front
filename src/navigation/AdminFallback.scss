@@ -38,7 +38,7 @@
 
 .admin-fallback-bone {
 	background-color: var(--border);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	opacity: 0.7;
 	animation: admin-fallback-pulse 1.5s ease-in-out infinite;
 
@@ -49,12 +49,12 @@
 
 	&--toolbar {
 		height: 48px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 	}
 
 	&--row {
 		height: 52px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 	}
 
 	@for $i from 1 through 11 {

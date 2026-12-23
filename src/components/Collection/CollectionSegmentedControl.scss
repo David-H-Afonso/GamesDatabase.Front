@@ -16,7 +16,7 @@
 	padding: 4px;
 	min-width: 0;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 }
 .gdb-segmented-control .gdb-segmented-control__option {
@@ -30,7 +30,7 @@
 	margin: 0;
 	padding: 8px 12px;
 	border: 1px solid transparent;
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-secondary);
 	font: 500 13px/1.4 var(--gdb-body);
 	cursor: pointer;
@@ -60,6 +60,6 @@
 @media (max-width: 650px) {
 	.gdb-segmented-control > legend,
 	.gdb-segmented-control .gdb-segmented-control__option {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 }

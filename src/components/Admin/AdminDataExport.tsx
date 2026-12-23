@@ -4,7 +4,6 @@ import {
 	exportFullDatabase,
 	downloadBlob,
 	importFullDatabase,
-	// exportToZip, // Currently not used - ZIP export UI is disabled
 	syncToNetwork,
 	analyzeFolders,
 	analyzeDatabaseDuplicates,
@@ -19,6 +18,7 @@ import { useGames } from '@/hooks/useGames'
 import { ConfirmDialog } from '@/components/elements'
 import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExportInstructions } from './AdminDataExportInstructions'
+import '@/components/Collection/CollectionControls.scss'
 import './AdminDataExport.scss'
 
 interface FolderAnalysisResult {
@@ -98,7 +98,6 @@ export const AdminDataExport: React.FC = () => {
 	const [dismissingDuplicateGroups, setDismissingDuplicateGroups] = useState<string[]>([])
 	const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: ReactNode; variant: 'danger' | 'primary'; resolve: (value: boolean) => void } | null>(null)
 
-	// Hook para manejar los juegos
 	const { refreshGames, filters } = useGames()
 
 	const askConfirm = (title: string, message: ReactNode, variant: 'danger' | 'primary' = 'danger') =>
@@ -143,7 +142,6 @@ export const AdminDataExport: React.FC = () => {
 			setLoading(true)
 			const result = await importFullDatabase(file)
 
-			// Construir mensaje detallado
 			const catalogStats = result.catalogs
 			const gameStats = result.games
 			const detailedMessage = `
@@ -166,7 +164,6 @@ export const AdminDataExport: React.FC = () => {
 
 			showMessage(detailedMessage, result.errors && result.errors.length > 0 ? 'error' : 'success')
 
-			// Refrescar la lista de juegos para mostrar los nuevos datos
 			await refreshGames(filters)
 		} catch (error) {
 			console.error('Full import error:', error)
@@ -176,24 +173,6 @@ export const AdminDataExport: React.FC = () => {
 			event.target.value = ''
 		}
 	}
-
-	/* Commented out - ZIP export UI is currently disabled
-	const handleExportToZip = async (fullExport: boolean) => {
-		try {
-			setLoading(true)
-			const blob = await exportToZip(fullExport)
-			const mode = fullExport ? 'full' : 'partial'
-			const filename = `database_${mode}_export_${new Date().toISOString().split('T')[0]}.zip`
-			downloadBlob(blob, filename)
-			showMessage(`Database exported to ZIP successfully (${mode} mode)!`, 'success')
-		} catch (error) {
-			console.error('ZIP export error:', error)
-			showMessage(error instanceof Error ? error.message : 'Error exporting to ZIP', 'error')
-		} finally {
-			setLoading(false)
-		}
-	}
-	*/
 
 	const handleSyncToNetwork = async (fullExport: boolean) => {
 		try {
@@ -518,7 +497,7 @@ Statistics:
 					<div className='duplicate-group-card__body'>
 						<div className='duplicate-group-card__actions'>
 							<p className='duplicate-group-card__reason'>{group.reason}</p>
-							<button className='btn btn-secondary btn-small' onClick={() => handleDismissDuplicateGroup(group)} disabled={dismissing}>
+							<button className='gdb-button' onClick={() => handleDismissDuplicateGroup(group)} disabled={dismissing}>
 								{dismissing ? t('admin.dataExport.dismissing') : t('admin.dataExport.dismissFalsePositive')}
 							</button>
 						</div>
@@ -534,7 +513,7 @@ Statistics:
 												<strong>{game.name}</strong>
 												<span>#{game.id}</span>
 											</div>
-											<button className='btn btn-danger btn-small' onClick={() => handleDeleteDuplicateGame(game)} disabled={deletingGameIds.includes(game.id)}>
+											<button className='gdb-button de-danger' onClick={() => handleDeleteDuplicateGame(game)} disabled={deletingGameIds.includes(game.id)}>
 												{deletingGameIds.includes(game.id) ? t('admin.dataExport.deleting') : t('admin.dataExport.deleteThisGame')}
 											</button>
 										</div>
@@ -641,120 +620,145 @@ Statistics:
 			<AdminDataExportInstructions />
 
 			<div className='export-import-sections'>
-				{/* Full Database Export/Import Section */}
-				<div className='section full-export-section highlight-section'>
-					<h2>{t('admin.dataExport.dbSectionTitle')}</h2>
-					<p className='section-description'>{t('admin.dataExport.dbSectionDesc')}</p>
-
-					<div className='action-group'>
-						<div className='action-item'>
-							<h3>{t('admin.dataExport.exportDbTitle')}</h3>
-							<p>{t('admin.dataExport.exportDbDesc')}</p>
-							<button className='btn btn-primary btn-large' onClick={handleExportFullDatabase} disabled={loading}>
+				<section className='de-section'>
+					<header className='de-head'>
+						<h2>{t('admin.dataExport.dbSectionTitle')}</h2>
+						<p>{t('admin.dataExport.dbSectionDesc')}</p>
+					</header>
+					<div className='de-rows'>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.exportDbTitle')}</h3>
+								<p>{t('admin.dataExport.exportDbDesc')}</p>
+							</div>
+							<button type='button' className='gdb-button gdb-button--primary' onClick={handleExportFullDatabase} disabled={loading}>
 								{loading ? t('admin.dataExport.exporting') : t('admin.dataExport.exportBtn')}
 							</button>
 						</div>
-
-						<div className='action-item'>
-							<h3>{t('admin.dataExport.importDbTitle')}</h3>
-							<p>{t('admin.dataExport.importDbDesc')}</p>
-							<small className='help-text'>{t('admin.dataExport.importDbHint')}</small>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.importDbTitle')}</h3>
+								<p>{t('admin.dataExport.importDbDesc')}</p>
+								<small>{t('admin.dataExport.importDbHint')}</small>
+							</div>
 							<div className='file-input-container'>
 								<input type='file' accept='.csv' onChange={handleImportFullDatabase} disabled={loading} id='csv-full-import' className='file-input' />
-								<label htmlFor='csv-full-import' className='file-input-label btn btn-success btn-large'>
+								<label htmlFor='csv-full-import' className='file-input-label gdb-button'>
 									{loading ? t('admin.dataExport.importing') : t('admin.dataExport.importBtn')}
 								</label>
 							</div>
 						</div>
 					</div>
-				</div>
+				</section>
 
-				{/* ZIP Export Section removed — the ZIP export UI is not part of the product. */}
-
-				{/* Network Sync Section */}
-				<div className='section network-sync-section'>
-					<h2>{t('admin.dataExport.networkSyncTitle')}</h2>
-					<p className='section-description'>{t('admin.dataExport.networkSyncDesc')}</p>
-
-					<div className='action-group'>
-						<div className='action-item'>
-							<h3>{t('admin.dataExport.syncFullTitle')}</h3>
-							<p>{t('admin.dataExport.syncFullDesc')}</p>
-							<button className='btn btn-success btn-large' onClick={() => handleSyncToNetwork(true)} disabled={loading}>
+				<section className='de-section'>
+					<header className='de-head'>
+						<h2>{t('admin.dataExport.networkSyncTitle')}</h2>
+						<p>{t('admin.dataExport.networkSyncDesc')}</p>
+					</header>
+					<div className='de-rows'>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.syncFullTitle')}</h3>
+								<p>{t('admin.dataExport.syncFullDesc')}</p>
+							</div>
+							<button type='button' className='gdb-button' onClick={() => handleSyncToNetwork(true)} disabled={loading}>
 								{loading ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
 							</button>
 						</div>
-
-						<div className='action-item'>
-							<h3>{t('admin.dataExport.syncPartialTitle')}</h3>
-							<p>{t('admin.dataExport.syncPartialDesc')}</p>
-							<button className='btn btn-secondary btn-large' onClick={() => handleSyncToNetwork(false)} disabled={loading}>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.syncPartialTitle')}</h3>
+								<p>{t('admin.dataExport.syncPartialDesc')}</p>
+							</div>
+							<button type='button' className='gdb-button' onClick={() => handleSyncToNetwork(false)} disabled={loading}>
 								{loading ? t('admin.dataExport.syncing') : t('admin.dataExport.syncPartialBtn')}
 							</button>
 						</div>
 					</div>
-				</div>
+				</section>
 
-				<div className='section folder-analysis-section'>
-					<h2>{t('admin.dataExport.folderAnalysisTitle')}</h2>
-					<p className='section-description'>{t('admin.dataExport.folderAnalysisDesc')}</p>
-
-					<div className='action-group'>
-						<button className='btn btn-primary btn-large' onClick={handleAnalyzeFolders} disabled={analyzingFolders}>
-							{analyzingFolders ? t('common.analyzing') : t('admin.dataExport.analyzeFolders')}
-						</button>
-						<button className={`btn btn-info btn-large${showImageUrlPicker ? ' active' : ''}`} onClick={() => setShowImageUrlPicker((v) => !v)} disabled={applyingImageUrls}>
-							{`${t('admin.dataExport.updateImageUrls')} ${showImageUrlPicker ? '▲' : '▼'}`}
-						</button>
-						<button className='btn btn-danger btn-large' onClick={handleClearImageCache} disabled={clearingCache}>
-							{clearingCache ? t('common.clearing') : t('admin.dataExport.clearImageCache')}
-						</button>
-					</div>
-
-					{showImageUrlPicker && (
-						<div className='image-url-picker'>
-							<p className='image-url-picker__desc'>{t('admin.dataExport.imageUrlPickerDesc')}</p>
-
-							<div className='image-url-picker__presets'>
-								{IMAGE_URL_PRESETS.map((preset) => (
-									<button
-										key={preset.key}
-										className={`image-url-picker__preset-btn${selectedPreset === preset.key ? ' selected' : ''}`}
-										onClick={() => {
-											setSelectedPreset(preset.key)
-											setCustomImageBaseUrl('')
-										}}>
-										<span className='image-url-picker__preset-label'>{preset.label}</span>
-										<span className='image-url-picker__preset-url'>{preset.url}</span>
-									</button>
-								))}
+				<section className='de-section'>
+					<header className='de-head'>
+						<h2>{t('admin.dataExport.folderAnalysisTitle')}</h2>
+						<p>{t('admin.dataExport.folderAnalysisDesc')}</p>
+					</header>
+					<div className='de-rows'>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.analyzeRowTitle')}</h3>
+								<p>{t('admin.dataExport.analyzeFoldersHelp')}</p>
 							</div>
-
-							<div className='image-url-picker__custom'>
-								<label className='image-url-picker__custom-label'>{t('admin.dataExport.imageUrlCustomLabel')}</label>
-								<input
-									type='url'
-									className='image-url-picker__custom-input'
-									placeholder={t('admin.dataExport.imageUrlCustomPlaceholder')}
-									value={customImageBaseUrl}
-									onChange={(e) => {
-										setCustomImageBaseUrl(e.target.value)
-										setSelectedPreset('')
-									}}
-								/>
-							</div>
-
-							{effectiveImageBaseUrl && (
-								<p className='image-url-picker__selected'>
-									{t('admin.dataExport.imageUrlSelected')} <code>{effectiveImageBaseUrl}</code>
-								</p>
-							)}
-
-							<button className='btn btn-info btn-large image-url-picker__apply-btn' onClick={handleUpdateImageUrls} disabled={applyingImageUrls || !effectiveImageBaseUrl}>
-								{applyingImageUrls ? t('admin.dataExport.imageUrlApplying') : t('admin.dataExport.imageUrlApplyBtn')}
+							<button type='button' className='gdb-button' onClick={handleAnalyzeFolders} disabled={analyzingFolders}>
+								{analyzingFolders ? t('common.analyzing') : t('admin.dataExport.analyzeFolders')}
 							</button>
 						</div>
-					)}
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.urlsRowTitle')}</h3>
+								<p>{t('admin.dataExport.imageUrlPickerDesc')}</p>
+							</div>
+							<button type='button' className='gdb-button' aria-expanded={showImageUrlPicker} onClick={() => setShowImageUrlPicker((v) => !v)} disabled={applyingImageUrls}>
+								{t('admin.dataExport.updateImageUrls')}
+							</button>
+						</div>
+
+						{showImageUrlPicker && (
+							<div className='image-url-picker'>
+								<div className='image-url-picker__presets'>
+									{IMAGE_URL_PRESETS.map((preset) => (
+										<button
+											key={preset.key}
+											className={`image-url-picker__preset-btn${selectedPreset === preset.key ? ' selected' : ''}`}
+											onClick={() => {
+												setSelectedPreset(preset.key)
+												setCustomImageBaseUrl('')
+											}}>
+											<span className='image-url-picker__preset-label'>{preset.label}</span>
+											<span className='image-url-picker__preset-url'>{preset.url}</span>
+										</button>
+									))}
+								</div>
+
+								<div className='image-url-picker__custom'>
+									<label className='image-url-picker__custom-label'>{t('admin.dataExport.imageUrlCustomLabel')}</label>
+									<input
+										type='url'
+										className='image-url-picker__custom-input'
+										placeholder={t('admin.dataExport.imageUrlCustomPlaceholder')}
+										value={customImageBaseUrl}
+										onChange={(e) => {
+											setCustomImageBaseUrl(e.target.value)
+											setSelectedPreset('')
+										}}
+									/>
+								</div>
+
+								{effectiveImageBaseUrl && (
+									<p className='image-url-picker__selected'>
+										{t('admin.dataExport.imageUrlSelected')} <code>{effectiveImageBaseUrl}</code>
+									</p>
+								)}
+
+								<button
+									className='gdb-button gdb-button--primary image-url-picker__apply-btn'
+									onClick={handleUpdateImageUrls}
+									disabled={applyingImageUrls || !effectiveImageBaseUrl}>
+									{applyingImageUrls ? t('admin.dataExport.imageUrlApplying') : t('admin.dataExport.imageUrlApplyBtn')}
+								</button>
+							</div>
+						)}
+
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.cacheRowTitle')}</h3>
+								<p>{t('admin.dataExport.clearImageCacheHelp')}</p>
+							</div>
+							<button type='button' className='gdb-button de-danger' onClick={handleClearImageCache} disabled={clearingCache}>
+								{clearingCache ? t('common.clearing') : t('admin.dataExport.clearImageCache')}
+							</button>
+						</div>
+					</div>
 
 					{analysisResult && (
 						<div className='analysis-results'>
@@ -808,7 +812,7 @@ Statistics:
 											<p className='section-note'>{t('admin.dataExport.orphanFoldersNote')}</p>
 										</div>
 										<button
-											className='btn btn-danger btn-compact'
+											className='gdb-button de-danger'
 											onClick={handleDeleteSelectedOrphanFolders}
 											disabled={selectedOrphanFolders.length === 0 || deletingFolders.length > 0}>
 											{t('admin.dataExport.deleteSelectedFolders', { count: selectedOrphanFolders.length })}
@@ -831,10 +835,7 @@ Statistics:
 														</small>
 													</span>
 												</label>
-												<button
-													className='btn btn-danger btn-small'
-													onClick={() => handleDeleteOrphanFolder(orphan.folderName)}
-													disabled={deletingFolders.includes(orphan.folderName)}>
+												<button className='gdb-button de-danger' onClick={() => handleDeleteOrphanFolder(orphan.folderName)} disabled={deletingFolders.includes(orphan.folderName)}>
 													{deletingFolders.includes(orphan.folderName) ? t('admin.dataExport.deleting') : t('admin.dataExport.deleteFolder')}
 												</button>
 											</li>
@@ -896,7 +897,7 @@ Statistics:
 																<code>{orphan.fullPath}</code>
 															</span>
 														</label>
-														<button className='btn btn-danger btn-small' onClick={() => void handleDeleteOrphanFolder(orphan.folderName, 'Playlist')}>
+														<button className='gdb-button de-danger' onClick={() => void handleDeleteOrphanFolder(orphan.folderName, 'Playlist')}>
 															{t('admin.dataExport.deleteFolder')}
 														</button>
 													</li>
@@ -928,17 +929,23 @@ Statistics:
 								)}
 						</div>
 					)}
-				</div>
+				</section>
 
-				{/* Database Duplicates Section - visible to all authenticated users */}
-				<div className='section folder-analysis-section'>
-					<h2>{t('admin.dataExport.dbDuplicatesTitle')}</h2>
-					<p className='section-description'>{t('admin.dataExport.dbDuplicatesDesc')}</p>
-
-					<div className='action-group'>
-						<button className='btn btn-primary btn-large' onClick={handleAnalyzeDatabaseDuplicates} disabled={analyzingDbDuplicates}>
-							{analyzingDbDuplicates ? t('common.analyzing') : t('admin.dataExport.findDuplicates')}
-						</button>
+				<section className='de-section'>
+					<header className='de-head'>
+						<h2>{t('admin.dataExport.dbDuplicatesTitle')}</h2>
+						<p>{t('admin.dataExport.dbDuplicatesDesc')}</p>
+					</header>
+					<div className='de-rows'>
+						<div className='de-row'>
+							<div>
+								<h3>{t('admin.dataExport.duplicatesRowTitle')}</h3>
+								<p>{t('admin.dataExport.findDuplicatesHelp')}</p>
+							</div>
+							<button type='button' className='gdb-button' onClick={handleAnalyzeDatabaseDuplicates} disabled={analyzingDbDuplicates}>
+								{analyzingDbDuplicates ? t('common.analyzing') : t('admin.dataExport.findDuplicates')}
+							</button>
+						</div>
 					</div>
 
 					{dbDuplicatesResult && (
@@ -972,7 +979,7 @@ Statistics:
 							)}
 						</div>
 					)}
-				</div>
+				</section>
 			</div>
 
 			<ConfirmDialog

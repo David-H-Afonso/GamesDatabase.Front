@@ -22,7 +22,7 @@
 		gap: 0.15rem;
 		min-width: 0;
 		border: 1px solid var(--border-color-light);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		padding: 0.55rem 0.65rem;
 		background: var(--surface);
 
@@ -55,7 +55,7 @@
 		margin-bottom: 1rem;
 		padding: 0.75rem;
 		border: 1px solid rgba(74, 144, 217, 0.35);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: color-mix(in srgb, var(--surface) 88%, #4a90d9 12%);
 
 		&--conflict {
@@ -99,7 +99,7 @@
 	.achievement-summary {
 		margin-bottom: 1rem;
 		border: 1px solid var(--border-color-light);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		padding: 0.75rem;
 		background: var(--surface);
 	}
@@ -222,7 +222,7 @@
 		min-width: 0;
 		padding: 0.55rem;
 		border: 1px solid var(--border-color-light);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--surface);
 
 		&.achieved {
@@ -237,7 +237,7 @@
 
 		img {
 			flex-shrink: 0;
-			border-radius: 3px;
+			border-radius: var(--gdb-radius-sm);
 		}
 	}
 
@@ -302,7 +302,7 @@
 	.steam-achievement-notice {
 		padding: 0.75rem;
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		color: var(--text-secondary);
 		font-size: 0.84rem;
 		line-height: 1.5;
@@ -323,7 +323,7 @@
 		text-align: left;
 		border: 1px solid var(--border-color);
 		border-left: 3px solid var(--set-accent);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--surface);
 		color: var(--text-primary);
 		cursor: pointer;
@@ -376,7 +376,7 @@
 		box-sizing: border-box;
 		padding: 0.55rem 0.6rem;
 		border: 1px solid var(--border-color);
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		background: var(--surface);
 		color: var(--text-primary);
 		font: inherit;

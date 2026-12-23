@@ -2,7 +2,7 @@
 	align-items: center;
 	background: var(--surface, #fff);
 	border: 1px solid var(--border);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 
 	[data-theme='dark'] & {
 		background: rgba(255, 255, 255, 0.04);
@@ -31,7 +31,7 @@
 
 .gf-input {
 	background-color: var(--input-bg);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--input-border);
 	color: var(--text-primary);
 	min-width: 140px;
@@ -49,7 +49,7 @@
 }
 .gf-select {
 	background-color: var(--input-bg);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--input-border);
 	color: var(--text-primary);
 	max-width: 140px;
@@ -80,7 +80,7 @@
 .gf-clear-btn {
 	background-color: var(--input-bg);
 	background: transparent;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--input-border);
 	color: var(--text-primary);
 	cursor: pointer;
@@ -100,7 +100,7 @@
 
 .gf-exclude-status {
 	background-color: var(--input-bg);
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--input-border);
 	padding: 8px;
 	min-width: 160px;
@@ -111,7 +111,7 @@
 	label {
 		cursor: pointer;
 		color: var(--text-primary);
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 		margin: 0;
 
 		&:hover {

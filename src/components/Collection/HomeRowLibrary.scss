@@ -16,7 +16,7 @@
 	display: flex;
 	align-items: center;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	padding: 3px;
 	gap: 2px;
 	background: var(--gdb-input);
@@ -28,7 +28,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-quiet);
 	padding: 0 9px;
 	border: 0;

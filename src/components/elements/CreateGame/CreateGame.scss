@@ -10,7 +10,7 @@
 		gap: 0;
 		margin-bottom: 18px;
 		border: 1px solid $color-border-tertiary;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		background: $color-bg-primary;
 	}
 
@@ -29,7 +29,7 @@
 
 	&__add-row,
 	&__submit {
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		cursor: pointer;
 		transition: all $transition-fast;
 	}
@@ -40,7 +40,7 @@
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-secondary;
 		color: $color-text-secondary;
-		font-size: 20px;
+		font-size: var(--gdb-font-xl);
 		font-weight: $font-weight-semibold;
 		display: flex;
 		align-items: center;
@@ -60,7 +60,7 @@
 		border: 1px solid $color-primary;
 		background: $color-primary;
 		color: $color-white;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		font-weight: $font-weight-semibold;
 		white-space: nowrap;
 		margin-left: auto;
@@ -79,11 +79,11 @@
 	&__error {
 		margin-bottom: 12px;
 		padding: 10px 12px;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		color: $color-error-light;
 		background: rgba($color-error, 0.1);
 		border: 1px solid rgba($color-error, 0.3);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 	}
 }
 
@@ -137,7 +137,7 @@
 	&__steam-toggle {
 		width: 34px;
 		height: 38px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-secondary;
 		display: flex;
@@ -189,7 +189,7 @@
 	&__status-select,
 	&__extra-field select {
 		width: 100%;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-primary;
 		background: $color-bg-primary;
 		color: $color-text-primary;
@@ -208,7 +208,7 @@
 	&__status-select {
 		height: 38px;
 		padding: 0 12px;
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 
 	&__name-input::placeholder {
@@ -217,14 +217,14 @@
 
 	&__status-select {
 		cursor: pointer;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 
 	&__extra-toggle,
 	&__delete {
 		width: 38px;
 		height: 38px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid $color-border-secondary;
 		background: $color-bg-quaternary;
 		color: $color-text-muted;
@@ -238,7 +238,7 @@
 
 	&__extra-toggle {
 		color: $color-text-secondary;
-		font-size: 18px;
+		font-size: var(--gdb-font-lg);
 		font-weight: $font-weight-semibold;
 
 		&:hover {
@@ -249,7 +249,7 @@
 	}
 
 	&__delete {
-		font-size: 22px;
+		font-size: var(--gdb-font-xl);
 
 		&:hover:not(:disabled) {
 			border-color: $color-error;
@@ -272,7 +272,7 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 
 		label {
 			color: $color-text-secondary;
@@ -284,24 +284,24 @@
 			max-width: 180px;
 			height: 34px;
 			padding: 0 10px;
-			font-size: 13px;
+			font-size: var(--gdb-font-sm);
 			cursor: pointer;
 		}
 	}
 
 	&__error {
 		padding: 9px 12px;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		color: $color-error-light;
 		background: rgba($color-error, 0.1);
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		border: 1px solid rgba($color-error, 0.3);
 	}
 
 	&__steam-art {
 		width: 96px;
 		aspect-ratio: 460 / 215;
-		border-radius: 6px;
+		border-radius: var(--gdb-radius-md);
 		overflow: hidden;
 		background: $color-bg-secondary;
 		border: 1px solid $color-border-tertiary;
@@ -350,7 +350,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		color: $color-text-muted;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 
@@ -359,7 +359,7 @@
 	z-index: 1;
 	background: $color-bg-secondary;
 	border: 1px solid $color-border-tertiary;
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	box-shadow: none;
 	margin-left: 44px;
 	padding: 6px;
@@ -373,14 +373,14 @@
 		gap: 10px;
 		padding: 5px 7px 8px;
 		color: $color-text-muted;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 
 	&__empty,
 	&__error {
 		padding: 9px 8px;
 		color: $color-text-muted;
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 
 	&__error {
@@ -396,7 +396,7 @@
 	align-items: center;
 	padding: 7px;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: $color-text-primary;
 	text-align: left;
@@ -417,7 +417,7 @@
 	&__image {
 		width: 72px;
 		aspect-ratio: 460 / 215;
-		border-radius: 5px;
+		border-radius: var(--gdb-radius-md);
 		overflow: hidden;
 		background: $color-bg-secondary;
 		display: flex;
@@ -440,7 +440,7 @@
 	}
 
 	&__name {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 		font-weight: $font-weight-semibold;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -453,7 +453,7 @@
 		gap: 6px;
 		flex-wrap: wrap;
 		color: $color-text-muted;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 }
 
@@ -463,7 +463,7 @@
 	min-height: 20px;
 	padding: 0 7px;
 	border-radius: 999px;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	font-weight: $font-weight-semibold;
 
 	&--library {

@@ -88,7 +88,6 @@ export const MetadataAutofillBatchSheet = ({ batch, onClose, onStop, onRetry, on
 						{!batch.busy && ['review', 'failed', 'partial'].includes(result.status) && (
 							<button type='button' className='gdb-text-button' aria-label={t('metadata.batch.reviewGameNamed', { name: result.name })} onClick={() => onReview(result.id)}>
 								{t('metadata.batch.reviewGame')}
-								<CollectionIcon name='arrow' />
 							</button>
 						)}
 					</li>

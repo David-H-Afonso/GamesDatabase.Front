@@ -5,7 +5,7 @@ html[data-experience='gallery'] {
 	select:focus-visible {
 		outline: 2px solid var(--gdb-accent);
 		outline-offset: 3px;
-		border-radius: 7px;
+		border-radius: var(--gdb-radius-md);
 		box-shadow: none;
 	}
 	select option {
@@ -32,7 +32,7 @@ html[data-experience='gallery'] {
 			appearance: base-select;
 			padding: 5px;
 			border: 1px solid var(--gdb-line);
-			border-radius: 10px;
+			border-radius: var(--gdb-radius-lg);
 			background: var(--gdb-surface);
 			color: var(--gdb-text);
 			box-shadow: 0 12px 32px #0004;
@@ -49,7 +49,7 @@ html[data-experience='gallery'] {
 			margin: 0;
 			padding: 10px 12px;
 			border: 0;
-			border-radius: 5px;
+			border-radius: var(--gdb-radius-md);
 			font: 450 14px/1.5 var(--gdb-body);
 			background: var(--gdb-surface);
 			color: var(--gdb-text);
@@ -71,7 +71,7 @@ html[data-experience='gallery'] {
 		}
 		select:not([multiple])::picker-icon {
 			color: var(--gdb-secondary);
-			font-size: 13px;
+			font-size: var(--gdb-font-sm);
 		}
 		.gdb-detail-status > select::picker-icon {
 			display: none;
@@ -80,6 +80,6 @@ html[data-experience='gallery'] {
 }
 @media (max-width: 650px) {
 	html[data-experience='gallery'] select:not([multiple]) option {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 }

@@ -1,0 +1,141 @@
+// Doubled class: it wins over the styles of whichever panel hosts the menu.
+.gdb-game-menu.gdb-game-menu {
+	--gdb-field-height: 40px;
+	--gdb-field-padding: 6px 10px;
+	--gdb-field-size: 14px;
+
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 7px;
+	font: 450 14px/1.5 var(--gdb-body);
+	text-align: left;
+
+	.gdb-game-menu__name {
+		margin: 0;
+		overflow: hidden;
+		font-weight: 650;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.gdb-game-menu__fields {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.gdb-game-menu__fields > label,
+	.gdb-game-menu__fields > .gdb-picker {
+		display: grid;
+		grid-template-columns: 76px minmax(0, 1fr);
+		align-items: center;
+		gap: 4px 10px;
+		margin: 0;
+		font: inherit;
+	}
+	.gdb-picker__label {
+		font: inherit;
+		color: var(--gdb-secondary);
+	}
+	.gdb-picker > :not(.gdb-picker__label, .gdb-picker__trigger) {
+		grid-column: 1 / -1;
+	}
+	.gdb-game-menu__fields > label {
+		color: var(--gdb-secondary);
+	}
+	select {
+		box-sizing: border-box;
+		width: 100%;
+		min-width: 0;
+		min-height: var(--gdb-field-height);
+		padding: var(--gdb-field-padding);
+		border: 1px solid var(--gdb-control);
+		border-radius: var(--gdb-radius-md);
+		background: var(--gdb-input);
+		color: var(--gdb-text);
+		font: 450 var(--gdb-field-size) / 1.5 var(--gdb-body);
+	}
+	.gdb-game-menu__facts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px 12px;
+		margin: 0;
+		padding-top: 12px;
+		border-top: 1px solid var(--gdb-line);
+
+		dt {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			font-size: var(--gdb-font-xs);
+			color: var(--gdb-secondary);
+		}
+		dt .gdb-icon {
+			width: 13px;
+			height: 13px;
+		}
+		dd {
+			margin: 0;
+			min-height: 21px;
+		}
+		button {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: inherit;
+			font: inherit;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+			text-align: left;
+			cursor: pointer;
+		}
+	}
+	.gdb-game-menu__price {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0;
+		color: var(--gdb-secondary);
+	}
+	.gdb-game-menu__actions {
+		display: flex;
+		flex-direction: column;
+		padding-top: 6px;
+		border-top: 1px solid var(--gdb-line);
+
+		button {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			min-height: 44px;
+			width: 100%;
+			padding: 8px;
+			border: 0;
+			border-radius: var(--gdb-radius-md);
+			background: transparent;
+			color: inherit;
+			font: inherit;
+			text-align: left;
+			cursor: pointer;
+		}
+		button:focus-visible {
+			outline: 2px solid var(--gdb-accent);
+			outline-offset: -2px;
+		}
+		.gdb-icon {
+			width: 17px;
+			height: 17px;
+		}
+	}
+}
+@media (hover: hover) and (pointer: fine) {
+	.gdb-game-menu.gdb-game-menu .gdb-game-menu__actions button:hover {
+		background: var(--gdb-raised);
+	}
+}
+@media (max-width: 650px) {
+	.gdb-game-menu.gdb-game-menu {
+		--gdb-field-size: 16px;
+		--gdb-field-height: 44px;
+		font-size: var(--gdb-font-lg);
+	}
+}

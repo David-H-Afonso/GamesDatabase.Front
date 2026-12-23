@@ -31,7 +31,7 @@
 	.backup-alert {
 		position: relative;
 		padding: 14px 44px 14px 18px;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		margin-bottom: $space-lg;
 		font-weight: 500;
 		font-size: $font-size-sm;
@@ -133,7 +133,7 @@
 	.status-badge {
 		display: inline-block;
 		padding: 3px 10px;
-		border-radius: 12px;
+		border-radius: var(--gdb-radius-lg);
 		font-size: $font-size-xs;
 		font-weight: $font-weight-semibold;
 		text-transform: uppercase;

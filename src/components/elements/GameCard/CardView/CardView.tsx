@@ -1,17 +1,15 @@
 import { memo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Game } from '@/models/api/Game'
-import { useAppSelector } from '@/store/hooks'
 import { GameArtwork } from '@/components/Collection/GameArtwork'
 import { GameTitle } from '@/components/Collection/GameTitle'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
-import { formatToLocaleDate, getMetacriticColor, isGameCompleted, completionLabelKey, isGameFullyCompleted } from '@/utils'
+import { isGameCompleted, completionLabelKey, isGameFullyCompleted } from '@/utils'
 import { effectivePlaytime, formatCollectionNumber, playtimeSourceKey } from '@/utils/collectionFormatting'
-import { getCriticScoreUrl, resolveEffectiveProvider, type CriticProvider } from '@/helpers/criticScoreHelper'
 import './CardView.scss'
 import { CollectionMenu } from '@/components/Collection/CollectionMenu'
-import { EditableMultiSelect } from '../../EditableMultiSelect/EditableMultiSelect'
+import { GameMenu } from '../GameMenu/GameMenu'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 
 interface CardViewProps {
@@ -34,14 +32,8 @@ const CardView = ({ game, openDetails, onAutoFill, onFieldUpdate, gameStatusColo
 	const { t, i18n } = useTranslation(),
 		[saving, setSaving] = useState(false),
 		[failure, setFailure] = useState<{ field: string; value: number | number[] | boolean | undefined; error: unknown } | null>(null)
-	const statuses = useAppSelector((state) => state.gameStatus.activeStatuses)
-	const platforms = useAppSelector((state) => (state.gamePlatform.platforms.length ? state.gamePlatform.platforms : state.gamePlatform.activePlatforms))
-	const playWith = useAppSelector((state) => state.gamePlayWith.playWithOptions)
-	const user = useAppSelector((state) => state.auth.user)
 	const minutes = effectivePlaytime(game)
 	const hours = (value: number | null | undefined) => (value == null ? '—' : `${formatCollectionNumber(value, i18n.language)} h`)
-	const provider = resolveEffectiveProvider(game.criticProvider as CriticProvider | undefined, (user?.scoreProvider ?? 'Metacritic') as CriticProvider)
-	const keyStoreUrl = game.keyStoreUrl && /^https?:\/\//i.test(game.keyStoreUrl) ? game.keyStoreUrl : undefined
 	const update = async (field: string, value: number | number[] | boolean | undefined) => {
 		if (saving || !onFieldUpdate) return
 		setSaving(true)
@@ -75,10 +67,7 @@ const CardView = ({ game, openDetails, onAutoFill, onFieldUpdate, gameStatusColo
 					ariaLabel={t('gallery.home.openGame', { name: game.name })}
 					onOpen={() => openDetails(game)}>
 					<GameArtwork game={game} role='hero' className='game-card-cover' eager={index != null && index < 4} />
-					<span className='gdb-art-hover'>
-						{t('gallery.detail.open')}
-						<CollectionIcon name='arrow' />
-					</span>
+					<span className='gdb-art-hover'>{t('gallery.detail.open')}</span>
 				</GameTitle>
 				{!hideSelection && (
 					<input
@@ -136,95 +125,31 @@ const CardView = ({ game, openDetails, onAutoFill, onFieldUpdate, gameStatusColo
 						{hours(game.story)} <small>{t('gallery.labels.story')}</small>
 					</span>
 				</div>
-				<CollectionMenu label={t('gallery.detail.gameOptions')} className='gdb-card-tools' panelClassName='gdb-card-tools-panel'>
+				<CollectionMenu label={t('gallery.detail.gameOptions')} className='gdb-card-tools' panelClassName='gdb-card-tools-panel' width={300}>
 					{(close) => (
-						<>
-							{onAutoFill && (
-								<button
-									type='button'
-									className='gdb-text-button'
-									onClick={() => {
-										close()
-										onAutoFill()
-									}}>
-									<CollectionIcon name='auto' />
-									{t('metadata.action')}
-								</button>
-							)}
-							{failure?.field !== 'favorite' && failureNotice}
-							<div className='gdb-card-facts'>
-								<div className='game-card-score' role='group' aria-label={game.score != null ? t('game.card.scoreDisplay', { score: game.score }) : t('game.card.scoreEmpty')}>
-									<CollectionIcon name='statistics' />
-									<span className='game-card-score-value'>{game.score == null ? '' : `${game.score} / 10`}</span>
-								</div>
-								{game.critic != null && (
-									<button
-										type='button'
-										onClick={() => window.open(getCriticScoreUrl(game.name, provider), '_blank', 'noopener,noreferrer')}
-										title={t('game.card.searchOn', { provider })}
-										style={user?.useScoreColors ? { color: getMetacriticColor(game.critic) } : undefined}>
-										{provider} · {game.critic}/100
-									</button>
-								)}
-								<span>
-									{t('game.details.fieldCompletion')}: {hours(game.completion)}
-								</span>
-								<span>{formatToLocaleDate(game.released) || t('game.card.na')}</span>
-							</div>
-							<label>
-								{t('game.details.fieldStatus')}
-								<select
-									value={chosen('statusId', game.statusId)}
-									disabled={saving}
-									onChange={(event) => {
-										void update('statusId', Number(event.target.value))
-									}}>
-									{!statuses.some((value) => value.id === game.statusId) && <option value={game.statusId}>{game.statusName}</option>}
-									{statuses.map((value) => (
-										<option key={value.id} value={value.id}>
-											{value.name}
-										</option>
-									))}
-								</select>
-							</label>
-							<label>
-								{t('game.details.fieldPlatform')}
-								<select
-									value={chosen('platformId', game.platformId ?? '')}
-									disabled={saving}
-									onChange={(event) => {
-										void update('platformId', event.target.value ? Number(event.target.value) : undefined)
-									}}>
-									<option value=''>{t('game.card.na')}</option>
-									{platforms.map((value) => (
-										<option key={value.id} value={value.id}>
-											{value.name}
-										</option>
-									))}
-								</select>
-							</label>
-							{playWith.length > 0 && (
-								<EditableMultiSelect
-									label={t('game.details.fieldPlayWith')}
-									options={playWith}
-									values={game.playWithIds ?? []}
-									fallbackNames={game.playWithNames}
-									saveKey={`playWith-${game.id}`}
-									disabled={!onFieldUpdate}
-									onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
-								/>
-							)}
-							{user?.showPriceComparisonIcon && game.isCheaperByKey != null && (
-								<span>
-									{t(game.isCheaperByKey ? 'game.card.cheaperByKey' : 'game.card.cheaperInStore')}
-									{keyStoreUrl && (
-										<a href={keyStoreUrl} target='_blank' rel='noopener noreferrer'>
-											{t('game.details.fieldKeyUrl')}
-										</a>
-									)}
-								</span>
-							)}
-						</>
+						<GameMenu
+							game={game}
+							statusId={chosen('statusId', game.statusId) as number}
+							platformId={chosen('platformId', game.platformId ?? '')}
+							saving={saving}
+							editable={Boolean(onFieldUpdate)}
+							notice={failure?.field !== 'favorite' && failureNotice}
+							onUpdate={(field, value) => {
+								void update(field, value)
+							}}
+							onUpdatePlayWith={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)}
+							onOpen={() => {
+								close()
+								openDetails(game)
+							}}
+							onAutoFill={
+								onAutoFill &&
+								(() => {
+									close()
+									onAutoFill()
+								})
+							}
+						/>
 					)}
 				</CollectionMenu>
 			</div>

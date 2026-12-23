@@ -30,7 +30,7 @@
 	margin: 0;
 	padding: 20px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 9px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-input);
 	color: var(--gdb-text);
 	font-family: var(--gdb-body);
@@ -42,7 +42,7 @@
 	place-items: center;
 	width: 40px;
 	height: 40px;
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-accent-soft);
 	color: var(--gdb-accent);
 }
@@ -108,7 +108,7 @@
 	gap: 12px;
 	padding: 15px 16px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 }
 .gdb-rules-semantic .gdb-hint {
@@ -135,10 +135,10 @@
 		font-size: 25px;
 	}
 	.gdb-template-option__copy > strong {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-template-option__copy > span {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 	.gdb-rules-semantic {
 		padding: 14px 12px;

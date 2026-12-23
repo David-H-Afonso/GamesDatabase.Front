@@ -30,7 +30,7 @@
 		gap: $space-sm;
 		min-width: 0;
 		text-decoration: none;
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		@include focus-ring;
 
 		&-mark {
@@ -160,7 +160,7 @@
 		padding: 0 0.5rem;
 		background: var(--control-bg);
 		border: 1px solid var(--control-border);
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		color: var(--text-tertiary);
 		cursor: pointer;
 		transition:
@@ -191,7 +191,7 @@
 			font-weight: 600;
 			color: var(--text-tertiary);
 			background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
-			border-radius: 5px;
+			border-radius: var(--gdb-radius-md);
 		}
 
 		@media (max-width: ($breakpoint-xl - 1px)) {
@@ -211,7 +211,7 @@
 		display: inline-flex;
 		align-items: stretch;
 		height: 36px;
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		background: var(--cta-gradient);
 		box-shadow: 0 4px 14px -4px var(--cta-glow);
 
@@ -288,7 +288,7 @@
 		padding: 0 0.4rem;
 		background: transparent;
 		border: none;
-		border-radius: 9px;
+		border-radius: var(--gdb-radius-lg);
 		color: var(--control-text);
 		cursor: pointer;
 		transition: background 0.18s $ease-premium;
@@ -346,7 +346,7 @@
 		padding: 0.5rem;
 		background: var(--menu-bg);
 		border: 1px solid var(--menu-border);
-		border-radius: 12px;
+		border-radius: var(--gdb-radius-lg);
 		box-shadow: var(--menu-shadow);
 		animation: app-header-pop 0.16s $ease-premium;
 
@@ -402,7 +402,7 @@
 		padding: 0.55rem 0.6rem;
 		background: transparent;
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--gdb-radius-md);
 		color: var(--text-secondary);
 		font-size: 0.875rem;
 		font-weight: 500;
@@ -436,7 +436,7 @@
 		padding: 0;
 		background: transparent;
 		border: none;
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		cursor: pointer;
 		transition: background 0.2s ease;
 		@include focus-ring;

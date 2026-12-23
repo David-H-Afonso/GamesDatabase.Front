@@ -44,7 +44,7 @@
 	max-width: calc(100vw - 48px);
 	padding: 6px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	box-shadow: 0 12px 30px #0005;
@@ -59,7 +59,7 @@
 	margin: 0;
 	padding: 10px;
 	border: 0;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	background: transparent;
 	color: inherit;
 	font: 450 13px/1.5 var(--gdb-body);
@@ -123,7 +123,7 @@
 	width: 90px;
 	aspect-ratio: 2/3;
 	border: 3px solid var(--gdb-surface);
-	border-radius: 5px;
+	border-radius: var(--gdb-radius-md);
 	overflow: hidden;
 	background: var(--gdb-surface);
 	box-shadow: 0 4px 15px #0002;
@@ -166,7 +166,7 @@
 	padding: 0;
 }
 .gdb-detail-play {
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	padding: 10px 13px;
 }
 .gdb-detail-status {
@@ -177,7 +177,7 @@
 	min-height: 44px;
 	min-width: 0;
 	padding: 0 11px;
-	border-radius: 6px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-accent-soft);
 	color: var(--gdb-text);
 }
@@ -219,7 +219,7 @@
 }
 .gdb-detail-platform {
 	margin-right: auto;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
 .gdb-detail-favorite {
@@ -306,10 +306,10 @@
 }
 .gdb-detail-section-title > .gdb-text-button {
 	min-height: 44px;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-detail-section-title > span {
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 }
 .gdb-detail-metrics {
@@ -331,7 +331,7 @@
 	border-left: 1px solid var(--gdb-subtle-line);
 }
 .gdb-detail-metrics > div > span {
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	line-height: 1.4;
 	color: var(--gdb-secondary);
 }
@@ -361,7 +361,7 @@
 	color: var(--gdb-quiet);
 }
 .gdb-detail-metrics .gdb-detail-source-value {
-	font-size: 22px;
+	font-size: var(--gdb-font-xl);
 	line-height: 44px;
 	letter-spacing: -0.3px;
 }
@@ -384,14 +384,14 @@
 	align-items: center;
 	gap: 6px 12px;
 	flex-wrap: wrap;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 	line-height: 1.5;
 	color: var(--gdb-quiet);
 }
 .gdb-detail-facts dd {
 	min-width: 0;
 	margin: 5px 0 0;
-	font-size: 14px;
+	font-size: var(--gdb-font-md);
 	line-height: 1.6;
 	color: var(--gdb-text);
 	overflow-wrap: anywhere;
@@ -435,7 +435,7 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	padding: 20px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-page);
 }
 .gdb-duration-estimates > div {
@@ -502,7 +502,7 @@
 	width: 82px;
 	height: 50px;
 	flex-shrink: 0;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	overflow: hidden;
 	background: var(--gdb-page);
 }
@@ -521,7 +521,7 @@
 }
 .gdb-detail-artwork-mini .gdb-art-empty {
 	padding: 4px;
-	font-size: 9px;
+	font-size: var(--gdb-font-xs);
 }
 .gdb-detail-artwork-mini .gdb-art-empty small {
 	display: none;
@@ -568,7 +568,7 @@
 .gdb-research-link:focus-visible {
 	outline: 2px solid var(--gdb-accent);
 	outline-offset: 3px;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 }
 .gdb-game-editor {
 	width: min(640px, 100vw);
@@ -673,7 +673,7 @@
 	flex: none;
 	justify-content: flex-end;
 	margin-block: -12px;
-	font-size: 11px;
+	font-size: var(--gdb-font-xs);
 }
 .gdb-editor-input-action {
 	display: flex;
@@ -692,7 +692,7 @@
 .gdb-editor-input-action > .gdb-icon-button {
 	flex-shrink: 0;
 	border: 1px solid var(--gdb-control);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-editor-artwork-field {
 	display: flex;
@@ -717,7 +717,7 @@
 .gdb-editor-artwork-actions > .gdb-text-button {
 	padding: 0;
 	gap: 7px;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	text-align: left;
 	justify-content: flex-start;
 	white-space: normal;
@@ -728,7 +728,7 @@
 }
 .gdb-editor-artwork-actions > .gdb-error {
 	margin: 0;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.6;
 }
 .gdb-editor-hero-options {
@@ -736,7 +736,7 @@
 	margin: 0;
 	padding: 12px;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-editor-hero-options > legend {
 	padding: 0 6px;
@@ -781,7 +781,7 @@
 	margin: 0;
 	padding: 15px;
 	border: 1px solid var(--gdb-subtle-line);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-editor-manual > legend {
 	padding: 0 7px;
@@ -798,7 +798,7 @@
 	gap: 8px;
 	min-width: 0;
 	color: var(--gdb-secondary);
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 }
 .gdb-editor-readonly strong {
 	font: 500 27px/46px var(--gdb-display);
@@ -830,7 +830,7 @@
 		padding: 0 13px 0 18px;
 	}
 	.gdb-detail-breadcrumb {
-		font-size: 10px;
+		font-size: var(--gdb-font-xs);
 		gap: 9px;
 	}
 	.gdb-detail-hero {
@@ -849,14 +849,14 @@
 		padding-top: 34px;
 	}
 	.gdb-detail-provenance {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-detail-identity h3 {
 		font-size: 26px;
 		letter-spacing: -0.6px;
 	}
 	.gdb-detail-identity-meta {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-detail-actions {
 		gap: 8px;
@@ -868,14 +868,14 @@
 	}
 	.gdb-detail-status select {
 		max-width: 126px;
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-detail-platform {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-detail-favorite {
 		gap: 6px;
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-detail-tabs {
 		top: 56px;
@@ -887,7 +887,7 @@
 		min-width: 0;
 		min-height: 48px;
 		padding: 11px 8px;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-detail-tab-content {
 		padding: 22px 19px 32px;
@@ -896,7 +896,7 @@
 		gap: 10px;
 	}
 	.gdb-detail-section-title > h3 {
-		font-size: 19px;
+		font-size: var(--gdb-font-xl);
 	}
 	.gdb-detail-metrics {
 		gap: 10px;
@@ -905,31 +905,31 @@
 		padding-left: 12px;
 	}
 	.gdb-detail-metrics > div > span {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-detail-metrics strong {
 		font-size: 26px;
 	}
 	.gdb-detail-metrics small {
-		font-size: 9px;
+		font-size: var(--gdb-font-xs);
 		line-height: 1.5;
 	}
 	.gdb-detail-metrics .gdb-detail-source-value {
-		font-size: 18px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-detail-facts {
 		gap: 14px 20px;
 		margin-top: 18px;
 	}
 	.gdb-detail-facts dd {
-		font-size: 13px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-detail-facts dd .gdb-icon {
 		width: 11px;
 		height: 11px;
 	}
 	.gdb-detail-exact-time {
-		font-size: 11px;
+		font-size: var(--gdb-font-xs);
 	}
 	.gdb-duration-estimates {
 		padding: 14px;
@@ -946,7 +946,7 @@
 		gap: 8px;
 	}
 	.gdb-duration-estimates strong {
-		font-size: 21px;
+		font-size: var(--gdb-font-xl);
 	}
 	.gdb-editor-tabs {
 		padding: 0 13px;
@@ -954,7 +954,7 @@
 	}
 	.gdb-editor-tabs > button {
 		padding: 11px 6px;
-		font-size: 12px;
+		font-size: var(--gdb-font-sm);
 	}
 	.gdb-editor-form {
 		padding: 22px 20px;

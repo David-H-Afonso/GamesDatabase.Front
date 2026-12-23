@@ -122,7 +122,6 @@ export const GameArtworkAlternativeSearch = ({ game, role, currentValue, selecte
 								<b>{identity.name}</b>
 								<small>{[`SteamGridDB #${identity.steamGridDbId}`, identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small>
 							</span>
-							<CollectionIcon name='arrow' />
 						</button>
 					))}
 				</div>

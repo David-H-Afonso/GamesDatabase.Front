@@ -43,7 +43,7 @@
 	min-width: 0;
 	margin-left: auto;
 	text-align: right;
-	font-size: 12px;
+	font-size: var(--gdb-font-sm);
 	overflow-wrap: anywhere;
 }
 .gdb-date-evidence > summary > .gdb-icon {
@@ -66,7 +66,7 @@
 	margin: 18px 0;
 	padding: 0 12px;
 	border: 1px solid var(--gdb-control);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 }
 .gdb-date-search > input {
@@ -108,7 +108,7 @@
 }
 .gdb-date-actions > span {
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	margin-right: auto;
 }
 .gdb-date-actions input,
@@ -130,7 +130,7 @@
 	margin: 0;
 	padding: 16px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 9px;
+	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-input);
 }
 .gdb-date-review > legend {
@@ -154,7 +154,7 @@
 	min-width: 0;
 	padding: 12px;
 	border: 1px solid var(--gdb-line);
-	border-radius: 7px;
+	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-surface);
 }
 .gdb-date-choice {
@@ -186,7 +186,7 @@
 .gdb-date-choice b,
 .gdb-date-kept > b {
 	font-weight: 550;
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 	line-height: 1.5;
 }
 .gdb-date-choice strong,
@@ -219,11 +219,11 @@
 	gap: 12px;
 	margin-top: 20px;
 	color: var(--gdb-secondary);
-	font-size: 13px;
+	font-size: var(--gdb-font-sm);
 }
 @media (max-width: 650px) {
 	.gdb-steam-dates {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-date-review {
 		padding: 12px;
@@ -236,13 +236,13 @@
 	.gdb-date-actions > label,
 	.gdb-date-choice b,
 	.gdb-date-kept > b {
-		font-size: 16px;
+		font-size: var(--gdb-font-lg);
 	}
 	.gdb-date-actions > .gdb-button {
 		flex: 1;
 	}
 	.gdb-date-choice small,
 	.gdb-date-kept > small {
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 }

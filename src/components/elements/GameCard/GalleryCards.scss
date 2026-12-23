@@ -58,7 +58,7 @@
 	display: block;
 	margin: 0;
 	border: 1px solid var(--gdb-control);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	cursor: pointer;
 }
 .gdb-game-select-target > input {
@@ -135,7 +135,7 @@
 	margin: 0;
 	padding: 3px 7px;
 	border: 1px solid #afd3eb;
-	border-radius: 4px;
+	border-radius: var(--gdb-radius-sm);
 	background: #1a2934;
 	color: #d9efff;
 	font: 550 10px/1.4 var(--gdb-body);

@@ -24,7 +24,7 @@
 	padding: 0.875rem 1rem;
 	background: var(--bg-secondary);
 	border: 1px solid var(--border-primary);
-	border-radius: 8px;
+	border-radius: var(--gdb-radius-md);
 	cursor: pointer;
 	transition: all 0.2s ease;
 	width: 100%;
@@ -94,7 +94,7 @@
 		border: none;
 		color: var(--text-tertiary);
 		cursor: pointer;
-		border-radius: 4px;
+		border-radius: var(--gdb-radius-sm);
 		transition: all 0.2s;
 		display: flex;
 		align-items: center;

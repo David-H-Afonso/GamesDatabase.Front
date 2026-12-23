@@ -16,12 +16,14 @@ export const CollectionMenu = ({
 	className = '',
 	panelClassName = '',
 	disabled = false,
+	width: preferredWidth = 256,
 }: {
 	label: string
 	children: (close: () => void) => ReactNode
 	className?: string
 	panelClassName?: string
 	disabled?: boolean
+	width?: number
 }) => {
 	const [open, setOpen] = useState(false),
 		[position, setPosition] = useState<CSSProperties>({ visibility: 'hidden' })
@@ -35,18 +37,21 @@ export const CollectionMenu = ({
 	useLayoutEffect(() => {
 		if (!open || !trigger.current || !panel.current) return
 		const rect = trigger.current.getBoundingClientRect(),
-			width = Math.min(256, window.innerWidth - 24)
+			width = Math.min(preferredWidth, window.innerWidth - 24)
 		// The fixed mobile navigation covers the bottom of the page, but not dialogs.
 		const nav = trigger.current.closest('dialog') ? null : document.querySelector<HTMLElement>('.gdb-mobile-nav')
 		const floor = nav?.getClientRects().length ? nav.getBoundingClientRect().top : window.innerHeight
 		const below = floor - rect.bottom - 14,
 			above = rect.top - 20,
-			upwards = below < panel.current.scrollHeight && above > below
+			height = panel.current.scrollHeight,
+			upwards = below < height && above > below,
+			// A menu taller than both sides overlaps its trigger so every action stays visible.
+			overlaps = below < height && above < height
 		setPosition({
 			width,
 			left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)),
-			maxHeight: Math.max(100, upwards ? above : below),
-			...(upwards ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
+			maxHeight: overlaps ? floor - 24 : Math.max(100, upwards ? above : below),
+			...(overlaps ? { top: Math.max(12, floor - height - 12) } : upwards ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
 		})
 	}, [open])
 	useLayoutEffect(() => {

@@ -43,7 +43,7 @@
 
 		h2 {
 			margin: 0;
-			font-size: 18px;
+			font-size: var(--gdb-font-lg);
 			font-weight: 600;
 			color: var(--text-primary);
 		}
@@ -57,8 +57,8 @@
 		height: 40px;
 		background: none;
 		border: none;
-		border-radius: 8px;
-		font-size: 22px;
+		border-radius: var(--gdb-radius-md);
+		font-size: var(--gdb-font-xl);
 		line-height: 1;
 		color: var(--text-muted);
 		cursor: pointer;
@@ -83,9 +83,9 @@
 		padding: 0 0.85rem;
 		background: var(--control-bg);
 		border: 1px solid var(--control-border);
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		color: var(--text-tertiary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		font-weight: 500;
 		text-align: left;
 		cursor: pointer;
@@ -127,7 +127,7 @@
 		padding: 14px 20px;
 		color: var(--text-secondary);
 		text-decoration: none;
-		font-size: 15px;
+		font-size: var(--gdb-font-md);
 		font-weight: 500;
 		border-left: 3px solid transparent;
 		transition: all 0.2s;
@@ -162,7 +162,7 @@
 		gap: 10px;
 		margin-bottom: 12px;
 		color: var(--text-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 	}
 
 	&__avatar {
@@ -194,9 +194,9 @@
 		padding: 10px;
 		background: var(--control-bg);
 		border: 1px solid var(--control-border);
-		border-radius: 10px;
+		border-radius: var(--gdb-radius-lg);
 		color: var(--text-secondary);
-		font-size: 14px;
+		font-size: var(--gdb-font-md);
 		font-weight: 600;
 		cursor: pointer;
 		transition: all 0.2s;

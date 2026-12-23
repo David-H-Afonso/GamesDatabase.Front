@@ -165,7 +165,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 										void next()
 									}}>
 									{t(step === 'finish' ? (hasSamples ? 'guide.later' : 'guide.finish') : 'guide.next')}
-									<CollectionIcon name='arrow' />
 								</button>
 							)}
 						</>
@@ -261,7 +260,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 													void guide.saveStep('library')
 												}}>
 												{t('guide.useCollection')}
-												<CollectionIcon name='arrow' />
 											</button>
 										</div>
 										<div>
@@ -280,7 +278,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 													}
 												}}>
 												{t(hasSamples ? 'guide.next' : 'guide.tryExamples')}
-												<CollectionIcon name='arrow' />
 											</button>
 										</div>
 									</div>
@@ -337,7 +334,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 																<b>{view.name}</b>
 																<small>{view.isPublic ? view.description : t('guide.viewHidden')}</small>
 															</span>
-															<CollectionIcon name='arrow' />
 														</button>
 													))}
 												</div>

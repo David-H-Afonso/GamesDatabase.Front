@@ -361,7 +361,6 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 					<span>{t('metadata.jobs.choicePosition', { position: jobReview.position, total: jobReview.total })}</span>
 					<button type='button' className='gdb-text-button' disabled={busy || !jobReview.next} onClick={jobReview.next}>
 						{t('metadata.jobs.nextChoice')}
-						<CollectionIcon name='arrow' />
 					</button>
 				</div>
 			)}
@@ -525,7 +524,6 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 													.join(' · ')}
 											</small>
 										</span>
-										<CollectionIcon name='arrow' />
 									</button>
 								))}
 							</div>

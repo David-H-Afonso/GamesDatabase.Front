@@ -9,7 +9,7 @@
 	padding: 0;
 	background: var(--control-bg);
 	border: 1px solid var(--control-border);
-	border-radius: 10px;
+	border-radius: var(--gdb-radius-lg);
 	color: var(--toggle-icon);
 	cursor: pointer;
 	transition:
