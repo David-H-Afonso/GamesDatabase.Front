@@ -128,12 +128,12 @@ describe('BulkEditModal', () => {
 		expect(onSave).toHaveBeenCalledWith({ platformId: 10 })
 	})
 
-	it('toggles playWith checkboxes', async () => {
+	it('selects people with the shared multiple selector', async () => {
 		const BulkEditModal = await loadComponent()
 		const user = userEvent.setup()
 		render(<BulkEditModal isOpen={true} onClose={onClose} selectedCount={3} onSave={onSave} />)
-		await waitFor(() => expect(screen.getByLabelText('Solo')).toBeInTheDocument())
-		await user.click(screen.getByLabelText('Solo'))
+		await user.click(screen.getByRole('button', { name: new RegExp(i18n.t('home.bulk.fieldPlayWith')) }))
+		await user.click(await screen.findByRole('option', { name: 'Solo' }))
 		await user.click(screen.getByRole('button', { name: i18n.t('home.bulk.save') }))
 		expect(onSave).toHaveBeenCalledWith({ playWithIds: [20] })
 	})

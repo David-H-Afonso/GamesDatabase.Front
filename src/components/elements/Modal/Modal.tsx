@@ -1,4 +1,4 @@
-import { type FC, type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react'
+import { type FC, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import './Modal.scss'
@@ -38,10 +38,11 @@ export const Modal: FC<ModalProps> = ({ isOpen, onClose, title, children, footer
 	const { t } = useTranslation()
 	const panelRef = useRef<HTMLDivElement>(null)
 	const titleId = useId()
+	// Read while rendering: an autoFocus child takes focus before any effect runs.
+	const opener = useMemo(() => (isOpen && typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null), [isOpen])
 
 	useEffect(() => {
 		if (!isOpen) return
-		const previouslyFocused = document.activeElement as HTMLElement | null
 		const panel = panelRef.current
 		if (panel && !panel.contains(document.activeElement)) {
 			const firstFocusable = focusableIn(panel)[0]
@@ -51,9 +52,9 @@ export const Modal: FC<ModalProps> = ({ isOpen, onClose, title, children, footer
 		document.body.style.overflow = 'hidden'
 		return () => {
 			document.body.style.overflow = previousOverflow
-			if (previouslyFocused?.isConnected) previouslyFocused.focus()
+			if (opener?.isConnected) opener.focus()
 		}
-	}, [isOpen])
+	}, [isOpen, opener])
 
 	// Disabling the focused submit button during an async operation can leave focus
 	// on body. Recover it after renders, but never steal it from a newer overlay.

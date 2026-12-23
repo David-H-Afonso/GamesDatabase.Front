@@ -5,6 +5,7 @@ import { useAppSelector } from '@/store/hooks'
 import { gameEditorDraft, gameEditorPatch, invalidGameEditorFields, type GameEditorDraft } from '@/utils/gameEditor'
 import { gameResearchLink } from '@/utils/gameResearchLinks'
 import { CollectionSheet } from './CollectionSheet'
+import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 import { CollectionIcon } from './CollectionIcon'
 import { GameResearchLink } from './GameResearchLink'
 import { GameArtworkPreview } from './GameArtworkPreview'
@@ -51,6 +52,20 @@ export const CollectionGameEditor = ({
 	const scrollToSection = (value: GameEditorSection) => {
 		document.getElementById(`gdb-editor-section-${game.id}-${value}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' })
 	}
+	const [currentSection, setCurrentSection] = useState<GameEditorSection>(initialSection)
+	useEffect(() => {
+		const dialog = form.current?.closest('dialog')
+		if (!dialog) return
+		const track = () => {
+			const line = (dialog.querySelector('.gdb-editor-tabs')?.getBoundingClientRect().bottom ?? 0) + 24
+			const reached = sections.filter(value => (document.getElementById(`gdb-editor-section-${game.id}-${value}`)?.getBoundingClientRect().top ?? Infinity) <= line)
+			// The last sections are too short to reach the top: the end of the sheet selects the last one.
+			const atEnd = dialog.scrollTop > 0 && dialog.scrollTop + dialog.clientHeight >= dialog.scrollHeight - 2
+			setCurrentSection(dialog.scrollTop === 0 ? sections[0] : atEnd ? sections[sections.length - 1] : reached[reached.length - 1] ?? sections[0])
+		}
+		dialog.addEventListener('scroll', track, { passive: true })
+		return () => dialog.removeEventListener('scroll', track)
+	}, [game.id])
 	const statuses = useAppSelector((state) => (state.gameStatus.statuses.length ? state.gameStatus.statuses : state.gameStatus.activeStatuses))
 	const platforms = useAppSelector((state) => (state.gamePlatform.platforms.length ? state.gamePlatform.platforms : state.gamePlatform.activePlatforms))
 	const played = useAppSelector((state) => state.gamePlayedStatus.playedStatuses),
@@ -234,6 +249,7 @@ export const CollectionGameEditor = ({
 						key={value}
 						type='button'
 						aria-controls={`gdb-editor-section-${game.id}-${value}`}
+						aria-current={currentSection === value ? 'location' : undefined}
 						onClick={() => scrollToSection(value)}>
 						{labelFor(value)}
 					</button>
@@ -299,23 +315,7 @@ export const CollectionGameEditor = ({
 									<CollectionIcon name='star' />
 								</label>
 							</div>
-							{people.length > 0 && <fieldset className='gdb-editor-people'>
-								<legend>{t('gallery.detail.people')}</legend>
-								{people.map((value) => (
-									<label key={value.id}>
-										<input
-											type='checkbox'
-											name='playWithIds'
-											value={value.id}
-											checked={draft.playWithIds.includes(value.id)}
-											onChange={(event) =>
-												update('playWithIds', event.target.checked ? [...new Set([...draft.playWithIds, value.id])] : draft.playWithIds.filter((id) => id !== value.id))
-											}
-										/>
-										{value.name}
-									</label>
-								))}
-							</fieldset>}
+							{people.length > 0 && <EditableMultiSelect className='gdb-editor-people' label={t('gallery.detail.people')} options={people} values={draft.playWithIds} fallbackNames={game.playWithNames} onChange={(ids) => update('playWithIds', ids)} />}
 							<fieldset className='gdb-editor-manual'>
 								<legend>{t('gallery.detail.manualTime')}</legend>
 								<div className='gdb-form-grid'>

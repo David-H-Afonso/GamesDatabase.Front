@@ -65,6 +65,17 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 	const statuses = useAppSelector((state) => (state.gameStatus.statuses.length ? state.gameStatus.statuses : state.gameStatus.activeStatuses))
 	const scoreProvider = useAppSelector((state) => state.auth.user?.scoreProvider)
 	const activeTab = tab === 'steam' && !game.steamAppId ? 'info' : tab
+	useEffect(() => {
+		if (!options) return
+		// Same dismissal as every other menu: a press or focus anywhere else closes it.
+		const outside = (event: Event) => {
+			const target = event.target as Node
+			if (!menu.current?.contains(target) && !trigger.current?.contains(target)) setOptions(false)
+		}
+		document.addEventListener('pointerdown', outside)
+		document.addEventListener('focusin', outside)
+		return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', outside) }
+	}, [options])
 	const edit = (section: GameEditorSection = 'personal', field?: keyof GameEditorDraft) => {
 		if (options) trigger.current?.focus()
 		setOptions(false)

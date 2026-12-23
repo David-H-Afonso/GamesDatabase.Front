@@ -51,3 +51,11 @@ html[data-experience='gallery'] {
 	}
 	.modal-content .warning-box strong { color: var(--gdb-text); }
 }
+// Centred dialogs share backdrop, surface, lines and title type with the sheets.
+html[data-experience='gallery'] {
+  :is(.modal-overlay, .confirm-dialog__backdrop) { background: #100d17b3; backdrop-filter: none; }
+  :is(.modal-content, .confirm-dialog__panel) { background: var(--gdb-surface); color: var(--gdb-text); border-color: var(--gdb-line); box-shadow: 0 20px 100px #0005; }
+  .modal-content :is(.modal-header, .modal-body, .modal-footer) { background: var(--gdb-surface); border-color: var(--gdb-subtle-line); }
+  :is(.modal-content .modal-title, .confirm-dialog__title) { font: 550 22px/1.25 var(--gdb-display); letter-spacing: -.4px; }
+  .modal-content .modal-close { width: 44px; height: 44px; flex-shrink: 0; margin: -8px -8px -8px 12px; }
+}

@@ -143,7 +143,13 @@ describe('RowView', () => {
 		await user.click(trigger); await user.keyboard('{Escape}'); expect(trigger).toHaveFocus()
 		await user.click(trigger); await user.click(screen.getByRole('button', { name: i18n.t('metadata.action') }))
 		expect(autoFill).toHaveBeenCalledOnce(); expect(mockOpenDetails).not.toHaveBeenCalled()
-		expect(trigger.closest('details')).not.toHaveAttribute('open')
+		expect(trigger).toHaveAttribute('aria-expanded', 'false')
+		// The menu is portalled, but its clicks must not bubble into the row.
+		await user.click(trigger); await user.click(screen.getByRole('button', { name: i18n.t('gallery.detail.open') }))
+		expect(mockOpenDetails).toHaveBeenCalledOnce(); expect(trigger).toHaveAttribute('aria-expanded', 'false')
+		await user.click(trigger); await user.click(document.body)
+		expect(screen.queryByRole('dialog', { name: i18n.t('gallery.detail.gameOptions') })).not.toBeInTheDocument()
+		expect(mockOpenDetails).toHaveBeenCalledOnce()
 	})
 
 	beforeEach(() => {

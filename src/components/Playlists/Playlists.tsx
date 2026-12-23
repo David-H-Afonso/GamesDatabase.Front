@@ -294,7 +294,7 @@ export default function Playlists() {
 								void handleExport()
 								setMenuOpen(false)
 							}}>
-							{t('playlists.export')}
+							<CollectionIcon name='download' />{t('playlists.export')}
 						</button>
 						<select value={exportReference} onChange={(event) => setExportReference(event.target.value as 'id' | 'name')} aria-label={t('playlists.exportReference')}>
 							<option value='id'>{t('playlists.byId')}</option>
@@ -307,7 +307,7 @@ export default function Playlists() {
 								setMenuOpen(false)
 								menuTriggerRef.current?.focus()
 							}}>
-							{t('common.edit')}
+							<CollectionIcon name='edit' />{t('common.edit')}
 						</button>
 						<button
 							type='button'
@@ -316,16 +316,17 @@ export default function Playlists() {
 								setMenuOpen(false)
 								menuTriggerRef.current?.focus()
 							}}>
-							{t('playlists.import')}
+							<CollectionIcon name='plus' />{t('playlists.import')}
 						</button>
 						<button
+							className='playlist-menu__delete'
 							type='button'
 							onClick={() => {
 								setDeleteId(currentPlaylist!.id)
 								setMenuOpen(false)
 								menuTriggerRef.current?.focus()
 							}}>
-							{t('common.delete')}
+							<CollectionIcon name='trash' />{t('common.delete')}
 						</button>
 					</div>,
 					document.body

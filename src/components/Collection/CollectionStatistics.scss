@@ -246,3 +246,5 @@
 .gdb-statistics-date-basis>.gdb-hint{flex:1;min-width:220px;max-width:65ch}
 .gdb-statistics-date-basis>.gdb-segmented-control,.gdb-period-controls>.gdb-segmented-control,.gdb-ranking-controls>.gdb-segmented-control{flex:0 1 300px;min-width:220px}
 .gdb-date-basis-help{margin:0 0 22px}
+// Phones: one control per row so the month list never covers the date switch.
+@media(max-width:650px){.gdb-statistics-page .gdb-ranking-controls{display:flex;flex-direction:column;align-items:stretch;gap:12px}.gdb-statistics-page .gdb-ranking-controls>label{justify-content:space-between}.gdb-statistics-page .gdb-ranking-controls>.gdb-segmented-control{flex:none}}

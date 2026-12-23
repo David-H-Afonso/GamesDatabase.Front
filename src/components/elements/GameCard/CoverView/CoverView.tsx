@@ -7,6 +7,7 @@ import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { GameTitle } from '@/components/Collection/GameTitle'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { isGameCompleted, isGameFullyCompleted, completionLabelKey, completionTitleKey } from '@/utils/gameCompletion'
+import { EditableMultiSelect } from '../../EditableMultiSelect/EditableMultiSelect'
 import './CoverView.scss'
 
 interface CoverViewProps {
@@ -24,7 +25,7 @@ interface CoverViewProps {
 
 const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect, index = 0, gameStatusColor, onFieldUpdate, hideSelection = false }: CoverViewProps) => {
 	const { t } = useTranslation()
-	const [editor, setEditor] = useState<'options' | 'status' | 'playWith' | null>(null)
+	const [editor, setEditor] = useState<'options' | 'status' | null>(null)
 	const [saving, setSaving] = useState(false),
 		[error, setError] = useState(false)
 	const cover = useRef<HTMLElement>(null),
@@ -164,7 +165,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 						}
 					}}>
 					<div className='game-cover-view__editor-head'>
-						<strong>{t(editor === 'status' ? 'game.details.fieldStatus' : editor === 'playWith' ? 'game.details.fieldPlayWith' : 'gallery.detail.gameOptions')}</strong>
+						<strong>{t(editor === 'status' ? 'game.details.fieldStatus' : 'gallery.detail.gameOptions')}</strong>
 						<button type='button' aria-label={t('common.close')} onClick={close}>
 							<CollectionIcon name='close' />
 						</button>
@@ -181,10 +182,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 								{t('game.details.fieldStatus')}
 								<span>{game.statusName}</span>
 							</button>
-							<button type='button' onClick={() => setEditor('playWith')}>
-								{t('game.details.fieldPlayWith')}
-								<span>{game.playWithNames?.join(', ') || '—'}</span>
-							</button>
+							{playWith.length > 0 && <EditableMultiSelect label={t('game.details.fieldPlayWith')} options={playWith} values={game.playWithIds ?? []} fallbackNames={game.playWithNames} saveKey={`playWith-${game.id}`} onChange={(ids) => onFieldUpdate?.(game.id, 'playWithIds', ids)} />}
 							<button
 								type='button'
 								onClick={() => {
@@ -195,7 +193,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 								<CollectionIcon name='arrow' />
 							</button>
 						</>
-					) : editor === 'status' ? (
+					) : (
 						statuses.map((status) => (
 							<button
 								key={status.id}
@@ -208,21 +206,6 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 								<i style={{ background: status.color }} />
 								{status.name}
 							</button>
-						))
-					) : (
-						playWith.map((value) => (
-							<label key={value.id}>
-								<input
-									type='checkbox'
-									checked={game.playWithIds?.includes(value.id) ?? false}
-									disabled={saving}
-									onChange={(event) => {
-										const ids = game.playWithIds ?? []
-										void update('playWithIds', event.target.checked ? [...new Set([...ids, value.id])] : ids.filter((id) => id !== value.id))
-									}}
-								/>
-								{value.name}
-							</label>
 						))
 					)}
 				</div>

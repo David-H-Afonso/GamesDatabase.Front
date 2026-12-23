@@ -133,4 +133,13 @@ describe('Modal', () => {
 		expect(region).toHaveAttribute('tabindex', '0')
 		region.focus(); expect(region).toHaveFocus()
 	})
+	it('returns focus to the opener even when a child takes focus on mount', () => {
+		const view = (open: boolean) => <><button type='button'>Opener</button><Modal {...defaultProps} isOpen={open}><input autoFocus aria-label='Autofocused' /></Modal></>
+		const { rerender } = render(view(false))
+		screen.getByRole('button', { name: 'Opener' }).focus()
+		rerender(view(true))
+		expect(screen.getByLabelText('Autofocused')).toHaveFocus()
+		rerender(view(false))
+		expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus()
+	})
 })

@@ -19,3 +19,7 @@
 		flex: 1;
 	}
 }
+// The footer lives inside the padded body: a plain action row that stays in view while the form scrolls.
+.modal-content .modal-body:has(> .admin-crud-modal) { padding-bottom: 0; scroll-padding-bottom: 96px; }
+.modal-content .modal-body .admin-crud-modal .modal-footer { position: sticky; bottom: 0; z-index: 1; flex-direction: row; margin-top: 4px; padding: 16px 0 20px; border-radius: 0; border-top: 1px solid var(--gdb-subtle-line, var(--border)); background: var(--gdb-surface, var(--bg-primary)); }
+@media (max-width: 768px) { .modal-content .modal-body .admin-crud-modal .modal-footer .btn { width: auto; flex: 1; } }

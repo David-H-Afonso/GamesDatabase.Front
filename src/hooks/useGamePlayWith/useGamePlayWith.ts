@@ -12,6 +12,9 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setLoading, setError, addPlayWith, removePlayWith } from '@/store/features/gamePlayWith/gamePlayWithSlice'
 import { dispatchAndUnwrapAsync } from '@/utils'
 
+// Selectors list everyone: the API would otherwise page the catalog at ten.
+const EVERY_OPTION = { pageSize: 200 }
+
 /**
  * Custom hook for managing game play with state and operations
  */
@@ -31,7 +34,7 @@ export const useGamePlayWith = () => {
 			try {
 				dispatch(setLoading(true))
 				dispatch(setError(null))
-				return await dispatchAndUnwrapAsync(dispatch, fetchPlayWithOptions(params ?? {}))
+				return await dispatchAndUnwrapAsync(dispatch, fetchPlayWithOptions(params ?? EVERY_OPTION))
 			} catch (err: any) {
 				dispatch(setError(err || 'Failed to load play-with options'))
 			} finally {
@@ -81,7 +84,7 @@ export const useGamePlayWith = () => {
 				dispatch(setLoading(true))
 				dispatch(setError(null))
 				const updated = (await dispatchAndUnwrapAsync(dispatch, updatePlayWithThunk({ id, data: payload }))) as any
-				await dispatchAndUnwrapAsync(dispatch, fetchPlayWithOptions({})).catch(() => undefined)
+				await dispatchAndUnwrapAsync(dispatch, fetchPlayWithOptions(EVERY_OPTION)).catch(() => undefined)
 				await fetchActiveOptions()
 				return updated
 			} catch (err: any) {

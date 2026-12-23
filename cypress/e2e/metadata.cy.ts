@@ -16,7 +16,7 @@ describe('Reviewed automatic information', () => {
 		cy.get('dialog.gdb-metadata-sheet').should('be.visible'); cy.get('dialog.gdb-metadata-sheet').contains('button', /^Cancel$/).click()
 		cy.get('.game-filters-chips__view-toggle button').eq(1).click()
 		for (let mode = 0; mode < 2; mode++) {
-			cy.get('.gdb-row-tools summary').first().click(); cy.contains('button', /^Fill information automatically$/).click()
+			cy.get('.gdb-row-tools button[aria-haspopup]').first().click(); cy.contains('button', /^Fill information automatically$/).click()
 			cy.get('dialog.gdb-metadata-sheet').should('be.visible'); cy.get('dialog.gdb-game-sheet').should('not.exist'); cy.get('dialog.gdb-metadata-sheet').contains('button', /^Cancel$/).click()
 			if (!mode) cy.findByRole('button', { name: 'More columns' }).click()
 		}

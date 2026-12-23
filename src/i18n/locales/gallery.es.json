@@ -176,6 +176,10 @@
 		"none": "Ninguno",
 		"filterHelp": "Sin selección se usan los estados normales. Selecciona estados concretos para incluirlos; los excluidos quedan siempre fuera."
 	},
+	"multiSelect": {
+		"none": "Nadie seleccionado",
+		"saving": "Guardando…"
+	},
 	"common": {
 		"save": "Guardar cambios",
 		"cancel": "Cancelar",
@@ -441,7 +445,7 @@
 		"reload": "Recargar referencias",
 		"loadFailed": "No se han podido cargar las referencias de fechas. Prueba a recargarlas.",
 		"unsupported": "Actualiza la API para guardar fechas revisadas con seguridad.",
-		"empty": "No hay nuevas referencias fiables de fechas. No significa que no hayas jugado ni que todas las fechas estén completas. Puedes introducirlas a mano en la pestaña Personal.",
+		"empty": "No hay nuevas referencias fiables de fechas. No significa que no hayas jugado ni que todas las fechas estén completas. Puedes introducirlas a mano en el editor del juego, en Tu partida.",
 		"search": "Buscar un juego entre las referencias de fechas",
 		"selectVisible": "Seleccionar referencias visibles",
 		"selected_one": "{{count}} fecha seleccionada",
