@@ -62,7 +62,7 @@ describe('non-modal collection action panel', () => {
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		expect(trigger).toHaveFocus()
 	})
-	it('closes on an outside pointer, Tab leaving, viewport change, or page scroll without activating an action', async () => {
+	it('closes on an outside pointer, Tab leaving, a new viewport width, or page scroll without activating an action', async () => {
 		const { action } = renderMenu(),
 			user = userEvent.setup(),
 			trigger = screen.getByRole('button', { name: 'Fixture actions' })
@@ -73,8 +73,10 @@ describe('non-modal collection action panel', () => {
 		await user.keyboard('{Tab}')
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		await user.click(trigger)
+		vi.stubGlobal('innerWidth', window.innerWidth - 200)
 		fireEvent(window, new Event('resize'))
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		vi.unstubAllGlobals()
 		await user.click(trigger)
 		fireEvent.scroll(window)
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -92,5 +94,18 @@ describe('non-modal collection action panel', () => {
 		expect(screen.getByRole('dialog').style.bottom).toBe('350px')
 		nav.remove()
 		vi.unstubAllGlobals()
+	})
+	it('stays open when only the height changes, as with a phone keyboard, and closes on a new width', async () => {
+		renderMenu()
+		await userEvent.click(screen.getByRole('button', { name: 'Fixture actions' }))
+		const { innerWidth, innerHeight } = window
+		window.innerHeight = innerHeight - 300
+		fireEvent(window, new Event('resize'))
+		expect(screen.getByRole('dialog')).toBeInTheDocument()
+		window.innerWidth = innerWidth - 200
+		fireEvent(window, new Event('resize'))
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		window.innerWidth = innerWidth
+		window.innerHeight = innerHeight
 	})
 })
