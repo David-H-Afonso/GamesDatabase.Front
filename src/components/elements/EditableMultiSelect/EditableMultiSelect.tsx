@@ -256,8 +256,10 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 						const isSelected = selected.includes(option.id)
 						return (
 							<div key={option.id} role='option' aria-selected={isSelected} tabIndex={-1} className='gdb-picker__option' onClick={() => toggle(option.id)}>
+								<span className='gdb-picker__box' aria-hidden='true'>
+									{isSelected && <CollectionIcon name='check' />}
+								</span>
 								<span>{option.name}</span>
-								{isSelected && <CollectionIcon name='check' />}
 							</div>
 						)
 					})}

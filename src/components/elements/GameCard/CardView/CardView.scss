@@ -127,11 +127,14 @@
 		flex-direction: column;
 		flex: 1;
 		min-width: 0;
-		padding: 12px 18px 13px;
+		padding: 6px 18px 13px;
 	}
 	.game-card-title {
 		min-width: 0;
 		margin: 0;
+		display: flex;
+		align-items: center;
+		min-height: 44px;
 		padding: 0 42px 0 0;
 		font: 600 20px/1.25 var(--gdb-body);
 		letter-spacing: -0.4px;
@@ -168,7 +171,6 @@
 		flex-wrap: wrap;
 		gap: 6px 8px;
 		min-height: 24px;
-		padding-top: 4px;
 		margin-top: auto;
 		font: 450 13px/1.3 var(--gdb-body);
 		color: var(--gdb-card-secondary);
@@ -236,21 +238,24 @@
 		width: 14px;
 		height: 14px;
 	}
+	// Lives in the title row, which is as tall as the button, so it covers nothing.
 	.gdb-card-tools {
 		position: absolute;
-		top: 5px;
-		right: 5px;
+		top: 6px;
+		right: 6px;
 		z-index: 10;
 	}
 	.gdb-card-tools > .gdb-icon-button {
-		width: 36px;
-		height: 36px;
-		border: 1px solid var(--gdb-control);
+		width: 44px;
+		height: 44px;
+		border: 0;
 		border-radius: var(--gdb-radius-md);
-		color: var(--gdb-card-ink);
+		background: transparent;
+		color: var(--gdb-card-secondary);
 	}
 	.gdb-card-tools > [aria-expanded='true'] {
-		border-color: var(--gdb-accent);
+		background: var(--gdb-raised);
+		color: var(--gdb-text);
 	}
 }
 @media (hover: hover) and (pointer: fine) {

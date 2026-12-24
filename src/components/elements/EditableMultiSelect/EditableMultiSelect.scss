@@ -1,5 +1,5 @@
 // The one multiple selector (editor, card menus, row view, bulk edit). It looks like the
-// single selects beside it; only the list allows several check marks.
+// single selects beside it; only the list shows that several can be checked.
 .gdb-picker {
 	position: relative;
 	display: flex;
@@ -83,7 +83,6 @@
 	&__option {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: 12px;
 		min-height: 44px;
 		padding: 10px 12px;
@@ -94,10 +93,22 @@
 			min-width: 0;
 			overflow-wrap: anywhere;
 		}
-		> .gdb-icon {
-			width: 16px;
-			height: 16px;
+		> .gdb-picker__box {
+			display: grid;
+			place-items: center;
+			box-sizing: border-box;
 			flex-shrink: 0;
+			width: 18px;
+			height: 18px;
+			border: 1px solid var(--gdb-control);
+			border-radius: var(--gdb-radius-sm);
+			.gdb-icon {
+				width: 14px;
+				height: 14px;
+			}
+		}
+		&[aria-selected='true'] > .gdb-picker__box {
+			border-color: currentColor;
 		}
 		&[aria-selected='true'] {
 			font-weight: 650;
