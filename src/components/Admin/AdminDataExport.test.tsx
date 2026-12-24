@@ -5,7 +5,9 @@ vi.mock('@/services/DataExportService', () => ({
 	exportFullDatabase: vi.fn().mockResolvedValue(new Blob(['csv-data'])),
 	downloadBlob: vi.fn(),
 	importFullDatabase: vi.fn().mockResolvedValue({ message: 'Import successful', details: { gamesImported: 10 } }),
-	syncToNetwork: vi.fn().mockResolvedValue({ message: 'Sync done' }),
+	startNetworkBackup: vi.fn(),
+	getCurrentNetworkBackup: vi.fn().mockResolvedValue({ job: null }),
+	cancelNetworkBackup: vi.fn(),
 	analyzeFolders: vi.fn().mockResolvedValue({
 		totalGamesInDatabase: 5,
 		totalFoldersInFilesystem: 5,
@@ -92,6 +94,56 @@ describe('AdminDataExport', () => {
 		render(<AdminDataExport />)
 		expect(screen.getByText(/Sincronizar con Red/)).toBeInTheDocument()
 		Object.defineProperty(globalThis, 'location', { value: originalLocation, writable: true })
+	})
+
+	const backupJob = (changes: object) => ({
+		id: 'job-1',
+		fullExport: true,
+		state: 'running' as const,
+		cancelRequested: false,
+		createdAt: '2026-12-24T10:00:00Z',
+		finishedAt: null,
+		totalGames: 4,
+		processedGames: 1,
+		error: null,
+		result: null,
+		...changes,
+	})
+
+	it('starts a network backup, shows its progress and cancels it', async () => {
+		const service = await import('@/services/DataExportService')
+		vi.mocked(service.startNetworkBackup).mockResolvedValue({ job: backupJob({}) })
+		vi.mocked(service.cancelNetworkBackup).mockResolvedValue({ job: backupJob({ state: 'cancelled', finishedAt: '2026-12-24T10:01:00Z' }) })
+		const user = userEvent.setup()
+		render(<AdminDataExport />)
+		const full = screen.getByRole('button', { name: 'Sync Completo' })
+		await vi.waitFor(() => expect(full).toBeEnabled())
+
+		await user.click(full)
+		expect(await screen.findByText('Copiando: 1 de 4 juegos.')).toBeInTheDocument()
+		expect(screen.getAllByRole('button', { name: /^(Sync |Sincronizando)/ }).every((button) => button.hasAttribute('disabled'))).toBe(true)
+		expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeEnabled()
+
+		await user.click(screen.getByRole('button', { name: 'Cancelar copia' }))
+		expect(service.cancelNetworkBackup).toHaveBeenCalledWith('job-1')
+		expect(await screen.findByText(/^Cancelada el/)).toBeInTheDocument()
+	})
+
+	it('shows a backup that the server restart interrupted, without starting another', async () => {
+		const service = await import('@/services/DataExportService')
+		vi.mocked(service.getCurrentNetworkBackup).mockResolvedValueOnce({ job: backupJob({ state: 'interrupted', finishedAt: '2026-12-24T10:01:00Z' }) })
+		render(<AdminDataExport />)
+		expect(await screen.findByText(/El servidor se reinició/)).toBeInTheDocument()
+		expect(service.startNetworkBackup).not.toHaveBeenCalled()
+	})
+
+	it('lists why a file was rejected and says nothing was imported', async () => {
+		const service = await import('@/services/DataExportService')
+		vi.mocked(service.importFullDatabase).mockRejectedValueOnce(Object.assign(new Error('Request failed'), { status: 400, details: ['The copy is cut.'] }))
+		const user = userEvent.setup()
+		const { container } = render(<AdminDataExport />)
+		await user.upload(container.querySelector<HTMLInputElement>('#csv-full-import')!, new File(['x'], 'copy.csv', { type: 'text/csv' }))
+		expect(await screen.findByText(/No se ha importado nada/)).toHaveTextContent('The copy is cut.')
 	})
 
 	const makeDuplicateGroupResult = () => ({

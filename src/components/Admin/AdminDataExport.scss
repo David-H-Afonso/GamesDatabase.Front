@@ -440,3 +440,14 @@
 		}
 	}
 }
+
+.admin-data-export .de-row {
+	summary {
+		cursor: pointer;
+		padding-block: 12px;
+	}
+
+	progress {
+		width: min(100%, 320px);
+	}
+}

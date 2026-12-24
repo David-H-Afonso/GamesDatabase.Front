@@ -321,6 +321,8 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 			throw Object.assign(new Error(`HTTP ${httpResponse.status} ${httpResponse.statusText}: ${errorMessage}`), {
 				status: httpResponse.status,
 				...(retry != null ? { retryAfterSeconds: retry } : {}),
+				// The reasons a server gives for rejecting a file, so a screen can list them.
+				...(responseData && typeof responseData === 'object' && Array.isArray(responseData.errors) ? { details: responseData.errors.filter((item: unknown) => typeof item === 'string') } : {}),
 				...(responseData && typeof responseData === 'object' && typeof responseData.code === 'string' ? { code: responseData.code } : {}),
 			})
 		}
@@ -333,6 +335,7 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 				new Error(`Request failed for ${method} ${completeUrl}: ${fetchError.message}`, { cause: fetchError }),
 				'status' in fetchError ? { status: fetchError.status } : {},
 				'code' in fetchError ? { code: fetchError.code } : {},
+				'details' in fetchError ? { details: fetchError.details } : {},
 				'retryAfterSeconds' in fetchError ? { retryAfterSeconds: fetchError.retryAfterSeconds } : {}
 			)
 		throw fetchError
