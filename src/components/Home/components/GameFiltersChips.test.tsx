@@ -483,6 +483,25 @@ describe('GameFiltersChips', () => {
 		expect(grade).toHaveFocus()
 	})
 
+	it.each([
+		['its own Clear button', 'Clear'],
+		['Clear filters', 'Clear filters'],
+	])('removes every replay criterion with %s', async (_, action) => {
+		const onFiltersChange = vi.fn()
+		const GameFiltersChips = await loadGameFiltersChips()
+		const filters = { hasReplays: true, replayTypeId: 1, replayStartedFrom: '2025-01-01', replayStartedTo: '2025-12-31', replayGradeMin: 50 }
+		await renderLoaded(<GameFiltersChips filters={filters} onFiltersChange={onFiltersChange} onSearchChange={vi.fn()} onSortChange={vi.fn()} />, { preloadedState: defaultState })
+		await user.click(screen.getByRole('button', { name: 'Filters' }))
+		await user.click(screen.getByText('More filters'))
+		if (action === 'Clear') {
+			await user.click(screen.getByRole('button', { name: /^Replay/ }))
+			await user.click(screen.getByRole('button', { name: 'Clear' }))
+		} else await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+		await user.click(screen.getByRole('button', { name: 'View games' }))
+		const applied = onFiltersChange.mock.lastCall?.[0]
+		for (const key of Object.keys(filters)) expect(applied[key]).toBeUndefined()
+	})
+
 	it('renders Exportar button when onBulkExport is provided and items selected', async () => {
 		const onBulkExport = vi.fn()
 		const GameFiltersChips = await loadGameFiltersChips()

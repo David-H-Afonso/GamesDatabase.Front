@@ -17,6 +17,8 @@ import { useCollectionDetails } from '@/components/Collection/collectionDetailsC
 import { CollectionGameDetails } from '@/components/Collection/CollectionGameDetailsLazy'
 import './GalleryCreateGame.scss'
 import { creationRequestId } from '@/utils/creationRequestId'
+import { matchesNameSearch } from '@/utils/nameSearch'
+import { LibraryMatches } from './LibraryMatches'
 import { readCreateSteamPreference, saveCreateSteamPreference } from '@/utils/createGamePreferences'
 import { useGameMetadata } from '@/components/Collection/gameMetadataContext'
 
@@ -116,9 +118,8 @@ const scoreSteamMatch = (name: string, query: string) => {
 }
 
 const getLibrarySuggestions = (library: SteamLibraryGame[], query: string, selectedAppIds: Set<number>): SteamSuggestion[] => {
-	const normalizedQuery = query.toLowerCase()
 	return library
-		.filter((game) => game.name.toLowerCase().includes(normalizedQuery))
+		.filter((game) => matchesNameSearch(game.name, { includeTerms: [query] }))
 		.filter((game) => !selectedAppIds.has(game.appId))
 		.sort((a, b) => scoreSteamMatch(a.name, query) - scoreSteamMatch(b.name, query) || a.name.localeCompare(b.name))
 		.slice(0, MAX_LIBRARY_RESULTS)
@@ -1076,6 +1077,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 							{!saved && (
 								<>
 									{row.type === 'manual' && renderSteamSuggestions(row)}
+									{!outcomes[row.id] && <LibraryMatches name={row.name} />}
 									<div id={`${row.id}-options`} className='gdb-create-options' hidden={!row.showExtraFields}>
 										{row.type === 'manual' ? (
 											<label>
