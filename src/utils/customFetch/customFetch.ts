@@ -141,6 +141,8 @@ type CustomFetchOptions = {
 	signal?: AbortSignal
 	timeout?: number
 	baseURL?: string
+	/** Sees the successful response, for callers that need a header. */
+	onResponse?: (response: Response) => void
 	/** Internal flag: prevents a second refresh attempt on a retried request */
 	_skipRefresh?: boolean
 }
@@ -232,6 +234,7 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 		timeout: timeoutMs,
 		baseURL: baseUrl = environment.baseUrl,
 		_skipRefresh = false,
+		onResponse,
 	} = requestOptions
 
 	const completeUrl = baseUrl + endpoint + buildQueryString(queryParams)
@@ -327,6 +330,7 @@ const request = async <T = any>(endpoint: string, requestOptions: CustomFetchOpt
 			})
 		}
 
+		onResponse?.(httpResponse)
 		return responseData as T
 	} catch (fetchError) {
 		if (fetchError instanceof Error && fetchError.name === 'AbortError') throw new Error('Request cancelled', { cause: fetchError })

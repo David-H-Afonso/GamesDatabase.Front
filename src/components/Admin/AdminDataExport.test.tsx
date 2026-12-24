@@ -4,7 +4,13 @@ import userEvent from '@testing-library/user-event'
 vi.mock('@/services/DataExportService', () => ({
 	exportFullDatabase: vi.fn().mockResolvedValue(new Blob(['csv-data'])),
 	downloadBlob: vi.fn(),
-	importFullDatabase: vi.fn().mockResolvedValue({ message: 'Import successful', details: { gamesImported: 10 } }),
+	importFullDatabase: vi.fn(),
+	previewImport: vi.fn(),
+	listSafetyCopies: vi.fn().mockResolvedValue([]),
+	downloadSafetyCopy: vi.fn(),
+	previewSafetyCopyRestore: vi.fn(),
+	restoreSafetyCopy: vi.fn(),
+	getExportOmissions: vi.fn().mockResolvedValue([]),
 	startNetworkBackup: vi.fn(),
 	getCurrentNetworkBackup: vi.fn().mockResolvedValue({ job: null }),
 	cancelNetworkBackup: vi.fn(),
@@ -139,7 +145,7 @@ describe('AdminDataExport', () => {
 
 	it('lists why a file was rejected and says nothing was imported', async () => {
 		const service = await import('@/services/DataExportService')
-		vi.mocked(service.importFullDatabase).mockRejectedValueOnce(Object.assign(new Error('Request failed'), { status: 400, details: ['The copy is cut.'] }))
+		vi.mocked(service.previewImport).mockRejectedValueOnce(Object.assign(new Error('Request failed'), { status: 400, details: ['The copy is cut.'] }))
 		const user = userEvent.setup()
 		const { container } = render(<AdminDataExport />)
 		await user.upload(container.querySelector<HTMLInputElement>('#csv-full-import')!, new File(['x'], 'copy.csv', { type: 'text/csv' }))

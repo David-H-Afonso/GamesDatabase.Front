@@ -1,0 +1,19 @@
+.import-summary {
+	display: grid;
+	gap: 8px;
+	max-height: 50vh;
+	overflow-y: auto;
+	text-align: left;
+	overflow-wrap: anywhere;
+
+	p,
+	ul {
+		margin: 0;
+	}
+	summary {
+		cursor: pointer;
+	}
+	&__warning {
+		color: var(--error);
+	}
+}

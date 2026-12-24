@@ -116,6 +116,38 @@
 		justify-content: center;
 		min-width: 148px;
 	}
+	.de-copies {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+
+		ul {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 8px;
+			padding: 8px 0;
+
+			& + li {
+				border-top: 1px solid var(--de-line);
+			}
+			> div {
+				flex: 1 1 220px;
+				min-width: 0;
+				overflow-wrap: anywhere;
+				font-size: var(--gdb-font-sm);
+			}
+		}
+		li .gdb-button {
+			min-width: 0;
+		}
+	}
 	.gdb-button.de-danger {
 		border-color: var(--error);
 		background: transparent;

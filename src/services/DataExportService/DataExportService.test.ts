@@ -129,8 +129,10 @@ describe('DataExportService', () => {
 		it('importFullDatabase sends FormData', async () => {
 			mockFetch.mockResolvedValue({ message: 'OK', catalogs: {}, games: {} })
 			const file = new File(['csv'], 'full.csv')
-			const result = await importFullDatabase(file)
-			expect(result.message).toBe('OK')
+			await importFullDatabase(file, 'CODE')
+			const body = mockFetch.mock.calls[0][1]!.body as FormData
+			expect(body.get('confirmation')).toBe('CODE')
+			expect(body.get('csvFile')).toBeInstanceOf(File)
 		})
 
 		it('exportToZip returns a Blob', async () => {

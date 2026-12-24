@@ -23,6 +23,7 @@ export const NetworkBackupStatus = ({ backup }: { backup: ReturnType<typeof useN
 		return job.error === 'syncAlreadyRunning' ? t('admin.dataExport.netBusy') : t('admin.dataExport.netFailed', { date })
 	}
 	const failedImages = job?.result?.failedImages ?? []
+	const omittedRows = job?.result?.omittedRows ?? []
 
 	return (
 		<div className='de-row'>
@@ -31,6 +32,16 @@ export const NetworkBackupStatus = ({ backup }: { backup: ReturnType<typeof useN
 				{job && <p>{describe()}</p>}
 				{job?.state === 'running' && job.totalGames > 0 && <progress value={job.processedGames} max={job.totalGames} aria-label={t('admin.dataExport.netStatusTitle')} />}
 				{problem && <p>{t(`admin.dataExport.netProblem.${problem}`)}</p>}
+				{omittedRows.length > 0 && (
+					<details>
+						<summary>{t('admin.dataImport.exportOmitted', { count: omittedRows.length })}</summary>
+						<ul>
+							{omittedRows.map((row, index) => (
+								<li key={index}>{row}</li>
+							))}
+						</ul>
+					</details>
+				)}
 				{failedImages.length > 0 && (
 					<details>
 						<summary>{t('admin.dataExport.netFailedImages', { count: failedImages.length })}</summary>
