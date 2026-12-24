@@ -8,6 +8,7 @@ import { GameTitle } from '@/components/Collection/GameTitle'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { isGameCompleted, isGameFullyCompleted, completionLabelKey, completionTitleKey } from '@/utils/gameCompletion'
 import { GameMenu } from '../GameMenu/GameMenu'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './CoverView.scss'
 
@@ -158,6 +159,7 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 				)}
 			</footer>
 			{!editor && failureNotice}
+			{saving && <SavingNotice />}
 			{editor && (
 				<div
 					ref={panel}

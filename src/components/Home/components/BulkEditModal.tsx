@@ -5,6 +5,8 @@ import { useGameStatus } from '@/hooks/useGameStatus/useGameStatus'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
+import { saveErrorKey } from '@/components/elements/SaveFailure/saveErrorKey'
 import './GalleryBulkEdit.scss'
 
 interface Props {
@@ -96,7 +98,8 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 			handleClose()
 		} catch (err) {
 			console.error('Error saving bulk edit', err)
-			setToast({ message: t('home.bulk.alertError'), type: 'error' })
+			const reason = saveErrorKey(err)
+			setToast({ message: t(reason === 'gallery.common.databaseBusy' ? reason : 'home.bulk.alertError'), type: 'error' })
 		} finally {
 			setIsSaving(false)
 		}
@@ -146,6 +149,7 @@ const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave
 						{toast.message}
 					</p>
 				)}
+				{isSaving && <SavingNotice />}
 				<fieldset disabled={isSaving} className='bulk-edit-modal__fields'>
 					<div className='bulk-edit-modal__field'>
 						<label htmlFor='bulk-status'>{t('home.bulk.fieldStatus')}</label>

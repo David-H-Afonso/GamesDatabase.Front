@@ -10,6 +10,7 @@ import { effectivePlaytime, formatCollectionNumber, playtimeSourceKey } from '@/
 import './CardView.scss'
 import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { GameMenu } from '../GameMenu/GameMenu'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 
 interface CardViewProps {
@@ -99,6 +100,7 @@ const CardView = ({ game, openDetails, onAutoFill, onFieldUpdate, gameStatusColo
 			</div>
 			<div className='gdb-card-caption'>
 				{failure?.field === 'favorite' && failureNotice}
+				{saving && <SavingNotice />}
 				<h3 className='game-card-title'>
 					<GameTitle name={game.name} onOpen={() => openDetails(game)} />
 				</h3>

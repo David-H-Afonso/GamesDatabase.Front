@@ -16,6 +16,7 @@ import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { SampleBadge } from '@/components/Collection/SampleBadge'
 import { effectivePlaytime, formatCollectionNumber } from '@/utils/collectionFormatting'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 
 interface RowViewProps {
@@ -41,6 +42,7 @@ const RowView: FC<RowViewProps> = (props) => {
 	const { t, i18n } = useTranslation()
 	const [activeSelector, setActiveSelector] = useState<'status' | 'platform' | 'playStatus' | null>(null)
 	const [logoFailed, setLogoFailed] = useState(false)
+	const [saving, setSaving] = useState(false)
 	const [failure, setFailure] = useState<{ field: string; value: number | number[] | boolean | undefined; error: unknown } | null>(null)
 
 	useEffect(() => {
@@ -131,11 +133,13 @@ const RowView: FC<RowViewProps> = (props) => {
 
 	const handleFieldUpdate = async (field: string, value: number | number[] | boolean | undefined) => {
 		setFailure(null)
+		setSaving(true)
 		try {
 			if (onFieldUpdate) await onFieldUpdate(game.id, field, value)
 		} catch (error) {
 			setFailure({ field, value, error })
 		}
+		setSaving(false)
 		setActiveSelector(null)
 	}
 	// The row has no room to keep the rejected value selected, so the notice names it.
@@ -272,6 +276,7 @@ const RowView: FC<RowViewProps> = (props) => {
 					)}
 				</article>
 				{failureNotice}
+				{saving && <SavingNotice />}
 			</>
 		)
 	}

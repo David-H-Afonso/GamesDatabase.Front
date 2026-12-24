@@ -22,6 +22,7 @@ import { gameResearchLink } from '@/utils/gameResearchLinks'
 import { GameResearchLink } from './GameResearchLink'
 import { CollectionFocusAction } from './CollectionFocusAction'
 import { steamLaunchUrl } from '@/utils/steamLaunch'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './CollectionGameDetails.scss'
 
@@ -274,6 +275,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					</button>
 					<CollectionFocusAction game={game} />
 				</div>
+				{saving && <SavingNotice />}
 				{failure && (
 					<SaveFailure
 						error={failure.error}
