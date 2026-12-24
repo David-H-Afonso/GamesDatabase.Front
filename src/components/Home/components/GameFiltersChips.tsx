@@ -1573,25 +1573,6 @@ const GameFiltersChips: React.FC<Props> = ({
 											</>
 										)}
 
-										{/* TODO: wire up replay clear button
-							<button
-								type='button'
-								className='game-filters-chips__clear-btn'
-								onClick={() =>
-									setFilters({
-										replayTypeId: undefined,
-										replayStartedFrom: undefined,
-										replayStartedTo: undefined,
-										replayFinishedFrom: undefined,
-										replayFinishedTo: undefined,
-										replayGradeMin: undefined,
-										replayGradeMax: undefined,
-										replayMatchMode: undefined,
-									})
-								}>
-								Limpiar
-							</button>
-							*/}
 									</div>
 								)}
 

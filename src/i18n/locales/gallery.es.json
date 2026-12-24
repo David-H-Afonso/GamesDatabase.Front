@@ -26,6 +26,7 @@
 		"catalogFailed": "No hay estados disponibles. Reintenta o revisa la configuración de estados.",
 		"added": "Añadido",
 		"alreadyAdded": "Ya está en tu biblioteca; se han conservado sus campos.",
+		"sameTitle": "Ya tienes un juego con este título: {{games}}. Puedes añadirlo igualmente.",
 		"inBatch": "En este lote",
 		"partial": "{{saved}} de {{total}} añadidos. Revisa las filas pendientes antes de reintentar.",
 		"settingsFailed": "Importado. No se pudieron guardar sus ajustes; reintenta para completar esta fila.",

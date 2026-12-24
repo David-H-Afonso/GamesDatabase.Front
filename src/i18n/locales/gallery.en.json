@@ -26,6 +26,7 @@
 		"catalogFailed": "No usable statuses are available. Retry or check your status settings.",
 		"added": "Added",
 		"alreadyAdded": "Already in your library; existing fields kept.",
+		"sameTitle": "Same title already in your library: {{games}}. You can still add it.",
 		"inBatch": "In this batch",
 		"partial": "{{saved}} of {{total}} added. Review the unfinished rows before retrying.",
 		"settingsFailed": "Imported. Its selected settings could not be saved; retry to finish this row.",
