@@ -1168,6 +1168,8 @@
 			"deleteFolder": "Borrar",
 			"deleteThisGame": "Borrar este",
 			"missingFoldersTitle": "Juegos sin carpeta ({{count}})",
+			"missingFoldersMore_one": "Y {{count}} juego más sin carpeta.",
+			"missingFoldersMore_other": "Y {{count}} juegos más sin carpeta.",
 			"missingFoldersNote": "Estos juegos existen en la base de datos, pero no tienen la carpeta esperada en disco.",
 			"expectedFolder": "Carpeta esperada: {{name}}",
 			"orphanCreated": "Creada: {{date}}",

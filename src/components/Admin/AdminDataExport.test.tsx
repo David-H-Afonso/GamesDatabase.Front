@@ -312,4 +312,26 @@ describe('AdminDataExport', () => {
 		await user.click(screen.getByRole('button', { name: /Aplicar/ }))
 		await vi.waitFor(() => expect(service.updateImageUrls).toHaveBeenCalledWith(undefined))
 	})
+
+	it('lists the first hundred games without a folder and counts the rest', async () => {
+		const service = await import('@/services/DataExportService')
+		vi.mocked(service.analyzeFolders).mockResolvedValueOnce({
+			totalGamesInDatabase: 103,
+			totalFoldersInFilesystem: 0,
+			difference: 103,
+			potentialDuplicates: [],
+			orphanFolders: [],
+			missingGameFolders: Array.from({ length: 103 }, (_, index) => ({
+				gameId: index + 1,
+				gameName: `Game ${index + 1}`,
+				expectedFolderName: `Game ${index + 1}`,
+				expectedFullPath: `/share/Game ${index + 1}`,
+			})),
+		})
+		render(<AdminDataExport />)
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Analizar Carpetas' }))
+		expect(await screen.findByText('Y 3 juegos más sin carpeta.')).toBeInTheDocument()
+		expect(screen.getByText('#100 Game 100')).toBeInTheDocument()
+		expect(screen.queryByText('#101 Game 101')).not.toBeInTheDocument()
+	})
 })
