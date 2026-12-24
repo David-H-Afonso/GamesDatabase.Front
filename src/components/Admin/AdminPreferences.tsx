@@ -136,7 +136,12 @@ export const AdminPreferences = () => {
 						</button>
 					</div>
 				)}
-				{readState === 'loading' && <p role='status'>{t('common.loading')}</p>}
+				{/* The saved values are already on screen; only announce the refresh. */}
+				{readState === 'loading' && (
+					<p role='status' className='sr-only'>
+						{t('common.loading')}
+					</p>
+				)}
 				<div className='admin-preferences__section'>
 					<h2 className='admin-preferences__section-title'>{t('admin.preferences.visualSettings')}</h2>
 
