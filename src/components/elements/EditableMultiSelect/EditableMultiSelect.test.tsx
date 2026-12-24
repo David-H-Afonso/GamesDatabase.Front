@@ -61,6 +61,14 @@ describe('EditableMultiSelect', () => {
 		expect(option('Solo')).toHaveAttribute('aria-selected', 'false')
 	})
 
+	it('shows a box in every option, checked or not, so several can be chosen', async () => {
+		render(<EditableMultiSelect label='People' options={options} values={[2]} onChange={vi.fn()} />)
+		await userEvent.click(trigger())
+		for (const item of screen.getAllByRole('option')) expect(item.querySelector('.gdb-picker__box')).not.toBeNull()
+		expect(option('Solo').querySelector('.gdb-picker__box svg')).toBeNull()
+		expect(option('Co-op').querySelector('.gdb-picker__box svg')).not.toBeNull()
+	})
+
 	it('works from the keyboard and Escape closes only the list', async () => {
 		const onChange = vi.fn(),
 			onParentKey = vi.fn()

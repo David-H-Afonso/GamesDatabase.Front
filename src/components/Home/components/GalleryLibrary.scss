@@ -786,16 +786,23 @@
 		width: 44px;
 		min-width: 44px;
 		height: 44px;
+		box-sizing: border-box;
+		// One control with the selector that follows it.
+		margin: 0 -7px 0 auto;
+		border: 1px solid var(--gdb-control);
+		border-right: 0;
+		border-radius: var(--gdb-radius-md) 0 0 var(--gdb-radius-md);
+		background: var(--gdb-input);
 	}
 	.gallery-app .gdb-phone-sort-direction .game-filters-chips__sort-direction,
 	.gallery-app .gdb-phone-sort-direction .gdb-sort-marker {
 		display: grid;
 		place-items: center;
 		position: relative;
-		width: 44px;
-		min-width: 44px;
-		height: 44px;
-		min-height: 44px;
+		width: 42px;
+		min-width: 42px;
+		height: 42px;
+		min-height: 42px;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -899,4 +906,11 @@
 .gallery-app .game-filters-chips__view-btn {
 	height: 42px;
 	min-height: 42px;
+}
+@media (max-width: 650px) {
+	.gallery-app .game-filters-chips__field--sort {
+		padding-left: 0;
+		border-left: 0;
+		border-radius: 0 var(--gdb-radius-md) var(--gdb-radius-md) 0;
+	}
 }
