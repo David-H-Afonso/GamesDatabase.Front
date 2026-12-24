@@ -34,8 +34,8 @@ export const CollectionMenu = ({
 		setOpen(false)
 		trigger.current?.focus({ preventScroll: true })
 	}
-	useLayoutEffect(() => {
-		if (!open || !trigger.current || !panel.current) return
+	const place = () => {
+		if (!trigger.current || !panel.current) return
 		const rect = trigger.current.getBoundingClientRect(),
 			width = Math.min(preferredWidth, window.innerWidth - 24)
 		// The fixed mobile navigation covers the bottom of the page, but not dialogs.
@@ -53,6 +53,9 @@ export const CollectionMenu = ({
 			maxHeight: overlaps ? floor - 24 : Math.max(100, upwards ? above : below),
 			...(overlaps ? { top: Math.max(12, floor - height - 12) } : upwards ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
 		})
+	}
+	useLayoutEffect(() => {
+		if (open) place()
 	}, [open])
 	useLayoutEffect(() => {
 		if (open && position.visibility !== 'hidden') panel.current?.querySelector<HTMLElement>(focusable)?.focus({ preventScroll: true })
@@ -65,7 +68,9 @@ export const CollectionMenu = ({
 		const scroll = (event: Event) => {
 			if (!(event.target instanceof Node) || !panel.current?.contains(event.target)) setOpen(false)
 		}
-		const resize = () => setOpen(false)
+		// A phone keyboard only changes the height: keep the menu and fit it again.
+		const openedWidth = window.innerWidth
+		const resize = () => (window.innerWidth === openedWidth ? place() : setOpen(false))
 		document.addEventListener('pointerdown', outside)
 		window.addEventListener('scroll', scroll, true)
 		window.addEventListener('resize', resize)
