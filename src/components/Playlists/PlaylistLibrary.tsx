@@ -35,7 +35,6 @@ function PlaylistRow({
 	selecting = false,
 	checked = false,
 	onCheck,
-	orderControls,
 	onMove,
 	onEdit,
 	onDuplicate,
@@ -49,7 +48,6 @@ function PlaylistRow({
 	selecting?: boolean
 	checked?: boolean
 	onCheck?: () => void
-	orderControls?: React.ReactNode
 	onMove?: () => void
 	onEdit?: () => void
 	onDuplicate?: () => void
@@ -67,6 +65,11 @@ function PlaylistRow({
 			ref={setNodeRef}
 			className={`playlist-library__row${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}${overlay ? ' is-overlay' : ''}`}
 			style={overlay ? undefined : { transform: CSS.Transform.toString(transform), transition }}>
+			{!overlay && selecting && (
+				<button type='button' className='playlist-library__grip' aria-label={t('playlists.dragPlaylist', { name: playlist.name })} {...attributes} {...listeners}>
+					<Grip />
+				</button>
+			)}
 			<button type='button' className='playlist-library__select' onClick={selecting ? onCheck : onSelect} aria-current={selected ? 'page' : undefined}>
 				<CollectionIcon name={playlist.isAutomatic ? 'auto' : 'playlists'} />
 				<span className='playlist-library__name' title={playlist.name}>
@@ -78,16 +81,10 @@ function PlaylistRow({
 				</small>
 			</button>
 			{!overlay && selecting && (
-				<>
-					<label className='playlist-library__checkbox'>
-						<input type='checkbox' checked={checked} onChange={onCheck} aria-label={t('playlists.selectPlaylist', { name: playlist.name })} />
-					</label>
-					<button type='button' className='playlist-library__grip' aria-label={t('playlists.dragPlaylist', { name: playlist.name })} {...attributes} {...listeners}>
-						<Grip />
-					</button>
-				</>
+				<label className='playlist-library__checkbox'>
+					<input type='checkbox' checked={checked} onChange={onCheck} aria-label={t('playlists.selectPlaylist', { name: playlist.name })} />
+				</label>
 			)}
-			{orderControls}
 			{!overlay && !selecting && (
 				<CollectionMenu label={`${t('playlists.options')}: ${playlist.name}`} className='playlist-library__item-actions'>
 					{(close) => (
@@ -160,7 +157,6 @@ function GroupSection({
 	onDelete,
 	children,
 	selecting,
-	orderControls,
 }: {
 	group: PlaylistGroup
 	playlists: PlaylistSummary[]
@@ -170,7 +166,6 @@ function GroupSection({
 	onDelete: () => void
 	children: React.ReactNode
 	selecting: boolean
-	orderControls?: React.ReactNode
 }) {
 	const { t } = useTranslation()
 	const { setNodeRef, isOver } = useDroppable({ id: `group-${group.id}`, data: { groupId: group.id || null } })
@@ -229,7 +224,6 @@ function GroupSection({
 					</CollectionMenu>
 				)}
 			</div>
-			{orderControls}
 			{!collapsed && (
 				<div className='playlist-library__group-body' id={`playlist-group-${group.id}`}>
 					{children}
@@ -324,25 +318,6 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 	useEffect(() => {
 		if (directMove !== null) directSelect.current?.focus()
 	}, [directMove])
-	const moveGroup = async (id: number, delta: number) => {
-		const from = sections.findIndex((value) => value.id === id),
-			to = from + delta
-		if (moving || from < 0 || to < 0 || to >= sections.length) return
-		const next = arrayMove(sections, from, to),
-			origin = next.findIndex((value) => value.id === 0)
-		setMoving(true)
-		setError(null)
-		const previous = groups
-		setGroups(next.filter((value) => value.id !== 0).map((value) => ({ ...value, sortOrder: next.indexOf(value) - origin })))
-		try {
-			await reorderPlaylistGroups(next.map((value) => value.id))
-		} catch {
-			setGroups(previous)
-			setError(t('common.reorderError'))
-		} finally {
-			setMoving(false)
-		}
-	}
 	const moveList = async (id: number, delta: number) => {
 		const source = localPlaylists.find((value) => value.id === id),
 			siblings = localPlaylists.filter((value) => (value.groupId ?? null) === (source?.groupId ?? null)),
@@ -368,30 +343,6 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			setMoving(false)
 		}
 	}
-	const orderControls = (id: number, name: string, values: number[], move: (id: number, delta: number) => Promise<void>) =>
-		selecting &&
-		!query && (
-			<div className='gdb-playlist-order-controls'>
-				<button
-					type='button'
-					disabled={moving || values.indexOf(id) <= 0}
-					onClick={() => {
-						void move(id, -1)
-					}}
-					aria-label={`${t('common.moveUp')}: ${name}`}>
-					<CollectionIcon name='up' />
-				</button>
-				<button
-					type='button'
-					disabled={moving || values.indexOf(id) === values.length - 1}
-					onClick={() => {
-						void move(id, 1)
-					}}
-					aria-label={`${t('common.moveDown')}: ${name}`}>
-					<CollectionIcon name='down' />
-				</button>
-			</div>
-		)
 	const openEditor = (group: PlaylistGroup | 'new') => {
 		setEditor(group)
 		setName(group === 'new' ? '' : group.name)
@@ -624,12 +575,6 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 										playlists={members}
 										selecting={selecting}
 										collapsed={!query && group.id !== focusedFolder && collapsed.includes(group.id)}
-										orderControls={orderControls(
-											group.id,
-											group.name,
-											sections.map((value) => value.id),
-											moveGroup
-										)}
 										onToggle={() => setCollapsed((current) => (current.includes(group.id) ? current.filter((id) => id !== group.id) : [...current, group.id]))}
 										onEdit={() => openEditor(group)}
 										onDelete={() => setDeleting(group)}>
@@ -641,12 +586,6 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 													selected={playlist.id === selectedId}
 													selecting={selecting}
 													checked={checkedIds.includes(playlist.id)}
-													orderControls={orderControls(
-														playlist.id,
-														playlist.name,
-														localPlaylists.filter((value) => (value.groupId ?? 0) === group.id).map((value) => value.id),
-														moveList
-													)}
 													onCheck={() => setCheckedIds((ids) => (ids.includes(playlist.id) ? ids.filter((id) => id !== playlist.id) : [...ids, playlist.id]))}
 													onSelect={() => onSelect(playlist.id)}
 													onEdit={onEdit ? () => onEdit(playlist.id) : undefined}

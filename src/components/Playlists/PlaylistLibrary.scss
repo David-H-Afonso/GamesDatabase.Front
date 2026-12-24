@@ -312,32 +312,6 @@
 	width: 20px;
 	accent-color: var(--gdb-accent);
 }
-.playlist-library__row:has(.gdb-playlist-order-controls) {
-	flex-wrap: wrap;
-}
-.playlist-library__row:has(.gdb-playlist-order-controls) > .playlist-library__select {
-	flex-basis: 100%;
-}
-.gdb-playlist-order-controls {
-	display: flex;
-	align-items: center;
-	gap: 3px;
-}
-.gdb-playlist-order-controls > button {
-	display: grid;
-	place-items: center;
-	min-height: 44px;
-	min-width: 44px;
-	padding: 5px;
-	border: 0;
-	border-radius: var(--gdb-radius-sm);
-	background: transparent;
-	color: var(--gdb-secondary);
-}
-.gdb-playlist-order-controls > button:disabled {
-	opacity: 0.35;
-	cursor: default;
-}
 .playlist-library__move {
 	display: flex;
 	flex-direction: column;
