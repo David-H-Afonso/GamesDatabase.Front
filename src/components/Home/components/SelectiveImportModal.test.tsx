@@ -137,6 +137,21 @@ describe('SelectiveImportModal', () => {
 		expect(mockSelectiveImport).toHaveBeenCalledTimes(2)
 	})
 
+	it('explains a rejected file without showing the raw request', async () => {
+		const C = await loadComponent()
+		const user = userEvent.setup()
+		mockParseCSV.mockResolvedValueOnce(['Amber Trail'])
+		mockSelectiveImport.mockRejectedValueOnce(Object.assign(new Error('Request failed for POST http://api: HTTP 400'), { status: 400, details: ["Could not import 'Amber Trail'."] }))
+		render(<C isOpen onClose={mockOnClose} />)
+		await user.click(screen.getByRole('radio', { name: i18n.t('home.importModal.pasteText') }))
+		await user.click(screen.getByPlaceholderText(i18n.t('home.importModal.textareaPlaceholder')))
+		await user.paste('Type,Name\nGame,Amber Trail')
+		const importButton = await screen.findByRole('button', { name: i18n.t('home.importModal.importBtn', { count: 1 }) })
+		await user.click(importButton)
+		expect(await screen.findByText("No se ha importado nada. Could not import 'Amber Trail'.")).toBeInTheDocument()
+		expect(screen.queryByText(/Request failed/)).not.toBeInTheDocument()
+	})
+
 	it('gives the readonly parsed-name preview a named keyboard scrolling stop without importing', async () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()

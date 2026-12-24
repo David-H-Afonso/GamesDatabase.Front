@@ -4,7 +4,6 @@ import {
 	exportFullDatabase,
 	downloadBlob,
 	importFullDatabase,
-	syncToNetwork,
 	analyzeFolders,
 	analyzeDatabaseDuplicates,
 	deleteOrphanFolder,
@@ -18,6 +17,8 @@ import { useGames } from '@/hooks/useGames'
 import { ConfirmDialog } from '@/components/elements'
 import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExportInstructions } from './AdminDataExportInstructions'
+import { NetworkBackupStatus } from './NetworkBackupStatus'
+import { useNetworkBackup } from './useNetworkBackup'
 import '@/components/Collection/CollectionControls.scss'
 import './AdminDataExport.scss'
 
@@ -99,6 +100,7 @@ export const AdminDataExport: React.FC = () => {
 	const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: ReactNode; variant: 'danger' | 'primary'; resolve: (value: boolean) => void } | null>(null)
 
 	const { refreshGames, filters } = useGames()
+	const backup = useNetworkBackup()
 
 	const askConfirm = (title: string, message: ReactNode, variant: 'danger' | 'primary' = 'danger') =>
 		new Promise<boolean>((resolve) => setConfirmDialog({ title, message, variant, resolve }))
@@ -142,80 +144,36 @@ export const AdminDataExport: React.FC = () => {
 			setLoading(true)
 			const result = await importFullDatabase(file)
 
-			const catalogStats = result.catalogs
-			const gameStats = result.games
-			const detailedMessage = `
-				${t('admin.dataExport.importSuccessTitle')}
-				
-				Catalogs:
-				- Platforms: ${catalogStats.platforms.imported} new, ${catalogStats.platforms.updated} updated
-				- Statuses: ${catalogStats.statuses.imported} new, ${catalogStats.statuses.updated} updated
-				- PlayWith: ${catalogStats.playWiths.imported} new, ${catalogStats.playWiths.updated} updated
-				- PlayedStatuses: ${catalogStats.playedStatuses.imported} new, ${catalogStats.playedStatuses.updated} updated
-				${catalogStats.replayTypes ? `\n\t\t\t\t- Replay Types: ${catalogStats.replayTypes.imported} new, ${catalogStats.replayTypes.updated} updated` : ''}
-				${result.views ? `\n\t\t\t\t- Views: ${result.views.imported} new, ${result.views.updated} updated` : ''}
-				
-				Games: ${gameStats.imported} new, ${gameStats.updated} updated
-				${result.replays ? `\n\t\t\t\tReplays: ${result.replays.imported} new, ${result.replays.updated} updated` : ''}
-				${result.history ? `\n\t\t\t\tHistory: ${result.history.imported} entries imported` : ''}
-				
-				${result.errors && result.errors.length > 0 ? `Errors: ${result.errors.join(', ')}` : ''}
-			`
-
-			showMessage(detailedMessage, result.errors && result.errors.length > 0 ? 'error' : 'success')
+			const counts = (key: string, value?: { imported: number; updated?: number }) =>
+				value ? t(`admin.dataExport.${key}`, { added: value.imported, updated: value.updated ?? 0 }) : null
+			const detail = [
+				t('admin.dataExport.importSuccessTitle'),
+				'',
+				counts('msgImportPlatforms', result.catalogs.platforms),
+				counts('msgImportStatuses', result.catalogs.statuses),
+				counts('msgImportPlayWith', result.catalogs.playWiths),
+				counts('msgImportPlayedStatuses', result.catalogs.playedStatuses),
+				counts('msgImportReplayTypes', result.catalogs.replayTypes),
+				counts('msgImportViews', result.views),
+				counts('msgImportGames', result.games),
+				counts('msgImportReplays', result.replays),
+				counts('msgImportHistory', result.history),
+				counts('msgImportAchievements', result.achievements),
+				counts('msgImportWishlist', result.wishlist),
+				...(result.errors?.length ? ['', t('admin.dataExport.importWarnings'), ...result.errors.map((error) => `- ${error}`)] : []),
+			]
+			showMessage(detail.filter((line) => line !== null).join('\n'), result.errors?.length ? 'error' : 'success')
 
 			await refreshGames(filters)
 		} catch (error) {
 			console.error('Full import error:', error)
-			showMessage(error instanceof Error ? error.message : 'Error importing database', 'error')
+			const { status, details } = (error ?? {}) as { status?: number; details?: string[] }
+			if (status === 400) showMessage([t('admin.dataExport.importRejected'), ...(details ?? []).map((detail) => `- ${detail}`)].join('\n'), 'error')
+			else if (status === 413) showMessage(t('admin.dataExport.importTooLarge'), 'error')
+			else showMessage(t('admin.dataExport.importUnknown'), 'error')
 		} finally {
 			setLoading(false)
 			event.target.value = ''
-		}
-	}
-
-	const handleSyncToNetwork = async (fullExport: boolean) => {
-		try {
-			setLoading(true)
-			const result = await syncToNetwork(fullExport)
-
-			let detailedMessage = result.message
-
-			if (result.stats) {
-				const s = result.stats
-				detailedMessage = `
-${result.message}
-
-Statistics:
-- Total Games: ${s.totalGames}
-- Games Synced: ${s.gamesSynced}
-- Games Skipped: ${s.gamesSkipped}
-- Images Synced: ${s.imagesSynced}
-- Images Failed: ${s.imagesFailed}
-- Images Retried: ${s.imagesRetried}
-- Files Written: ${s.filesWritten}
-- Playlists: ${s.playlistsSynced}/${s.totalPlaylists}
-- Playlist Images Synced: ${s.playlistImagesSynced}
-- Elapsed Time: ${s.elapsedSeconds.toFixed(2)}s
-				`
-			}
-
-			if (result.failedImages && result.failedImages.length > 0) {
-				detailedMessage += `\n\n⚠️ Failed Images Report:\n`
-				result.failedImages.forEach((item) => {
-					detailedMessage += `\n- ${item.gameName}:\n`
-					item.imageTypes.forEach((type) => {
-						detailedMessage += `  • ${type}\n`
-					})
-				})
-			}
-
-			showMessage(detailedMessage, 'success')
-		} catch (error) {
-			console.error('Network sync error:', error)
-			showMessage(error instanceof Error ? error.message : 'Error syncing to network', 'error')
-		} finally {
-			setLoading(false)
 		}
 	}
 
@@ -630,6 +588,7 @@ Statistics:
 							<div>
 								<h3>{t('admin.dataExport.exportDbTitle')}</h3>
 								<p>{t('admin.dataExport.exportDbDesc')}</p>
+								<small>{t('admin.dataExport.exportDbExcludes')}</small>
 							</div>
 							<button type='button' className='gdb-button gdb-button--primary' onClick={handleExportFullDatabase} disabled={loading}>
 								{loading ? t('admin.dataExport.exporting') : t('admin.dataExport.exportBtn')}
@@ -662,8 +621,8 @@ Statistics:
 								<h3>{t('admin.dataExport.syncFullTitle')}</h3>
 								<p>{t('admin.dataExport.syncFullDesc')}</p>
 							</div>
-							<button type='button' className='gdb-button' onClick={() => handleSyncToNetwork(true)} disabled={loading}>
-								{loading ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
+							<button type='button' className='gdb-button' onClick={() => void backup.start(true)} disabled={loading || !backup.canStart}>
+								{backup.active && backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
 							</button>
 						</div>
 						<div className='de-row'>
@@ -671,10 +630,11 @@ Statistics:
 								<h3>{t('admin.dataExport.syncPartialTitle')}</h3>
 								<p>{t('admin.dataExport.syncPartialDesc')}</p>
 							</div>
-							<button type='button' className='gdb-button' onClick={() => handleSyncToNetwork(false)} disabled={loading}>
-								{loading ? t('admin.dataExport.syncing') : t('admin.dataExport.syncPartialBtn')}
+							<button type='button' className='gdb-button' onClick={() => void backup.start(false)} disabled={loading || !backup.canStart}>
+								{backup.active && !backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncPartialBtn')}
 							</button>
 						</div>
+						<NetworkBackupStatus backup={backup} />
 					</div>
 				</section>
 

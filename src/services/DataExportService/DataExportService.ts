@@ -121,7 +121,9 @@ export const importFullDatabase = async (
 	games: { imported: number; updated: number }
 	replays?: { imported: number; updated: number }
 	history?: { imported: number }
-	errors?: string[]
+	achievements?: { imported: number; updated: number }
+	wishlist?: { imported: number; updated: number }
+	errors?: string[] | null
 }> => {
 	const endpoint = environment.apiRoutes.dataExport.fullImport
 	const formData = new FormData()
@@ -131,7 +133,7 @@ export const importFullDatabase = async (
 		method: 'POST',
 		body: formData,
 		baseURL: environment.baseUrl,
-		timeout: environment.api?.timeout,
+		// No timeout - a large restore can take long and must not be reported as failed while it runs
 	}).then(collectionChanged)
 }
 
@@ -154,16 +156,8 @@ export const exportToZip = async (fullExport: boolean = true): Promise<Blob> => 
 	return new Blob([response], { type: 'application/zip' })
 }
 
-/**
- * Syncs database to network share (full or partial)
- * @param fullExport - If true, syncs everything. If false, syncs only updated data
- * @returns Response message from API with statistics
- */
-export const syncToNetwork = async (
-	fullExport: boolean = true
-): Promise<{
-	message: string
-	stats?: {
+export interface NetworkBackupReport {
+	stats: {
 		elapsedSeconds: number
 		totalGames: number
 		gamesSynced: number
@@ -176,21 +170,37 @@ export const syncToNetwork = async (
 		playlistsSynced: number
 		playlistImagesSynced: number
 	}
-	failedImages?: Array<{
-		gameName: string
-		imageTypes: string[]
-	}>
-}> => {
-	const endpoint = environment.apiRoutes.dataExport.syncToNetwork
+	failedImages: Array<{ gameName: string; imageTypes: string[] }>
+}
 
-	return await customFetch(endpoint, {
+export interface NetworkBackupJob {
+	id: string
+	fullExport: boolean
+	state: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
+	cancelRequested: boolean
+	createdAt: string
+	finishedAt: string | null
+	totalGames: number
+	processedGames: number
+	error: string | null
+	result: NetworkBackupReport | null
+}
+
+/** Starts the backup on the server, or returns the one already running for this account. */
+export const startNetworkBackup = async (fullExport: boolean): Promise<{ job: NetworkBackupJob }> =>
+	await customFetch(environment.apiRoutes.dataExport.networkJobs, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: { fullExport },
 		baseURL: environment.baseUrl,
-		// No timeout - let sync take as long as needed
+		timeout: environment.api?.timeout,
 	})
-}
+
+export const getCurrentNetworkBackup = async (): Promise<{ job: NetworkBackupJob | null }> =>
+	await customFetch(environment.apiRoutes.dataExport.currentNetworkJob, { method: 'GET', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
+
+export const cancelNetworkBackup = async (id: string): Promise<{ job: NetworkBackupJob }> =>
+	await customFetch(environment.apiRoutes.dataExport.cancelNetworkJob(id), { method: 'POST', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
 
 /**
  * Analyzes folders to detect duplicates and orphan folders
@@ -404,7 +414,6 @@ export const selectiveImportGames = async (source: File | string, config: Select
 		method: 'POST',
 		body: formData,
 		baseURL: environment.baseUrl,
-		timeout: environment.api?.timeout,
 	}).then(collectionChanged)
 }
 

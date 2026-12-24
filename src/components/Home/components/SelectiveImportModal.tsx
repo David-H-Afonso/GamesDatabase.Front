@@ -157,7 +157,9 @@ const SelectiveImportModal: React.FC<Props> = ({ isOpen, onClose, onImportComple
 
 			onImportComplete?.()
 		} catch (err) {
-			setMessage({ text: err instanceof Error ? err.message : t('home.importModal.errorImport'), type: 'error' })
+			const { status, details } = (err ?? {}) as { status?: number; details?: string[] }
+			const text = status === 400 ? [t('home.importModal.rejected'), ...(details ?? [])].join(' ') : t('home.importModal.errorImport')
+			setMessage({ text, type: 'error' })
 		} finally {
 			setLoading(false)
 		}

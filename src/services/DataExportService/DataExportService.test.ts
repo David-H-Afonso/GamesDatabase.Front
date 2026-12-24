@@ -6,7 +6,9 @@ import {
 	exportFullDatabase,
 	importFullDatabase,
 	exportToZip,
-	syncToNetwork,
+	startNetworkBackup,
+	getCurrentNetworkBackup,
+	cancelNetworkBackup,
 	analyzeFolders,
 	analyzeDatabaseDuplicates,
 	deleteOrphanFolder,
@@ -143,11 +145,16 @@ describe('DataExportService', () => {
 			expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('false'), expect.any(Object))
 		})
 
-		it('syncToNetwork calls POST', async () => {
-			mockFetch.mockResolvedValue({ message: 'Synced' })
-			const result = await syncToNetwork(true)
-			expect(result.message).toBe('Synced')
-			expect(mockFetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'POST' }))
+		it('starts, reads and cancels a network backup job', async () => {
+			mockFetch.mockResolvedValue({ job: { id: 'job-1' } })
+			await startNetworkBackup(true)
+			await getCurrentNetworkBackup()
+			await cancelNetworkBackup('job-1')
+			expect(mockFetch.mock.calls.map((call) => [call[0], call[1]?.method, call[1]?.body])).toEqual([
+				['/Export/network-jobs', 'POST', { fullExport: true }],
+				['/Export/network-jobs/current', 'GET', undefined],
+				['/Export/network-jobs/job-1/cancel', 'POST', undefined],
+			])
 		})
 
 		it('analyzeFolders calls GET', async () => {
