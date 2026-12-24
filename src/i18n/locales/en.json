@@ -1168,6 +1168,8 @@
 			"deleteFolder": "Delete",
 			"deleteThisGame": "Delete this",
 			"missingFoldersTitle": "Games without folder ({{count}})",
+			"missingFoldersMore_one": "And {{count}} more game without a folder.",
+			"missingFoldersMore_other": "And {{count}} more games without a folder.",
 			"missingFoldersNote": "These games exist in the database but do not have the expected folder on disk.",
 			"expectedFolder": "Expected folder: {{name}}",
 			"orphanCreated": "Created: {{date}}",

@@ -7,6 +7,9 @@ import { useDataFormat } from './useDataFormat'
 import { DuplicateGroupCard } from './DuplicateGroupCard'
 import { ImageUrlPicker } from './ImageUrlPicker'
 
+// A library that was never synced lists every game; the count above still says how many.
+const MISSING_FOLDERS_SHOWN = 100
+
 /** What is on the network storage: folder analysis, image addresses and the proxy cache. */
 export const StorageSection = ({ analysis, showMessage }: { analysis: DataAnalysis; showMessage: ShowMessage }) => {
 	const { t } = useTranslation()
@@ -163,7 +166,7 @@ export const StorageSection = ({ analysis, showMessage }: { analysis: DataAnalys
 							<h3>{t('admin.dataExport.missingFoldersTitle', { count: analysisResult.missingGameFolders.length })}</h3>
 							<p className='section-note'>{t('admin.dataExport.missingFoldersNote')}</p>
 							<ul className='missing-folder-list'>
-								{analysisResult.missingGameFolders.map((missing) => (
+								{analysisResult.missingGameFolders.slice(0, MISSING_FOLDERS_SHOWN).map((missing) => (
 									<li key={missing.gameId}>
 										<div>
 											<strong>
@@ -175,6 +178,9 @@ export const StorageSection = ({ analysis, showMessage }: { analysis: DataAnalys
 									</li>
 								))}
 							</ul>
+							{analysisResult.missingGameFolders.length > MISSING_FOLDERS_SHOWN && (
+								<p className='section-note'>{t('admin.dataExport.missingFoldersMore', { count: analysisResult.missingGameFolders.length - MISSING_FOLDERS_SHOWN })}</p>
+							)}
 						</div>
 					)}
 
