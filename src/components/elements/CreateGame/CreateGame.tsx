@@ -1,3 +1,4 @@
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Game, GameCreateDto } from '@/models/api/Game'
@@ -934,6 +935,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 					</button>
 				</div>
 			)}
+			{isSubmitting && <SavingNotice />}
 			{submitError && (
 				<p className='gdb-error' role='alert'>
 					{submitError}

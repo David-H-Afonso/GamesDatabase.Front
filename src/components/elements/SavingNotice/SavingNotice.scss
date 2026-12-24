@@ -1,0 +1,22 @@
+.gdb-saving-notice {
+	position: fixed;
+	left: 50%;
+	bottom: calc(16px + env(safe-area-inset-bottom));
+	z-index: 10030;
+	translate: -50% 0;
+	width: max-content;
+	max-width: calc(100vw - 24px);
+	padding: 10px 16px;
+	border: 1px solid var(--gdb-border, #3a4050);
+	border-radius: var(--gdb-radius, 10px);
+	background: var(--gdb-surface, #1b1f27);
+	color: var(--gdb-text, #f9fafb);
+	box-shadow: 0 6px 24px rgb(0 0 0 / 30%);
+	pointer-events: none;
+}
+
+@media (max-width: 767px) {
+	.gdb-saving-notice {
+		bottom: calc(84px + env(safe-area-inset-bottom));
+	}
+}

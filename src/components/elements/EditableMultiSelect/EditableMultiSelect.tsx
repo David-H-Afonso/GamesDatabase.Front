@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { SaveFailure } from '@/components/elements/SaveFailure/SaveFailure'
 import './EditableMultiSelect.scss'
 
@@ -242,6 +243,7 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 					{t('gallery.multiSelect.saving')}
 				</span>
 			)}
+			{pending && !failure && <SavingNotice slowOnly />}
 			{failure && <SaveFailure error={failure.error} onRetry={() => save(selected)} />}
 			{open && (
 				<div

@@ -13,6 +13,7 @@ import { GameArtworkAlternativeSearch } from './GameArtworkAlternativeSearch'
 import { useSteamArtworkDraft } from '@/hooks/useSteamArtworkDraft'
 import type { GameArtworkRole } from '@/models/api/SteamArtwork'
 import type { MetadataArtworkOption } from '@/models/api/GameMetadata'
+import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { saveErrorKey } from '@/components/elements/SaveFailure/saveErrorKey'
 
 export type GameEditorSection = 'personal' | 'game' | 'media' | 'studio'
@@ -318,6 +319,7 @@ export const CollectionGameEditor = ({
 					</button>
 				</>
 			}>
+			{saving && <SavingNotice />}
 			<nav className='gdb-editor-tabs' aria-label={t('gallery.detail.chooseSection')}>
 				{sections.map((value) => (
 					<button

@@ -10,6 +10,7 @@ import { useGames } from '@/hooks/useGames/useGames'
 import type { Game } from '@/models/api/Game'
 import type { GameHistoryEntry, GameHistoryQueryParameters } from '@/models/api/GameHistoryEntry'
 import './AdminAuditLog.scss'
+import { saveErrorKey } from '@/components/elements/SaveFailure/saveErrorKey'
 
 const ACTION_CLASS: Record<string, string> = {
 	Created: 'action-created',
@@ -107,7 +108,7 @@ export const AdminAuditLog: React.FC = () => {
 	const [loading, setLoading] = useState(false)
 	const [readFailed, setReadFailed] = useState(false)
 	const [openFailed, setOpenFailed] = useState(false)
-	const [revertFailed, setRevertFailed] = useState(false)
+	const [revertFailed, setRevertFailed] = useState<string | null>(null)
 	const readRevision = useRef(0)
 	const reverting = useRef(false)
 	const [selectedGame, setSelectedGame] = useState<Game | null>(null)
@@ -197,7 +198,7 @@ export const AdminAuditLog: React.FC = () => {
 	const requestRevert = (entry: GameHistoryEntry) => {
 		const disabledReason = getRevertDisabledReason(entry)
 		if (disabledReason || !entry.gameId || revertingEntryId !== null) return
-		setRevertFailed(false)
+		setRevertFailed(null)
 		setRevertTarget(entry)
 	}
 
@@ -206,7 +207,7 @@ export const AdminAuditLog: React.FC = () => {
 		if (!entry?.gameId || reverting.current) return
 
 		reverting.current = true
-		setRevertFailed(false)
+		setRevertFailed(null)
 		setRevertingEntryId(entry.id)
 		try {
 			const updateKey = FIELD_TO_UPDATE_KEY[entry.field]
@@ -223,8 +224,9 @@ export const AdminAuditLog: React.FC = () => {
 					setOpenFailed(true)
 				}
 			}
-		} catch {
-			setRevertFailed(true)
+		} catch (error) {
+			const reason = saveErrorKey(error)
+			setRevertFailed(reason === 'gallery.common.databaseBusy' ? reason : 'admin.audit.revertError')
 		} finally {
 			reverting.current = false
 			setRevertingEntryId(null)
@@ -374,7 +376,7 @@ export const AdminAuditLog: React.FC = () => {
 						{revertTarget ? t('admin.audit.revertConfirm', { game: revertTarget.gameName, field: revertTarget.field }) : ''}
 						{revertFailed && (
 							<p className='aal-error' role='alert'>
-								{t('admin.audit.revertError')}
+								{t(revertFailed)}
 							</p>
 						)}
 					</>
