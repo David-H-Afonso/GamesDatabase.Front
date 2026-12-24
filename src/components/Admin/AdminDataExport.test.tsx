@@ -278,4 +278,38 @@ describe('AdminDataExport', () => {
 
 		expect(deleteDuplicateGame).not.toHaveBeenCalled()
 	})
+
+	it('words the analysis reasons itself and keeps a failed folder deletion on screen', async () => {
+		const service = await import('@/services/DataExportService')
+		vi.mocked(service.analyzeFolders).mockResolvedValueOnce({
+			totalGamesInDatabase: 1,
+			totalFoldersInFilesystem: 2,
+			difference: 1,
+			potentialDuplicates: [{ gameName: 'Same', folderNames: ['Same', 'SAME'], reason: 'Server wording' }],
+			orphanFolders: [{ folderName: 'Old', fullPath: '/share/Old', reason: 'Server wording' }],
+			missingGameFolders: [],
+		})
+		vi.mocked(service.deleteOrphanFolder).mockRejectedValueOnce(new Error('HTTP 500: {"message":"Server wording"}'))
+		const user = userEvent.setup()
+		render(<AdminDataExport />)
+		await user.click(screen.getByRole('button', { name: 'Analizar Carpetas' }))
+		expect(await screen.findByText(/su nombre no coincide con ningún juego/)).toBeInTheDocument()
+		expect(screen.getByText(/las mismas palabras/)).toBeInTheDocument()
+		expect(screen.queryByText('Server wording')).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole('checkbox', { name: /Old/ }))
+		await user.click(screen.getByRole('button', { name: /Borrar seleccionadas/ }))
+		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Confirmar' }))
+		expect(await screen.findByText('No se ha podido eliminar la carpeta Old.')).toBeInTheDocument()
+	})
+
+	it('lets the server choose its configured image address', async () => {
+		const service = await import('@/services/DataExportService')
+		const user = userEvent.setup()
+		render(<AdminDataExport />)
+		await user.click(screen.getByRole('button', { name: /Actualizar URLs de Im/ }))
+		await user.click(screen.getByRole('button', { name: 'La configurada en el servidor' }))
+		await user.click(screen.getByRole('button', { name: /Aplicar/ }))
+		await vi.waitFor(() => expect(service.updateImageUrls).toHaveBeenCalledWith(undefined))
+	})
 })

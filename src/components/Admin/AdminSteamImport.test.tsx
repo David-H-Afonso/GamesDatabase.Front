@@ -6,7 +6,7 @@ import i18n from '@/i18n'
 import { AdminSteamImport } from './AdminSteamImport'
 import type { SteamLibraryGame } from '@/services/SteamService/SteamService'
 
-const mocks = vi.hoisted(() => ({ getLibrary: vi.fn(), getProfile: vi.fn(), importGames: vi.fn() }))
+const mocks = vi.hoisted(() => ({ getLibrary: vi.fn(), getProfile: vi.fn(), importGames: vi.fn(), getMatchSuggestions: vi.fn(), getStoreMatchSuggestions: vi.fn(), linkGame: vi.fn(), dismissMatchSuggestions: vi.fn() }))
 vi.mock('@/services/SteamService/SteamService', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@/services/SteamService/SteamService')>()),
 	steamService: mocks,
@@ -97,5 +97,46 @@ describe('Steam library visible selection and direct creation', () => {
 		expect(await screen.findByRole('alert')).toHaveTextContent('Could not confirm the game was added')
 		expect(screen.getByRole('button', { name: 'Game 001' })).toBeEnabled()
 		expect(mocks.importGames).toHaveBeenCalledOnce()
+	})
+})
+
+describe('Steam match suggestions', () => {
+	const match = (steamAppId: number, gdbGameId: number) => ({ steamAppId, gdbGameId, steamName: `Steam ${steamAppId}`, gdbGameName: `Mine ${gdbGameId}`, confidence: 100 })
+	beforeEach(async () => {
+		vi.clearAllMocks()
+		await i18n.changeLanguage('en')
+		library = [{ appId: 1, name: 'Game 001', playtimeForever: 0 }]
+		mocks.getLibrary.mockImplementation(async () => library)
+		mocks.getProfile.mockResolvedValue({ steamId: '76561198000000000', steamNickname: 'Synthetic owner' })
+		mocks.getMatchSuggestions.mockResolvedValue([match(10, 1), match(20, 2), match(30, 3)])
+		mocks.getStoreMatchSuggestions.mockResolvedValue([match(40, 4), match(40, 5)])
+		mocks.linkGame.mockResolvedValue(undefined)
+		mocks.dismissMatchSuggestions.mockResolvedValue(undefined)
+	})
+
+	it('links only the chosen rows and keeps the selection while changing tabs', async () => {
+		await open()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabsSuggestions') }))
+		await userEvent.click(await screen.findByRole('checkbox', { name: /Steam 20/ }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabsAccount') }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabsSuggestions') }))
+		expect(screen.getByRole('checkbox', { name: /Steam 20/ })).toBeChecked()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.common.linkSelected') }))
+		await waitFor(() => expect(screen.queryByRole('checkbox', { name: /Steam 20/ })).not.toBeInTheDocument())
+		expect(mocks.linkGame).toHaveBeenCalledExactlyOnceWith(20, 2)
+		expect(mocks.getMatchSuggestions).toHaveBeenCalledOnce()
+	})
+
+	it('dismisses one of two store matches of the same app and says when a link fails', async () => {
+		await open()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabs.storeSuggestions') }))
+		await userEvent.click(await screen.findByRole('checkbox', { name: /Mine 5/ }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.common.dismissSelected') }))
+		await waitFor(() => expect(screen.queryByRole('checkbox', { name: /Mine 5/ })).not.toBeInTheDocument())
+		expect(mocks.dismissMatchSuggestions).toHaveBeenCalledExactlyOnceWith([{ steamAppId: 40, gdbGameId: 5 }])
+		mocks.linkGame.mockRejectedValueOnce(new Error('Synthetic refusal'))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.common.link') }))
+		expect(await screen.findByRole('alert')).toBeInTheDocument()
+		expect(screen.getByRole('checkbox', { name: /Mine 4/ })).toBeInTheDocument()
 	})
 })
