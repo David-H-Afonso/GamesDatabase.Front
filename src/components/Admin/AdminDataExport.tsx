@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
 	exportFullDatabase,
 	downloadBlob,
-	importFullDatabase,
+	getExportOmissions,
 	analyzeFolders,
 	analyzeDatabaseDuplicates,
 	deleteOrphanFolder,
@@ -17,6 +17,7 @@ import { useGames } from '@/hooks/useGames'
 import { ConfirmDialog } from '@/components/elements'
 import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExportInstructions } from './AdminDataExportInstructions'
+import { FullImport } from './FullImport'
 import { NetworkBackupStatus } from './NetworkBackupStatus'
 import { useNetworkBackup } from './useNetworkBackup'
 import '@/components/Collection/CollectionControls.scss'
@@ -81,6 +82,7 @@ const DuplicateGamePreview = ({ game }: { game: DatabaseDuplicateGameDetails }) 
 export const AdminDataExport: React.FC = () => {
 	const { t } = useTranslation()
 	const [loading, setLoading] = useState(false)
+	const [importing, setImporting] = useState(false)
 	const [message, setMessage] = useState<string | null>(null)
 	const [messageType, setMessageType] = useState<'success' | 'error'>('success')
 	const [analysisResult, setAnalysisResult] = useState<FolderAnalysisResult | null>(null)
@@ -124,56 +126,20 @@ export const AdminDataExport: React.FC = () => {
 	const handleExportFullDatabase = async () => {
 		try {
 			setLoading(true)
-			const blob = await exportFullDatabase()
+			let omitted = 0
+			const blob = await exportFullDatabase((count) => (omitted = count))
 			const filename = `database_export_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`
 			downloadBlob(blob, filename)
-			showMessage(t('admin.dataExport.exportSuccess'), 'success')
+			if (omitted === 0) showMessage(t('admin.dataExport.exportSuccess'), 'success')
+			else {
+				const rows = await getExportOmissions().catch(() => [])
+				showMessage([t('admin.dataImport.exportOmitted', { count: omitted }), ...rows.map((row) => `- ${row}`)].join('\n'), 'error')
+			}
 		} catch (error) {
 			console.error('Full export error:', error)
 			showMessage(error instanceof Error ? error.message : 'Error exporting database', 'error')
 		} finally {
 			setLoading(false)
-		}
-	}
-
-	const handleImportFullDatabase = async (event: React.ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0]
-		if (!file) return
-
-		try {
-			setLoading(true)
-			const result = await importFullDatabase(file)
-
-			const counts = (key: string, value?: { imported: number; updated?: number }) =>
-				value ? t(`admin.dataExport.${key}`, { added: value.imported, updated: value.updated ?? 0 }) : null
-			const detail = [
-				t('admin.dataExport.importSuccessTitle'),
-				'',
-				counts('msgImportPlatforms', result.catalogs.platforms),
-				counts('msgImportStatuses', result.catalogs.statuses),
-				counts('msgImportPlayWith', result.catalogs.playWiths),
-				counts('msgImportPlayedStatuses', result.catalogs.playedStatuses),
-				counts('msgImportReplayTypes', result.catalogs.replayTypes),
-				counts('msgImportViews', result.views),
-				counts('msgImportGames', result.games),
-				counts('msgImportReplays', result.replays),
-				counts('msgImportHistory', result.history),
-				counts('msgImportAchievements', result.achievements),
-				counts('msgImportWishlist', result.wishlist),
-				...(result.errors?.length ? ['', t('admin.dataExport.importWarnings'), ...result.errors.map((error) => `- ${error}`)] : []),
-			]
-			showMessage(detail.filter((line) => line !== null).join('\n'), result.errors?.length ? 'error' : 'success')
-
-			await refreshGames(filters)
-		} catch (error) {
-			console.error('Full import error:', error)
-			const { status, details } = (error ?? {}) as { status?: number; details?: string[] }
-			if (status === 400) showMessage([t('admin.dataExport.importRejected'), ...(details ?? []).map((detail) => `- ${detail}`)].join('\n'), 'error')
-			else if (status === 413) showMessage(t('admin.dataExport.importTooLarge'), 'error')
-			else showMessage(t('admin.dataExport.importUnknown'), 'error')
-		} finally {
-			setLoading(false)
-			event.target.value = ''
 		}
 	}
 
@@ -590,23 +556,11 @@ export const AdminDataExport: React.FC = () => {
 								<p>{t('admin.dataExport.exportDbDesc')}</p>
 								<small>{t('admin.dataExport.exportDbExcludes')}</small>
 							</div>
-							<button type='button' className='gdb-button gdb-button--primary' onClick={handleExportFullDatabase} disabled={loading}>
+							<button type='button' className='gdb-button gdb-button--primary' onClick={handleExportFullDatabase} disabled={loading || importing}>
 								{loading ? t('admin.dataExport.exporting') : t('admin.dataExport.exportBtn')}
 							</button>
 						</div>
-						<div className='de-row'>
-							<div>
-								<h3>{t('admin.dataExport.importDbTitle')}</h3>
-								<p>{t('admin.dataExport.importDbDesc')}</p>
-								<small>{t('admin.dataExport.importDbHint')}</small>
-							</div>
-							<div className='file-input-container'>
-								<input type='file' accept='.csv' onChange={handleImportFullDatabase} disabled={loading} id='csv-full-import' className='file-input' />
-								<label htmlFor='csv-full-import' className='file-input-label gdb-button'>
-									{loading ? t('admin.dataExport.importing') : t('admin.dataExport.importBtn')}
-								</label>
-							</div>
-						</div>
+						<FullImport disabled={loading} onBusy={setImporting} askConfirm={askConfirm} showMessage={showMessage} />
 					</div>
 				</section>
 
@@ -621,7 +575,7 @@ export const AdminDataExport: React.FC = () => {
 								<h3>{t('admin.dataExport.syncFullTitle')}</h3>
 								<p>{t('admin.dataExport.syncFullDesc')}</p>
 							</div>
-							<button type='button' className='gdb-button' onClick={() => void backup.start(true)} disabled={loading || !backup.canStart}>
+							<button type='button' className='gdb-button' onClick={() => void backup.start(true)} disabled={loading || importing || !backup.canStart}>
 								{backup.active && backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
 							</button>
 						</div>
@@ -630,7 +584,7 @@ export const AdminDataExport: React.FC = () => {
 								<h3>{t('admin.dataExport.syncPartialTitle')}</h3>
 								<p>{t('admin.dataExport.syncPartialDesc')}</p>
 							</div>
-							<button type='button' className='gdb-button' onClick={() => void backup.start(false)} disabled={loading || !backup.canStart}>
+							<button type='button' className='gdb-button' onClick={() => void backup.start(false)} disabled={loading || importing || !backup.canStart}>
 								{backup.active && !backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncPartialBtn')}
 							</button>
 						</div>

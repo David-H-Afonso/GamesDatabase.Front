@@ -86,56 +86,109 @@ export const importGamesCSV = async (csvFile: File): Promise<any> => {
 
 /**
  * Fetches full database export (games + catalogs) from the API and returns it as a Blob.
+ * @param onOmitted - Called with the number of stored rows the copy had to leave out, when there are any
  * @returns Blob containing CSV data with all database information
  */
-export const exportFullDatabase = async (): Promise<Blob> => {
+export const exportFullDatabase = async (onOmitted?: (count: number) => void): Promise<Blob> => {
 	const endpoint = environment.apiRoutes.dataExport.fullExport
 
 	const csvText = await customFetch<string>(endpoint, {
 		method: 'GET',
 		headers: { Accept: 'text/csv' },
 		baseURL: environment.baseUrl,
+		onResponse: (response) => {
+			const omitted = Number(response.headers.get('X-Export-Omitted-Count'))
+			if (omitted > 0) onOmitted?.(omitted)
+		},
 		// No timeout - let it take as long as needed
 	})
 
 	return new Blob([csvText], { type: 'text/csv' })
 }
 
-/**
- * Uploads a full database CSV file to the API for import (MERGE mode).
- * @param csvFile - The CSV file to upload
- * @returns Import result with statistics
- */
-export const importFullDatabase = async (
-	csvFile: File
-): Promise<{
+/** The stored rows a full copy made now would leave out because they point at something that no longer exists. */
+export const getExportOmissions = async (): Promise<string[]> =>
+	await customFetch(environment.apiRoutes.dataExport.fullExportOmissions, { method: 'GET', baseURL: environment.baseUrl })
+
+export interface ImportSummary {
+	copyDate: string | null
+	/** Sent back to confirm; only valid for this file and the library as it was summarised. */
+	confirmation: string
+	added: number
+	overwritten: number
+	removed: number
+	newerThanCopy: number
+	editedSince: number
+	kept: number
+	skipped: number
+	omittedInCopy: number
+	omittedNow: string[]
+	warnings: string[]
+	tables: Array<{ table: string; added: number; overwritten: number; removed: number; newerThanCopy: number }>
+}
+
+type ImportCount = { imported: number; updated: number }
+
+export interface FullImportResult {
 	message: string
 	catalogs: {
-		platforms: { imported: number; updated: number }
-		statuses: { imported: number; updated: number }
-		playWiths: { imported: number; updated: number }
-		playedStatuses: { imported: number; updated: number }
-		replayTypes?: { imported: number; updated: number }
+		platforms: ImportCount
+		statuses: ImportCount
+		playWiths: ImportCount
+		playedStatuses: ImportCount
+		replayTypes?: ImportCount
 	}
-	views?: { imported: number; updated: number }
-	games: { imported: number; updated: number }
-	replays?: { imported: number; updated: number }
+	views?: ImportCount
+	games: ImportCount
+	replays?: ImportCount
 	history?: { imported: number }
-	achievements?: { imported: number; updated: number }
-	wishlist?: { imported: number; updated: number }
+	achievements?: ImportCount
+	wishlist?: ImportCount
 	errors?: string[] | null
-}> => {
-	const endpoint = environment.apiRoutes.dataExport.fullImport
-	const formData = new FormData()
-	formData.append('csvFile', csvFile)
-
-	return await customFetch(endpoint, {
-		method: 'POST',
-		body: formData,
-		baseURL: environment.baseUrl,
-		// No timeout - a large restore can take long and must not be reported as failed while it runs
-	}).then(collectionChanged)
 }
+
+export interface SafetyCopy {
+	id: string
+	createdAt: string
+	/** What the copy was taken before. */
+	kind: 'import' | 'undo'
+	source: string | null
+	size: number
+	added: number
+	overwritten: number
+	removed: number
+	canUndo: boolean
+}
+
+const postForm = <T>(endpoint: string, fields: Record<string, string | File>): Promise<T> => {
+	const body = new FormData()
+	for (const [name, value] of Object.entries(fields)) body.append(name, value)
+	// No timeout - a large restore can take long and must not be reported as failed while it runs
+	return customFetch<T>(endpoint, { method: 'POST', body, baseURL: environment.baseUrl })
+}
+
+/** Says what importing this file would change. Nothing is written. */
+export const previewImport = async (csvFile: File): Promise<ImportSummary> =>
+	await postForm(environment.apiRoutes.dataExport.fullImportPreview, { csvFile })
+
+/** Merges a previewed copy into the library; the server saves a copy of the current one first. */
+export const importFullDatabase = async (csvFile: File, confirmation: string): Promise<{ safetyCopyId: string; summary: ImportSummary; result: FullImportResult }> =>
+	await postForm<{ safetyCopyId: string; summary: ImportSummary; result: FullImportResult }>(environment.apiRoutes.dataExport.fullImport, { csvFile, confirmation }).then(collectionChanged)
+
+export const listSafetyCopies = async (): Promise<SafetyCopy[]> =>
+	await customFetch(environment.apiRoutes.dataExport.safetyCopies, { method: 'GET', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
+
+export const downloadSafetyCopy = async (id: string): Promise<Blob> => {
+	const csvText = await customFetch<string>(environment.apiRoutes.dataExport.safetyCopy(id), { method: 'GET', headers: { Accept: 'text/csv' }, baseURL: environment.baseUrl })
+	return new Blob([csvText], { type: 'text/csv' })
+}
+
+export const previewSafetyCopyRestore = async (id: string): Promise<ImportSummary> =>
+	await customFetch(environment.apiRoutes.dataExport.previewSafetyCopyRestore(id), { method: 'POST', baseURL: environment.baseUrl })
+
+/** Takes back the import that followed this copy. */
+export const restoreSafetyCopy = async (id: string, confirmation: string): Promise<{ safetyCopyId: string; summary: ImportSummary }> =>
+	await postForm<{ safetyCopyId: string; summary: ImportSummary }>(environment.apiRoutes.dataExport.restoreSafetyCopy(id), { confirmation }).then(collectionChanged)
 
 /**
  * Exports database to ZIP file (full or partial)
@@ -171,6 +224,7 @@ export interface NetworkBackupReport {
 		playlistImagesSynced: number
 	}
 	failedImages: Array<{ gameName: string; imageTypes: string[] }>
+	omittedRows?: string[] | null
 }
 
 export interface NetworkBackupJob {
