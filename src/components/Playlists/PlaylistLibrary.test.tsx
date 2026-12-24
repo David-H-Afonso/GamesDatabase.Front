@@ -180,20 +180,21 @@ describe('owned playlist folders, selection and explicit order', () => {
 	it('keeps the prior order and surfaces an error if a manual list reorder fails', async () => {
 		const { actions } = await renderLibrary()
 		actions.onReorder.mockRejectedValueOnce(new Error('Fixture failure'))
-		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: i18n.t('playlists.selectionMode') }))
-		await user.click(screen.getByRole('button', { name: 'Move up: Second list' }))
+		const user = userEvent.setup(),
+			options = `${i18n.t('playlists.options')}: Second list`
+		await user.click(screen.getByRole('button', { name: options }))
+		await user.click(within(screen.getByRole('dialog', { name: options })).getByRole('button', { name: 'Move up' }))
 		await waitFor(() => expect(actions.onReorder).toHaveBeenCalledWith([8, 7, 9]))
 		expect(await screen.findByRole('alert')).toBeInTheDocument()
 		expect([...folder().querySelectorAll('.playlist-library__name')].map((node) => node.textContent)).toEqual(['First list', 'Second list'])
 	})
-	it('reorders a folder around the ungrouped sentinel without changing list membership', async () => {
+	it('organizes with one row per list: grip first, checkbox last and no arrow buttons', async () => {
 		await renderLibrary()
-		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: i18n.t('playlists.selectionMode') }))
-		await user.click(screen.getByRole('button', { name: 'Move up: Fixture folder' }))
-		await waitFor(() => expect(services.reorder).toHaveBeenCalledExactlyOnceWith([1, 0, 2]))
-		expect(services.move).not.toHaveBeenCalled()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.selectionMode') }))
+		const row = screen.getByRole('checkbox', { name: 'Select First list' }).closest('.playlist-library__row')!
+		expect(row.firstElementChild).toHaveAccessibleName(i18n.t('playlists.dragPlaylist', { name: 'First list' }))
+		expect(row.lastElementChild).toContainElement(screen.getByRole('checkbox', { name: 'Select First list' }))
+		expect(screen.queryByRole('button', { name: /^Move (up|down)/ })).not.toBeInTheDocument()
 	})
 	it('opens the direct move dialog, not selection, for an explicit move request and ignores malformed saved collapse state', async () => {
 		localStorage.setItem('gdb.playlist-groups.1', '{invalid')
