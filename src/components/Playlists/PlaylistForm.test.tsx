@@ -18,6 +18,17 @@ const setup = (initial?: Playlist) => {
 const useTemplate = (name: string) => userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.templates.use', { name }) }))
 
 describe('playlist template onboarding and explicit save', () => {
+	it('says that the name is taken, not that the connection failed', async () => {
+		await i18n.changeLanguage('en')
+		const { save } = setup()
+		save.mockRejectedValue('Request failed for POST /playlists: HTTP 409 Conflict: Ya existe una playlist con el nombre.')
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('gallery.templates.playlistCustom') }))
+		fireEvent.change(screen.getByLabelText(i18n.t('playlists.name')), { target: { value: 'Taken' } })
+		await userEvent.click(screen.getByRole('button', { name: 'Save playlist' }))
+		expect(await screen.findByText(i18n.t('playlists.nameTaken'))).toBeInTheDocument()
+		expect(screen.queryByText(i18n.t('gallery.common.saveError'))).not.toBeInTheDocument()
+		expect(screen.getByLabelText(i18n.t('playlists.name'))).toHaveFocus()
+	})
 	beforeEach(async () => {
 		vi.clearAllMocks()
 		await i18n.changeLanguage('en')

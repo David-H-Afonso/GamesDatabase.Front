@@ -373,6 +373,7 @@
 		"overflowNotice": "Hay {{count}} juegos extra en esta lista. Focus muestra solo los cuatro primeros."
 	},
 	"playlists": {
+		"nameTaken": "Ya tienes una playlist con ese nombre. Elige otro.",
 		"selectionMode": "Seleccionar playlists",
 		"selectPlaylist": "Seleccionar {{name}}",
 		"selectedLists": "{{count}} seleccionadas",
