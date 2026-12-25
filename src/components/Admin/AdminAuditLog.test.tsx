@@ -125,7 +125,8 @@ describe('AdminAuditLog', () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: adminState as any })
 		await waitFor(() => {
-			expect(screen.getByText('Status')).toBeInTheDocument()
+			// Field names are translated, and so is the filter option.
+			expect(screen.getByRole('cell', { name: 'Estado' })).toBeInTheDocument()
 		})
 	})
 

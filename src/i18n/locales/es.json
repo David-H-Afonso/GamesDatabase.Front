@@ -1275,7 +1275,30 @@
 			"badgeDeleted": "Eliminado",
 			"previous": "Anterior",
 			"next": "Siguiente",
-			"pageInfo": "Página {{page}} de {{total}} ({{count}} entradas)"
+			"pageInfo": "Página {{page}} de {{total}} ({{count}} entradas)",
+			"fields": {
+				"Name": "Nombre",
+				"Status": "Estado",
+				"Grade": "Tu nota",
+				"Critic": "Crítica",
+				"CriticProvider": "Fuente de la crítica",
+				"Story": "Historia",
+				"Completion": "Completar al 100 %",
+				"Platform": "Plataforma",
+				"Released": "Lanzamiento",
+				"Started": "Inicio",
+				"Finished": "Finalización",
+				"Comment": "Comentario",
+				"PlayedStatus": "Jugado",
+				"Logo": "Logo",
+				"Hero": "Fondo",
+				"Cover": "Carátula",
+				"IsCheaperByKey": "Más barato con clave",
+				"KeyStoreUrl": "Enlace de la tienda de claves",
+				"ManualPlaytimeMinutes": "Tiempo manual",
+				"ManualPlaytimeIsAdditive": "Sumar el tiempo manual",
+				"Favorite": "Favorito"
+			}
 		},
 		"backupSchedule": {
 			"title": "Copia de Seguridad Programada",
@@ -1689,7 +1712,8 @@
 				"pageInfo": "Página {{page}} de {{pages}}",
 				"rowsInfo": "{{count}} juegos",
 				"gameSearchPlaceholder": "Buscar juego en GDB...",
-				"linkError": "Error vinculando {{game}} a {{target}}"
+				"linkError": "Error vinculando {{game}} a {{target}}",
+				"empty": "No hay juegos que mostrar."
 			}
 		}
 	},
