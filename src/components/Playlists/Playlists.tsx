@@ -558,7 +558,8 @@ export default function Playlists() {
 			setImportText('')
 			await fetchAll()
 		} catch (error) {
-			setTransferError(error instanceof Error ? error.message : t('playlists.transferError'))
+			if (String((error as Error | undefined)?.message ?? error).includes('HTTP 409')) setTransferError(t('playlists.nameTaken'))
+			else setTransferError(error instanceof Error ? error.message : t('playlists.transferError'))
 		}
 	}
 	const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {

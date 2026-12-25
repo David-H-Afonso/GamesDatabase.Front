@@ -314,7 +314,7 @@ export const CollectionGameEditor = ({
 			<CollectionSheet
 				open
 				onClose={requestClose}
-			holdEscape={dirty}
+				holdEscape={dirty}
 				title={t('gallery.detail.edit')}
 				subtitle={base.current.name}
 				className='gdb-game-editor'
