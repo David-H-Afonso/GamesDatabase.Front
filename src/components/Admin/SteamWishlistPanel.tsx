@@ -107,6 +107,14 @@ export function SteamWishlistPanel() {
 						</div>
 					)}
 					<WishlistPagination view={view} />
+					{Object.values(data.analysis).some((game) => game.keyPrices) && (
+						<p className='wl-credit'>
+							{t('admin.steam.wishlist.keyPricesFrom')}{' '}
+							<a className='wl-source__link' href='https://gg.deals/' target='_blank' rel='noreferrer'>
+								GG.deals
+							</a>
+						</p>
+					)}
 					{view.selectedIds.length > 0 && (
 						<div className='wl-selection' role='region' aria-label={t('admin.steam.wishlist.selection')}>
 							<strong>{t('admin.steam.wishlist.selectedCount', { count: view.selectedIds.length })}</strong>

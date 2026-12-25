@@ -18,7 +18,8 @@ export function mergeAnalysis(observations: { country: string; items: SteamWishl
 			const savedAkp = previous?.sources?.akp
 			const priorAkp = savedAkp?.status === 'ok' ? savedAkp : savedAkp?.previous
 			if (
-				(freshAkp?.status === 'unavailable' || freshAkp?.status === 'blocked') &&
+				freshAkp &&
+				['unavailable', 'blocked', 'skipped'].includes(freshAkp.status) &&
 				!freshAkp.previous &&
 				priorAkp?.status === 'ok' &&
 				priorAkp.checkedAt &&
@@ -44,6 +45,7 @@ export function mergeAnalysis(observations: { country: string; items: SteamWishl
 				...item,
 				isDlc: item.isDlc ?? previous?.isDlc,
 				onlineHeavy: item.onlineHeavy ?? previous?.onlineHeavy,
+				keyPrices: item.keyPrices ?? previous?.keyPrices,
 				sources: { ...previous?.sources, ...currentSources },
 			}
 		}
