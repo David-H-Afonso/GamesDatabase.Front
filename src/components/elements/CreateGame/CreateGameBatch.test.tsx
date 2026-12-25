@@ -118,6 +118,16 @@ describe('compact multi-create drafts and retry receipts', () => {
 		expect(calls.import).not.toHaveBeenCalled()
 		expect(calls.autofill).not.toHaveBeenCalled()
 	})
+	it('keeps the typed titles when the sheet is closed without cancelling', async () => {
+		const { user, sheet } = await open()
+		await user.type(sheet().getByRole('textbox', { name: 'Title' }), 'First title')
+		await user.click(sheet().getByRole('button', { name: 'Add another row' }))
+		await user.type(sheet().getAllByRole('textbox', { name: 'Title' })[1], 'Second title')
+		await user.click(sheet().getByRole('button', { name: 'Close' }))
+		await user.click(screen.getByRole('button', { name: 'Add Game' }))
+		expect(sheet().getAllByRole('textbox', { name: 'Title' }).map((input) => (input as HTMLInputElement).value)).toEqual(['First title', 'Second title'])
+		expect(calls.create).not.toHaveBeenCalled()
+	})
 	it('cancels a late Steam search when switched off and retains the manual title', async () => {
 		let resolve!: (value: unknown[]) => void
 		calls.search.mockImplementation(
