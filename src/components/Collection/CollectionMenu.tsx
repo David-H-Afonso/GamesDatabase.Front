@@ -65,8 +65,14 @@ export const CollectionMenu = ({
 		const outside = (event: PointerEvent) => {
 			if (!trigger.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) setOpen(false)
 		}
+		// A scroll event can arrive a frame after the click that opened the menu: only
+		// close when the button has really moved.
+		const openedAt = trigger.current?.getBoundingClientRect()
 		const scroll = (event: Event) => {
-			if (!(event.target instanceof Node) || !panel.current?.contains(event.target)) setOpen(false)
+			if (event.target instanceof Node && panel.current?.contains(event.target)) return
+			const now = trigger.current?.getBoundingClientRect()
+			if (now && openedAt && Math.abs(now.top - openedAt.top) < 1 && Math.abs(now.left - openedAt.left) < 1) return
+			setOpen(false)
 		}
 		// A phone keyboard only changes the height: keep the menu and fit it again.
 		const openedWidth = window.innerWidth
