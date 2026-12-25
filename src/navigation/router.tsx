@@ -12,6 +12,7 @@ import HomeRowLibrary from '@/components/Collection/HomeRowLibrary'
 import CollectionFallback from './CollectionFallback'
 
 const Admin = lazy(() => import('@/components/Admin/containers/Admin'))
+const WishlistPage = lazy(() => import('@/components/Admin/WishlistPage'))
 const Playlists = lazy(() => import('@/components/Playlists/Playlists'))
 const FocusMode = lazy(() => import('@/components/Focus/FocusMode'))
 const CollectionStatistics = lazy(() => import('@/components/Collection/CollectionStatistics'))
@@ -130,6 +131,19 @@ export const router = createHashRouter([
 				<EmptyLayout>
 					<HouseholdConsent />
 				</EmptyLayout>
+			</ProtectedRoute>
+		),
+		errorElement: <RouteError />,
+	},
+	{
+		path: '/wishlist',
+		element: (
+			<ProtectedRoute>
+				<AppLayout>
+					<Suspense fallback={<CollectionFallback />}>
+						<WishlistPage />
+					</Suspense>
+				</AppLayout>
 			</ProtectedRoute>
 		),
 		errorElement: <RouteError />,

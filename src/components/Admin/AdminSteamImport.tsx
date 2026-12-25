@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { fetchSteamLibrary, clearLastImportResult, fetchSteamProfile, clearSteamError } from '@/store/features/steam/steamSlice'
 import { ConfirmDialog, Toast } from '@/components/elements'
 import './AdminSteam.scss'
 import './AdminSteamImport.scss'
 import { useSteamSyncJob } from './useSteamSyncJob'
-import { SteamWishlistPanel } from './SteamWishlistPanel'
 import { SteamDateReview } from '@/components/Collection/SteamDateReview'
 import { steamErrorKey } from '@/utils/steamErrors'
 import { useSteamAccount } from './steam/useSteamAccount'
@@ -18,10 +18,11 @@ import { SteamLibraryTab } from './steam/SteamLibraryTab'
 import { SteamStoreTab } from './steam/SteamStoreTab'
 import { SteamSuggestionsTab } from './steam/SteamSuggestionsTab'
 
-type ActiveTab = 'account' | 'library' | 'wishlist' | 'suggestions' | 'store' | 'storeSuggestions' | 'dateSuggestions'
+type ActiveTab = 'account' | 'library' | 'suggestions' | 'store' | 'storeSuggestions' | 'dateSuggestions'
 
 export const AdminSteamImport = () => {
 	const dispatch = useAppDispatch()
+	const navigate = useNavigate()
 	const { t } = useTranslation()
 	const authUser = useAppSelector((state) => state.auth.user)
 	const { library, error } = useAppSelector((state) => state.steam)
@@ -83,7 +84,7 @@ export const AdminSteamImport = () => {
 				<button className={`tab-btn${activeTab === 'library' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('library')} disabled={!isSteamLinked}>
 					{t('admin.steam.tabsLibrary')}
 				</button>
-				<button className={`tab-btn${activeTab === 'wishlist' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('wishlist')} disabled={!isSteamLinked}>
+				<button className='tab-btn' onClick={() => navigate('/wishlist')} disabled={!isSteamLinked}>
 					{t('admin.steam.tabs.wishlist')}
 				</button>
 				<button className={`tab-btn${activeTab === 'suggestions' ? ' tab-btn--active' : ''}`} onClick={() => setActiveTab('suggestions')} disabled={!isSteamLinked}>
@@ -128,8 +129,6 @@ export const AdminSteamImport = () => {
 						void syncJob.start()
 					}}
 				/>
-			) : activeTab === 'wishlist' ? (
-				<SteamWishlistPanel />
 			) : activeTab === 'store' ? (
 				<SteamStoreTab search={storeSearch} libraryAppIds={libraryAppIds} />
 			) : activeTab === 'storeSuggestions' ? (

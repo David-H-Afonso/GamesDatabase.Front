@@ -19,8 +19,7 @@ export const SCREENS = {
 	shelves: '/#/shelves',
 	settings: '/#/settings',
 	game: '/#/games/1',
-	// Steam opens on the account tab; the wishlist is chosen below.
-	wishlist: '/#/admin/steam',
+	wishlist: '/#/wishlist',
 	...Object.fromEntries(['users', 'platforms', 'status', 'play-with', 'data-export', 'game-views', 'audit-log', 'preferences', 'steam'].map((tab) => [`admin-${tab}`, `/#/admin/${tab}`])),
 }
 
@@ -35,11 +34,6 @@ try {
 		for (const name of names) {
 			await page.goto(`${environment.webUrl}${SCREENS[name]}`)
 			await page.waitForLoadState('networkidle')
-			if (name === 'wishlist') {
-				await page.locator('.import-tabs button').nth(2).click()
-				await page.waitForLoadState('networkidle')
-				await page.waitForTimeout(300)
-			}
 			await page.screenshot({ path: join(out, `${name}-${width}.png`) })
 			console.log(join(out, `${name}-${width}.png`))
 		}
