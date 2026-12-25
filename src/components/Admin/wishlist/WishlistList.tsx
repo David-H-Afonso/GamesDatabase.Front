@@ -8,7 +8,7 @@ import { sourceLinks } from './sourceLinks'
 import type { WishlistData } from './useWishlistData'
 import { PAGE_SIZES, type WishlistView } from './useWishlistView'
 import { WishlistArt } from './WishlistArt'
-import { adviceLabelKey, formatDay, formatPrice } from './wishlistFormat'
+import { adviceLabelKey, formatDay, formatPrice, providerLabelKey, shortSize } from './wishlistFormat'
 import { WishlistMenu, type MenuEntry } from './WishlistMenu'
 
 interface Props {
@@ -22,14 +22,28 @@ interface Props {
 export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) {
 	const { t, i18n } = useTranslation()
 	const { prices, analysis, active, startingAnalysis, startAnalysis } = data
-	const { sort, descending, changeSort, visibleItems, selected, selectItems, allVisibleSelected, setPageCheckbox } = view
+	const { sort, highFirst, changeSort, visibleItems, selected, selectItems, allVisibleSelected, setPageCheckbox } = view
 	const money = (value: { minor: number; currency: string }) => formatPrice(value.minor, value.currency, i18n.language)
+	const state = (value: string) =>
+		t(`admin.steam.wishlist.${value === 'official' ? 'officialOnly' : providerLabelKey(value)}`, { defaultValue: t('admin.steam.wishlist.states.unknown') })
+	/** Nothing to show: a dash when it was never looked up, otherwise the reason. */
+	const nothing = (value: string) =>
+		value === 'unchecked' ? (
+			<>
+				<span aria-hidden='true'>–</span>
+				<span className='sr-only'>{t('admin.steam.wishlist.notChecked')}</span>
+			</>
+		) : (
+			<span className='wl-reason' title={state(value)}>
+				{['noExactMatch', 'catalogNoCandidate', 'manualMissing'].includes(value) ? t('admin.steam.wishlist.noMatch') : state(value)}
+			</span>
+		)
 
-	const heading = (column: WishlistSort, label: string) => (
-		<th scope='col' className={`wl-col-${column}`} aria-sort={sort === column ? (descending ? 'descending' : 'ascending') : undefined}>
+	const heading = (column: WishlistSort, label: string, className = '') => (
+		<th scope='col' className={className} aria-sort={sort === column ? (highFirst ? 'descending' : 'ascending') : undefined}>
 			<button type='button' onClick={() => changeSort(column)}>
 				{label}
-				{sort === column && <CollectionIcon name={descending ? 'down' : 'up'} />}
+				<CollectionIcon name={sort === column && !highFirst ? 'up' : 'down'} />
 			</button>
 		</th>
 	)
@@ -54,141 +68,167 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 	}
 
 	return (
-		<table className='wl-table' role='table' data-selecting={selecting || undefined} aria-label={t('admin.steam.wishlist.resultsTitle')}>
-			<thead role='rowgroup'>
-				<tr role='row'>
-					{selecting && (
-						<th scope='col' className='wl-col-select'>
-							<label>
-								<input
-									ref={setPageCheckbox}
-									type='checkbox'
-									aria-label={t('admin.steam.wishlist.selectPage')}
-									checked={allVisibleSelected}
-									onChange={(event) =>
-										view.selectItems(
-											visibleItems.map((item) => item.appId),
-											event.target.checked
-										)
-									}
-								/>
-							</label>
-						</th>
-					)}
-					<th scope='col' className='wl-col-art' aria-hidden='true' />
-					{heading('name', t('admin.steam.wishlist.game'))}
-					{heading('price', t('admin.steam.wishlist.priceColumn'))}
-					<th scope='col' className='wl-col-where'>
-						{t('admin.steam.wishlist.where')}
-					</th>
-					{heading('action', t('admin.steam.wishlist.recommendation'))}
-					<th scope='col' className='wl-col-actions'>
-						<span className='sr-only'>{t('admin.steam.wishlist.actions')}</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody role='rowgroup'>
-				{visibleItems.map((item) => {
-					const row = rowSummary(prices[item.appId], analysis[item.appId])
-					const where = row.shop === 'key' ? t('admin.steam.wishlist.keyAt', { merchant: row.merchant ?? 'AllKeyShop' }) : row.shop === 'steam' ? 'Steam' : ''
-					return (
-						<tr key={item.appId} role='row' data-tone={row.tone} data-unchecked={row.unchecked || undefined} data-selected={selected.has(item.appId) || undefined}>
-							{selecting && (
-								<td role='cell' className='wl-col-select'>
-									<label>
+		<div className='wl-scroll' role='region' tabIndex={0} aria-label={t('admin.steam.wishlist.resultsTitle')}>
+			<table className='wl-table'>
+				<thead>
+					<tr>
+						<th scope='col' className='wl-col-game' aria-sort={sort === 'name' ? (highFirst ? 'descending' : 'ascending') : undefined}>
+							<div>
+								{selecting && (
+									<label className='wl-check'>
 										<input
+											ref={setPageCheckbox}
 											type='checkbox'
-											checked={selected.has(item.appId)}
-											aria-label={t('admin.steam.wishlist.selectGame', { name: item.name })}
-											onChange={(event) => selectItems([item.appId], event.target.checked)}
+											aria-label={t('admin.steam.wishlist.selectPage')}
+											checked={allVisibleSelected}
+											onChange={(event) =>
+												selectItems(
+													visibleItems.map((item) => item.appId),
+													event.target.checked
+												)
+											}
 										/>
 									</label>
-								</td>
-							)}
-							<td role='cell' className='wl-col-art'>
-								<WishlistArt appId={item.appId} name={item.name} />
-							</td>
-							<td role='cell' className='wl-col-name'>
-								<button type='button' className='wl-name' title={item.name} aria-haspopup='dialog' onClick={() => onDetail(item)}>
-									{item.name}
+								)}
+								<button type='button' onClick={() => changeSort('name')}>
+									{t('admin.steam.wishlist.game')}
+									<CollectionIcon name={sort === 'name' && !highFirst ? 'up' : 'down'} />
 								</button>
-								{analysis[item.appId]?.isDlc && <small>DLC</small>}
-								{row.repack && (
-									<span className='wl-repack'>
-										{row.repack.pageUrl ? (
-											<a href={row.repack.pageUrl} target='_blank' rel='noreferrer'>
-												Repack FitGirl
+							</div>
+						</th>
+						{heading('discount', t('admin.steam.wishlist.discount'), 'wl-num')}
+						{heading('price', 'Steam', 'wl-num')}
+						{heading('akp', t('admin.steam.wishlist.keys'), 'wl-num')}
+						<th scope='col'>{t('admin.steam.wishlist.shop')}</th>
+						{heading('size', 'FitGirl', 'wl-col-repack')}
+						{heading('low', t('admin.steam.wishlist.low'), 'wl-num')}
+						{heading('score', t('admin.steam.wishlist.recommendation'))}
+						<th scope='col'>
+							<span className='sr-only'>{t('admin.steam.wishlist.actions')}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{visibleItems.map((item) => {
+						const row = rowSummary(prices[item.appId], analysis[item.appId])
+						const note = row.provisional
+							? t('admin.steam.wishlist.provisionalDeal')
+							: row.onlineAlternative
+								? t('admin.steam.wishlist.onlineAlternative')
+								: row.staleSince
+									? t('admin.steam.wishlist.priceFrom', { date: formatDay(row.staleSince, i18n.language) })
+									: undefined
+						return (
+							<tr key={item.appId} data-tone={row.tone} data-selected={selected.has(item.appId) || undefined}>
+								<td className='wl-col-game'>
+									<div>
+										{selecting && (
+											<label className='wl-check'>
+												<input
+													type='checkbox'
+													checked={selected.has(item.appId)}
+													aria-label={t('admin.steam.wishlist.selectGame', { name: item.name })}
+													onChange={(event) => selectItems([item.appId], event.target.checked)}
+												/>
+											</label>
+										)}
+										<WishlistArt appId={item.appId} name={item.name} />
+										<button type='button' className='wl-name' title={item.name} aria-haspopup='dialog' onClick={() => onDetail(item)}>
+											{item.name}
+										</button>
+									</div>
+								</td>
+								<td className='wl-num wl-discount'>{row.discount > 0 && `−${row.discount} %`}</td>
+								<td className='wl-num' data-best={row.best === 'steam' || undefined}>
+									{row.free ? (
+										<strong>{t('admin.steam.wishlist.free')}</strong>
+									) : row.steam ? (
+										<a className='wl-price' href={prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/`} target='_blank' rel='noreferrer'>
+											{money(row.steam)}
+										</a>
+									) : row.missing ? (
+										<span className='wl-reason' title={t(`admin.steam.wishlist.missingPrice.${row.missing}`)} data-caution={row.missing === 'error' || undefined}>
+											{t(`admin.steam.wishlist.noPrice.${row.missing}`)}
+										</span>
+									) : (
+										nothing('unchecked')
+									)}
+								</td>
+								<td className='wl-num' data-best={row.best === 'key' || undefined}>
+									{row.key ? (
+										row.keyUrl ? (
+											<a className='wl-price' href={row.keyUrl} target='_blank' rel='noreferrer'>
+												{money(row.key)}
 											</a>
 										) : (
-											<span>Repack FitGirl</span>
-										)}
-										{[row.repack.size, row.repack.languages].filter(Boolean).map((value) => (
-											<span key={value}>{value}</span>
-										))}
-										{row.repack.magnets.map((href, index, all) => (
-											<a
-												key={href}
-												className='wl-magnet'
-												href={href}
-												aria-label={`${t('admin.steam.wishlist.downloadRepack')}${all.length > 1 ? ` ${index + 1}` : ''}: ${item.name}`}>
-												Magnet{all.length > 1 && ` ${index + 1}`}
-											</a>
-										))}
-									</span>
-								)}
-							</td>
-							<td role='cell' className='wl-col-price'>
-								{row.free ? (
-									<strong>{t('admin.steam.wishlist.free')}</strong>
-								) : row.price ? (
-									<>
-										<strong>{money(row.price)}</strong>
-										{row.discount > 0 && <span className='wl-discount'>−{row.discount} %</span>}
-									</>
-								) : null}
-							</td>
-							<td role='cell' className='wl-col-where'>
-								{row.unchecked ? null : row.missing ? (
-									<span data-caution={row.missing === 'error' || undefined}>{t(`admin.steam.wishlist.missingPrice.${row.missing}`)}</span>
-								) : (
-									<span>{where}</span>
-								)}
-								{row.steamPrice && <small>{t('admin.steam.wishlist.steamAt', { price: money(row.steamPrice) })}</small>}
-								{row.keyPrice && <small>AllKeyShop: {money(row.keyPrice)}</small>}
-								{row.staleSince && <small data-caution>{t('admin.steam.wishlist.priceFrom', { date: formatDay(row.staleSince, i18n.language) })}</small>}
-							</td>
-							<td role='cell' className='wl-col-action'>
-								{row.unchecked ? (
-									<span className='wl-verdict'>{t('admin.steam.wishlist.notChecked')}</span>
-								) : (
-									<span className='wl-verdict'>{t(`admin.steam.wishlist.${adviceLabelKey(row.action)}`)}</span>
-								)}
-								{row.hypervisor && <small className='wl-hypervisor'>{t('admin.steam.wishlist.states.with')}</small>}
-								{row.provisional && <small>{t('admin.steam.wishlist.provisionalDeal')}</small>}
-								{row.onlineAlternative && <small>{t('admin.steam.wishlist.onlineAlternative')}</small>}
-							</td>
-							<td role='cell' className='wl-col-actions'>
-								{item.gdbGameId ? (
-									<Link className='gdb-button' to={`/games/${item.gdbGameId}`} aria-label={t('admin.steam.wishlist.openInGdb', { name: item.name })}>
-										{t('admin.steam.wishlist.open')}
-									</Link>
-								) : (
-									<button
-										type='button'
-										className='gdb-button'
-										aria-haspopup='dialog'
-										aria-label={t('admin.steam.wishlist.addNamed', { name: item.name })}
-										onClick={() => onAdd(item)}>
-										{t('admin.steam.wishlist.add')}
-									</button>
-								)}
-								<WishlistMenu label={t('admin.steam.wishlist.moreFor', { name: item.name })} entries={entries(item)} />
-							</td>
-						</tr>
-					)
-				})}
-			</tbody>
-		</table>
+											<span className='wl-price'>{money(row.key)}</span>
+										)
+									) : (
+										nothing(row.keyState)
+									)}
+								</td>
+								<td className='wl-quiet wl-col-shop' title={row.merchant}>
+									{row.merchant}
+								</td>
+								<td className='wl-col-repack'>
+									{row.repack ? (
+										<div className='wl-repack'>
+											{row.repack.pageUrl ? (
+												<a href={row.repack.pageUrl} target='_blank' rel='noreferrer' aria-label={`FitGirl ${row.repack.size ?? ''}: ${item.name}`}>
+													{shortSize(row.repack.size, i18n.language) ?? t('admin.steam.wishlist.repackPage')}
+												</a>
+											) : (
+												<span>{shortSize(row.repack.size, i18n.language) ?? state(row.repackState)}</span>
+											)}
+											{row.repack.magnets[0] ? (
+												<a className='gdb-icon-button wl-magnet' href={row.repack.magnets[0]} aria-label={`${t('admin.steam.wishlist.downloadRepack')}: ${item.name}`}>
+													<CollectionIcon name='magnet' />
+												</a>
+											) : (
+												<span aria-hidden='true' />
+											)}
+											{row.hypervisor ? (
+												<span className='wl-hypervisor'>{t('admin.steam.wishlist.states.with')}</span>
+											) : row.repackState === 'methodUnknown' ? (
+												<span data-caution>{t('admin.steam.wishlist.methodToReview')}</span>
+											) : (
+												<span className='wl-quiet' title={row.repack.languages}>
+													{row.repack.languages}
+												</span>
+											)}
+										</div>
+									) : (
+										<span className='wl-quiet'>{nothing(row.repackState)}</span>
+									)}
+								</td>
+								<td className='wl-num wl-quiet'>{row.observedLow && money(row.observedLow)}</td>
+								<td className='wl-col-advice'>
+									<span className='wl-verdict'>{t(`admin.steam.wishlist.${row.unchecked ? 'notChecked' : adviceLabelKey(row.action)}`)}</span>
+									{note && <small>{note}</small>}
+								</td>
+								<td className='wl-col-actions'>
+									{item.gdbGameId ? (
+										<Link className='gdb-button' to={`/games/${item.gdbGameId}`} aria-label={t('admin.steam.wishlist.openInGdb', { name: item.name })}>
+											{t('admin.steam.wishlist.open')}
+										</Link>
+									) : (
+										<button
+											type='button'
+											className='gdb-button'
+											aria-haspopup='dialog'
+											aria-label={t('admin.steam.wishlist.addNamed', { name: item.name })}
+											onClick={() => onAdd(item)}>
+											{t('admin.steam.wishlist.add')}
+										</button>
+									)}
+									<WishlistMenu label={t('admin.steam.wishlist.moreFor', { name: item.name })} entries={entries(item)} />
+								</td>
+							</tr>
+						)
+					})}
+				</tbody>
+			</table>
+		</div>
 	)
 }
 

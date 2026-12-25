@@ -4,11 +4,13 @@ import { providerState, sortWishlist, wishlistAdvice, type WishlistSort } from '
 import { BUY_ACTIONS } from './rowSummary'
 
 export const PAGE_SIZES = [25, 50, 100, 200]
+/** Orders whose natural start is the highest value. */
+const HIGH_FIRST: WishlistSort[] = ['discount', 'score', 'action']
 export const FILTERS = ['steam', 'akp', 'fitgirl', 'action'] as const
 
 /** Order, filters, pages and selection of the list; none of it is saved. */
 export function useWishlistView(items: SteamWishlistItem[], prices: Record<number, SteamWishlistPrice>, analysis: Record<number, SteamWishlistAnalysisItem>) {
-	const [sort, setSort] = useState<WishlistSort>('original')
+	const [sort, setSort] = useState<WishlistSort>('score')
 	const [descending, setDescending] = useState(false)
 	const [filters, setFilters] = useState<Partial<Record<(typeof FILTERS)[number], string>>>({})
 	const [onlyBuys, setOnlyBuys] = useState(false)
@@ -67,6 +69,7 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 		sort,
 		setSort,
 		descending,
+		highFirst: HIGH_FIRST.includes(sort) !== descending,
 		setDescending,
 		changeSort,
 		sortedItems,

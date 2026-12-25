@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { recommendationPriority, type WishlistSort } from '../wishlistSorting'
 import type { WishlistData } from './useWishlistData'
@@ -9,51 +10,72 @@ import { adviceLabelKey, providerLabelKey } from './wishlistFormat'
 import { WishlistMenu } from './WishlistMenu'
 
 const SORTS: [WishlistSort, string][] = [
-	['original', 'admin.steam.wishlist.sortOriginal'],
 	['score', 'admin.steam.wishlist.sortScore'],
-	['action', 'admin.steam.wishlist.sortAction'],
 	['discount', 'admin.steam.wishlist.sortDiscount'],
 	['price', 'admin.steam.wishlist.sortPrice'],
-	['name', 'admin.steam.wishlist.sortName'],
 	['akp', 'admin.steam.wishlist.sortAkp'],
+	['size', 'admin.steam.wishlist.sortSize'],
+	['low', 'admin.steam.wishlist.sortLow'],
+	['name', 'admin.steam.wishlist.sortName'],
+	['original', 'admin.steam.wishlist.sortOriginal'],
+	['action', 'admin.steam.wishlist.sortAction'],
 	['steamState', 'admin.steam.wishlist.sortSteamState'],
 	['akpState', 'admin.steam.wishlist.sortAkpState'],
 	['fitgirl', 'admin.steam.wishlist.sortFitgirlState'],
 	['appId', 'admin.steam.wishlist.sortAppId'],
 ]
+const AMOUNTS: WishlistSort[] = ['discount', 'price', 'akp', 'size', 'low']
 
 interface Props {
 	data: WishlistData
 	view: WishlistView
 	selecting: boolean
 	onSelecting: (selecting: boolean) => void
-	onImport: () => void
-	onDealForge: () => void
 }
 
-/** Search, what to show and in which order; analysis is the one primary action. */
-export function WishlistToolbar({ data, view, selecting, onSelecting, onImport, onDealForge }: Props) {
+/** Analysis is the one primary action; everything else about the whole list is in the menu. */
+export function WishlistActions({ data, view, onImport, onDealForge }: { data: WishlistData; view: WishlistView; onImport: () => void; onDealForge: () => void }) {
+	const { t } = useTranslation()
+	const navigate = useNavigate()
+	const { items, prices, analysis, country, active, loading, startingAnalysis, startAnalysis, job, combined, browserSources, setBrowserSources } = data
+	const download = (format: 'json' | 'csv') => exportWishlist(format, country, view.sortedItems, prices, analysis)
+	return (
+		<div className='wl-actions'>
+			<button type='button' className='gdb-button gdb-button--primary' disabled={loading || !items.length || startingAnalysis || active} onClick={() => void startAnalysis()}>
+				{startingAnalysis ? t('admin.steam.wishlist.analysisStarting') : t('admin.steam.wishlist.analyzeAll')}
+			</button>
+			<WishlistMenu
+				label={t('admin.steam.wishlist.moreList')}
+				entries={[
+					{ label: t('admin.steam.wishlist.importTitle'), onSelect: onImport },
+					...(browserSources || combined || job ? [{ label: t('admin.steam.wishlist.pairTitle'), onSelect: onDealForge }] : []),
+					{ label: t('admin.steam.wishlist.browserSources'), checked: browserSources, disabled: active, onSelect: () => setBrowserSources(!browserSources) },
+					{ label: t('admin.steam.wishlist.exportJson'), onSelect: () => download('json') },
+					{ label: t('admin.steam.wishlist.exportCsv'), onSelect: () => download('csv') },
+					{ label: t('admin.steam.wishlist.steamAccount'), onSelect: () => navigate('/admin/steam') },
+				]}
+			/>
+		</div>
+	)
+}
+
+/** Search, what to show and in which order. */
+export function WishlistToolbar({ data, view, selecting, onSelecting }: Props) {
 	const { t } = useTranslation()
 	const [filtersOpen, setFiltersOpen] = useState(false)
-	const { items, prices, analysis, country, active, loading, startingAnalysis, startAnalysis, job, combined, browserSources, setBrowserSources } = data
-	const {
-		sort,
-		setSort,
-		descending,
-		setDescending,
-		sortedItems,
-		filterValue,
-		filters,
-		setFilters,
-		search,
-		setSearch,
-		activeFilterCount,
-		onlyBuys,
-		setOnlyBuys,
-		buyCount,
-		setPage,
-	} = view
-	const download = (format: 'json' | 'csv') => exportWishlist(format, country, sortedItems, prices, analysis)
+	const { items } = data
+	const { sort, setSort, descending, setDescending, highFirst, filterValue, filters, setFilters, search, setSearch, activeFilterCount, onlyBuys, setOnlyBuys, buyCount, setPage } =
+		view
+	const [first, reversed] = AMOUNTS.includes(sort)
+		? sort === 'discount'
+			? ['highFirst', 'lowFirst']
+			: ['lowFirst', 'highFirst']
+		: ['score', 'action'].includes(sort)
+			? ['bestFirst', 'bestLast']
+			: sort === 'name'
+				? ['aToZ', 'zToA']
+				: ['orderNormal', 'orderReversed']
+	const direction = descending ? reversed : first
 
 	return (
 		<div
@@ -107,14 +129,14 @@ export function WishlistToolbar({ data, view, selecting, onSelecting, onImport, 
 				</select>
 				<button
 					type='button'
-					className='gdb-icon-button'
-					aria-label={t('admin.steam.wishlist.reverseSort')}
-					aria-pressed={descending}
+					className='gdb-button'
+					aria-label={`${t('admin.steam.wishlist.reverseSort')}: ${t(`admin.steam.wishlist.${direction}`)}`}
 					onClick={() => {
 						setDescending(!descending)
 						setPage(0)
 					}}>
-					<CollectionIcon name='sort' />
+					<CollectionIcon name={highFirst ? 'down' : 'up'} />
+					<span className='wl-label'>{t(`admin.steam.wishlist.${direction}`)}</span>
 				</button>
 			</div>
 			<button type='button' className='gdb-button wl-filter-toggle' aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
@@ -125,28 +147,13 @@ export function WishlistToolbar({ data, view, selecting, onSelecting, onImport, 
 			<button type='button' className='gdb-icon-button' aria-label={t('admin.steam.wishlist.selectMode')} aria-pressed={selecting} onClick={() => onSelecting(!selecting)}>
 				<CollectionIcon name='select' />
 			</button>
-			<div className='wl-toolbar__main'>
-				<button type='button' className='gdb-button gdb-button--primary' disabled={loading || !items.length || startingAnalysis || active} onClick={() => void startAnalysis()}>
-					{startingAnalysis ? t('admin.steam.wishlist.analysisStarting') : t('admin.steam.wishlist.analyzeAll')}
-				</button>
-				<WishlistMenu
-					label={t('admin.steam.wishlist.moreList')}
-					entries={[
-						{ label: t('admin.steam.wishlist.importTitle'), onSelect: onImport },
-						...(browserSources || combined || job ? [{ label: t('admin.steam.wishlist.pairTitle'), onSelect: onDealForge }] : []),
-						{ label: t('admin.steam.wishlist.browserSources'), checked: browserSources, disabled: active, onSelect: () => setBrowserSources(!browserSources) },
-						{ label: t('admin.steam.wishlist.exportJson'), onSelect: () => download('json') },
-						{ label: t('admin.steam.wishlist.exportCsv'), onSelect: () => download('csv') },
-					]}
-				/>
-			</div>
 			{filtersOpen && (
 				<div className='wl-filters'>
 					{FILTERS.map((column, index) => {
 						const label = ['Steam', 'AllKeyShop', 'FitGirl', t('admin.steam.wishlist.recommendation')][index]
 						const values = [...new Set(items.map((item) => filterValue(column, item.appId)))]
 						if (column === 'action')
-							for (const tier of ['superDeal', 'steamOpportunity']) {
+							for (const tier of ['superDeal', 'steamOpportunity', 'smallBuy', 'keyDeal']) {
 								if (!values.includes(tier)) values.push(tier)
 							}
 						if (filters[column] && !values.includes(filters[column])) values.push(filters[column])

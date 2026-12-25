@@ -1,4 +1,5 @@
-// A price list: flat rows with hairlines, colour only where it means something
+// A price table: every game is one line of the same height, and the table scrolls by itself so the game and
+// the headings stay in view. Colour only where it means something
 // (green: worth buying, amber: check first, red: hypervisor).
 .wl,
 .wl-sheet {
@@ -36,7 +37,11 @@
 }
 
 .wl {
-	container: wishlist / inline-size;
+	display: flex;
+	flex-direction: column;
+	// The window below the app header, so the sideways scroll is always within reach.
+	height: calc(100dvh - 92px);
+	min-height: 520px;
 	min-width: 0;
 
 	.gdb-button {
@@ -70,6 +75,28 @@
 	color: var(--gdb-secondary);
 }
 
+// Heading
+
+.wl-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 18px;
+	margin-bottom: 14px;
+
+	h1 {
+		font-size: 30px;
+		letter-spacing: -0.6px;
+	}
+}
+
+.wl-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+}
+
 // Toolbar
 
 .wl-toolbar {
@@ -77,6 +104,7 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
+	margin-bottom: 12px;
 }
 
 .wl-toolbar .wl-search {
@@ -125,28 +153,16 @@
 
 .wl-sort {
 	display: inline-flex;
-	align-items: center;
+	gap: 4px;
 
 	select {
-		max-width: 180px;
-	}
-
-	.gdb-icon-button[aria-pressed='true'] {
-		color: var(--gdb-accent);
-		transform: scaleY(-1);
+		max-width: 210px;
 	}
 }
 
 .wl-toolbar > .gdb-icon-button[aria-pressed='true'] {
 	background: var(--gdb-accent-soft);
 	color: var(--gdb-text);
-}
-
-.wl-toolbar__main {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	margin-left: auto;
 }
 
 .wl-filters {
@@ -174,10 +190,8 @@
 }
 
 .wl-menu__list {
-	position: absolute;
-	z-index: 20;
-	top: calc(100% + 4px);
-	right: 0;
+	position: fixed;
+	z-index: 60;
 	display: flex;
 	flex-direction: column;
 	width: max-content;
@@ -189,11 +203,6 @@
 	background: var(--gdb-surface);
 	box-shadow: 0 14px 36px #0006;
 	text-align: left;
-
-	&--above {
-		top: auto;
-		bottom: calc(100% + 4px);
-	}
 
 	> :is(a, button) {
 		display: flex;
@@ -234,8 +243,6 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0 20px;
-	min-height: 40px;
-	margin: 4px 0;
 	font-size: var(--gdb-font-sm);
 	color: var(--gdb-quiet);
 
@@ -282,27 +289,51 @@
 	}
 }
 
-// List
+// Table
+
+.wl-scroll {
+	position: relative; // Keeps the hidden texts inside the scroll, or the page itself would scroll sideways.
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior-x: contain;
+	border-block: 1px solid var(--gdb-line);
+	scrollbar-color: var(--gdb-control) transparent;
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}
 
 .wl-table {
 	width: 100%;
-	border-collapse: collapse;
-	table-layout: fixed;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--gdb-font-md);
+	white-space: nowrap;
+
+	th,
+	td {
+		padding: 0 10px;
+		background: var(--gdb-page);
+		text-align: left;
+	}
 
 	th {
-		height: 36px;
-		padding: 0 6px;
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		height: 44px;
 		border-bottom: 1px solid var(--gdb-line);
 		color: var(--gdb-quiet);
 		font-size: var(--gdb-font-sm);
 		font-weight: 500;
-		text-align: left;
 
 		button {
 			display: inline-flex;
 			align-items: center;
-			gap: 4px;
-			min-height: 34px;
+			gap: 3px;
+			min-height: 44px;
 			padding: 0;
 			border: 0;
 			background: transparent;
@@ -314,115 +345,114 @@
 				color: var(--gdb-text);
 			}
 
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+		}
+
+		.gdb-icon {
+			width: 14px;
+			height: 14px;
+			opacity: 0.55;
+		}
+
+		&[aria-sort] {
+			color: var(--gdb-text);
+			font-weight: 650;
+
 			.gdb-icon {
-				width: 14px;
-				height: 14px;
+				color: var(--gdb-accent);
+				opacity: 1;
 			}
 		}
 	}
 
 	td {
-		height: 64px;
-		padding: 6px;
+		height: 56px;
 		border-bottom: 1px solid var(--gdb-subtle-line);
-		vertical-align: middle;
-		overflow-wrap: anywhere;
 		line-height: 1.3;
+	}
+
+	.wl-num {
+		text-align: right;
 	}
 
 	small {
 		display: block;
-		font-size: var(--gdb-font-sm);
 		color: var(--gdb-quiet);
+		font-size: var(--gdb-font-xs);
+		font-weight: 450;
 	}
 
-	tr[data-selected] {
-		background: var(--gdb-accent-soft);
+	tbody tr:hover td {
+		background: var(--gdb-surface);
+	}
 
-		small,
-		.wl-verdict {
-			color: var(--gdb-text);
+	tr[data-selected] td {
+		background: var(--gdb-accent-soft);
+	}
+
+	tr[data-selected] :is(small, .wl-quiet, .wl-reason, .wl-verdict) {
+		color: var(--gdb-text);
+	}
+
+	// The game stays in view while the rest scrolls sideways.
+	.wl-col-game {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		padding-left: 0;
+
+		> div {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			width: 280px;
 		}
 	}
 
-	// A game nobody has looked up takes less room and stays quiet.
-	tr[data-unchecked] td {
-		height: 48px;
-		padding-block: 2px;
+	th.wl-col-game {
+		z-index: 3;
 	}
 
-	tr[data-unchecked] .wl-art {
-		width: 62px;
-		height: 29px;
+	.wl-discount {
+		padding-right: 0;
+		color: var(--gdb-secondary);
+		font-weight: 600;
 	}
 
-	tr[data-unchecked] .wl-verdict {
-		color: var(--gdb-quiet);
-		font-size: var(--gdb-font-sm);
-		font-weight: 450;
+	.wl-col-shop {
+		max-width: 110px;
+		padding-left: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-}
 
-.wl-col-select {
-	width: 44px;
+	[data-best] {
+		color: var(--gdb-green);
 
-	label {
-		display: grid;
-		place-items: center;
-		min-width: 32px;
-		min-height: 44px;
-		cursor: pointer;
+		strong,
+		.wl-price {
+			font: 650 var(--gdb-font-xl) / 1 var(--gdb-display);
+		}
 	}
 }
 
-.wl-col-art {
-	width: 112px;
-}
-
-.wl-col-price {
-	width: 150px;
-
-	strong {
-		margin-right: 8px;
-		font: 600 var(--gdb-font-xl) / 1.2 var(--gdb-display);
-		white-space: nowrap;
-	}
-}
-
-.wl-col-where {
-	width: 156px;
-	font-size: var(--gdb-font-sm);
-	color: var(--gdb-secondary);
-}
-
-.wl-col-action {
-	width: 180px;
-}
-
-th.wl-col-actions,
-.wl-col-actions {
-	width: 148px;
-	text-align: right;
-	white-space: nowrap;
-
-	> .gdb-button {
-		min-width: 92px;
-		padding-inline: 12px;
-		margin-right: 4px;
-		vertical-align: middle;
-		font-weight: 500;
-	}
-
-	> .wl-menu {
-		vertical-align: middle;
-	}
+.wl-check {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 32px;
+	min-height: 44px;
+	cursor: pointer;
 }
 
 .wl-art {
 	display: grid;
 	place-items: center;
-	width: 100px;
-	height: 47px;
+	flex: none;
+	width: 94px;
+	height: 44px;
 	overflow: hidden;
 	border-radius: var(--gdb-radius-sm);
 	background: var(--gdb-surface-raised);
@@ -441,13 +471,15 @@ th.wl-col-actions,
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-	max-width: 100%;
-	padding: 2px 0;
+	min-width: 0;
+	padding: 0;
 	border: 0;
 	background: transparent;
 	color: inherit;
-	font: 600 var(--gdb-font-md) / 1.35 var(--gdb-body);
+	font: 600 var(--gdb-font-md) / 1.3 var(--gdb-body);
 	text-align: left;
+	white-space: normal;
+	overflow-wrap: anywhere;
 	cursor: pointer;
 
 	&:hover {
@@ -456,82 +488,97 @@ th.wl-col-actions,
 	}
 }
 
-.wl-repack {
-	display: flex;
-	flex-wrap: wrap;
+.wl-price {
+	display: inline-flex;
 	align-items: center;
-	column-gap: 8px;
-	font-size: var(--gdb-font-sm);
-	color: var(--gdb-secondary);
+	min-height: 44px;
+	color: inherit;
+	font: 500 var(--gdb-font-lg) / 1 var(--gdb-display);
+	text-decoration: none;
 
-	a {
+	&:is(a):hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+}
+
+.wl-quiet,
+.wl-reason {
+	color: var(--gdb-quiet);
+	font-size: var(--gdb-font-sm);
+}
+
+.wl-reason {
+	display: inline-block;
+	max-width: 130px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+}
+
+.wl-repack {
+	display: grid;
+	grid-template-columns: 58px 40px 112px;
+	align-items: center;
+	gap: 6px;
+
+	> :first-child {
 		display: inline-flex;
 		align-items: center;
-		min-height: 24px;
-		color: var(--gdb-accent);
-		text-underline-offset: 3px;
+		min-height: 44px;
+		color: var(--gdb-text);
+		text-underline-offset: 4px;
+		text-decoration-color: var(--gdb-control);
 	}
 
-	.wl-magnet {
-		padding: 0 8px;
-		border: 1px solid var(--gdb-control);
-		border-radius: var(--gdb-radius-sm);
-		text-decoration: none;
-		font-weight: 600;
+	> :last-child {
+		justify-self: start;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-size: var(--gdb-font-sm);
 	}
-}
 
-tr[data-selected] .wl-repack,
-tr[data-selected] .wl-repack a {
-	color: var(--gdb-text);
-}
-
-.wl-discount {
-	display: inline-block;
-	padding: 2px 6px;
-	border-radius: var(--gdb-radius-sm);
-	background: var(--gdb-surface-raised);
-	color: var(--gdb-secondary);
-	font: 700 var(--gdb-font-sm) / 1.3 var(--gdb-display);
-	white-space: nowrap;
+	.wl-magnet .gdb-icon {
+		width: 18px;
+		height: 18px;
+	}
 }
 
 .wl-verdict {
-	display: block;
-	font-weight: 550;
+	font-weight: 500;
+	color: var(--gdb-quiet);
 }
 
-tr[data-tone='buy'] {
-	.wl-col-price strong,
-	.wl-verdict {
-		color: var(--gdb-green);
-	}
-
-	.wl-discount {
-		background: var(--gdb-green);
-		color: var(--gdb-page);
-	}
-
-	.wl-verdict {
-		font-weight: 700;
-	}
+tr[data-tone='buy'] :is(.wl-verdict, .wl-discount) {
+	color: var(--gdb-green);
+	font-weight: 650;
 }
 
 tr[data-tone='caution'] .wl-verdict {
 	color: var(--gdb-favorite);
 }
 
-tr[data-tone='quiet'] .wl-verdict {
-	color: var(--gdb-quiet);
-	font-weight: 450;
+.wl-col-actions {
+	> .gdb-button {
+		min-width: 84px;
+		min-height: 40px;
+		padding-inline: 12px;
+		vertical-align: middle;
+		font-weight: 500;
+	}
+
+	> .wl-menu {
+		vertical-align: middle;
+	}
 }
 
 // The one red warning; a solid block keeps it readable in every theme.
-.wl-table small.wl-hypervisor,
+.wl-hypervisor,
 .wl-sheet [data-hypervisor] {
 	justify-self: start;
 	width: fit-content;
-	padding: 1px 6px;
+	padding: 2px 7px;
 	border-radius: var(--gdb-radius-sm);
 	background: #9f1b2c;
 	color: #fff;
@@ -547,8 +594,7 @@ tr[data-tone='quiet'] .wl-verdict {
 	padding: 48px 16px;
 	text-align: center;
 
-	h3 {
-		margin: 0;
+	h2 {
 		font: 600 var(--gdb-font-xl) / 1.3 var(--gdb-display);
 	}
 
@@ -562,11 +608,11 @@ tr[data-tone='quiet'] .wl-verdict {
 	display: grid;
 
 	> span:not(.sr-only) {
-		height: 64px;
+		height: 56px;
 		border-bottom: 1px solid var(--gdb-subtle-line);
 		background:
-			linear-gradient(var(--gdb-surface-raised), var(--gdb-surface-raised)) 6px center / 100px 47px no-repeat,
-			linear-gradient(var(--gdb-surface), var(--gdb-surface)) 124px center / 34% 14px no-repeat;
+			linear-gradient(var(--gdb-surface-raised), var(--gdb-surface-raised)) 0 center / 94px 44px no-repeat,
+			linear-gradient(var(--gdb-surface), var(--gdb-surface)) 106px center / 34% 14px no-repeat;
 	}
 }
 
@@ -576,7 +622,7 @@ tr[data-tone='quiet'] .wl-verdict {
 	align-items: center;
 	justify-content: flex-end;
 	gap: 8px;
-	padding: 14px 0;
+	padding: 8px 0;
 	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 
@@ -592,10 +638,8 @@ tr[data-tone='quiet'] .wl-verdict {
 }
 
 .wl-selection {
-	position: sticky;
-	z-index: 10;
-	bottom: 12px;
 	display: flex;
+	margin-bottom: 12px;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px 16px;
@@ -791,230 +835,164 @@ tr[data-tone='quiet'] .wl-verdict {
 	}
 }
 
-// Narrow list: art, then what, how much and where; the actions stacked at the side.
-@container wishlist (max-width: 820px) {
-	.wl-table {
-		display: block;
-		border-top: 1px solid var(--gdb-line);
+@media (max-width: 800px) {
+	// Above the navigation fixed at the bottom.
+	.wl {
+		height: calc(100dvh - 160px);
+		min-height: 480px;
+	}
+}
 
-		thead,
-		tbody {
-			display: block;
-		}
+@media (max-width: 650px) {
+	.wl-page {
+		padding-top: 12px;
+	}
 
-		// Sorting lives in the toolbar here; only the page checkbox stays.
-		thead tr {
-			display: flex;
-		}
+	.wl-head {
+		position: relative;
+		margin-bottom: 8px;
 
-		thead th:not(.wl-col-select) {
-			display: none;
-		}
-
-		tbody tr {
-			display: grid;
-			grid-template-columns: 96px minmax(0, 1fr) auto;
-			grid-template-areas:
-				'art name actions'
-				'art price actions'
-				'art where actions'
-				'art action actions';
-			align-content: center;
-			column-gap: 12px;
-			min-height: 112px;
-			padding: 8px 0;
-			border-bottom: 1px solid var(--gdb-subtle-line);
-		}
-
-		tr[data-selected] {
-			padding-inline: 6px;
-		}
-
-		&[data-selecting] tbody tr {
-			grid-template-columns: 32px 72px minmax(0, 1fr) auto;
-			grid-template-areas:
-				'select art name actions'
-				'select art price actions'
-				'select art where actions'
-				'select art action actions';
-			column-gap: 8px;
-
-			.wl-art {
-				width: 72px;
-				height: 34px;
-			}
-		}
-
-		tbody td {
-			width: auto;
-			min-width: 0;
-			height: auto;
-			padding: 0;
-			border: 0;
-		}
-
-		.wl-art {
-			width: 96px;
-			height: 45px;
-		}
-
-		tr[data-unchecked] {
-			min-height: 100px;
-
-			td {
-				height: auto;
-				padding: 0;
-			}
-
-			.wl-art {
-				width: 96px;
-				height: 45px;
-			}
-		}
-
-		.wl-col-select {
-			grid-area: select;
-			align-self: center;
-		}
-
-		.wl-col-art {
-			grid-area: art;
-			align-self: center;
-		}
-
-		.wl-col-name {
-			grid-area: name;
-		}
-
-		// A 44px touch target without making the row taller.
-		.wl-name {
-			min-height: 44px;
-			margin: -10px 0;
-			padding: 10px 0;
-		}
-
-		// A taller touch target for the repack links.
-		.wl-repack a {
-			min-height: 36px;
-		}
-
-		.wl-col-price {
-			grid-area: price;
-
-			small {
-				display: block;
-			}
-		}
-
-		.wl-col-where {
-			grid-area: where;
-
-			small {
-				display: inline;
-
-				&::before {
-					content: ' · ';
-				}
-			}
-		}
-
-		.wl-col-action {
-			grid-area: action;
-			font-size: var(--gdb-font-sm);
-		}
-
-		.wl-col-actions {
-			grid-area: actions;
-			display: flex;
-			flex-direction: column-reverse;
-			align-items: flex-end;
-			justify-content: space-between;
-			align-self: stretch;
-			gap: 4px;
-
-			> .gdb-button {
-				min-width: 68px;
-				margin: 0;
-				padding-inline: 10px;
-			}
+		h1 {
+			flex: 1 1 100%;
+			padding-right: 158px;
+			overflow: hidden;
+			font-size: 22px;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			line-height: 44px;
 		}
 	}
 
-	// Hidden from view, still naming its control.
+	.wl-actions {
+		position: absolute;
+		top: 0;
+		right: 0;
+	}
+
+	.wl-toolbar {
+		gap: 6px;
+
+		.wl-search {
+			order: 4;
+			flex: 1 1 90px;
+			max-width: none;
+		}
+
+		// Wide enough to leave the search for the next line.
+		.wl-segment {
+			flex: 1 1 236px;
+
+			button {
+				flex: 1;
+				justify-content: center;
+				padding: 0 6px;
+			}
+		}
+
+		.wl-sort {
+			order: 5;
+
+			select {
+				max-width: 148px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.gdb-button {
+				width: 44px;
+				padding: 0;
+			}
+		}
+
+		.wl-filters {
+			order: 6;
+		}
+	}
+
 	.wl-label {
 		position: absolute;
 		width: 1px;
 		height: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
+	}
+
+	.wl-status {
+		flex-wrap: nowrap;
+		gap: 0 8px;
+		max-width: 100%;
 		white-space: nowrap;
 	}
 
-	.wl-job[data-state='completed'] .wl-job__state {
-		display: none;
+	.wl-job:not([data-active]) > span:last-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-}
 
-@container wishlist (max-width: 560px) {
-	.wl-toolbar {
-		.wl-search {
-			order: 0;
-			flex: 1 1 calc(100% - 52px);
-			max-width: none;
+	// Edge to edge.
+	.wl-scroll {
+		margin-inline: calc(var(--gdb-gutter) * -1);
+	}
+
+	.wl-table {
+		th,
+		td {
+			padding-inline: 7px;
 		}
 
-		.wl-segment {
-			order: 1;
+		td {
+			height: 60px;
 		}
 
-		.wl-segment button {
-			padding: 0 9px;
-		}
+		.wl-col-game {
+			padding-left: var(--gdb-gutter);
+			border-right: 1px solid var(--gdb-subtle-line);
 
-		.wl-sort {
-			order: 2;
-			flex: 1;
-
-			select {
-				flex: 1;
-				max-width: none;
+			> div {
+				gap: 8px;
+				width: 142px;
 			}
 		}
 	}
 
-	.wl-toolbar__main {
-		display: contents;
+	.wl-table [data-best] :is(strong, .wl-price) {
+		font-size: var(--gdb-font-lg);
 	}
 
-	.wl-toolbar__main > .gdb-button {
-		order: 1;
-		margin-left: auto;
+	.wl-art {
+		width: 48px;
+		height: 38px;
 	}
 
-	.wl-toolbar__main > .wl-menu {
-		order: 0;
+	.wl-check {
+		width: 24px;
+
+		~ .wl-art {
+			display: none;
+		}
 	}
 
-	.wl-filter-toggle {
-		order: 3;
+	.wl-name {
+		-webkit-line-clamp: 3;
+		font-size: var(--gdb-font-sm);
+		line-height: 1.25;
 	}
 
-	.wl-toolbar > .gdb-icon-button {
-		order: 3;
-	}
+	.wl-pagination {
+		flex-wrap: nowrap;
+		gap: 6px;
 
-	.wl-filters {
-		order: 4;
-	}
+		> span,
+		> label {
+			display: none;
+		}
 
-	.wl-selection {
-		bottom: 80px;
-		gap: 0 12px;
-		padding: 8px 12px;
-
-		.gdb-button {
-			order: 1;
-			flex: 1 1 100%;
+		> :is(.gdb-button, select) {
+			flex: 1 1 auto;
+			min-width: 0;
+			padding-inline: 12px;
+			white-space: nowrap;
 		}
 	}
 }

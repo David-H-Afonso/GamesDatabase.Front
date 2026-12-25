@@ -26,7 +26,8 @@ vi.mock('@/services/GameStatusService/GameStatusService', () => ({
 	]),
 }))
 
-const CHECKED = '2026-12-20T10:00:00.000Z'
+// Recent, because an old Steam price is not recommended.
+const CHECKED = new Date(Date.now() - 86_400_000).toISOString()
 const item = (appId: number, name: string, position: number, extra: Partial<SteamWishlistItem> = {}): SteamWishlistItem => ({
 	appId,
 	name,
@@ -147,7 +148,8 @@ const ui = {
 describe('SteamWishlistPanel: list', () => {
 	it('loads the list, prices, job and observations of the chosen market', async () => {
 		const { user } = await ui.open()
-		expect(ui.names()).toEqual(['Amber Signal', 'Harbor Tides', 'Orbit Garden'])
+		// The best deal comes first.
+		expect(ui.names()).toEqual(['Harbor Tides', 'Amber Signal', 'Orbit Garden'])
 		expect(service.getWishlistPrices).toHaveBeenLastCalledWith('ES')
 		await user.selectOptions(screen.getByRole('combobox', { name: 'Región de precios' }), 'US')
 		await waitFor(() => expect(service.getWishlistObservations).toHaveBeenLastCalledWith('US'))
@@ -190,10 +192,25 @@ describe('SteamWishlistPanel: list', () => {
 		const { user } = await ui.open()
 		await user.selectOptions(ui.sort(), 'price')
 		expect(ui.names()).toEqual(['Harbor Tides', 'Amber Signal', 'Orbit Garden'])
-		await user.click(screen.getByRole('button', { name: 'Invertir orden' }))
+		await user.click(screen.getByRole('button', { name: 'Invertir orden: Menor primero' }))
 		expect(ui.names()).toEqual(['Amber Signal', 'Harbor Tides', 'Orbit Garden'])
 		await user.selectOptions(ui.sort(), 'name')
 		expect(ui.names()).toEqual(['Amber Signal', 'Harbor Tides', 'Orbit Garden'])
+	})
+
+	it('sorts from the column headings, first the way each one is usually read', async () => {
+		const { user } = await ui.open()
+		const heading = (name: string) => screen.getByRole('columnheader', { name })
+		await user.click(within(heading('Steam')).getByRole('button'))
+		expect(heading('Steam')).toHaveAttribute('aria-sort', 'ascending')
+		expect(ui.names()).toEqual(['Harbor Tides', 'Amber Signal', 'Orbit Garden'])
+		await user.click(within(heading('Steam')).getByRole('button'))
+		expect(heading('Steam')).toHaveAttribute('aria-sort', 'descending')
+		expect(ui.names()).toEqual(['Amber Signal', 'Harbor Tides', 'Orbit Garden'])
+		await user.click(within(heading('Dto.')).getByRole('button'))
+		expect(heading('Dto.')).toHaveAttribute('aria-sort', 'descending')
+		expect(heading('Steam')).not.toHaveAttribute('aria-sort')
+		expect(ui.names()).toEqual(['Harbor Tides', 'Amber Signal', 'Orbit Garden'])
 	})
 
 	it('paginates and keeps the selection across pages', async () => {
@@ -269,8 +286,8 @@ describe('SteamWishlistPanel: analysis', () => {
 	it('polls until the analysis ends and then reloads the observations', async () => {
 		service.getCurrentWishlistAnalysisJob.mockResolvedValueOnce(job('running')).mockResolvedValue(job('completed', { processed: 3 }))
 		await ui.open()
-		await waitFor(() => expect(screen.getByText('Análisis completado')).toBeInTheDocument(), { timeout: 4000 })
-		expect(service.getWishlistObservations).toHaveBeenCalledTimes(2)
+		await waitFor(() => expect(screen.getByText(/^analizado el/)).toBeInTheDocument(), { timeout: 4000 })
+		await waitFor(() => expect(service.getWishlistObservations).toHaveBeenCalledTimes(2))
 		expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
 	})
 
@@ -293,7 +310,7 @@ describe('SteamWishlistPanel: analysis', () => {
 						name: 'Amber Signal',
 						status: 'ok',
 						attempts: 1,
-						sources: { akp: { status: 'unavailable', checkedAt: '2026-12-21T10:00:00.000Z' }, fitgirl: { status: 'ok', hypervisor: 'with' } },
+						sources: { akp: { status: 'unavailable', checkedAt: new Date().toISOString() }, fitgirl: { status: 'ok', hypervisor: 'with' } },
 					},
 				],
 			})
@@ -389,7 +406,13 @@ describe('SteamWishlistPanel: import and export', () => {
 
 	it.each([
 		['text', 'not json'],
-		['duplicates', [{ appId: 1, name: 'a' }, { appId: 1, name: 'b' }]],
+		[
+			'duplicates',
+			[
+				{ appId: 1, name: 'a' },
+				{ appId: 1, name: 'b' },
+			],
+		],
 		['missing name', [{ appId: 1 }]],
 		['bad account', { steamId: '1', complete: true, items: [] }],
 	])('rejects an invalid file (%s)', async (_, content) => {

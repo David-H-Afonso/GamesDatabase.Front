@@ -43,6 +43,7 @@ const paths = {
 	help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4 M12 17h.01',
 	logout: 'M9 21H5V3h4 M16 17l5-5-5-5 M21 12H9',
 	download: 'M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5',
+	magnet: 'M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0Z M4 8h5 M15 8h5',
 	shield: 'm12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z m-4 9 3 3 5-6',
 } as const
 

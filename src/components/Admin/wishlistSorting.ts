@@ -1,8 +1,22 @@
 import type { SteamWishlistAnalysisItem, SteamWishlistBrowserObservation, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
 
-export type WishlistSort = 'original' | 'name' | 'discount' | 'price' | 'steamState' | 'score' | 'action' | 'akp' | 'akpState' | 'fitgirl' | 'appId'
+export type WishlistSort = 'original' | 'name' | 'discount' | 'price' | 'low' | 'steamState' | 'score' | 'action' | 'akp' | 'akpState' | 'fitgirl' | 'size' | 'appId'
 
-export const recommendationPriority = (action: string) => (action === 'superDeal' ? 0 : action === 'steamOpportunity' ? 1 : 2)
+const PRIORITY = ['superDeal', 'steamOpportunity', 'smallBuy', 'keyDeal']
+export const recommendationPriority = (action: string) => (PRIORITY.includes(action) ? PRIORITY.indexOf(action) : PRIORITY.length)
+
+const SUPER_DISCOUNT = 80
+const GOOD_DISCOUNT = 66
+const NORMAL_DISCOUNT = 25
+/** Below this usual price a big percentage saves next to nothing. */
+const SUPER_BASE_MINOR = 1000
+/** What counts as cheap: the limit of a super deal and of a small game worth buying at a modest discount. */
+const CHEAP_MINOR = 500
+const SMALL_DISCOUNT = 20
+/** How far above the lowest price seen still counts as being at it. */
+const LOW_MARGIN = 1.1
+/** No Steam sale lasts longer, so an older discount may be over. */
+export const SALE_DAYS = 14
 
 export function providerState(source?: SteamWishlistBrowserObservation): string {
 	if (!source) return 'unchecked'
@@ -12,82 +26,102 @@ export function providerState(source?: SteamWishlistBrowserObservation): string 
 	return source.reason ?? source.status
 }
 
+/** Steam's usual price: what it was before the discount. */
+function basePrice(steam: SteamWishlistPrice): number {
+	const final = steam.finalMinor ?? 0
+	const discount = steam.discountPercent ?? 0
+	return steam.initialMinor || (discount > 0 && discount < 100 ? final / (1 - discount / 100) : final)
+}
+
+/**
+ * What to do about a game. The cheapest shop wins, so a cheaper key beats Steam; Steam is kept only when it is
+ * a super deal by itself and the key saves less than 20%. How good the deal is depends on Steam's usual price.
+ * With a standard repack only a Steam super deal is worth paying for, unless the game is played online.
+ */
 export function wishlistAdvice(
 	steam?: SteamWishlistPrice,
 	sources?: SteamWishlistAnalysisItem['sources'],
-	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy'>
+	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy'>,
+	now = Date.now()
 ): { action: string; score: number; alternative?: string; provisional?: boolean } {
 	const akp = sources?.akp
-	const officialSteam = akp?.status === 'ok' && /^steam$/i.test(akp.merchant?.trim() ?? '')
 	const fg = sources?.fitgirl
 	if (steam?.status === 'ok' && steam.isFree) return { action: 'free', score: 100 }
-	const price = steam?.status === 'ok' ? steam.finalMinor : undefined
-	const standard = fg?.status === 'ok' && (fg.hypervisor === 'standard' || fg.hypervisor === 'without')
 	if (fg?.status === 'pending' || akp?.status === 'pending') return { action: 'checking', score: 0 }
-	if (price == null) {
-		if (!meta?.isDlc && standard) return { action: 'available', score: 55 }
-		if (!meta?.isDlc && fg?.status === 'ok' && fg.hypervisor === 'unknown') return { action: 'reviewFitGirl', score: 45 }
+	const price = steam?.status === 'ok' ? steam.finalMinor : undefined
+	const standard = !meta?.isDlc && fg?.status === 'ok' && (fg.hypervisor === 'standard' || fg.hypervisor === 'without')
+	const unknownMethod = !meta?.isDlc && fg?.status === 'ok' && fg.hypervisor === 'unknown'
+	if (price == null || !steam) {
+		if (standard) return { action: 'available', score: 55 }
+		if (unknownMethod) return { action: 'reviewFitGirl', score: 45 }
 		return { action: 'unknown', score: 0 }
 	}
-	const eur = steam?.currency === 'EUR'
-	const key = !officialSteam && akp?.status === 'ok' && akp.currency && akp.currency === steam?.currency ? akp.finalMinor : undefined
-	const suspicious = key != null && ((eur && price >= 800 && key < price * 0.25) || (meta?.isDlc && key < price * 0.5))
-	const cheaper = key != null && key < price && !suspicious
+	if (!meta?.isDlc && fg?.correctionSource === 'manual' && fg.reason === 'manualFound') return { action: 'reviewFitGirl', score: 45 }
+
+	const base = basePrice(steam)
+	const discount = steam.discountPercent ?? 0
+	const officialSteam = /^steam$/i.test(akp?.merchant?.trim() ?? '')
+	const key = !officialSteam && akp?.status === 'ok' && akp.currency && akp.currency === steam.currency ? akp.finalMinor : undefined
+	const suspicious = key != null && ((price >= 800 && key < price * 0.25) || (!!meta?.isDlc && key < price * 0.5))
+	// A repack that can be played now beats an ordinary sale, except in games made to be played online.
+	const repackEnough = standard && !meta?.onlineHeavy
+	const checked = Date.parse(steam.checkedAt)
+	const recent = !(now - checked > SALE_DAYS * 86_400_000)
+	const beenCheaper = steam.observedLowMinor != null && price > steam.observedLowMinor * LOW_MARGIN
+	const superDeal = discount >= SUPER_DISCOUNT && base >= SUPER_BASE_MINOR && price <= CHEAP_MINOR && !beenCheaper
+	const beatsSteam = (other: number) => other < price && !(superDeal && recent && other > price * 0.8)
+	const cheaper = key != null && !suspicious && beatsSteam(key)
 	const gift = akp?.unverifiedGift
-	const possibleSavings = gift != null && gift.currency === steam?.currency && gift.finalMinor < price && !cheaper
-	const half = cheaper && key <= price * 0.55
-	const discount = steam?.discountPercent ?? 0
-	const low = eur && price <= 500
-	const strong = discount >= 70 || low
-	const exceptional = eur && price <= 400 && discount >= 85
+	const cheaperGift = !cheaper && gift != null && gift.currency === steam.currency && beatsSteam(gift.finalMinor)
 	const isResolved = (source?: SteamWishlistBrowserObservation) => source?.status === 'ok' || source?.reason === 'noExactMatch' || source?.reason === 'dlc'
-	const steamAdvice = (score: number) => (!isResolved(fg) || !isResolved(akp) ? { action: 'verifySources', score: 0 } : { action: 'buy', score })
-	const keyAdvice = (score: number) => ({ action: 'keyshop', score })
-	if (meta?.isDlc) {
-		if (cheaper || suspicious) return { action: 'reviewKey', score: 65 }
-		return strong ? steamAdvice(80) : { action: 'wait', score: 30 }
-	}
-	if (fg?.correctionSource === 'manual' && fg.reason === 'manualFound') return { action: 'reviewFitGirl', score: 45 }
 	const provisional = !isResolved(akp) || !isResolved(fg)
-	const worthwhile = eur && ((price <= 500 && discount >= 65) || (price <= 600 && discount >= 75))
-	const previousKey = akp?.previous
-	if (
-		(exceptional || worthwhile) &&
-		(akp?.status === 'blocked' || akp?.status === 'unavailable') &&
-		previousKey?.status === 'ok' &&
-		!/^steam$/i.test(previousKey.merchant?.trim() ?? '') &&
-		previousKey.currency === steam?.currency &&
-		previousKey.finalMinor != null &&
-		previousKey.finalMinor > 0 &&
-		previousKey.finalMinor < price
-	)
-		return { action: 'verifySources', score: 0 }
-	if (possibleSavings) return { action: 'reviewGift', score: 52 }
-	if (exceptional && !cheaper && !suspicious) return { action: 'superDeal', score: provisional ? 97 : 98, provisional }
-	if (worthwhile && !cheaper && !suspicious && !possibleSavings && !(fg?.status === 'ok' && fg.hypervisor === 'unknown'))
-		return { action: 'steamOpportunity', score: provisional ? 88 : 89, provisional }
-	if (fg?.status === 'blocked' || fg?.status === 'unavailable' || (fg?.status === 'skipped' && fg.reason === 'blocked')) return { action: 'fitgirlUnavailable', score: 0 }
-	if (standard) {
-		const score = meta?.onlineHeavy ? (half ? 80 : 68) : discount >= 80 && eur && price <= 1000 ? 78 : half ? 82 : 55
-		return { action: 'available', score, ...(meta?.onlineHeavy && cheaper ? { alternative: 'keyshop' } : {}) }
+
+	if (discount >= GOOD_DISCOUNT && !cheaper && !cheaperGift && (superDeal || !repackEnough)) {
+		if (!recent) return { action: 'recheck', score: 50 }
+		const lastKey = akp?.status === 'blocked' || akp?.status === 'unavailable' ? akp.previous : undefined
+		if (lastKey?.status === 'ok' && !/^steam$/i.test(lastKey.merchant?.trim() ?? '') && lastKey.currency === steam.currency && lastKey.finalMinor && beatsSteam(lastKey.finalMinor))
+			return { action: 'verifySources', score: 0 }
+		if (superDeal) return { action: 'superDeal', score: provisional ? 97 : 98, provisional }
+		if (!unknownMethod) return beenCheaper ? { action: 'beenCheaper', score: 58 } : { action: 'steamOpportunity', score: provisional ? 88 : 89, provisional }
 	}
-	if (fg?.status === 'ok' && fg.hypervisor === 'unknown') return { action: 'reviewFitGirl', score: 45 }
-	if (officialSteam && akp.currency === steam?.currency) return steamAdvice(90)
-	if (meta?.onlineHeavy) {
-		if (cheaper) return keyAdvice(84)
-		if (strong) return steamAdvice(92)
-		return { action: 'wait', score: 35 }
+	if (meta?.isDlc && (cheaper || suspicious)) return { action: 'reviewKey', score: 52 }
+	if (cheaperGift) return { action: 'reviewGift', score: 52 }
+	// Checked and not on FitGirl: a small game does not need a huge discount to be worth its price.
+	const noRepack = !meta?.isDlc && (['noExactMatch', 'manualMissing'].includes(fg?.reason ?? '') || fg?.catalogCoverage === 'catalogNoCandidate')
+	const smallBuy = (minor: number) => noRepack && minor <= CHEAP_MINOR && minor <= base * (1 - SMALL_DISCOUNT / 100)
+	const keyDeal = cheaper && (key <= base * (1 - GOOD_DISCOUNT / 100) || smallBuy(key))
+	if (standard && !(keyDeal && meta?.onlineHeavy))
+		return { action: 'available', score: meta?.onlineHeavy ? 57 : 55, ...(meta?.onlineHeavy && cheaper ? { alternative: 'keyshop' } : {}) }
+	if (!meta?.isDlc && (fg?.status === 'blocked' || fg?.status === 'unavailable' || (fg?.status === 'skipped' && fg.reason === 'blocked')))
+		return { action: 'fitgirlUnavailable', score: 0 }
+	if (unknownMethod) return { action: 'reviewFitGirl', score: 45 }
+	if (cheaper) {
+		if (keyDeal) return { action: 'keyDeal', score: 84 }
+		return { action: fg?.status === 'ok' && fg.hypervisor === 'with' ? 'waitKey' : 'keyshop', score: 60 }
 	}
-	if (fg?.status === 'ok' && fg.hypervisor === 'with') {
-		if (half) return keyAdvice(88)
-		if (low) return steamAdvice(85)
-		if (cheaper) return { action: 'waitKey', score: 52 }
-		return { action: 'waitHypervisor', score: 42 }
-	}
-	if (cheaper) return keyAdvice(84)
-	if (strong) return steamAdvice(95)
-	if (discount < 25 && (!eur || price >= 2000)) return { action: 'wait', score: 30 }
-	return { action: 'offer', score: 72 }
+	if (recent && !beenCheaper && smallBuy(price)) return { action: 'smallBuy', score: 86 }
+	if (!meta?.isDlc && fg?.status === 'ok' && fg.hypervisor === 'with') return { action: 'waitHypervisor', score: 42 }
+	return discount >= NORMAL_DISCOUNT ? { action: 'offer', score: 50 } : { action: 'wait', score: 30 }
+}
+
+const UNITS: Record<string, number> = { kb: 1 / 1024, mb: 1, gb: 1024, tb: 1024 * 1024 }
+/** Megabytes in a repack's size text ("from 12.4 GB", "850 MB"). */
+export function repackSize(text?: string): number | undefined {
+	const match = text?.match(/(\d+(?:[.,]\d+)?)[^a-z]*?(?:\/\s*\d+(?:[.,]\d+)?\s*)?(kb|mb|gb|tb)/i)
+	return match ? Number(match[1].replace(',', '.')) * UNITS[match[2].toLowerCase()] : undefined
+}
+
+/** The amount a column is ordered by; undefined goes last in both directions. */
+function sortAmount(sort: WishlistSort, price: SteamWishlistPrice | undefined, item: SteamWishlistAnalysisItem | undefined): { value: number; currency?: string } | undefined {
+	const steam = price?.status === 'ok' ? price : undefined
+	const akp = item?.sources?.akp
+	const money = (minor?: number, currency?: string) => (minor != null && currency ? { value: minor, currency } : undefined)
+	if (sort === 'price') return steam?.isFree ? { value: 0 } : money(steam?.finalMinor, steam?.currency)
+	if (sort === 'low') return money(steam?.observedLowMinor, steam?.currency)
+	if (sort === 'akp') return akp?.status === 'ok' ? money(akp.finalMinor, akp.currency) : undefined
+	if (sort === 'discount') return steam?.discountPercent != null ? { value: -steam.discountPercent } : undefined
+	const size = item?.isDlc ? undefined : repackSize(item?.sources?.fitgirl?.repackDetails?.size)
+	return size == null ? undefined : { value: size }
 }
 
 /** Sort known prices only within a single currency; unknown or mixed amounts retain wishlist order. */
@@ -98,13 +132,10 @@ export function sortWishlist(
 	analysis: Record<number, SteamWishlistAnalysisItem> = {},
 	descending = false
 ): SteamWishlistItem[] {
-	const priceFor = (id: number) => (sort === 'akp' ? analysis[id]?.sources?.akp : prices[id])
-	const knownCurrencies = new Set(
-		items.flatMap((item) => {
-			const price = priceFor(item.appId)
-			return price?.status === 'ok' && price.finalMinor != null && price.currency ? [price.currency] : []
-		})
+	const amounts = new Map(
+		['price', 'low', 'akp', 'discount', 'size'].includes(sort) ? items.map((item) => [item.appId, sortAmount(sort, prices[item.appId], analysis[item.appId])]) : []
 	)
+	const comparable = new Set([...amounts.values()].flatMap((amount) => amount?.currency ?? [])).size <= 1
 	const original = (a: SteamWishlistItem, b: SteamWishlistItem) => a.position - b.position || a.appId - b.appId
 	const direction = descending ? -1 : 1
 	return [...items].sort((a, b) => {
@@ -115,27 +146,11 @@ export function sortWishlist(
 			return direction * providerState(analysis[a.appId]?.sources?.[provider]).localeCompare(providerState(analysis[b.appId]?.sources?.[provider])) || original(a, b)
 		}
 		if (sort === 'steamState') return direction * (prices[a.appId]?.status ?? 'unchecked').localeCompare(prices[b.appId]?.status ?? 'unchecked') || original(a, b)
-		if (sort === 'discount') {
-			const left = prices[a.appId]
-			const right = prices[b.appId]
-			const leftDiscount = left?.status === 'ok' ? (left.discountPercent ?? -1) : -1
-			const rightDiscount = right?.status === 'ok' ? (right.discountPercent ?? -1) : -1
-			return direction * (rightDiscount - leftDiscount) || original(a, b)
-		}
-		if (sort === 'price' || sort === 'akp') {
-			const amount = (item: SteamWishlistItem) => {
-				const price = priceFor(item.appId)
-				if (sort === 'price' && prices[item.appId]?.status === 'ok' && prices[item.appId]?.isFree) return 0
-				return price?.status === 'ok' && price.finalMinor != null && price.currency ? price.finalMinor : Number.POSITIVE_INFINITY
-			}
-			const left = amount(a),
-				right = amount(b)
-			return (
-				Number(!Number.isFinite(left)) - Number(!Number.isFinite(right)) ||
-				(knownCurrencies.size <= 1 ? direction * (left - right) : 0) ||
-				(sort === 'akp' ? direction * providerState(analysis[a.appId]?.sources?.akp).localeCompare(providerState(analysis[b.appId]?.sources?.akp)) : 0) ||
-				original(a, b)
-			)
+		if (amounts.size) {
+			const left = amounts.get(a.appId),
+				right = amounts.get(b.appId)
+			if (!left || !right) return Number(!left) - Number(!right) || original(a, b)
+			return (comparable ? direction * (left.value - right.value) : 0) || original(a, b)
 		}
 		if (sort === 'score' || sort === 'action') {
 			const left = wishlistAdvice(prices[a.appId], analysis[a.appId]?.sources, analysis[a.appId])
@@ -143,7 +158,8 @@ export function sortWishlist(
 			return (
 				direction *
 					((sort === 'action' ? recommendationPriority(left.action) - recommendationPriority(right.action) || left.action.localeCompare(right.action) : 0) ||
-						right.score - left.score) || original(a, b)
+						right.score - left.score ||
+						(prices[b.appId]?.discountPercent ?? 0) - (prices[a.appId]?.discountPercent ?? 0)) || original(a, b)
 			)
 		}
 		return direction * original(a, b)

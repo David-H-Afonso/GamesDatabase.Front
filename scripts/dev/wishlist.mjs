@@ -20,10 +20,10 @@ const repack = {
 // A repack with its own size and languages.
 const sized = (size, languages) => fitgirl('standard', { ...repack, repackDetails: { ...repack.repackDetails, size, languages } })
 
-// price: [finalMinor, discountPercent]; age: days since the check.
+// price: [finalMinor, discountPercent]; age: days since the check; before: the older price, as a factor of this one.
 const CASES = [
-	{ name: 'Amber Signal', price: [399, 85], akp: akp(620), fitgirl: fitgirl('without', repack) },
-	{ name: 'Harbor Chronicle', price: [599, 75], akp: akp(899), fitgirl: sized('from 6.1 GB', 'ENG/MULTI8') },
+	{ name: 'Amber Signal', price: [399, 85], before: 1.5, akp: akp(620), fitgirl: fitgirl('without', repack) },
+	{ name: 'Harbor Chronicle', price: [599, 75], before: 1.5, akp: akp(899), fitgirl: none() },
 	{ name: 'Willow Protocol', price: [2999, 25], akp: akp(1450), fitgirl: none(), gdb: true },
 	{ name: 'Quartz Odyssey', price: [0, 0], free: true },
 	{ name: 'Lantern Foundry', status: 'unavailable' },
@@ -39,11 +39,11 @@ const CASES = [
 	{ name: 'Quartz Crossing', price: [1599, 20], akp: { status: 'blocked', reason: 'blocked' }, fitgirl: { status: 'unavailable', reason: 'timeout' } },
 	{ name: 'Lantern Protocol: A Name That Is Also Far Too Long For Any Narrow Column Or Phone Screen', price: [699, 65], akp: akp(540), fitgirl: fitgirl('unknown') },
 	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), fitgirl: sized('3.2 GB', 'ENG'), online: true },
-	{ name: 'Cinder Garden', price: [1199, 40] },
+	{ name: 'Cinder Garden', price: [399, 20], before: 1.2, fitgirl: none() },
 	{ name: 'Orbit Chronicle', price: [5999, 0], akp: akp(4450), fitgirl: sized('from 74.8 GB', 'ENG/SPA/MULTI14') },
 	{ name: 'Velvet Protocol', price: [1999, 60], akp: akp(910), fitgirl: sized('9.6 GB', 'ENG/SPA') },
 	{ name: 'Tundra Foundry', price: [2499, 35], akp: akp(1710), fitgirl: fitgirl('without', repack) },
-	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), fitgirl: sized('1.4 GB', 'ENG/MULTI6') },
+	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), fitgirl: fitgirl('with', repack) },
 	{ name: 'Lantern Odyssey', price: [3499, 30], akp: akp(2400), fitgirl: fitgirl('with', repack) },
 	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), fitgirl: sized('from 18.2 GB', 'ENG/SPA/MULTI7') },
 ]
@@ -78,8 +78,8 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 			if (row.gdb && owned.length) db.prepare('UPDATE game SET steam_app_id = ? WHERE id = ?').run(appId, owned.shift().id)
 			if (row.price || row.status) {
 				const [final, discount] = row.price ?? [null, null]
-				// The newest row wins by id: the older, lower observation goes in first.
-				if (final > 0 && index % 2 === 0) price.run(user, appId, 'steam', 'ES', 'ok', Math.round(final * 0.8), final, 'EUR', 20, 0, `https://store.steampowered.com/app/${appId}/`, sql(age + 90))
+				// The newest row wins by id: the older observation, usually lower, goes in first.
+				if (final > 0 && index % 2 === 0) price.run(user, appId, 'steam', 'ES', 'ok', Math.round(final * (row.before ?? 0.8)), Math.round(final * 1.5), 'EUR', 20, 0, `https://store.steampowered.com/app/${appId}/`, sql(age + 90))
 				price.run(
 					user,
 					appId,

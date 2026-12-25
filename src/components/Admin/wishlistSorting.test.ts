@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
-import { sortWishlist, wishlistAdvice } from './wishlistSorting'
+import { repackSize, sortWishlist, wishlistAdvice } from './wishlistSorting'
 
 const items: SteamWishlistItem[] = [1, 2, 3].map((appId, position) => ({
 	appId,
@@ -66,13 +66,13 @@ describe('wishlist sorting', () => {
 				akp: { ...official, merchant: 'External shop', finalMinor: 200 },
 				fitgirl: noMatch,
 			}).action
-		).toBe('keyshop')
+		).toBe('keyDeal')
 	})
 
 	it('puts Super deal first and Grab the deal second when sorting by recommendation', () => {
 		const sources = { akp: { status: 'unknown', reason: 'noExactMatch' }, fitgirl: { status: 'unknown', reason: 'noExactMatch' } } as const
 		const analysis = Object.fromEntries(items.map((item) => [item.appId, { ...item, status: 'ok' as const, attempts: 1, sources }]))
-		const prices = { 1: price(1, 299, 'EUR', 20), 2: price(2, 599, 'EUR', 90), 3: price(3, 399, 'EUR', 90) }
+		const prices = { 1: price(1, 299, 'EUR', 20), 2: price(2, 599, 'EUR', 70), 3: price(3, 399, 'EUR', 90) }
 		expect(wishlistAdvice(prices[2], sources).action).toBe('steamOpportunity')
 		expect(ids(sortWishlist(items, prices, 'action', analysis))).toEqual([3, 2, 1])
 	})
@@ -106,16 +106,84 @@ describe('wishlist sorting', () => {
 		const fitgirl = { status: 'unknown', reason: 'manualFound', correctionSource: 'manual', sourceUrl: 'https://fitgirl-repacks.site/dying-light-v1-6-0-all-dlcs/' } as const
 		expect(wishlistAdvice(steam, { akp, fitgirl }).action).toBe('reviewFitGirl')
 	})
-	it('prioritizes verified standard listings, excludes hypervisor and checks the actual key thresholds', () => {
-		const akp = { status: 'ok', finalMinor: 115, currency: 'EUR' } as const
+	it('recommends a cheaper key, and calls it a deal only far below the usual price', () => {
+		const fitgirl = { status: 'unknown', reason: 'noExactMatch' } as const
+		const key = (finalMinor: number) => ({ akp: { status: 'ok', finalMinor, currency: 'EUR', merchant: 'Shop' } as const, fitgirl })
+		expect(wishlistAdvice(price(1, 5999), key(5800)).action).toBe('keyshop')
+		expect(wishlistAdvice(price(1, 5999), key(3500)).action).toBe('keyshop')
+		expect(wishlistAdvice(price(1, 5999), key(1990)).action).toBe('keyDeal')
+		expect(wishlistAdvice(price(1, 2999), key(115)).action).toBe('wait')
+	})
+	it('prefers a cheaper key unless Steam is a bargain and the key saves less than 20%', () => {
+		const fitgirl = { status: 'unknown', reason: 'noExactMatch' } as const
+		const key = (finalMinor: number) => ({ akp: { status: 'ok', finalMinor, currency: 'EUR', merchant: 'Shop' } as const, fitgirl })
+		expect(wishlistAdvice(price(1, 399, 'EUR', 90), key(350)).action).toBe('superDeal')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 90), key(319)).action).toBe('keyDeal')
+		expect(wishlistAdvice(price(1, 999, 'EUR', 80), key(950)).action).toBe('keyDeal')
+		expect(wishlistAdvice(price(1, 499, 'EUR', 70), key(450)).action).toBe('keyDeal')
+		expect(wishlistAdvice({ ...price(1, 399, 'EUR', 90), observedLowMinor: 199 }, key(390)).action).toBe('keyDeal')
+	})
+	it('never recommends buying at full price just because Steam is the cheapest shop', () => {
+		const akp = { status: 'ok', merchant: 'Steam', finalMinor: 5999, currency: 'EUR' } as const
+		const fitgirl = { status: 'unknown', reason: 'noExactMatch' } as const
+		expect(wishlistAdvice(price(1, 5999), { akp, fitgirl }).action).toBe('wait')
+		expect(wishlistAdvice(price(1, 399), { akp, fitgirl }).action).toBe('wait')
+	})
+	it('judges a sale by the usual price, and a super deal by the amount too', () => {
+		expect(wishlistAdvice(price(1, 1199, 'EUR', 80)).action).toBe('steamOpportunity')
+		expect(wishlistAdvice(price(1, 499, 'USD', 80)).action).toBe('superDeal')
+		expect(wishlistAdvice(price(1, 1999, 'EUR', 66)).action).toBe('steamOpportunity')
+		expect(wishlistAdvice(price(1, 1999, 'EUR', 65)).action).toBe('offer')
+		// 90% off a 5 euro game saves next to nothing.
+		expect(wishlistAdvice(price(1, 49, 'EUR', 90)).action).toBe('steamOpportunity')
+	})
+	it('does not call it a deal when it has been cheaper or the sale may be over', () => {
+		const now = Date.parse('2026-06-30T00:00:00Z')
+		const deal = { ...price(1, 499, 'EUR', 85), checkedAt: '2026-06-29T00:00:00Z' }
+		expect(wishlistAdvice({ ...deal, observedLowMinor: 499 }, undefined, undefined, now).action).toBe('superDeal')
+		expect(wishlistAdvice({ ...deal, observedLowMinor: 299 }, undefined, undefined, now).action).toBe('beenCheaper')
+		expect(wishlistAdvice({ ...deal, checkedAt: '2026-06-01T00:00:00Z' }, undefined, undefined, now).action).toBe('recheck')
+	})
+	it('recommends small cheap games that are not on FitGirl at a modest discount', () => {
+		const missing = { status: 'unknown', reason: 'noExactMatch' } as const
+		const key = { status: 'ok', finalMinor: 300, currency: 'EUR', merchant: 'Shop' } as const
+		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { fitgirl: missing }).action).toBe('smallBuy')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { akp: key, fitgirl: missing }).action).toBe('keyDeal')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 10), { fitgirl: missing }).action).toBe('wait')
+		expect(wishlistAdvice(price(1, 599, 'EUR', 20), { fitgirl: missing }).action).toBe('wait')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { fitgirl: { status: 'unknown', reason: 'timeout' } }).action).toBe('wait')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { fitgirl: { status: 'ok', hypervisor: 'standard' } }).action).toBe('available')
+	})
+	it('keeps repacks, hypervisor and DLC rules outside big sales', () => {
+		const akp = { status: 'ok', finalMinor: 900, currency: 'EUR' } as const
 		const fitgirl = { status: 'ok', hypervisor: 'standard', edition: 'Premium Edition' } as const
-		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl })).toMatchObject({ action: 'available', score: 78 })
-		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl: { ...fitgirl, hypervisor: 'with' } })).toMatchObject({ action: 'keyshop', score: 88 })
-		expect(wishlistAdvice(price(1, 2999), { akp }).action).toBe('wait')
-		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl }, { isDlc: true }).action).toBe('reviewKey')
-		expect(wishlistAdvice(price(1, 299, 'EUR', 95), { akp, fitgirl }, { onlineHeavy: true }).alternative).toBe('keyshop')
-		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl })).toMatchObject({ action: 'steamOpportunity', provisional: true })
+		const steam = price(1, 1999, 'EUR', 10)
+		expect(wishlistAdvice(steam, { akp, fitgirl })).toMatchObject({ action: 'available', score: 55 })
+		expect(wishlistAdvice(steam, { akp, fitgirl }, { onlineHeavy: true }).alternative).toBe('keyshop')
+		expect(wishlistAdvice(steam, { akp, fitgirl: { ...fitgirl, hypervisor: 'with' } }).action).toBe('waitKey')
+		expect(wishlistAdvice(steam, { fitgirl: { ...fitgirl, hypervisor: 'with' } }).action).toBe('waitHypervisor')
+		expect(wishlistAdvice(steam, { akp, fitgirl }, { isDlc: true }).action).toBe('reviewKey')
+		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl }).action).toBe('available')
+		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl }, { onlineHeavy: true })).toMatchObject({ action: 'steamOpportunity', provisional: true })
+		expect(wishlistAdvice(price(1, 2999), { akp, fitgirl }).action).toBe('available')
+		expect(wishlistAdvice(price(1, 2999), { akp, fitgirl }, { onlineHeavy: true }).action).toBe('keyDeal')
+		expect(wishlistAdvice(price(1, 399, 'EUR', 90), { fitgirl }).action).toBe('superDeal')
+		expect(wishlistAdvice(price(1, 600, 'EUR', 75), { fitgirl: { ...fitgirl, hypervisor: 'with' } }).action).toBe('steamOpportunity')
 		expect(wishlistAdvice(undefined, { fitgirl }).action).toBe('available')
+	})
+	it('keeps unknown amounts last in both directions', () => {
+		const prices = { 1: price(1, 900, 'EUR', 10), 3: { ...price(3, 300, 'EUR', 50), observedLowMinor: 200 } }
+		expect(ids(sortWishlist(items, prices, 'price'))).toEqual([3, 1, 2])
+		expect(ids(sortWishlist(items, prices, 'price', {}, true))).toEqual([1, 3, 2])
+		expect(ids(sortWishlist(items, prices, 'discount'))).toEqual([3, 1, 2])
+		expect(ids(sortWishlist(items, prices, 'discount', {}, true))).toEqual([1, 3, 2])
+		expect(ids(sortWishlist(items, prices, 'low', {}, true))).toEqual([3, 1, 2])
+	})
+	it('sorts repacks by their real size', () => {
+		const sized = (appId: number, size: string) => ({ appId, name: '', status: 'ok', attempts: 1, sources: { fitgirl: { status: 'ok', repackDetails: { size } } } }) as const
+		expect(ids(sortWishlist(items, {}, 'size', { 1: sized(1, 'from 12.4 GB'), 3: sized(3, '850 MB') }))).toEqual([3, 1, 2])
+		expect(repackSize('28,7/30 GB')).toBeCloseTo(28.7 * 1024)
+		expect(repackSize('unknown')).toBeUndefined()
 	})
 	it('sorts verified AllKeyShop amounts and leaves unavailable offers last', () => {
 		const analysis = {

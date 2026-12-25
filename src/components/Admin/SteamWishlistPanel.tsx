@@ -10,7 +10,7 @@ import { WishlistDetail } from './wishlist/WishlistDetail'
 import { WishlistList, WishlistPagination } from './wishlist/WishlistList'
 import { AddSheet, DealForgeSheet, ImportChoices, ImportSheet } from './wishlist/WishlistSheets'
 import { WishlistStatus } from './wishlist/WishlistStatus'
-import { WishlistToolbar } from './wishlist/WishlistToolbar'
+import { WishlistActions, WishlistToolbar } from './wishlist/WishlistToolbar'
 import './wishlist/Wishlist.scss'
 
 export function SteamWishlistPanel() {
@@ -48,9 +48,21 @@ export function SteamWishlistPanel() {
 
 	return (
 		<section className='wl' aria-labelledby='steam-wishlist-title'>
-			<h2 id='steam-wishlist-title' className='sr-only'>
-				{t('admin.steam.wishlist.title')}
-			</h2>
+			<header className='wl-head'>
+				<h1 id='steam-wishlist-title'>{t('admin.steam.wishlist.resultsTitle')}</h1>
+				{items.length > 0 && (
+					<>
+						<WishlistStatus
+							data={data}
+							onMarketChange={(country) => {
+								data.changeCountry(country)
+								view.setPage(0)
+							}}
+						/>
+						<WishlistActions data={data} view={view} onImport={() => open(() => setSheet('import'))} onDealForge={() => open(() => setSheet('dealForge'))} />
+					</>
+				)}
+			</header>
 			{error && !sheetOpen && (
 				<div role='alert' className='wl-error'>
 					<span>{error}</span>
@@ -76,28 +88,14 @@ export function SteamWishlistPanel() {
 			)}
 			{empty && !error && (
 				<div className='wl-empty'>
-					<h3>{t('admin.steam.wishlist.empty')}</h3>
+					<h2>{t('admin.steam.wishlist.empty')}</h2>
 					<p>{t('admin.steam.wishlist.emptyHint')}</p>
 					<ImportChoices imports={imports} loading={loading} primary />
 				</div>
 			)}
 			{items.length > 0 && (
 				<>
-					<WishlistToolbar
-						data={data}
-						view={view}
-						selecting={selecting}
-						onSelecting={changeSelecting}
-						onImport={() => open(() => setSheet('import'))}
-						onDealForge={() => open(() => setSheet('dealForge'))}
-					/>
-					<WishlistStatus
-						data={data}
-						onMarketChange={(country) => {
-							data.changeCountry(country)
-							view.setPage(0)
-						}}
-					/>
+					<WishlistToolbar data={data} view={view} selecting={selecting} onSelecting={changeSelecting} />
 					{view.visibleItems.length > 0 ? (
 						<WishlistList data={data} view={view} selecting={selecting} onDetail={(item) => open(() => setDetailId(item.appId))} onAdd={add} />
 					) : (

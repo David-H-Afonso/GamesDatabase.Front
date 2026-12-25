@@ -9,7 +9,7 @@ export type MenuEntry =
 /** The "···" menu of the list and of each game: arrows move, Escape and outside clicks close. */
 export function WishlistMenu({ label, entries, footer }: { label: string; entries: MenuEntry[]; footer?: ReactNode }) {
 	const [open, setOpen] = useState(false)
-	const [above, setAbove] = useState(false)
+	const [place, setPlace] = useState<{ top?: number; bottom?: number; right: number }>()
 	const root = useRef<HTMLDivElement>(null),
 		trigger = useRef<HTMLButtonElement>(null),
 		list = useRef<HTMLDivElement>(null),
@@ -19,12 +19,14 @@ export function WishlistMenu({ label, entries, footer }: { label: string; entrie
 		setOpen(false)
 		if (restore) trigger.current?.focus()
 	}
-	// Opens upwards when the bottom of the window would cut it.
+	// Placed on the window, so the scrolling table cannot cut it; upwards when the bottom would.
 	useLayoutEffect(() => {
 		if (!open || !list.current || !trigger.current) return
 		const needed = list.current.offsetHeight + 12
 		const rect = trigger.current.getBoundingClientRect()
-		setAbove(window.innerHeight - rect.bottom < needed && rect.top > needed)
+		const right = Math.max(8, document.documentElement.clientWidth - rect.right)
+		const above = window.innerHeight - rect.bottom < needed && rect.top > needed
+		setPlace(above ? { bottom: window.innerHeight - rect.top + 4, right } : { top: rect.bottom + 4, right })
 		items()[0]?.focus({ preventScroll: true })
 	}, [open])
 	useEffect(() => {
@@ -32,8 +34,20 @@ export function WishlistMenu({ label, entries, footer }: { label: string; entrie
 		const outside = (event: Event) => {
 			if (!root.current?.contains(event.target as Node)) setOpen(false)
 		}
+		// It does not follow its button: close it once a scroll has really moved the button away.
+		const start = trigger.current?.getBoundingClientRect()
+		const moved = () => {
+			const now = trigger.current?.getBoundingClientRect()
+			if (!start || !now || Math.abs(now.top - start.top) + Math.abs(now.left - start.left) > 2) setOpen(false)
+		}
 		document.addEventListener('pointerdown', outside)
-		return () => document.removeEventListener('pointerdown', outside)
+		document.addEventListener('scroll', moved, true)
+		window.addEventListener('resize', moved)
+		return () => {
+			document.removeEventListener('pointerdown', outside)
+			document.removeEventListener('scroll', moved, true)
+			window.removeEventListener('resize', moved)
+		}
 	}, [open])
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (!open) return
@@ -68,7 +82,7 @@ export function WishlistMenu({ label, entries, footer }: { label: string; entrie
 				<CollectionIcon name='more' />
 			</button>
 			{open && (
-				<div id={id} ref={list} className={`wl-menu__list${above ? ' wl-menu__list--above' : ''}`} role='menu' aria-label={label}>
+				<div id={id} ref={list} className='wl-menu__list' style={place} role='menu' aria-label={label}>
 					{entries.map((entry) =>
 						'href' in entry ? (
 							<a

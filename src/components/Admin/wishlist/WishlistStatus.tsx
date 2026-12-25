@@ -18,8 +18,9 @@ export function WishlistStatus({ data, onMarketChange }: { data: WishlistData; o
 	const current = job?.currentAppId ? (items.find((item) => item.appId === job.currentAppId)?.name ?? `AppID ${job.currentAppId}`) : undefined
 	return (
 		<div className='wl-status'>
+			<span>{t('admin.steam.wishlist.jobSummary', { count: items.length })}</span>
 			<label>
-				<span className='wl-label'>{t('admin.steam.wishlist.market')}</span>
+				<span className='sr-only'>{t('admin.steam.wishlist.market')}</span>
 				<select value={country} disabled={active} onChange={(event) => onMarketChange(event.target.value)}>
 					{MARKETS.map((market) => (
 						<option key={market.code} value={market.code}>
@@ -30,7 +31,7 @@ export function WishlistStatus({ data, onMarketChange }: { data: WishlistData; o
 			</label>
 			{job && (
 				<div className='wl-job' role='status' data-state={job.state} data-active={active || undefined}>
-					<span className='wl-job__state'>{t(`admin.steam.wishlist.jobStates.${job.state}`)}</span>
+					{(active || job.state !== 'completed') && <span className='wl-job__state'>{t(`admin.steam.wishlist.jobStates.${job.state}`)}</span>}
 					{active && (
 						<button type='button' className='gdb-text-button' disabled={job.cancelRequested} onClick={() => void cancelAnalysis()}>
 							{job.cancelRequested ? t('admin.steam.wishlist.cancelling') : t('admin.steam.wishlist.cancelAnalysis')}
@@ -51,9 +52,7 @@ export function WishlistStatus({ data, onMarketChange }: { data: WishlistData; o
 							{current && <span>{t('admin.steam.wishlist.currentApp', { name: current })}</span>}
 						</>
 					) : (
-						<span>
-							{formatDay(job.updatedAt, i18n.language)} · {t('admin.steam.wishlist.jobSummary', { count: job.total })}
-						</span>
+						<span>{t('admin.steam.wishlist.lastAnalysis', { date: formatDay(job.updatedAt, i18n.language), count: job.total })}</span>
 					)}
 				</div>
 			)}
