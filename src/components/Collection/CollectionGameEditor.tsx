@@ -5,6 +5,7 @@ import { useAppSelector } from '@/store/hooks'
 import { gameEditorDraft, gameEditorPatch, invalidGameEditorFields, type GameEditorDraft } from '@/utils/gameEditor'
 import { gameResearchLink } from '@/utils/gameResearchLinks'
 import { CollectionSheet } from './CollectionSheet'
+import { DiscardDialog, LeaveGuard } from '@/components/elements/DiscardChanges/DiscardChanges'
 import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 import { CollectionIcon } from './CollectionIcon'
 import { GameResearchLink } from './GameResearchLink'
@@ -53,6 +54,13 @@ export const CollectionGameEditor = ({
 		pendingFocus = useRef(initialField)
 	const scrollToSection = (value: GameEditorSection) => {
 		document.getElementById(`gdb-editor-section-${game.id}-${value}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' })
+	}
+	const [confirmClose, setConfirmClose] = useState(false)
+	const dirty = Object.keys(gameEditorPatch(base.current, draft)).length > 0
+	const requestClose = () => {
+		if (saving) return
+		if (dirty) setConfirmClose(true)
+		else onClose()
 	}
 	const [currentSection, setCurrentSection] = useState<GameEditorSection>(initialSection)
 	useEffect(() => {
@@ -302,213 +310,218 @@ export const CollectionGameEditor = ({
 	const labelFor = (value: GameEditorSection) =>
 		t(value === 'personal' ? 'gallery.detail.personal' : value === 'game' ? 'gallery.detail.game' : value === 'media' ? 'gallery.detail.images' : 'gallery.detail.studio')
 	return (
-		<CollectionSheet
-			open
-			onClose={() => !saving && onClose()}
-			title={t('gallery.detail.edit')}
-			subtitle={base.current.name}
-			className='gdb-game-editor'
-			footer={
-				<>
-					<button type='button' className='gdb-button' disabled={saving} onClick={onClose}>
-						{t('gallery.common.cancel')}
-					</button>
-					<button type='submit' form={`gdb-game-editor-${game.id}`} className='gdb-button gdb-button--primary' disabled={saving || Boolean(artwork.loading)}>
-						{t('gallery.detail.save')}
-						<CollectionIcon name='check' />
-					</button>
-				</>
-			}>
-			{saving && <SavingNotice />}
-			<nav className='gdb-editor-tabs' aria-label={t('gallery.detail.chooseSection')}>
-				{sections.map((value) => (
-					<button
-						key={value}
-						type='button'
-						aria-controls={`gdb-editor-section-${game.id}-${value}`}
-						aria-current={currentSection === value ? 'location' : undefined}
-						onClick={() => scrollToSection(value)}>
-						{labelFor(value)}
-					</button>
-				))}
-			</nav>
-			<form
-				ref={form}
-				id={`gdb-game-editor-${game.id}`}
-				className='gdb-form gdb-editor-form'
-				noValidate
-				onSubmit={(event) => {
-					void submit(event)
-				}}>
-				{invalid.length > 0 && (
-					<p className='gdb-error' role='alert'>
-						{t('gallery.detail.validation')}
-					</p>
-				)}
-				{failure && (
-					<p className='gdb-error' role='alert'>
-						{t(saveErrorKey(failure.error))}
-					</p>
-				)}
-				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-personal`}>
-					<legend>{labelFor('personal')}</legend>
-					<div className='gdb-form-grid'>
+		<>
+			<CollectionSheet
+				open
+				onClose={requestClose}
+			holdEscape={dirty}
+				title={t('gallery.detail.edit')}
+				subtitle={base.current.name}
+				className='gdb-game-editor'
+				footer={
+					<>
+						<button type='button' className='gdb-button' disabled={saving} onClick={requestClose}>
+							{t('gallery.common.cancel')}
+						</button>
+						<button type='submit' form={`gdb-game-editor-${game.id}`} className='gdb-button gdb-button--primary' disabled={saving || Boolean(artwork.loading)}>
+							{t('gallery.detail.save')}
+							<CollectionIcon name='check' />
+						</button>
+					</>
+				}>
+				{saving && <SavingNotice />}
+				<nav className='gdb-editor-tabs' aria-label={t('gallery.detail.chooseSection')}>
+					{sections.map((value) => (
+						<button
+							key={value}
+							type='button'
+							aria-controls={`gdb-editor-section-${game.id}-${value}`}
+							aria-current={currentSection === value ? 'location' : undefined}
+							onClick={() => scrollToSection(value)}>
+							{labelFor(value)}
+						</button>
+					))}
+				</nav>
+				<form
+					ref={form}
+					id={`gdb-game-editor-${game.id}`}
+					className='gdb-form gdb-editor-form'
+					noValidate
+					onSubmit={(event) => {
+						void submit(event)
+					}}>
+					{invalid.length > 0 && (
+						<p className='gdb-error' role='alert'>
+							{t('gallery.detail.validation')}
+						</p>
+					)}
+					{failure && (
+						<p className='gdb-error' role='alert'>
+							{t(saveErrorKey(failure.error))}
+						</p>
+					)}
+					<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-personal`}>
+						<legend>{labelFor('personal')}</legend>
+						<div className='gdb-form-grid'>
+							<label>
+								{t('game.details.fieldStatus')}
+								<select
+									name='statusId'
+									aria-label={t('game.details.fieldStatus')}
+									value={draft.statusId}
+									onChange={(event) => update('statusId', Number(event.target.value))}
+									required>
+									{!statuses.some((value) => value.id === draft.statusId) && <option value={draft.statusId}>{base.current.statusName}</option>}
+									{statuses.map((value) => (
+										<option key={value.id} value={value.id}>
+											{value.name}
+										</option>
+									))}
+								</select>
+							</label>
+							{catalog('playedStatusId', t('game.details.fieldPlayed'), played)}
+							{input('started', t('gallery.detail.startDate'), 'date')}
+							{input('finished', t('gallery.detail.finishDate'), 'date')}
+							{input('grade', t('gallery.detail.grade'), 'number', { min: 0, max: 100, step: 1 })}
+							{people.length > 0 && (
+								<EditableMultiSelect
+									label={t('gallery.detail.people')}
+									options={people}
+									values={draft.playWithIds}
+									fallbackNames={game.playWithNames}
+									onChange={(ids) => update('playWithIds', ids)}
+								/>
+							)}
+						</div>
 						<label>
-							{t('game.details.fieldStatus')}
-							<select
-								name='statusId'
-								aria-label={t('game.details.fieldStatus')}
-								value={draft.statusId}
-								onChange={(event) => update('statusId', Number(event.target.value))}
-								required>
-								{!statuses.some((value) => value.id === draft.statusId) && <option value={draft.statusId}>{base.current.statusName}</option>}
-								{statuses.map((value) => (
-									<option key={value.id} value={value.id}>
-										{value.name}
-									</option>
-								))}
-							</select>
+							{t('gallery.detail.notes')}
+							<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
 						</label>
-						{catalog('playedStatusId', t('game.details.fieldPlayed'), played)}
-						{input('started', t('gallery.detail.startDate'), 'date')}
-						{input('finished', t('gallery.detail.finishDate'), 'date')}
-						{input('grade', t('gallery.detail.grade'), 'number', { min: 0, max: 100, step: 1 })}
-						{people.length > 0 && (
-							<EditableMultiSelect
-								label={t('gallery.detail.people')}
-								options={people}
-								values={draft.playWithIds}
-								fallbackNames={game.playWithNames}
-								onChange={(ids) => update('playWithIds', ids)}
-							/>
-						)}
-					</div>
-					<label>
-						{t('gallery.detail.notes')}
-						<textarea name='comment' aria-label={t('gallery.detail.notes')} rows={5} value={draft.comment} onChange={(event) => update('comment', event.target.value)} />
-					</label>
-					<div className='gdb-form-grid'>
-						{base.current.manualCompletion == null ? (
+						<div className='gdb-form-grid'>
+							{base.current.manualCompletion == null ? (
+								<label className='gdb-check-label'>
+									<input
+										name='isManuallyCompleted'
+										type='checkbox'
+										checked={draft.manualCompletion !== 'none'}
+										onChange={(event) => update('manualCompletion', event.target.checked ? (draft.steamAppId ? 'completed' : 'full') : 'none')}
+									/>
+									{t('gallery.detail.manualCompleted')}
+								</label>
+							) : (
+								<label>
+									{t('gallery.detail.manualCompleted')}
+									<select
+										name='manualCompletion'
+										value={draft.manualCompletion}
+										aria-describedby={`manual-completion-help-${game.id}`}
+										onChange={(event) => update('manualCompletion', event.target.value as ManualCompletion)}>
+										<option value='none'>{t('gallery.detail.manualCompletionNone')}</option>
+										<option value='completed'>{t('gallery.detail.manualCompletionCompleted')}</option>
+										<option value='full'>{t('gallery.detail.manualCompletionFull')}</option>
+									</select>
+									<small id={`manual-completion-help-${game.id}`} className='gdb-hint'>
+										{t('gallery.detail.manualCompletionHelp')}
+									</small>
+								</label>
+							)}
+							<label className='gdb-check-label gdb-star-toggle'>
+								<input name='favorite' type='checkbox' checked={draft.favorite} onChange={(event) => update('favorite', event.target.checked)} />
+								{t('home.filters.favorite')}
+								<CollectionIcon name='star' />
+							</label>
+						</div>
+						<fieldset className='gdb-editor-manual'>
+							<legend>{t('gallery.detail.manualTime')}</legend>
+							<div className='gdb-form-grid'>
+								{input('manualHours', t('gallery.detail.hours'), 'number', { min: 0, max: 10000, step: 1 })}
+								{input('manualMinutes', t('gallery.detail.minutes'), 'number', { min: 0, max: 59, step: 1 })}
+							</div>
+							<p className='gdb-hint'>{t('gallery.detail.manualTimeHelp')}</p>
 							<label className='gdb-check-label'>
 								<input
-									name='isManuallyCompleted'
+									name='manualPlaytimeIsAdditive'
 									type='checkbox'
-									checked={draft.manualCompletion !== 'none'}
-									onChange={(event) => update('manualCompletion', event.target.checked ? (draft.steamAppId ? 'completed' : 'full') : 'none')}
+									checked={draft.manualPlaytimeIsAdditive}
+									onChange={(event) => update('manualPlaytimeIsAdditive', event.target.checked)}
 								/>
-								{t('gallery.detail.manualCompleted')}
+								{t('gallery.detail.addManualToSteam')}
 							</label>
-						) : (
-							<label>
-								{t('gallery.detail.manualCompleted')}
-								<select
-									name='manualCompletion'
-									value={draft.manualCompletion}
-									aria-describedby={`manual-completion-help-${game.id}`}
-									onChange={(event) => update('manualCompletion', event.target.value as ManualCompletion)}>
-									<option value='none'>{t('gallery.detail.manualCompletionNone')}</option>
-									<option value='completed'>{t('gallery.detail.manualCompletionCompleted')}</option>
-									<option value='full'>{t('gallery.detail.manualCompletionFull')}</option>
-								</select>
-								<small id={`manual-completion-help-${game.id}`} className='gdb-hint'>
-									{t('gallery.detail.manualCompletionHelp')}
-								</small>
-							</label>
-						)}
-						<label className='gdb-check-label gdb-star-toggle'>
-							<input name='favorite' type='checkbox' checked={draft.favorite} onChange={(event) => update('favorite', event.target.checked)} />
-							{t('home.filters.favorite')}
-							<CollectionIcon name='star' />
-						</label>
-					</div>
-					<fieldset className='gdb-editor-manual'>
-						<legend>{t('gallery.detail.manualTime')}</legend>
-						<div className='gdb-form-grid'>
-							{input('manualHours', t('gallery.detail.hours'), 'number', { min: 0, max: 10000, step: 1 })}
-							{input('manualMinutes', t('gallery.detail.minutes'), 'number', { min: 0, max: 59, step: 1 })}
-						</div>
-						<p className='gdb-hint'>{t('gallery.detail.manualTimeHelp')}</p>
-						<label className='gdb-check-label'>
-							<input
-								name='manualPlaytimeIsAdditive'
-								type='checkbox'
-								checked={draft.manualPlaytimeIsAdditive}
-								onChange={(event) => update('manualPlaytimeIsAdditive', event.target.checked)}
-							/>
-							{t('gallery.detail.addManualToSteam')}
-						</label>
+						</fieldset>
 					</fieldset>
-				</fieldset>
-				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-game`}>
-					<legend>{labelFor('game')}</legend>
-					{input('name', t('gallery.create.titleLabel'), 'text', { required: true, pattern: '.*\\S.*' })}
-					<div className='gdb-form-grid'>
-						{input('released', t('game.details.fieldReleased'), 'date')}
-						{input('critic', t('gallery.detail.critic'), 'number', { min: 0, max: 100, step: 1 })}
-						<label>
-							{t('game.details.fieldCriticLogo')}
-							<select name='criticProvider' value={draft.criticProvider} onChange={(event) => update('criticProvider', event.target.value)}>
-								<option value=''>{t('game.details.criticDefault')}</option>
-								{draft.criticProvider && !['Metacritic', 'OpenCritic', 'SteamDB'].includes(draft.criticProvider) && (
-									<option value={draft.criticProvider}>{draft.criticProvider}</option>
-								)}
-								{['Metacritic', 'OpenCritic', 'SteamDB'].map((value) => (
-									<option key={value}>{value}</option>
-								))}
-							</select>
-						</label>
-						{input('story', t('gallery.detail.story'), 'number', { min: 0, step: 1 })}
-						{input('completion', t('gallery.detail.completionist'), 'number', { min: 0, step: 1 })}
-						<div className='gdb-editor-readonly'>
-							<span>{t('gallery.detail.score')}</span>
-							<strong>{base.current.score ?? '—'}</strong>
+					<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-game`}>
+						<legend>{labelFor('game')}</legend>
+						{input('name', t('gallery.create.titleLabel'), 'text', { required: true, pattern: '.*\\S.*' })}
+						<div className='gdb-form-grid'>
+							{input('released', t('game.details.fieldReleased'), 'date')}
+							{input('critic', t('gallery.detail.critic'), 'number', { min: 0, max: 100, step: 1 })}
+							<label>
+								{t('game.details.fieldCriticLogo')}
+								<select name='criticProvider' value={draft.criticProvider} onChange={(event) => update('criticProvider', event.target.value)}>
+									<option value=''>{t('game.details.criticDefault')}</option>
+									{draft.criticProvider && !['Metacritic', 'OpenCritic', 'SteamDB'].includes(draft.criticProvider) && (
+										<option value={draft.criticProvider}>{draft.criticProvider}</option>
+									)}
+									{['Metacritic', 'OpenCritic', 'SteamDB'].map((value) => (
+										<option key={value}>{value}</option>
+									))}
+								</select>
+							</label>
+							{input('story', t('gallery.detail.story'), 'number', { min: 0, step: 1 })}
+							{input('completion', t('gallery.detail.completionist'), 'number', { min: 0, step: 1 })}
+							<div className='gdb-editor-readonly'>
+								<span>{t('gallery.detail.score')}</span>
+								<strong>{base.current.score ?? '—'}</strong>
+							</div>
+							{catalog('platformId', t('game.details.fieldPlatform'), platforms)}
 						</div>
-						{catalog('platformId', t('game.details.fieldPlatform'), platforms)}
-					</div>
-					<p className='gdb-hint'>
-						{t('gallery.detail.scoreHelp')} {t('gallery.detail.notProgress')}
-					</p>
-				</fieldset>
-				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-media`}>
-					<legend>{labelFor('media')}</legend>
-					<p className='gdb-hint'>{t('gallery.detail.artworkDraftHelp')}</p>
-					{(['logo', 'hero', 'cover'] as const).map(artworkField)}
-					<div className='gdb-form-grid'>
-						<label>
-							{t('game.details.fieldCheaper')}
-							<select name='isCheaperByKey' value={draft.isCheaperByKey} onChange={(event) => update('isCheaperByKey', event.target.value)}>
-								<option value=''>—</option>
-								<option value='true'>{t('game.details.cheaperKey')}</option>
-								<option value='false'>{t('game.details.cheaperStore')}</option>
-							</select>
-						</label>
-						{input('keyStoreUrl', t('game.details.fieldKeyUrl'))}
-						{input(
-							'steamAppId',
-							t('game.details.fieldSteamAppId'),
-							'number',
-							{ min: 1, max: 2147483647, step: 1, readOnly: steamIdLocked || Boolean(artwork.loading) },
-							<button
-								type='button'
-								className='gdb-icon-button'
-								disabled={Boolean(artwork.loading)}
-								aria-label={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')}
-								title={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')}
-								aria-pressed={!steamIdLocked}
-								aria-controls={`gdb-editor-field-${game.id}-steamAppId`}
-								onClick={() => setSteamIdLocked((current) => !current)}>
-								<CollectionIcon name={steamIdLocked ? 'lock' : 'unlock'} />
-							</button>
-						)}
-					</div>
-					<p className='gdb-hint'>{t('gallery.detail.artworkHelp')}</p>
-				</fieldset>
-				<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-studio`}>
-					<legend>{labelFor('studio')}</legend>
-					{input('developer', t('gallery.detail.studio'), 'text', { maxLength: 150 })}
-					<p className='gdb-hint'>{t('gallery.detail.developerHelp')}</p>
-				</fieldset>
-			</form>
-		</CollectionSheet>
+						<p className='gdb-hint'>
+							{t('gallery.detail.scoreHelp')} {t('gallery.detail.notProgress')}
+						</p>
+					</fieldset>
+					<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-media`}>
+						<legend>{labelFor('media')}</legend>
+						<p className='gdb-hint'>{t('gallery.detail.artworkDraftHelp')}</p>
+						{(['logo', 'hero', 'cover'] as const).map(artworkField)}
+						<div className='gdb-form-grid'>
+							<label>
+								{t('game.details.fieldCheaper')}
+								<select name='isCheaperByKey' value={draft.isCheaperByKey} onChange={(event) => update('isCheaperByKey', event.target.value)}>
+									<option value=''>—</option>
+									<option value='true'>{t('game.details.cheaperKey')}</option>
+									<option value='false'>{t('game.details.cheaperStore')}</option>
+								</select>
+							</label>
+							{input('keyStoreUrl', t('game.details.fieldKeyUrl'))}
+							{input(
+								'steamAppId',
+								t('game.details.fieldSteamAppId'),
+								'number',
+								{ min: 1, max: 2147483647, step: 1, readOnly: steamIdLocked || Boolean(artwork.loading) },
+								<button
+									type='button'
+									className='gdb-icon-button'
+									disabled={Boolean(artwork.loading)}
+									aria-label={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')}
+									title={t(steamIdLocked ? 'game.details.unlockSteamId' : 'game.details.lockSteamId')}
+									aria-pressed={!steamIdLocked}
+									aria-controls={`gdb-editor-field-${game.id}-steamAppId`}
+									onClick={() => setSteamIdLocked((current) => !current)}>
+									<CollectionIcon name={steamIdLocked ? 'lock' : 'unlock'} />
+								</button>
+							)}
+						</div>
+						<p className='gdb-hint'>{t('gallery.detail.artworkHelp')}</p>
+					</fieldset>
+					<fieldset disabled={saving} className='gdb-editor-panel' id={`gdb-editor-section-${game.id}-studio`}>
+						<legend>{labelFor('studio')}</legend>
+						{input('developer', t('gallery.detail.studio'), 'text', { maxLength: 150 })}
+						<p className='gdb-hint'>{t('gallery.detail.developerHelp')}</p>
+					</fieldset>
+				</form>
+			</CollectionSheet>
+			<LeaveGuard when={dirty} />
+			<DiscardDialog isOpen={confirmClose} onKeep={() => setConfirmClose(false)} onDiscard={onClose} />
+		</>
 	)
 }

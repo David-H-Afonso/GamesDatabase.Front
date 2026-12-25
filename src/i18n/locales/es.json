@@ -9,6 +9,10 @@
 		"saveError": "No se ha confirmado el cambio de idioma. Actualiza para comprobarlo."
 	},
 	"common": {
+		"discardTitle": "¿Descartar los cambios?",
+		"discardMessage": "Lo que has cambiado no se ha guardado.",
+		"discard": "Descartar",
+		"keepEditing": "Seguir editando",
 		"loading": "Cargando...",
 		"retry": "Reintentar",
 		"cancel": "Cancelar",

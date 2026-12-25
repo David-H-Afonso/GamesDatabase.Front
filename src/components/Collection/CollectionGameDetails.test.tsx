@@ -105,6 +105,7 @@ describe('Gallery game details and explicit editor', () => {
 		const editor = screen.getByRole('dialog', { name: i18n.t('gallery.detail.edit') })
 		fireEvent.change(within(editor).getByLabelText(i18n.t('gallery.detail.notes')), { target: { value: 'Cancelled' } })
 		await userEvent.click(within(editor).getByRole('button', { name: i18n.t('gallery.common.cancel') }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('common.discard') }))
 		expect(mocks.update).not.toHaveBeenCalled()
 		expect(screen.queryByRole('dialog', { name: i18n.t('gallery.detail.edit') })).not.toBeInTheDocument()
 		expect(screen.getByText('Before')).toBeInTheDocument()

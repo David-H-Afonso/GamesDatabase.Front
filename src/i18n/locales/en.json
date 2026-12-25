@@ -9,6 +9,10 @@
 		"saveError": "Language change not confirmed. Refresh to check."
 	},
 	"common": {
+		"discardTitle": "Discard your changes?",
+		"discardMessage": "What you changed has not been saved.",
+		"discard": "Discard",
+		"keepEditing": "Keep editing",
 		"loading": "Loading...",
 		"retry": "Try again",
 		"cancel": "Cancel",
