@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/dateFormat/dateFormat'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getAdminUserSchedules, updateAdminUserSchedule, runAdminUserBackupNow } from '@/services/BackupScheduleService'
@@ -112,7 +113,7 @@ const UserRow: React.FC<UserRowProps> = ({ entry, onUpdated }) => {
 						<div className='admin-backup-schedule__last-run'>
 							<span className='admin-backup-schedule__last-run-label'>{t('admin.backupSchedule.lastRunTitle')}: </span>
 							<span className={statusClass(entry.schedule.lastRunStatus)}>{t(`admin.backupSchedule.status_${entry.schedule.lastRunStatus}`)}</span>
-							<span className='admin-backup-schedule__last-run-date'>{new Date(entry.schedule.lastRunAt).toLocaleString()}</span>
+							<span className='admin-backup-schedule__last-run-date'>{formatDateTime(entry.schedule.lastRunAt)}</span>
 							{entry.schedule.lastRunMessage && <span className='admin-backup-schedule__last-run-message'>{entry.schedule.lastRunMessage}</span>}
 						</div>
 					)}

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/dateFormat/dateFormat'
 import React, { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getHistoryByGameId, deleteHistoryEntry, clearGameHistory } from '@/services/GameHistoryService'
@@ -203,7 +204,7 @@ export const GameHistoryTab: React.FC<Props> = ({ gameId, gallery = false }) => 
 								<time className='ght-date' dateTime={entry.changedAt}>
 									{gallery
 										? `${formatCollectionDate(entry.changedAt, i18n.language)} · ${new Date(entry.changedAt).toLocaleTimeString(i18n.language)}`
-										: new Date(entry.changedAt).toLocaleString()}
+										: formatDateTime(entry.changedAt)}
 								</time>
 								<button
 									type='button'

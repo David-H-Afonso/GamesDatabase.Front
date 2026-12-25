@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/dateFormat/dateFormat'
 import { useTranslation } from 'react-i18next'
 import { useAppSelector } from '@/store/hooks'
 import type { useSteamSyncJob } from '../useSteamSyncJob'
@@ -49,7 +50,7 @@ export const SteamAccountTab = ({ isSteamLinked, account, syncJob, onStartSync }
 					<div className='steam-profile-info'>
 						<h3>{profile.steamNickname}</h3>
 						<p className='steam-id'>SteamID: {profile.steamId}</p>
-						{profile.steamLinkedAt && <p className='steam-linked-date'>{t('admin.steam.account.linkedOn', { date: new Date(profile.steamLinkedAt).toLocaleDateString() })}</p>}
+						{profile.steamLinkedAt && <p className='steam-linked-date'>{t('admin.steam.account.linkedOn', { date: formatDate(profile.steamLinkedAt) })}</p>}
 					</div>
 				</div>
 			) : null}

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/utils/dateFormat/dateFormat'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getGlobalHistory, getAdminHistory } from '@/services/GameHistoryService'
@@ -314,7 +315,7 @@ export const AdminAuditLog: React.FC = () => {
 												onClick={() => {
 													void openGameDetails(entry)
 												}}>
-												<td className='aal-date'>{new Date(entry.changedAt).toLocaleString()}</td>
+												<td className='aal-date'>{formatDateTime(entry.changedAt)}</td>
 												<td className='aal-game'>{entry.gameName}</td>
 												<td>
 													<span className={`aal-badge ${ACTION_CLASS[entry.actionType] ?? ''}`}>{t(`admin.audit.badge${entry.actionType}`)}</span>

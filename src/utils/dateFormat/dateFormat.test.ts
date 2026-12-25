@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import i18n from 'i18next'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { formatToLocaleDate } from './dateFormat'
 
 describe('formatToLocaleDate', () => {
@@ -22,5 +23,16 @@ describe('formatToLocaleDate', () => {
 		// new Date('not-a-date').toLocaleDateString() returns 'Invalid Date' in most environments
 		const result = formatToLocaleDate('not-a-date')
 		expect(typeof result).toBe('string')
+	})
+})
+
+describe('date language', () => {
+	afterEach(() => vi.restoreAllMocks())
+
+	it('follows the language of the app, not the browser', () => {
+		const spy = vi.spyOn(Date.prototype, 'toLocaleDateString')
+		vi.spyOn(i18n, 'language', 'get').mockReturnValue('es')
+		formatToLocaleDate('2025-06-15T12:00:00Z')
+		expect(spy).toHaveBeenCalledWith('es')
 	})
 })

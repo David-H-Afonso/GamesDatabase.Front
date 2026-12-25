@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/dateFormat/dateFormat'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectRecentUsers } from '@/store/features/recentUsers/selector'
 import { removeRecentUser } from '@/store/features/recentUsers/recentUsersSlice'
@@ -33,7 +34,7 @@ export const RecentUsersList = ({ onUserSelect }: RecentUsersListProps) => {
 		if (diffHours < 24) return `${diffHours}h ago`
 		if (diffDays === 1) return 'Yesterday'
 		if (diffDays < 7) return `${diffDays}d ago`
-		return date.toLocaleDateString()
+		return formatDate(date)
 	}
 
 	return (
