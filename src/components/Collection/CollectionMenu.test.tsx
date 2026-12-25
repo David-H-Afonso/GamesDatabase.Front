@@ -78,9 +78,16 @@ describe('non-modal collection action panel', () => {
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		vi.unstubAllGlobals()
 		await user.click(trigger)
+		vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: -80, left: 0 } as DOMRect)
 		fireEvent.scroll(window)
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		expect(action).not.toHaveBeenCalled()
+	})
+	it('stays open for a scroll event that did not move its button', async () => {
+		renderMenu()
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Fixture actions' }))
+		fireEvent.scroll(window)
+		expect(screen.getByRole('dialog', { name: 'Fixture actions' })).toBeInTheDocument()
 	})
 	it('opens above its trigger rather than behind the fixed mobile navigation', async () => {
 		vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300)
