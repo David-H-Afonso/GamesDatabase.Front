@@ -962,10 +962,6 @@
 	.gdb-editor-panel > .gdb-form-grid {
 		gap: 18px 14px;
 	}
-	.gdb-editor-people {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		padding: 12px;
-	}
 }
 .gdb-game-sheet {
 	scroll-padding-block-start: calc(var(--gdb-sheet-head-height, 64px) + 62px);
