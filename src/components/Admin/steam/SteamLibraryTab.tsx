@@ -98,25 +98,25 @@ export const SteamLibraryTab = ({ view }: { view: ReturnType<typeof useSteamLibr
 								<tr>
 									<th>{t('admin.steam.libraryView.colCover')}</th>
 									<th>
-										<button type='button' className='btn btn-secondary btn-sm' onClick={() => handleLibrarySort('name')}>
+										<button type='button' className='library-sort' onClick={() => handleLibrarySort('name')}>
 											{t('admin.steam.libraryView.colName')}
 											{renderSortIndicator('name')}
 										</button>
 									</th>
 									<th>
-										<button type='button' className='btn btn-secondary btn-sm' onClick={() => handleLibrarySort('playtime')}>
+										<button type='button' className='library-sort' onClick={() => handleLibrarySort('playtime')}>
 											{t('admin.steam.libraryView.colPlaytime')}
 											{renderSortIndicator('playtime')}
 										</button>
 									</th>
 									<th>
-										<button type='button' className='btn btn-secondary btn-sm' onClick={() => handleLibrarySort('status')}>
+										<button type='button' className='library-sort' onClick={() => handleLibrarySort('status')}>
 											{t('admin.steam.libraryView.colStatus')}
 											{renderSortIndicator('status')}
 										</button>
 									</th>
 									<th>
-										<button type='button' className='btn btn-secondary btn-sm' onClick={() => handleLibrarySort('action')}>
+										<button type='button' className='library-sort' onClick={() => handleLibrarySort('action')}>
 											{t('admin.steam.libraryView.colAction')}
 											{renderSortIndicator('action')}
 										</button>
@@ -194,6 +194,7 @@ export const SteamLibraryTab = ({ view }: { view: ReturnType<typeof useSteamLibr
 							</tbody>
 						</table>
 					</div>
+					{pagedLibrary.length === 0 && <p className='library-empty'>{t('admin.steam.libraryView.empty')}</p>}
 					{filteredLibrary.length > LIBRARY_PAGE_SIZE && (
 						<div className='library-pagination'>
 							<button className='btn btn-secondary btn-sm' onClick={() => setLibraryPage((p) => Math.max(1, p - 1))} disabled={clampedLibraryPage <= 1}>

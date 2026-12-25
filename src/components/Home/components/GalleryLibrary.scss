@@ -914,3 +914,7 @@
 		border-radius: 0 var(--gdb-radius-md) var(--gdb-radius-md) 0;
 	}
 }
+
+.gdb-saved-views > label select {
+	min-width: 11.5rem;
+}

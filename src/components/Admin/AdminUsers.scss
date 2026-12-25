@@ -528,3 +528,11 @@
 		flex-direction: row;
 	}
 }
+
+.admin-users .gdb-check-label,
+.gdb-check-label:has(+ .gdb-hint) {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+}

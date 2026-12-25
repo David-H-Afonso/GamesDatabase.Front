@@ -315,6 +315,14 @@ export default function Playlists() {
 		document.addEventListener('pointerdown', handlePointerDown)
 		return () => document.removeEventListener('pointerdown', handlePointerDown)
 	}, [])
+	// Opens above its button when it would end below the window.
+	useLayoutEffect(() => {
+		const panel = menuPanelRef.current
+		const trigger = menuTriggerRef.current
+		if (!menuOpen || !panel || !trigger) return
+		const rect = trigger.getBoundingClientRect()
+		if (rect.bottom + 8 + panel.offsetHeight > window.innerHeight - 8) panel.style.top = `${Math.max(8, rect.top - 8 - panel.offsetHeight)}px`
+	}, [menuOpen])
 	const menuPanel =
 		menuOpen && typeof document !== 'undefined' && menuTriggerRef.current
 			? createPortal(
