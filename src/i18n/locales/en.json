@@ -526,6 +526,10 @@
 			"perPage": "Elements per page:"
 		},
 		"crud": {
+			"inUse_one": "Cannot delete: {{count}} game uses it. Change it first.",
+			"inUse_other": "Cannot delete: {{count}} games use it. Change them first.",
+			"specialInUse": "Cannot delete: it is a special status in use. Give that role to another status first.",
+			"deleteError": "It could not be deleted. Try again.",
 			"edit": "Edit",
 			"delete": "Delete",
 			"cancel": "Cancel",

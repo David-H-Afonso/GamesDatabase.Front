@@ -7,6 +7,7 @@ import { Toast } from '@/components/elements'
 import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
+import { CrudDeleteError } from './components/CrudDeleteError'
 import './AdminPlayWith.scss'
 
 const emptyForm: GamePlayWithCreateDto = { name: '', isActive: true, color: '#000000' }
@@ -126,6 +127,7 @@ export const AdminPlayWith: React.FC = () => {
 			)}
 
 			<Toast isOpen={crud.reorderError} message={t('admin.playWith.reorderError')} type='error' onClose={crud.clearReorderError} />
+			<CrudDeleteError error={crud.deleteError} onClose={crud.clearDeleteError} />
 		</div>
 	)
 }

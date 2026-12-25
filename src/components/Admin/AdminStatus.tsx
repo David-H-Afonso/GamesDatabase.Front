@@ -7,6 +7,7 @@ import { Toast } from '@/components/elements'
 import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
+import { CrudDeleteError } from './components/CrudDeleteError'
 import './AdminStatus.scss'
 
 const emptyForm: GameStatusCreateDto = {
@@ -178,6 +179,7 @@ export const AdminStatus: React.FC = () => {
 			)}
 
 			<Toast isOpen={crud.reorderError} message={t('admin.status.reorderError')} type='error' onClose={crud.clearReorderError} />
+			<CrudDeleteError error={crud.deleteError} onClose={crud.clearDeleteError} />
 		</div>
 	)
 }

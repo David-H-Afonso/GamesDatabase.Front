@@ -7,6 +7,7 @@ import { Toast } from '@/components/elements'
 import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
+import { CrudDeleteError } from './components/CrudDeleteError'
 import './AdminReplayTypes.scss'
 
 const emptyForm: GameReplayTypeCreateDto = { name: '', isActive: true, color: '#ffffff', sortOrder: 0, isDefault: false, replayType: 'None' }
@@ -152,6 +153,7 @@ export const AdminReplayTypes: React.FC = () => {
 			)}
 
 			<Toast isOpen={crud.reorderError} message={t('admin.replayTypes.reorderError')} type='error' onClose={crud.clearReorderError} />
+			<CrudDeleteError error={crud.deleteError} onClose={crud.clearDeleteError} />
 		</div>
 	)
 }
