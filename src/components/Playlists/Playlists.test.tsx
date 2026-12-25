@@ -483,6 +483,17 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await waitFor(() => expect(writes).toContainEqual({ method: 'POST', path: '/api/playlists/import', body: transfer }))
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: i18n.t('playlists.import') })).not.toBeInTheDocument())
 	})
+	it('says in the import dialog that the playlist name is taken', async () => {
+		await renderPlaylist()
+		server.use(http.post(`${API}/playlists/import`, () => HttpResponse.json('Ya existe', { status: 409 })))
+		const user = userEvent.setup()
+		const menu = await openMenu()
+		await user.click(menu.getByRole('button', { name: i18n.t('playlists.import') }))
+		const dialog = within(screen.getByRole('dialog', { name: i18n.t('playlists.import') }))
+		fireEvent.change(dialog.getByRole('textbox'), { target: { value: JSON.stringify({ format: 'games-database-playlist', version: 1, name: 'Taken', games: [] }) } })
+		await user.click(dialog.getByRole('button', { name: i18n.t('playlists.import') }))
+		expect(await dialog.findByText(i18n.t('playlists.nameTaken'))).toBeInTheDocument()
+	})
 	it('closes the option menu with Escape and keeps a failed detail read visibly retryable', async () => {
 		const view = await renderPlaylist()
 		await openMenu()
