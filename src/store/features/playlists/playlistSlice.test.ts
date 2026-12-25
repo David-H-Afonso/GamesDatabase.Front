@@ -6,6 +6,13 @@ import type { Playlist } from '@/models/api/Playlist'
 const list = (id: number): Playlist => ({ id, name: `List ${id}`, isAutomatic: false, maxLength: null, sortOrder: 0, gameCount: 0, createdAt: '', updatedAt: '', items: [] })
 
 describe('independent playlist responses', () => {
+	it('leaves a taken name to the form that sent it', () => {
+		const state = reducer(
+			undefined,
+			importPlaylistThunk.rejected(null, 'x', {} as never, 'Request failed for POST /playlists: HTTP 409 Conflict: Ya existe una playlist con el nombre.')
+		)
+		expect(state.error).toBeFalsy()
+	})
 	it.each(['summary', 'detail'] as const)('keeps the rail and detail busy until both reads finish (%s first)', (first) => {
 		let state = reducer(undefined, fetchPlaylists.pending('summary', undefined))
 		state = reducer(state, fetchPlaylistById.pending('detail', 1))

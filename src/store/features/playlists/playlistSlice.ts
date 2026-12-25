@@ -113,6 +113,8 @@ const playlistSlice = createSlice({
 				(action) =>
 					action.type.startsWith('playlists/') && action.type.endsWith('/rejected') && ![fetchPlaylistById.rejected.type, fetchPlaylists.rejected.type].includes(action.type),
 				(state, action: any) => {
+					// A taken name is shown by the form that sent it, not by the page behind.
+					if (/^playlists\/(create|update|import)\//.test(action.type) && String(action.payload).includes('HTTP 409')) return
 					state.error = action.payload as string
 				}
 			)

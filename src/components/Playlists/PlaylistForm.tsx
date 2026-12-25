@@ -45,7 +45,8 @@ export const PlaylistForm = ({
 		rules: initial?.rules ? structuredClone(initial.rules) : blankPlaylistRules(),
 	}))
 	const [saving, setSaving] = useState(false),
-		[error, setError] = useState(false)
+		[error, setError] = useState(false),
+		[nameTaken, setNameTaken] = useState(false)
 	const [groupId, setGroupId] = useState(initial?.groupId ?? null)
 	const [choosingTemplate, setChoosingTemplate] = useState(!initial),
 		[hasDraft, setHasDraft] = useState(Boolean(initial))
@@ -131,8 +132,12 @@ export const PlaylistForm = ({
 					games.map((game) => game.id)
 				)
 			else await onSave(draft, groupId)
-		} catch {
-			setError(true)
+		} catch (failure) {
+			// A conflict on saving a playlist is always its name.
+			if (String((failure as Error | undefined)?.message ?? failure).includes('HTTP 409')) {
+				setNameTaken(true)
+				titleInput.current?.focus()
+			} else setError(true)
 		} finally {
 			setSaving(false)
 		}
@@ -191,11 +196,19 @@ export const PlaylistForm = ({
 					maxLength={150}
 					onChange={(event) => {
 						customName.current = true
+						setNameTaken(false)
 						update('name', event.target.value)
 					}}
+					aria-invalid={nameTaken || undefined}
+					aria-describedby={nameTaken ? 'playlist-name-taken' : undefined}
 					required
 				/>
 			</label>
+			{nameTaken && (
+				<p id='playlist-name-taken' className='gdb-error' role='alert'>
+					{t('playlists.nameTaken')}
+				</p>
+			)}
 			<label>
 				{t('playlists.description')}
 				<textarea value={form.description} onChange={(event) => update('description', event.target.value)} rows={3} />
