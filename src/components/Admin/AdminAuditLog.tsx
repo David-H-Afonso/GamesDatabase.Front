@@ -102,6 +102,8 @@ const parseHistoryValue = (field: string, value?: string | null) => {
 
 export const AdminAuditLog: React.FC = () => {
 	const { t } = useTranslation()
+	const fieldLabel = (field: string) => t(`admin.audit.fields.${field}`, { defaultValue: field })
+	const valueLabel = (value?: string | null) => (value === 'True' ? t('common.yes') : value === 'False' ? t('common.no') : (value ?? '—'))
 	const isAdmin = useAppSelector(selectIsAdmin)
 	const { fetchGameDetails } = useGames()
 
@@ -254,7 +256,7 @@ export const AdminAuditLog: React.FC = () => {
 					<option value=''>{t('admin.audit.filterAllFields')}</option>
 					{FIELD_OPTIONS.map((field) => (
 						<option key={field} value={field}>
-							{field}
+							{fieldLabel(field)}
 						</option>
 					))}
 				</select>
@@ -321,13 +323,13 @@ export const AdminAuditLog: React.FC = () => {
 													<span className={`aal-badge ${ACTION_CLASS[entry.actionType] ?? ''}`}>{t(`admin.audit.badge${entry.actionType}`)}</span>
 												</td>
 												<td className='aal-field' data-label={t('admin.audit.tableField')}>
-													{entry.field}
+													{fieldLabel(entry.field)}
 												</td>
 												<td className='aal-value aal-old' data-label={t('admin.audit.tableBefore')}>
-													{entry.oldValue ?? '—'}
+													{valueLabel(entry.oldValue)}
 												</td>
 												<td className='aal-value aal-new' data-label={t('admin.audit.tableAfter')}>
-													{entry.newValue ?? '—'}
+													{valueLabel(entry.newValue)}
 												</td>
 												<td className='aal-actions' onClick={(e) => e.stopPropagation()}>
 													<button

@@ -1275,7 +1275,30 @@
 			"badgeDeleted": "Deleted",
 			"previous": "Previous",
 			"next": "Next",
-			"pageInfo": "Page {{page}} of {{total}} ({{count}} entries)"
+			"pageInfo": "Page {{page}} of {{total}} ({{count}} entries)",
+			"fields": {
+				"Name": "Name",
+				"Status": "Status",
+				"Grade": "Your grade",
+				"Critic": "Critic score",
+				"CriticProvider": "Critic source",
+				"Story": "Story",
+				"Completion": "Completionist",
+				"Platform": "Platform",
+				"Released": "Released",
+				"Started": "Started",
+				"Finished": "Finished",
+				"Comment": "Comment",
+				"PlayedStatus": "Played",
+				"Logo": "Logo",
+				"Hero": "Hero",
+				"Cover": "Cover",
+				"IsCheaperByKey": "Cheaper with a key",
+				"KeyStoreUrl": "Key shop link",
+				"ManualPlaytimeMinutes": "Manual playtime",
+				"ManualPlaytimeIsAdditive": "Add manual playtime",
+				"Favorite": "Favorite"
+			}
 		},
 		"backupSchedule": {
 			"title": "Scheduled Backup",
@@ -1689,7 +1712,8 @@
 				"pageInfo": "Page {{page}} of {{pages}}",
 				"rowsInfo": "{{count}} games",
 				"gameSearchPlaceholder": "Search game in GDB...",
-				"linkError": "Error linking {{game}} to {{target}}"
+				"linkError": "Error linking {{game}} to {{target}}",
+				"empty": "No games to show."
 			}
 		}
 	},
