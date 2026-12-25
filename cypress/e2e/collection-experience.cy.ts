@@ -82,6 +82,8 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.get('dialog.gdb-game-editor')
 			.contains('button', /^Cancel$/)
 			.click()
+		// The draft changed, so leaving has to be confirmed.
+		cy.contains('button', /^Discard$/).click()
 		cy.then(() => expect(saves).to.equal(0))
 		cy.get('dialog.gdb-game-sheet[open]').should('be.visible')
 	})
