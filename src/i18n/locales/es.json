@@ -526,6 +526,10 @@
 			"perPage": "Elementos por página:"
 		},
 		"crud": {
+			"inUse_one": "No se puede eliminar: {{count}} juego lo usa. Cámbialo antes.",
+			"inUse_other": "No se puede eliminar: {{count}} juegos lo usan. Cámbialos antes.",
+			"specialInUse": "No se puede eliminar: es un estado especial en uso. Pasa antes ese papel a otro estado.",
+			"deleteError": "No se ha podido eliminar. Inténtalo de nuevo.",
 			"edit": "Editar",
 			"delete": "Eliminar",
 			"cancel": "Cancelar",

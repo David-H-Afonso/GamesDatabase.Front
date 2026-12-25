@@ -9,6 +9,7 @@ import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
 import { DEFAULT_PLATFORM_ICON, PLATFORM_LOGO_ACCEPT, PLATFORM_ICON_PRESETS, processPlatformLogoFile } from '@/utils'
+import { CrudDeleteError } from './components/CrudDeleteError'
 import './AdminPlatforms.scss'
 
 const emptyForm: GamePlatformCreateDto = { name: '', isActive: true, color: '#000000', logo: undefined }
@@ -204,6 +205,7 @@ export const AdminPlatforms: React.FC = () => {
 			)}
 
 			<Toast isOpen={crud.reorderError} message={t('admin.platforms.reorderError')} type='error' onClose={crud.clearReorderError} />
+			<CrudDeleteError error={crud.deleteError} onClose={crud.clearDeleteError} />
 		</div>
 	)
 }

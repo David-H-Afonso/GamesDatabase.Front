@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DEFAULT_PAGE_SIZE } from '@/components/elements/TablePagination/constants'
+import { catalogDeleteError, type CatalogDeleteError } from './catalogDeleteError'
 
 export interface AdminCrudPagination {
 	page: number
@@ -36,6 +37,7 @@ export const useAdminCrud = <T, TCreate, TUpdate>(controller: AdminCrudControlle
 	const [isReordering, setIsReordering] = useState(false)
 	const [optimisticItems, setOptimisticItems] = useState<T[] | null>(null)
 	const [reorderError, setReorderError] = useState(false)
+	const [deleteError, setDeleteError] = useState<CatalogDeleteError | null>(null)
 
 	useEffect(() => {
 		// Controllers already expose the read failure in their error state.
@@ -114,8 +116,16 @@ export const useAdminCrud = <T, TCreate, TUpdate>(controller: AdminCrudControlle
 
 	const removeItem = useCallback(
 		async (id: number) => {
-			await remove(id)
-			await Promise.resolve(reload()).catch(() => undefined)
+			setDeleteError(null)
+			try {
+				await remove(id)
+			} catch (failure) {
+				setDeleteError(catalogDeleteError(failure))
+				throw failure
+			} finally {
+				// Reading again also drops the general catalog error a refused delete leaves behind.
+				await Promise.resolve(reload()).catch(() => undefined)
+			}
 		},
 		[remove, reload]
 	)
@@ -138,5 +148,7 @@ export const useAdminCrud = <T, TCreate, TUpdate>(controller: AdminCrudControlle
 		createItem,
 		updateItem,
 		removeItem,
+		deleteError,
+		clearDeleteError: () => setDeleteError(null),
 	}
 }
