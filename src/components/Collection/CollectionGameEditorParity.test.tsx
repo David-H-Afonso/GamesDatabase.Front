@@ -309,6 +309,7 @@ describe('one editor — migrated fields and safe Steam artwork', () => {
 		await userEvent.click(ui().getByRole('button', { name: refreshName('cover') }))
 		await waitFor(() => expect(ui().getByLabelText(i18n.t('game.details.fieldCover'))).toHaveValue(candidate.coverUrl))
 		await userEvent.click(ui().getByRole('button', { name: 'Cancel' }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('common.discard') }))
 		expect(close).toHaveBeenCalledOnce()
 		expect(save).not.toHaveBeenCalled()
 		expect(mocks.sync).not.toHaveBeenCalled()

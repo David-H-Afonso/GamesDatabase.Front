@@ -17,6 +17,11 @@ interface Props {
 	initialFocusRef?: RefObject<HTMLElement | null>
 	closeDisabled?: boolean
 	bodyLabel?: string
+	/**
+	 * Handle the Escape key itself. A browser only lets a dialog refuse Escape once per
+	 * click and then closes it anyway: use this while closing would lose something.
+	 */
+	holdEscape?: boolean
 }
 export const CollectionSheet = ({
 	open,
@@ -31,6 +36,7 @@ export const CollectionSheet = ({
 	initialFocusRef,
 	closeDisabled = false,
 	bodyLabel,
+	holdEscape = false,
 }: Props) => {
 	const { t } = useTranslation()
 	const dialog = useRef<HTMLDialogElement>(null),
@@ -71,12 +77,23 @@ export const CollectionSheet = ({
 			aria-labelledby={titleId}
 			onKeyDown={(event) => {
 				if (
-					event.key !== 'Tab' ||
 					event.defaultPrevented ||
 					!(event.target instanceof Element) ||
 					event.target.closest('dialog[open], [role="dialog"][aria-modal="true"]') !== event.currentTarget
 				)
 					return
+				if (event.key === 'Escape' && holdEscape) {
+					// An open native picker takes this Escape.
+					try {
+						if (event.target.closest('select')?.matches(':open')) return
+					} catch {
+						/* Older engines close their popup outside the DOM. */
+					}
+					event.preventDefault()
+					if (!closeDisabled) onClose()
+					return
+				}
+				if (event.key !== 'Tab') return
 				// Explicit document order also covers DOM engines that group selector-list matches.
 				const targets = Array.from(
 					event.currentTarget.querySelectorAll<HTMLElement>(
