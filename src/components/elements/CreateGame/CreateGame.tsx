@@ -388,10 +388,12 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 		setIsModalOpen(true)
 	}
 
-	const closeModal = () => {
+	/** Closing by accident keeps what was typed; only Cancel throws it away. */
+	const closeModal = (discard = false) => {
 		if (submission.current) return
 		setIsModalOpen(false)
-		if (!createdRows.current.size && !importedRows.current.size && !savedRows.current.size) resetRows()
+		const typed = rows.some((row) => row.type === 'steam' || row.name.trim())
+		if ((discard || !typed) && !createdRows.current.size && !importedRows.current.size && !savedRows.current.size) resetRows()
 	}
 
 	const confirmDeleteCreatedGame = async () => {
@@ -1175,7 +1177,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 						closeDisabled={isSubmitting}
 						footer={
 							<>
-								<button type='button' className='gdb-button' disabled={isSubmitting} onClick={closeModal}>
+								<button type='button' className='gdb-button' disabled={isSubmitting} onClick={() => closeModal(true)}>
 									{t('common.cancel')}
 								</button>
 								<button type='submit' form='gdb-create-game-form' className='gdb-button gdb-button--primary' disabled={isSubmitting || catalogLoading || catalogError}>
@@ -1195,7 +1197,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 						{galleryContent}
 					</CollectionSheet>
 				) : (
-					<Modal isOpen={isModalOpen} onClose={closeModal} title={t('game.addGames')} bodyPadding='0' hideBorders={true} headerPaddingBottom='14px' maxWidth='820px'>
+					<Modal isOpen={isModalOpen} onClose={() => closeModal(true)} title={t('game.addGames')} bodyPadding='0' hideBorders={true} headerPaddingBottom='14px' maxWidth='820px'>
 						<div className='create-game-modal'>
 							{submitError && <div className='create-game-modal__error'>{submitError}</div>}
 							<div className='create-game-modal__rows'>{rows.map((row) => (row.type === 'steam' ? renderSteamRow(row) : renderManualRow(row)))}</div>
