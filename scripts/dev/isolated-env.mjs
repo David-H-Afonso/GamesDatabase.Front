@@ -2,7 +2,7 @@
 // Isolated local environment: temporary API and database, synthetic data and a
 // production build that can only reach that API. Ctrl+C removes everything.
 //
-//   node scripts/dev/isolated-env.mjs [--games 60] [--journal WAL|DELETE] [--api <repo>] [--no-build]
+//   node scripts/dev/isolated-env.mjs [--games 60] [--wishlist 24] [--journal WAL|DELETE] [--api <repo>] [--no-build]
 import { randomBytes, randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,8 +10,9 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { FRONT, freePort, run, start, stop, waitFor } from '../test/processes.mjs'
 import { seed } from './seed.mjs'
+import { seedWishlist } from './wishlist.mjs'
 
-export async function startEnvironment({ games = 60, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true } = {}) {
+export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true } = {}) {
 	const root = mkdtempSync(join(tmpdir(), 'gdb-isolated-'))
 	const processes = []
 	const close = async () => {
@@ -31,6 +32,10 @@ export async function startEnvironment({ games = 60, journal = 'WAL', api = reso
 			env: {
 				ASPNETCORE_ENVIRONMENT: 'Development',
 				ASPNETCORE_URLS: apiUrl,
+				// Synthetic data must never reach Steam or any other provider.
+				HTTP_PROXY: 'http://127.0.0.1:9',
+				HTTPS_PROXY: 'http://127.0.0.1:9',
+				NO_PROXY: '127.0.0.1,localhost',
 				LocalDevelopment__SkipEnvironmentFile: 'true',
 				LocalDevelopment__DisableScheduledBackups: 'true',
 				GAMESDATABASE_DB_PATH: join(root, 'synthetic.db'),
@@ -58,6 +63,7 @@ export async function startEnvironment({ games = 60, journal = 'WAL', api = reso
 		await waitFor(webUrl, processes[1])
 
 		const data = await seed({ api: `${apiUrl}/api`, web: webUrl, games, uuid: randomUUID })
+		seedWishlist(join(root, 'synthetic.db'), { count: wishlist })
 		return { root, apiUrl, webUrl, data, close }
 	} catch (error) {
 		await close()
@@ -66,8 +72,8 @@ export async function startEnvironment({ games = 60, journal = 'WAL', api = reso
 }
 
 if (import.meta.main) {
-	const { values } = parseArgs({ options: { games: { type: 'string' }, journal: { type: 'string' }, api: { type: 'string' }, 'no-build': { type: 'boolean' } } })
-	const environment = await startEnvironment({ games: values.games ? Number(values.games) : undefined, journal: values.journal, api: values.api, build: !values['no-build'] })
+	const { values } = parseArgs({ options: { games: { type: 'string' }, wishlist: { type: 'string' }, journal: { type: 'string' }, api: { type: 'string' }, 'no-build': { type: 'boolean' } } })
+	const environment = await startEnvironment({ games: values.games ? Number(values.games) : undefined, wishlist: values.wishlist ? Number(values.wishlist) : undefined, journal: values.journal, api: values.api, build: !values['no-build'] })
 	console.log(`Web  ${environment.webUrl}\nAPI  ${environment.apiUrl}\nUser Admin (no password)\nData ${environment.root}\nCtrl+C stops and deletes everything.`)
 	for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => environment.close().then(() => process.exit(0)))
 }
