@@ -219,7 +219,7 @@ describe('Auth Flow — Integration', () => {
 		await waitFor(() => {
 			expect(store.getState().auth.error).not.toBeNull()
 		})
-		expect(screen.getByText(/invalid username or password/i)).toBeInTheDocument()
+		expect(screen.getByText(/el usuario o la contraseña no son correctos/i)).toBeInTheDocument()
 	})
 
 	// ── 5.2.4 Logout ─────────────────────────────────────────────────────────
