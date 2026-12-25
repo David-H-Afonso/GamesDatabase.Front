@@ -75,12 +75,13 @@
 		"passwordOptional": "(optional)",
 		"passwordHint": "Leave empty if your account has no password",
 		"usernamePlaceholder": "Enter your username",
-		"passwordPlaceholder": "Enter your password (leave empty if none)",
+		"passwordPlaceholder": "Your password, if any",
 		"signingIn": "Signing in...",
 		"signIn": "Sign In",
 		"or": "or",
 		"steamLogin": "Sign in with Steam",
-		"footer": "Multi-user support with JWT authentication"
+		"footer": "Multi-user support with JWT authentication",
+		"invalidCredentials": "Wrong username or password."
 	},
 	"nav": {
 		"home": "Home",

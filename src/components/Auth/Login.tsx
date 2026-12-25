@@ -142,7 +142,7 @@ export const Login = () => {
 
 				{(error || steamError) && (
 					<div className='login-alert login-alert--error'>
-						<strong>{t('auth.errorPrefix')}</strong> {error || steamError}
+						<strong>{t('auth.errorPrefix')}</strong> {/invalid username or password/i.test(error ?? '') ? t('auth.invalidCredentials') : error || steamError}
 					</div>
 				)}
 
