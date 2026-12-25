@@ -121,8 +121,6 @@
 		"bgWolverinePs5": "Wolverine PS5",
 		"language": "Idioma",
 		"account": "Cuenta",
-		"langEn": "English",
-		"langEs": "Español",
 		"search": "Buscar",
 		"commandSearch": "Buscar y comandos"
 	},
@@ -1709,11 +1707,6 @@
 				"searching": "Buscando coincidencias...",
 				"none": "No se encontraron coincidencias posibles. Puede que todos los juegos ya estén vinculados o los nombres difieran demasiado.",
 				"hint": "Se han encontrado {{count}} posibles coincidencias por nombre entre tu biblioteca de Steam y juegos en GDB sin vincular.",
-				"selectedCount": "{{count}} seleccionadas",
-				"linkSelected": "Vincular seleccionadas",
-				"dismissSelected": "Descartar seleccionadas",
-				"dismissing": "Descartando...",
-				"link": "Vincular",
 				"loadError": "Error cargando sugerencias",
 				"dismissError": "Error descartando sugerencias"
 			},
