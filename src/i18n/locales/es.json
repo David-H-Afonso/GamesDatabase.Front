@@ -75,12 +75,13 @@
 		"passwordOptional": "(opcional)",
 		"passwordHint": "Déjala vacía si tu cuenta no tiene contraseña",
 		"usernamePlaceholder": "Introduce tu usuario",
-		"passwordPlaceholder": "Introduce tu contraseña (déjala vacía si no tiene)",
+		"passwordPlaceholder": "Tu contraseña, si tiene",
 		"signingIn": "Iniciando sesión...",
 		"signIn": "Iniciar Sesión",
 		"or": "o",
 		"steamLogin": "Iniciar sesión con Steam",
-		"footer": "Soporte multi-usuario con autenticación JWT"
+		"footer": "Soporte multi-usuario con autenticación JWT",
+		"invalidCredentials": "El usuario o la contraseña no son correctos."
 	},
 	"nav": {
 		"home": "Inicio",

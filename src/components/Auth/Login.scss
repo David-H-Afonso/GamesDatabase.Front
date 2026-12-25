@@ -3,12 +3,13 @@
 	justify-content: center;
 	align-items: center;
 	min-height: 100vh;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: var(--gdb-page, var(--bg-secondary));
 	padding: 1rem;
 }
 
 .login-card {
 	background: var(--bg-primary);
+	border: 1px solid var(--gdb-line, var(--border-color));
 	border-radius: var(--gdb-radius-lg);
 	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 	padding: 2.5rem;
