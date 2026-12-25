@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/dateFormat/dateFormat'
 import React, { useEffect, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameViews } from '@/hooks/useGameViews'
@@ -255,7 +256,7 @@ export const AdminGameViews: React.FC = () => {
 		{
 			key: 'created',
 			header: t('common.created'),
-			render: (gameView) => new Date(gameView.createdAt).toLocaleDateString(),
+			render: (gameView) => formatDate(gameView.createdAt),
 		},
 		{
 			key: 'actions',

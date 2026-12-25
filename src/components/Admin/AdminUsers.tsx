@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/dateFormat/dateFormat'
 import { useEffect, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/components/elements'
@@ -259,7 +260,7 @@ export const AdminUsers = () => {
 										<span className={`badge badge-${user.role === 'Admin' ? 'admin' : 'standard'}`}>{user.role}</span>
 									</td>
 									<td data-label={t('admin.users.tableDefault')}>{user.isDefault ? t('common.yes') : ''}</td>
-									<td data-label={t('admin.users.tableCreated')}>{new Date(user.createdAt).toLocaleDateString()}</td>
+									<td data-label={t('admin.users.tableCreated')}>{formatDate(user.createdAt)}</td>
 									<td>
 										<div className='actions'>
 											<button className='btn btn-small btn-secondary' onClick={() => handleOpenModal(user)} disabled={actionLoading}>
