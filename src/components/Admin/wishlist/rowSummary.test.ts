@@ -29,6 +29,18 @@ describe('rowSummary', () => {
 		expect(row).toMatchObject({ shop: 'key', merchant: 'Keyhouse', price: { minor: 1450 }, steamPrice: { minor: 2999 }, discount: 0 })
 	})
 
+	it('keeps the other prices and the repack next to the headline price', () => {
+		const magnet = `magnet:?xt=urn:btih:${'a'.repeat(40)}`
+		const sources = {
+			akp: { status: 'ok', finalMinor: 3100, currency: 'EUR' },
+			fitgirl: { status: 'ok', hypervisor: 'standard', catalogSource: 'fitgirlDaily', sourceUrl: 'https://fitgirl-repacks.site/sample/', repackDetails: { size: '12 GB', languages: 'ENG', magnets: [magnet] } },
+		}
+		const row = rowSummary(price({ observedLowMinor: 1999 }), analysis({ sources }), now)
+		expect(row).toMatchObject({ keyPrice: { minor: 3100 }, observedLow: { minor: 1999 }, repack: { size: '12 GB', languages: 'ENG', magnets: [magnet] } })
+		expect(rowSummary(price(), analysis({ sources, isDlc: true }), now).repack).toBeUndefined()
+		expect(rowSummary(price(), analysis({ sources: { fitgirl: { status: 'unknown' } } }), now).repack).toBeUndefined()
+	})
+
 	it('warns about a hypervisor only on games, not on DLC', () => {
 		const sources = { fitgirl: { status: 'ok', hypervisor: 'with' } }
 		expect(rowSummary(price(), analysis({ sources }), now).hypervisor).toBe(true)

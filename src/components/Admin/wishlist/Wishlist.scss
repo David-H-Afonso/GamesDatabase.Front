@@ -390,7 +390,7 @@
 }
 
 .wl-col-where {
-	width: 130px;
+	width: 156px;
 	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 }
@@ -454,6 +454,36 @@ th.wl-col-actions,
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
+}
+
+.wl-repack {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 8px;
+	font-size: var(--gdb-font-sm);
+	color: var(--gdb-secondary);
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 24px;
+		color: var(--gdb-accent);
+		text-underline-offset: 3px;
+	}
+
+	.wl-magnet {
+		padding: 0 8px;
+		border: 1px solid var(--gdb-control);
+		border-radius: var(--gdb-radius-sm);
+		text-decoration: none;
+		font-weight: 600;
+	}
+}
+
+tr[data-selected] .wl-repack,
+tr[data-selected] .wl-repack a {
+	color: var(--gdb-text);
 }
 
 .wl-discount {
@@ -863,8 +893,17 @@ tr[data-tone='quiet'] .wl-verdict {
 			padding: 10px 0;
 		}
 
+		// A taller touch target for the repack links.
+		.wl-repack a {
+			min-height: 36px;
+		}
+
 		.wl-col-price {
 			grid-area: price;
+
+			small {
+				display: block;
+			}
 		}
 
 		.wl-col-where {
