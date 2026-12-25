@@ -61,7 +61,7 @@ const OBSERVATIONS = [
 				catalogSource: 'fitgirlDaily',
 				sourceUrl: 'https://fitgirl-repacks.site/amber/',
 				checkedAt: CHECKED,
-				repackDetails: { size: '12 GB', languages: 'ENG', magnets: [MAGNET, 'magnet:?xt=urn:btih:broken'] },
+				repackDetails: { size: '12 GB', magnets: [MAGNET, 'magnet:?xt=urn:btih:broken'] },
 			},
 		},
 	},
@@ -470,7 +470,7 @@ describe('SteamWishlistPanel: import and export', () => {
 		expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf])
 		const csv = (await files[1].text()).split('\r\n')
 		expect(csv[0].replace(/^\uFEFF/, '')).toBe(
-			'appId,name,position,country,steamStatus,steamPriceMinor,steamCurrency,steamDiscountPercent,steamCheckedAt,akpStatus,akpReason,akpPriceMinor,akpCurrency,akpMerchant,akpEdition,akpRegion,akpUrl,akpCheckedAt,fitgirlStatus,fitgirlReason,fitgirlHypervisor,fitgirlUrl,fitgirlCheckedAt,action,score'
+			'appId,name,position,country,steamStatus,steamPriceMinor,steamCurrency,steamDiscountPercent,steamCheckedAt,akpStatus,akpReason,akpPriceMinor,akpCurrency,akpMerchant,akpEdition,akpRegion,akpUrl,akpCheckedAt,fitgirlStatus,fitgirlReason,fitgirlHypervisor,fitgirlUrl,fitgirlCheckedAt,action,score,ggdealsKeyMinor,ggdealsCurrency,ggdealsUrl,ggdealsCheckedAt'
 		)
 		expect(csv).toHaveLength(4)
 		expect(csv[2]).toContain('"10","Amber Signal","0","ES","ok","1599","EUR","20"')

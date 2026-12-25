@@ -1,4 +1,5 @@
 import type { SteamWishlistAnalysisItem, SteamWishlistBrowserObservation, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
+import { bestKey } from './wishlist/bestKey'
 
 export type WishlistSort = 'original' | 'name' | 'discount' | 'price' | 'low' | 'steamState' | 'score' | 'action' | 'akp' | 'akpState' | 'fitgirl' | 'size' | 'appId'
 
@@ -41,10 +42,10 @@ function basePrice(steam: SteamWishlistPrice): number {
 export function wishlistAdvice(
 	steam?: SteamWishlistPrice,
 	sources?: SteamWishlistAnalysisItem['sources'],
-	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy'>,
+	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy' | 'keyPrices'>,
 	now = Date.now()
 ): { action: string; score: number; alternative?: string; provisional?: boolean } {
-	const akp = sources?.akp
+	const akp = bestKey(sources?.akp, meta?.keyPrices, steam?.checkedAt)
 	const fg = sources?.fitgirl
 	if (steam?.status === 'ok' && steam.isFree) return { action: 'free', score: 100 }
 	if (fg?.status === 'pending' || akp?.status === 'pending') return { action: 'checking', score: 0 }
@@ -114,7 +115,7 @@ export function repackSize(text?: string): number | undefined {
 /** The amount a column is ordered by; undefined goes last in both directions. */
 function sortAmount(sort: WishlistSort, price: SteamWishlistPrice | undefined, item: SteamWishlistAnalysisItem | undefined): { value: number; currency?: string } | undefined {
 	const steam = price?.status === 'ok' ? price : undefined
-	const akp = item?.sources?.akp
+	const akp = bestKey(item?.sources?.akp, item?.keyPrices, price?.checkedAt)
 	const money = (minor?: number, currency?: string) => (minor != null && currency ? { value: minor, currency } : undefined)
 	if (sort === 'price') return steam?.isFree ? { value: 0 } : money(steam?.finalMinor, steam?.currency)
 	if (sort === 'low') return money(steam?.observedLowMinor, steam?.currency)

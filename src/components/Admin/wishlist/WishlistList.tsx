@@ -39,6 +39,14 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 			</span>
 		)
 
+	/** The last price read, when the latest check failed. */
+	const last = (price: { minor: number; currency: string; date: string }, reason: string) => (
+		<span className='wl-last' title={reason}>
+			<span className='wl-price'>{money(price)}</span>
+			<small>{t('admin.steam.wishlist.lastPriceFrom', { date: formatDay(price.date, i18n.language) })}</small>
+		</span>
+	)
+
 	const heading = (column: WishlistSort, label: string, className = '') => (
 		<th scope='col' className={className} aria-sort={sort === column ? (highFirst ? 'descending' : 'ascending') : undefined}>
 			<button type='button' onClick={() => changeSort(column)}>
@@ -52,11 +60,13 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 		const sources = analysis[item.appId]?.sources
 		const akp = sourceLinks(item.name, 'akp', sources?.akp)
 		const fitgirl = sourceLinks(item.name, 'fitgirl', sources?.fitgirl)
+		const keyPage = analysis[item.appId]?.keyPrices?.sourceUrl
 		const isDlc = analysis[item.appId]?.isDlc
 		return [
 			{ label: t('admin.steam.wishlist.details'), onSelect: () => onDetail(item) },
 			{ label: t('admin.steam.wishlist.analyzeOne'), onSelect: () => void startAnalysis(item.appId), disabled: active || startingAnalysis },
 			{ label: t('admin.steam.wishlist.openPage', { provider: 'Steam' }), href: prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/` },
+			...(keyPage ? [{ label: t('admin.steam.wishlist.openPage', { provider: 'GG.deals' }), href: keyPage }] : []),
 			{ label: t(akp.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'AllKeyShop' }), href: akp.pageUrl ?? akp.searchUrl },
 			...(isDlc
 				? []
@@ -146,6 +156,8 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 										<a className='wl-price' href={prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/`} target='_blank' rel='noreferrer'>
 											{money(row.steam)}
 										</a>
+									) : row.lastSteam ? (
+										last(row.lastSteam, t(`admin.steam.wishlist.missingPrice.${row.missing ?? 'unknown'}`))
 									) : row.missing ? (
 										<span className='wl-reason' title={t(`admin.steam.wishlist.missingPrice.${row.missing}`)} data-caution={row.missing === 'error' || undefined}>
 											{t(`admin.steam.wishlist.noPrice.${row.missing}`)}
@@ -163,6 +175,8 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 										) : (
 											<span className='wl-price'>{money(row.key)}</span>
 										)
+									) : row.lastKey ? (
+										last(row.lastKey, state(row.keyState))
 									) : (
 										nothing(row.keyState)
 									)}
@@ -188,14 +202,12 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 												<span aria-hidden='true' />
 											)}
 											{row.hypervisor ? (
-												<span className='wl-hypervisor'>{t('admin.steam.wishlist.states.with')}</span>
+												<span className='wl-method wl-hypervisor'>{t('admin.steam.wishlist.states.with')}</span>
 											) : row.repackState === 'methodUnknown' ? (
-												<span data-caution>{t('admin.steam.wishlist.methodToReview')}</span>
-											) : (
-												<span className='wl-quiet' title={row.repack.languages}>
-													{row.repack.languages}
+												<span className='wl-method' data-caution>
+													{t('admin.steam.wishlist.methodToReview')}
 												</span>
-											)}
+											) : null}
 										</div>
 									) : (
 										<span className='wl-quiet'>{nothing(row.repackState)}</span>

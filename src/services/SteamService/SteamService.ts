@@ -83,6 +83,10 @@ export interface SteamWishlistImportResult {
 export interface SteamWishlistPrice {
 	observedLowMinor?: number
 	observedSince?: string
+	/** The last price that could be read, when the latest check found none. */
+	lastKnownMinor?: number
+	lastKnownCurrency?: string
+	lastKnownAt?: string
 	appId: number
 	provider: string
 	country: string
@@ -105,6 +109,18 @@ export interface SteamWishlistAnalysisItem {
 	isDlc?: boolean
 	onlineHeavy?: boolean
 	sources?: Partial<Record<'akp' | 'fitgirl', SteamWishlistBrowserObservation>>
+	keyPrices?: SteamWishlistKeyPrices
+}
+
+/** gg.deals: cheapest key shop and cheapest official store of one game. Shown only next to a link to gg.deals, as its terms ask. */
+export interface SteamWishlistKeyPrices {
+	keyshopMinor?: number
+	storeMinor?: number
+	lowestKeyshopMinor?: number
+	lowestStoreMinor?: number
+	currency?: string
+	sourceUrl?: string
+	checkedAt: string
 }
 
 export interface SteamWishlistBrowserObservation {
@@ -119,7 +135,7 @@ export interface SteamWishlistBrowserObservation {
 	hypervisor?: 'with' | 'without' | 'standard' | 'unknown'
 	catalogSource?: string
 	unverifiedGift?: { finalMinor: number; currency: string; merchant: string }
-	repackDetails?: { size?: string; languages?: string; magnet?: string; coverUrl?: string; tags?: string[]; magnets?: string[] }
+	repackDetails?: { size?: string; magnet?: string; coverUrl?: string; tags?: string[]; magnets?: string[] }
 	catalogCoverage?: 'catalogNoCandidate' | 'catalogNeedsReview'
 	correctionSource?: string
 	checkedAt?: string

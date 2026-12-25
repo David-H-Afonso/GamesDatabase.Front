@@ -33,7 +33,6 @@ export function WishlistSource({ item, provider, observation, country, refresh }
 		source.region,
 		source.edition,
 		source.status === 'ok' ? repack?.size : undefined,
-		source.status === 'ok' ? repack?.languages : undefined,
 		source.catalogSource && t('admin.steam.wishlist.catalogSource'),
 		source.correctionSource && !manual && t('admin.steam.wishlist.officialPriceExcluded'),
 		source.checkedAt && formatDay(source.checkedAt, i18n.language),

@@ -14,16 +14,16 @@ const fitgirl = (hypervisor = 'standard', extra = {}) => ({ status: 'ok', hyperv
 const none = (reason = 'noExactMatch') => ({ status: 'unknown', reason })
 const repack = {
 	catalogSource: 'fitgirlDaily',
-	repackDetails: { size: 'from 12.4 GB', languages: 'ENG/SPA/MULTI9', magnets: [`magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=sample`], tags: ['Adventure', 'Open world'] },
+	repackDetails: { size: 'from 12.4 GB', magnets: [`magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=sample`], tags: ['Adventure', 'Open world'] },
 }
 
-// A repack with its own size and languages.
-const sized = (size, languages) => fitgirl('standard', { ...repack, repackDetails: { ...repack.repackDetails, size, languages } })
+// A repack with its own size.
+const sized = (size) => fitgirl('standard', { ...repack, repackDetails: { ...repack.repackDetails, size } })
 
 // price: [finalMinor, discountPercent]; age: days since the check; before: the older price, as a factor of this one.
 const CASES = [
 	{ name: 'Amber Signal', price: [399, 85], before: 1.5, akp: akp(620), fitgirl: fitgirl('without', repack) },
-	{ name: 'Harbor Chronicle', price: [599, 75], before: 1.5, akp: akp(899), fitgirl: none() },
+	{ name: 'Harbor Chronicle', price: [599, 75], before: 1.5, akp: akp(899), gg: 449, fitgirl: none() },
 	{ name: 'Willow Protocol', price: [2999, 25], akp: akp(1450), fitgirl: none(), gdb: true },
 	{ name: 'Quartz Odyssey', price: [0, 0], free: true },
 	{ name: 'Lantern Foundry', status: 'unavailable' },
@@ -31,21 +31,21 @@ const CASES = [
 	{ name: 'Cinder Crossing' },
 	{ name: 'The Extraordinary and Unabridged Chronicle of the Lighthouse Keeper Who Refused to Leave: Definitive Anniversary Collection' },
 	{ name: 'Velvet Garden', status: 'error' },
-	{ name: 'Tundra Signal', price: [1999, 50], akp: akp(1800), fitgirl: sized('28.7 GB', 'ENG/SPA/JAP'), age: 400 },
+	{ name: 'Tundra Signal', price: [1999, 50], akp: akp(1800), fitgirl: sized('28.7 GB'), age: 400 },
 	{ name: 'Amber Odyssey', price: [3999, 20], akp: akp(2750, { previous: akp(2600) }), fitgirl: fitgirl('standard', repack) },
 	{ name: 'Harbor Garden', price: [899, 70], akp: { ...akp(1200), unverifiedGift: { finalMinor: 525, currency: 'EUR', merchant: 'Giftmart' } }, fitgirl: none() },
 	{ name: 'Orbit Foundry: Deep Field Expansion', price: [1499, 0], akp: akp(600), dlc: true },
-	{ name: 'Willow Tides', price: [2499, 10], akp: akp(2600), fitgirl: sized('from 41.3 GB', 'ENG/SPA/MULTI12'), gdb: true },
-	{ name: 'Quartz Crossing', price: [1599, 20], akp: { status: 'blocked', reason: 'blocked' }, fitgirl: { status: 'unavailable', reason: 'timeout' } },
+	{ name: 'Willow Tides', price: [2499, 10], akp: akp(2600), fitgirl: sized('from 41.3 GB'), gdb: true },
+	{ name: 'Quartz Crossing', price: [1599, 20], failed: true, gg: 1190, akp: { status: 'blocked', reason: 'blocked', previous: akp(1290, { checkedAt: stamp(9) }) }, fitgirl: { status: 'unavailable', reason: 'timeout' } },
 	{ name: 'Lantern Protocol: A Name That Is Also Far Too Long For Any Narrow Column Or Phone Screen', price: [699, 65], akp: akp(540), fitgirl: fitgirl('unknown') },
-	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), fitgirl: sized('3.2 GB', 'ENG'), online: true },
+	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), fitgirl: sized('3.2 GB'), online: true },
 	{ name: 'Cinder Garden', price: [399, 20], before: 1.2, fitgirl: none() },
-	{ name: 'Orbit Chronicle', price: [5999, 0], akp: akp(4450), fitgirl: sized('from 74.8 GB', 'ENG/SPA/MULTI14') },
-	{ name: 'Velvet Protocol', price: [1999, 60], akp: akp(910), fitgirl: sized('9.6 GB', 'ENG/SPA') },
+	{ name: 'Orbit Chronicle', price: [5999, 0], akp: akp(4450), fitgirl: sized('from 74.8 GB') },
+	{ name: 'Velvet Protocol', price: [1999, 60], akp: akp(910), fitgirl: sized('9.6 GB') },
 	{ name: 'Tundra Foundry', price: [2499, 35], akp: akp(1710), fitgirl: fitgirl('without', repack) },
 	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), fitgirl: fitgirl('with', repack) },
 	{ name: 'Lantern Odyssey', price: [3499, 30], akp: akp(2400), fitgirl: fitgirl('with', repack) },
-	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), fitgirl: sized('from 18.2 GB', 'ENG/SPA/MULTI7') },
+	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), fitgirl: sized('from 18.2 GB') },
 ]
 const WORDS = ['Amber', 'Harbor', 'Orbit', 'Cinder', 'Willow', 'Quartz', 'Lantern', 'Meridian', 'Tundra', 'Velvet']
 const NOUNS = ['Signal', 'Chronicle', 'Crossing', 'Garden', 'Protocol', 'Odyssey', 'Foundry', 'Tides']
@@ -55,7 +55,7 @@ function filler(index) {
 	// Most of a real list has never been analyzed.
 	if (index % 3) return { name }
 	const value = 499 + ((index * 137) % 5500)
-	return { name, price: [value, (index * 5) % 80], akp: index % 2 ? akp(Math.round(value * 0.9)) : none(), fitgirl: index % 4 ? sized(`${2 + (index % 37)}.5 GB`, 'ENG/SPA/MULTI9') : none(), age: 1 + (index % 5) }
+	return { name, price: [value, (index * 5) % 80], akp: index % 2 ? akp(Math.round(value * 0.9)) : none(), fitgirl: index % 4 ? sized(`${2 + (index % 37)}.5 GB`) : none(), age: 1 + (index % 5) }
 }
 
 export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) {
@@ -92,13 +92,14 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 					discount,
 					row.free ? 1 : 0,
 					`https://store.steampowered.com/app/${appId}/`,
-					sql(age)
+					sql(row.failed ? 9 : age)
 				)
+				if (row.failed) price.run(user, appId, 'steam', 'ES', 'unknown', null, null, null, null, null, null, sql(0))
 			}
 			const sources = Object.fromEntries(
 				['akp', 'fitgirl'].filter((provider) => row[provider]).map((provider) => [provider, { checkedAt: stamp(age), ...row[provider] }])
 			)
-			if (Object.keys(sources).length || row.dlc) observations.push({ appId, name: row.name, status: 'ok', isDlc: !!row.dlc, onlineHeavy: !!row.online, sources })
+			if (Object.keys(sources).length || row.dlc) observations.push({ appId, name: row.name, status: 'ok', isDlc: !!row.dlc, onlineHeavy: !!row.online, sources, ...(row.gg && { keyPrices: { keyshopMinor: row.gg, storeMinor: row.gg + 90, lowestKeyshopMinor: row.gg - 60, currency: 'EUR', sourceUrl: 'https://gg.deals/', checkedAt: stamp(row.failed ? 9 : age) } }) })
 		}
 		if (observations.length)
 			db.prepare(

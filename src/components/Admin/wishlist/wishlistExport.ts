@@ -27,6 +27,10 @@ const CSV_COLUMNS = [
 	'fitgirlCheckedAt',
 	'action',
 	'score',
+	'ggdealsKeyMinor',
+	'ggdealsCurrency',
+	'ggdealsUrl',
+	'ggdealsCheckedAt',
 ].join(',')
 
 /** Every saved game in the order shown, filtered or not. */
@@ -44,6 +48,7 @@ export function exportWishlist(
 		position: item.position,
 		steam: prices[item.appId],
 		akp: analysis[item.appId]?.sources?.akp,
+		keyPrices: analysis[item.appId]?.keyPrices,
 		fitgirl: analysis[item.appId]?.sources?.fitgirl,
 		isDlc: analysis[item.appId]?.isDlc,
 		onlineHeavy: analysis[item.appId]?.onlineHeavy,
@@ -54,7 +59,7 @@ export function exportWishlist(
 		return `"${(/^\s*[=+\-@]|\r|\n/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`
 	}
 	const csvRows = () =>
-		rows.map(({ appId, name, position, steam, akp, fitgirl, action, score }) =>
+		rows.map(({ appId, name, position, steam, akp, keyPrices, fitgirl, action, score }) =>
 			[
 				appId,
 				name,
@@ -81,6 +86,10 @@ export function exportWishlist(
 				fitgirl?.checkedAt,
 				action,
 				score,
+				keyPrices?.keyshopMinor,
+				keyPrices?.currency,
+				keyPrices?.sourceUrl,
+				keyPrices?.checkedAt,
 			]
 				.map(csvCell)
 				.join(',')

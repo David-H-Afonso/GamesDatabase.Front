@@ -18,6 +18,24 @@ describe('rowSummary', () => {
 		expect(rowSummary(price({ isFree: true, finalMinor: 0 }), undefined, now)).toMatchObject({ free: true, best: 'steam', missing: undefined })
 	})
 
+	it('keeps the last price with its date when a check fails, without recommending it', () => {
+		const failed = price({ status: 'unknown', finalMinor: undefined, currency: undefined, lastKnownMinor: 299, lastKnownCurrency: 'EUR', lastKnownAt: '2026-06-01T00:00:00Z' })
+		const previous = { status: 'ok', finalMinor: 150, currency: 'EUR', merchant: 'Keyhouse', checkedAt: '2026-06-02T00:00:00Z' }
+		for (const status of ['blocked', 'unavailable', 'skipped']) {
+			const row = rowSummary(failed, analysis({ sources: { akp: { status, reason: 'blocked', previous } } }), now)
+			expect(row).toMatchObject({
+				steam: undefined,
+				key: undefined,
+				best: undefined,
+				merchant: 'Keyhouse',
+				lastSteam: { minor: 299, date: '2026-06-01T00:00:00Z' },
+				lastKey: { minor: 150, date: '2026-06-02T00:00:00Z' },
+			})
+			expect(row.tone).not.toBe('buy')
+		}
+		expect(rowSummary(failed, analysis({ sources: { akp: { status: 'unknown', reason: 'noExactMatch', previous } } }), now).lastKey).toBeUndefined()
+	})
+
 	it('dates a Steam price only when it is no longer recent', () => {
 		expect(rowSummary(price(), undefined, now).staleSince).toBeUndefined()
 		expect(rowSummary(price({ checkedAt: '2026-05-01T00:00:00Z' }), undefined, now).staleSince).toBe('2026-05-01T00:00:00Z')
@@ -48,11 +66,11 @@ describe('rowSummary', () => {
 				hypervisor: 'standard',
 				catalogSource: 'fitgirlDaily',
 				sourceUrl: 'https://fitgirl-repacks.site/sample/',
-				repackDetails: { size: '12 GB', languages: 'ENG', magnets: [magnet] },
+				repackDetails: { size: '12 GB', magnets: [magnet] },
 			},
 		}
 		const row = rowSummary(price({ observedLowMinor: 1999 }), analysis({ sources }), now)
-		expect(row).toMatchObject({ key: { minor: 3100 }, observedLow: { minor: 1999 }, repack: { size: '12 GB', languages: 'ENG', magnets: [magnet] } })
+		expect(row).toMatchObject({ key: { minor: 3100 }, observedLow: { minor: 1999 }, repack: { size: '12 GB', magnets: [magnet] } })
 		expect(rowSummary(price(), analysis({ sources, isDlc: true }), now).repack).toBeUndefined()
 		expect(rowSummary(price(), analysis({ sources: { fitgirl: { status: 'unknown' } } }), now).repack).toBeUndefined()
 	})

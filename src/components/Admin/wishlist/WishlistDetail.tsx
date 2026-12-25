@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
+import { KeyPrices } from './KeyPrices'
 import { rowSummary } from './rowSummary'
 import type { WishlistData } from './useWishlistData'
 import { adviceLabelKey, formatDay, formatPrice, providerLabelKey, steamHeaderUrl } from './wishlistFormat'
@@ -86,6 +87,12 @@ export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
 						{price.initialMinor != null && price.currency && <s>{money(price.initialMinor)}</s>}
 					</p>
 				)}
+				{row.lastSteam && (
+					<p>
+						{formatPrice(row.lastSteam.minor, row.lastSteam.currency, i18n.language)} ·{' '}
+						{t('admin.steam.wishlist.priceFrom', { date: formatDay(row.lastSteam.date, i18n.language) })}
+					</p>
+				)}
 				{price?.currency && (
 					<p>
 						{price.observedLowMinor != null
@@ -95,13 +102,16 @@ export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
 							: t('admin.steam.wishlist.noObservedLow')}
 					</p>
 				)}
-				{price && <p data-caution={row.staleSince ? true : undefined}>{t('admin.steam.wishlist.priceFrom', { date: formatDay(price.checkedAt, i18n.language) })}</p>}
+				{price && !row.missing && (
+					<p data-caution={row.staleSince ? true : undefined}>{t('admin.steam.wishlist.priceFrom', { date: formatDay(price.checkedAt, i18n.language) })}</p>
+				)}
 				<div className='wl-source__links'>
 					<a className='wl-source__link' href={price?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/`} target='_blank' rel='noreferrer'>
 						{t('admin.steam.wishlist.openPage', { provider: 'Steam' })}
 					</a>
 				</div>
 			</section>
+			{meta?.keyPrices && <KeyPrices prices={meta.keyPrices} />}
 			<WishlistSource key={`akp:${country}`} item={item} provider='akp' observation={meta?.sources?.akp} country={country} refresh={refresh} />
 			<WishlistSource
 				key={`fitgirl:${country}`}
