@@ -204,6 +204,10 @@ needed for complete auth/history/cache recovery. Back up consistently with WAL
 and test restore to an isolated path. Never restore over newer writes without
 an explicit reconciliation decision.
 
+Importing a full copy over a library that has data first shows what would be added,
+overwritten and removed, and asks for confirmation. Before writing it saves a copy of what you
+had; the same screen lets you download the last five and undo the latest operation.
+
 ## Errors and conflicts
 
 - Retry a failed read explicitly; an unavailable source is not replaced by all games.

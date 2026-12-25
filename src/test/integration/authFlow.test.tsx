@@ -118,7 +118,6 @@ vi.mock('@/environments', () => ({
 				selectiveExport: '/DataExport/selective-games-export',
 				selectiveImport: '/DataExport/selective-games-import',
 				zip: '/Export/zip',
-				syncToNetwork: '/Export/sync-to-network',
 				analyzeFolders: '/DataExport/analyze-folders',
 				analyzeDuplicateGames: '/DataExport/analyze-duplicate-games',
 				updateImageUrls: '/DataExport/update-image-urls',

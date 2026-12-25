@@ -201,6 +201,11 @@ CSV/JSON/ZIP tienen ámbitos diferentes. Para recuperar auth/historial/caché
 completos sigue haciendo falta una copia SQLite consistente con WAL y restauración
 aislada. Nunca restaures sobre cambios más recientes sin acordar reconciliación.
 
+Al importar una copia completa sobre una biblioteca con datos, la app enseña primero un
+resumen de lo que se añadirá, sobrescribirá y quitará, y pide confirmación. Antes de escribir
+guarda una copia de lo que tenías; desde la misma pantalla puedes descargar las últimas cinco
+y deshacer la última operación.
+
 ## Errores y conflictos
 
 - Reintenta lecturas explícitamente; un origen ausente no se cambia por toda la biblioteca.
