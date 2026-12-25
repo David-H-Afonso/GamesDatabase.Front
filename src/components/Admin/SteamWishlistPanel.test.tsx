@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import type { SteamWishlistAnalysisJob, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
 import { SteamWishlistPanel } from './SteamWishlistPanel'
 
@@ -90,29 +91,56 @@ beforeEach(() => {
 })
 
 /* How a user drives the screen. Only these helpers depend on its layout. */
+type User = ReturnType<typeof userEvent.setup>
 const ui = {
 	async open() {
 		const user = userEvent.setup()
-		const view = render(<SteamWishlistPanel />)
+		const view = render(
+			<MemoryRouter>
+				<SteamWishlistPanel />
+			</MemoryRouter>
+		)
 		await waitFor(() => expect(screen.queryByText('Cargando wishlist guardada…')).not.toBeInTheDocument())
 		return { user, ...view }
 	},
-	names: () => Array.from(document.querySelectorAll('.steam-wishlist-game strong'), (node) => node.textContent),
-	row: (name: string) => screen.getByText(name, { selector: '.steam-wishlist-game strong' }).closest('tr')!,
-	async analyzeOne(user: ReturnType<typeof userEvent.setup>, name: string) {
-		await user.click(within(ui.row(name)).getByRole('button', { name: 'Analizar juego' }))
+	names: () => Array.from(document.querySelectorAll('.wl-name'), (node) => node.textContent),
+	row: (name: string) => screen.getByText(name, { selector: '.wl-name' }).closest('tr')!,
+	async menu(user: User, button: string, entry: string) {
+		await user.click(screen.getByRole('button', { name: button }))
+		await user.click(screen.getByRole(/^menuitem/.test(entry) ? entry : 'menuitem', { name: entry }))
+	},
+	async list(user: User, entry: string) {
+		await ui.menu(user, 'Más opciones de la lista', entry)
+	},
+	async detail(user: User, name: string) {
+		await user.click(screen.getByText(name, { selector: '.wl-name' }))
+		return screen.getByRole('dialog', { name })
+	},
+	async analyzeOne(user: User, name: string) {
+		await ui.menu(user, `Más opciones de ${name}`, 'Analizar juego')
+	},
+	async select(user: User, name: string) {
+		const toggle = screen.getByRole('button', { name: 'Seleccionar juegos' })
+		if (toggle.getAttribute('aria-pressed') === 'false') await user.click(toggle)
+		await user.click(screen.getByRole('checkbox', { name: `Seleccionar ${name}` }))
 	},
 	search: () => screen.getByRole('searchbox', { name: 'Buscar juego por nombre o AppID' }),
-	sort: () => screen.getByRole('combobox', { name: /^Ordenar por/ }),
-	async filter(user: ReturnType<typeof userEvent.setup>, source: string, value: string) {
+	sort: () => screen.getByRole('combobox', { name: 'Ordenar por' }),
+	async filter(user: User, source: string, value: string) {
+		const toggle = screen.getByRole('button', { name: /^Filtros/ })
+		if (toggle.getAttribute('aria-expanded') === 'false') await user.click(toggle)
 		await user.selectOptions(screen.getByRole('combobox', { name: source }), value)
 	},
-	async exportAs(user: ReturnType<typeof userEvent.setup>, format: 'JSON' | 'CSV') {
-		await user.click(screen.getByRole('button', { name: `Exportar wishlist guardada (${format})` }))
+	async exportAs(user: User, format: 'JSON' | 'CSV') {
+		await ui.list(user, `Exportar ${format}`)
 	},
-	async choose(user: ReturnType<typeof userEvent.setup>, content: unknown) {
+	async importSheet(user: User) {
+		await ui.list(user, 'Actualizar la lista')
+	},
+	async choose(user: User, content: unknown) {
 		const file = new File([typeof content === 'string' ? content : JSON.stringify(content)], 'wishlist.json', { type: 'application/json' })
-		await user.upload(screen.getByLabelText('Seleccionar JSON de wishlist'), file)
+		if (!screen.queryByLabelText('Elegir archivo JSON')) await ui.importSheet(user)
+		await user.upload(screen.getByLabelText('Elegir archivo JSON'), file)
 	},
 }
 
@@ -135,8 +163,9 @@ describe('SteamWishlistPanel: list', () => {
 	it('invites to import when the list is empty', async () => {
 		service.getWishlist.mockResolvedValue([])
 		await ui.open()
-		expect(screen.getByText('Todavía no se ha importado ningún juego de la wishlist.')).toBeInTheDocument()
-		expect(screen.getByRole('button', { name: 'Analizar lista' })).toBeDisabled()
+		expect(screen.getByText('Tu lista de deseados está vacía')).toBeInTheDocument()
+		expect(screen.queryByRole('button', { name: 'Analizar lista' })).not.toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Importar desde Steam' })).toHaveClass('gdb-button--primary')
 	})
 
 	it('searches by name or AppID, filters by state and says when nothing matches', async () => {
@@ -174,7 +203,7 @@ describe('SteamWishlistPanel: list', () => {
 		await user.selectOptions(screen.getByRole('combobox', { name: 'Juegos por página' }), '25')
 		expect(ui.names()).toHaveLength(25)
 		expect(screen.getByText('1–25 de 60 juegos')).toBeInTheDocument()
-		await user.click(screen.getByRole('checkbox', { name: 'Seleccionar Game 1' }))
+		await ui.select(user, 'Game 1')
 		await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 		expect(ui.names()[0]).toBe('Game 26')
 		await user.click(screen.getByRole('checkbox', { name: 'Seleccionar juegos de esta página' }))
@@ -187,7 +216,8 @@ describe('SteamWishlistPanel: list', () => {
 	it('clears the selection', async () => {
 		const { user } = await ui.open()
 		expect(screen.queryByRole('button', { name: 'Limpiar selección' })).not.toBeInTheDocument()
-		await user.click(screen.getByRole('checkbox', { name: 'Seleccionar Orbit Garden' }))
+		expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+		await ui.select(user, 'Orbit Garden')
 		await user.click(screen.getByRole('button', { name: 'Limpiar selección' }))
 		expect(screen.getByRole('checkbox', { name: 'Seleccionar Orbit Garden' })).not.toBeChecked()
 	})
@@ -206,7 +236,8 @@ describe('SteamWishlistPanel: analysis', () => {
 	it('analyzes one game without external sources when asked', async () => {
 		const wake = vi.spyOn(window, 'postMessage')
 		const { user } = await ui.open()
-		await user.click(screen.getByRole('checkbox', { name: 'Incluir AllKeyShop y FitGirl' }))
+		await user.click(screen.getByRole('button', { name: 'Más opciones de la lista' }))
+		await user.click(screen.getByRole('menuitemcheckbox', { name: 'Incluir AllKeyShop y FitGirl' }))
 		await ui.analyzeOne(user, 'Harbor Tides')
 		expect(service.startWishlistAnalysis).toHaveBeenLastCalledWith('ES', false, 20)
 		expect(wake).not.toHaveBeenCalledWith('dealforge:analysis-started', window.location.origin)
@@ -229,6 +260,7 @@ describe('SteamWishlistPanel: analysis', () => {
 		expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1')
 		expect(screen.getByRole('button', { name: 'Analizar lista' })).toBeDisabled()
 		expect(screen.getByRole('combobox', { name: 'Región de precios' })).toBeDisabled()
+		expect(screen.getByText('Consultando Harbor Tides')).toBeInTheDocument()
 		await user.click(screen.getByRole('button', { name: 'Cancelar análisis' }))
 		expect(service.cancelWishlistAnalysis).toHaveBeenCalledWith('job-1')
 		expect(await screen.findByRole('button', { name: 'Cancelando…' })).toBeDisabled()
@@ -266,38 +298,49 @@ describe('SteamWishlistPanel: analysis', () => {
 				],
 			})
 		)
-		await ui.open()
-		const row = ui.row('Amber Signal')
-		expect(within(row).getByRole('link', { name: 'Encontrado manualmente' })).toHaveAttribute('href', 'https://fitgirl-repacks.site/manual/')
-		expect(within(row).getByRole('link', { name: /Observación anterior/ })).toHaveAttribute('href', 'https://www.allkeyshop.com/blog/amber')
+		const { user } = await ui.open()
+		const detail = await ui.detail(user, 'Amber Signal')
+		const fitgirl = within(detail).getByRole('region', { name: 'FitGirl' })
+		expect(within(fitgirl).getByText('Encontrado manualmente', { selector: 'span' })).toBeInTheDocument()
+		expect(within(fitgirl).getByRole('link', { name: 'Ver en FitGirl' })).toHaveAttribute('href', 'https://fitgirl-repacks.site/manual/')
+		expect(within(detail).getByRole('link', { name: /Observación anterior/ })).toHaveAttribute('href', 'https://www.allkeyshop.com/blog/amber')
 	})
 })
 
 describe('SteamWishlistPanel: sources', () => {
 	it('links verified pages, searches the provider otherwise and offers only valid magnets', async () => {
-		await ui.open()
-		const amber = ui.row('Amber Signal')
-		expect(within(amber).getByRole('link', { name: /2[.,]50/ })).toHaveAttribute('href', 'https://www.allkeyshop.com/blog/amber')
-		expect(within(amber).getByRole('link', { name: 'Descargar (magnet)' })).toHaveAttribute('href', MAGNET)
-		expect(within(amber).getByRole('link', { name: /15[.,]99/ })).toHaveAttribute('href', 'https://store.steampowered.com/app/10/')
-		const orbit = ui.row('Orbit Garden')
-		const hrefs = within(orbit)
-			.getAllByRole('link')
-			.map((link) => link.getAttribute('href'))
-		expect(hrefs).toContain('https://www.allkeyshop.com/blog/products/?search_name=Orbit%20Garden')
-		expect(hrefs).toContain('https://fitgirl-repacks.site/?s=Orbit%20Garden')
+		const { user } = await ui.open()
+		expect(within(ui.row('Amber Signal')).getByText(/15,99/)).toBeInTheDocument()
+		let detail = await ui.detail(user, 'Amber Signal')
+		expect(within(detail).getByRole('link', { name: 'Ver en AllKeyShop' })).toHaveAttribute('href', 'https://www.allkeyshop.com/blog/amber')
+		expect(within(detail).getByRole('link', { name: 'Descargar (magnet)' })).toHaveAttribute('href', MAGNET)
+		expect(within(detail).getByRole('link', { name: 'Ver en Steam' })).toHaveAttribute('href', 'https://store.steampowered.com/app/10/')
+		await user.click(within(detail).getByRole('button', { name: 'Cerrar' }))
+		detail = await ui.detail(user, 'Orbit Garden')
+		expect(within(detail).getByRole('link', { name: 'Buscar en AllKeyShop' })).toHaveAttribute('href', 'https://www.allkeyshop.com/blog/products/?search_name=Orbit%20Garden')
+		expect(within(detail).getByRole('link', { name: 'Buscar en FitGirl' })).toHaveAttribute('href', 'https://fitgirl-repacks.site/?s=Orbit%20Garden')
+	})
+
+	it('offers the same pages from the menu of each game', async () => {
+		const { user } = await ui.open()
+		await user.click(screen.getByRole('button', { name: 'Más opciones de Amber Signal' }))
+		const hrefs = screen.getAllByRole('menuitem').map((entry) => entry.getAttribute('href'))
+		expect(hrefs).toEqual([null, null, 'https://store.steampowered.com/app/10/', 'https://www.allkeyshop.com/blog/amber', 'https://fitgirl-repacks.site/amber/', MAGNET])
+		await user.keyboard('{ArrowDown}')
+		expect(screen.getByRole('menuitem', { name: 'Analizar juego' })).toHaveFocus()
+		await user.keyboard('{Escape}')
+		expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Más opciones de Amber Signal' })).toHaveFocus()
 	})
 
 	it('saves a manual review and reloads', async () => {
 		service.overrideWishlistSource.mockResolvedValue(undefined)
 		const { user } = await ui.open()
-		const orbit = ui.row('Orbit Garden')
-		const summary = within(orbit).getAllByText('Revisión manual', { selector: 'summary' })[1]
-		await user.click(summary)
-		const form = summary.closest('details')!
-		await user.selectOptions(within(form).getByRole('combobox'), 'found')
-		await user.type(within(form).getByRole('textbox'), 'https://fitgirl-repacks.site/orbit/')
-		await user.click(within(form).getByRole('button', { name: 'Guardar revisión' }))
+		const fitgirl = within(await ui.detail(user, 'Orbit Garden')).getByRole('region', { name: 'FitGirl' })
+		await user.click(within(fitgirl).getByText('Revisión manual'))
+		await user.selectOptions(within(fitgirl).getByRole('combobox'), 'found')
+		await user.type(within(fitgirl).getByRole('textbox'), 'https://fitgirl-repacks.site/orbit/')
+		await user.click(within(fitgirl).getByRole('button', { name: 'Guardar revisión' }))
 		expect(service.overrideWishlistSource).toHaveBeenCalledWith(30, 'ES', 'fitgirl', 'found', 'https://fitgirl-repacks.site/orbit/')
 		await waitFor(() => expect(service.getWishlist).toHaveBeenCalledTimes(2))
 	})
@@ -305,13 +348,14 @@ describe('SteamWishlistPanel: sources', () => {
 	it('adds a game to GDB with the pending status preselected', async () => {
 		service.addStoreGame.mockResolvedValue({ gdbGameId: 55 })
 		const { user } = await ui.open()
-		await user.click(within(ui.row('Orbit Garden')).getByRole('button', { name: 'Añadir a GDB' }))
-		const status = await screen.findByRole('combobox', { name: 'Estado en la colección' })
-		expect(status).toHaveValue('9')
-		await user.click(within(status.closest('tr')!).getByRole('button', { name: 'Añadir a GDB' }))
+		await user.click(screen.getByRole('button', { name: 'Añadir Orbit Garden a GDB' }))
+		const sheet = await screen.findByRole('dialog', { name: 'Añadir a GDB' })
+		expect(within(sheet).getByRole('combobox', { name: 'Estado en la colección' })).toHaveValue('9')
+		await user.click(within(sheet).getByRole('button', { name: 'Añadir a GDB' }))
 		expect(service.addStoreGame).toHaveBeenCalledWith(30, { wishlistStatusId: 9 })
-		await waitFor(() => expect(ui.row('Orbit Garden')).toHaveTextContent('En GDB · #55'))
-		expect(within(ui.row('Harbor Tides')).queryByRole('button', { name: 'Añadir a GDB' })).not.toBeInTheDocument()
+		expect(await screen.findByRole('link', { name: 'Abrir Orbit Garden en GDB' })).toHaveAttribute('href', '/games/55')
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		expect(screen.queryByRole('button', { name: 'Añadir Harbor Tides a GDB' })).not.toBeInTheDocument()
 	})
 })
 
@@ -362,14 +406,16 @@ describe('SteamWishlistPanel: import and export', () => {
 	])('explains a failed Steam import (%s)', async (code, message) => {
 		service.importWishlistFromSteam.mockRejectedValue(Object.assign(new Error('failed'), code ? { code } : {}))
 		const { user } = await ui.open()
-		await user.click(screen.getByRole('button', { name: 'Importar desde la cuenta vinculada de Steam' }))
+		await ui.importSheet(user)
+		await user.click(screen.getByRole('button', { name: 'Importar desde Steam' }))
 		expect(await screen.findByRole('alert')).toHaveTextContent(message)
 	})
 
 	it('summarizes a Steam import', async () => {
 		service.importWishlistFromSteam.mockResolvedValue({ ...summary, readStatus: 'partial', pagesRead: 2 })
 		const { user } = await ui.open()
-		await user.click(screen.getByRole('button', { name: 'Importar desde la cuenta vinculada de Steam' }))
+		await ui.importSheet(user)
+		await user.click(screen.getByRole('button', { name: 'Importar desde Steam' }))
 		expect(await screen.findByText(/Lectura parcial/)).toHaveTextContent('Páginas de Steam leídas: 2.')
 	})
 
@@ -414,7 +460,7 @@ describe('SteamWishlistPanel: DealForge', () => {
 	it('creates and copies a connection code', async () => {
 		service.pairWishlistBrowser.mockResolvedValue('code-123')
 		const { user } = await ui.open()
-		await user.click(screen.getByText('Conecta la extensión DealForge'))
+		await ui.list(user, 'Conectar DealForge')
 		await user.click(screen.getByRole('button', { name: 'Obtener código de conexión de DealForge' }))
 		expect(await screen.findByDisplayValue('code-123')).toHaveAttribute('readonly')
 		await user.click(screen.getByRole('button', { name: 'Copiar código de conexión' }))

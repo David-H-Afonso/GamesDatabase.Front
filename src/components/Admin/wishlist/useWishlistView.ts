@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SteamWishlistAnalysisItem, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
 import { providerState, sortWishlist, wishlistAdvice, type WishlistSort } from '../wishlistSorting'
+import { BUY_ACTIONS } from './rowSummary'
 
 export const PAGE_SIZES = [25, 50, 100, 200]
 export const FILTERS = ['steam', 'akp', 'fitgirl', 'action'] as const
@@ -10,6 +11,7 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 	const [sort, setSort] = useState<WishlistSort>('original')
 	const [descending, setDescending] = useState(false)
 	const [filters, setFilters] = useState<Partial<Record<(typeof FILTERS)[number], string>>>({})
+	const [onlyBuys, setOnlyBuys] = useState(false)
 	const [selected, setSelected] = useState<Set<number>>(new Set())
 	const [page, setPage] = useState(0)
 	const [pageSize, setPageSize] = useState(50)
@@ -23,9 +25,11 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 	}
 	const query = search.trim().toLocaleLowerCase()
 	const activeFilterCount = FILTERS.filter((column) => filters[column]).length
+	const buyCount = items.filter((item) => BUY_ACTIONS.includes(adviceFor(item.appId).action)).length
 	const filteredItems = sortedItems.filter(
 		(item) =>
 			(!query || item.name.toLocaleLowerCase().includes(query) || String(item.appId) === query) &&
+			(!onlyBuys || BUY_ACTIONS.includes(adviceFor(item.appId).action)) &&
 			FILTERS.every((column) => !filters[column] || filters[column] === filterValue(column, item.appId))
 	)
 	const pageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize))
@@ -41,6 +45,7 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 	const resetFilters = () => {
 		setFilters({})
 		setSearch('')
+		setOnlyBuys(false)
 		setPage(0)
 	}
 	const selectItems = (ids: number[], checked: boolean) =>
@@ -69,6 +74,9 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 		filterValue,
 		filters,
 		setFilters,
+		onlyBuys,
+		setOnlyBuys,
+		buyCount,
 		search,
 		setSearch,
 		query,

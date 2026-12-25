@@ -1,0 +1,121 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { CollectionSheet } from '@/components/Collection/CollectionSheet'
+import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
+import { rowSummary } from './rowSummary'
+import type { WishlistData } from './useWishlistData'
+import { adviceLabelKey, formatDay, formatPrice, providerLabelKey, steamHeaderUrl } from './wishlistFormat'
+import { WishlistSource } from './WishlistSource'
+
+interface Props {
+	item: SteamWishlistItem
+	data: WishlistData
+	onClose: () => void
+	onAdd: () => void
+}
+
+/** One game in full: the recommendation, every source and the manual review. */
+export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
+	const { t, i18n } = useTranslation()
+	const { prices, analysis, country, active, startingAnalysis, startAnalysis, refresh, error } = data
+	const price = prices[item.appId]
+	const meta = analysis[item.appId]
+	const row = rowSummary(price, meta)
+	const money = (minor: number) => formatPrice(minor, price!.currency!, i18n.language)
+	const steam = !price
+		? t('admin.steam.wishlist.notChecked')
+		: price.status !== 'ok'
+			? t(`admin.steam.wishlist.missingPrice.${price.status}`)
+			: price.isFree
+				? t('admin.steam.wishlist.free')
+				: price.finalMinor != null && price.currency
+					? money(price.finalMinor)
+					: t('admin.steam.wishlist.missingPrice.unavailable')
+	return (
+		<CollectionSheet
+			open
+			wide
+			className='wl-sheet'
+			onClose={onClose}
+			title={item.name}
+			footer={
+				<>
+					<button type='button' className='gdb-button' disabled={active || startingAnalysis} onClick={() => void startAnalysis(item.appId)}>
+						{startingAnalysis ? t('admin.steam.wishlist.analysisStarting') : t('admin.steam.wishlist.analyzeOne')}
+					</button>
+					{item.gdbGameId ? (
+						<Link className='gdb-button gdb-button--primary' to={`/games/${item.gdbGameId}`}>
+							{t('admin.steam.wishlist.openInGdbShort')}
+						</Link>
+					) : (
+						<button type='button' className='gdb-button gdb-button--primary' onClick={onAdd}>
+							{t('admin.steam.wishlist.addToGdb')}
+						</button>
+					)}
+				</>
+			}>
+			<img
+				className='wl-sheet__art'
+				src={steamHeaderUrl(item.appId)}
+				alt=''
+				width='460'
+				height='215'
+				referrerPolicy='no-referrer'
+				onError={(event) => {
+					event.currentTarget.hidden = true
+				}}
+			/>
+			<p className='wl-sheet__verdict' data-tone={row.tone}>
+				{row.unchecked ? t('admin.steam.wishlist.notChecked') : t(`admin.steam.wishlist.${adviceLabelKey(row.action)}`)}
+			</p>
+			{row.provisional && <p>{t('admin.steam.wishlist.provisionalDeal')}</p>}
+			{row.onlineAlternative && <p>{t('admin.steam.wishlist.onlineAlternative')}</p>}
+			{error && (
+				<p role='alert' className='wl-error'>
+					{error}
+				</p>
+			)}
+			<section className='wl-source' aria-label='Steam'>
+				<div className='wl-source__head'>
+					<h3>Steam</h3>
+					<strong className='wl-source__price'>{steam}</strong>
+				</div>
+				{price?.status === 'ok' && !!price.discountPercent && (
+					<p>
+						<span className='wl-discount'>−{price.discountPercent} %</span>
+						{price.initialMinor != null && price.currency && <s>{money(price.initialMinor)}</s>}
+					</p>
+				)}
+				{price?.currency && (
+					<p>
+						{price.observedLowMinor != null
+							? `${t('admin.steam.wishlist.observedLow', { price: money(price.observedLowMinor) })}${
+									price.observedSince ? ` · ${t('admin.steam.wishlist.observedSince', { date: formatDay(price.observedSince, i18n.language) })}` : ''
+								}`
+							: t('admin.steam.wishlist.noObservedLow')}
+					</p>
+				)}
+				{price && <p data-caution={row.staleSince ? true : undefined}>{t('admin.steam.wishlist.priceFrom', { date: formatDay(price.checkedAt, i18n.language) })}</p>}
+				<div className='wl-source__links'>
+					<a className='wl-source__link' href={price?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/`} target='_blank' rel='noreferrer'>
+						{t('admin.steam.wishlist.openPage', { provider: 'Steam' })}
+					</a>
+				</div>
+			</section>
+			<WishlistSource key={`akp:${country}`} item={item} provider='akp' observation={meta?.sources?.akp} country={country} refresh={refresh} />
+			<WishlistSource
+				key={`fitgirl:${country}`}
+				item={item}
+				provider='fitgirl'
+				observation={meta?.isDlc ? { status: 'skipped', reason: 'dlc' } : meta?.sources?.fitgirl}
+				country={country}
+				refresh={refresh}
+			/>
+			<p className='wl-sheet__ids'>
+				{t('admin.steam.wishlist.identity', { position: item.position + 1, appId: item.appId })}
+				{item.gdbGameId && ` · ${t('admin.steam.wishlist.inGdb', { id: item.gdbGameId })}`}
+				{meta?.isDlc && ` · ${t(`admin.steam.wishlist.${providerLabelKey('dlc')}`)}`}
+			</p>
+		</CollectionSheet>
+	)
+}

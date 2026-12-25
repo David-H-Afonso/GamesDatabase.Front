@@ -1,60 +1,54 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { steamService, type SteamWishlistBrowserObservation, type SteamWishlistItem } from '@/services/SteamService/SteamService'
 import { providerState } from '../wishlistSorting'
-import { formatPrice, providerLabelKey } from './wishlistFormat'
+import { formatDay, formatPrice, providerLabelKey } from './wishlistFormat'
+import { sourceLinks } from './sourceLinks'
 
 interface Props {
 	item: SteamWishlistItem
 	provider: 'akp' | 'fitgirl'
 	observation?: SteamWishlistBrowserObservation
 	country: string
-	setError: (message: string) => void
 	refresh: () => Promise<void>
 }
 
-/** What one external provider knows about a game, with its manual review. */
-export function WishlistSource({ item, provider, observation, country, setError, refresh }: Props) {
-	const { t } = useTranslation()
+/** Everything one external provider knows about a game, with its manual review. */
+export function WishlistSource({ item, provider, observation, country, refresh }: Props) {
+	const { t, i18n } = useTranslation()
+	const [saving, setSaving] = useState(false)
+	const [failed, setFailed] = useState(false)
 	const source: SteamWishlistBrowserObservation = observation ?? { status: 'unknown' }
 	const manual = source.correctionSource === 'manual'
-	const query = encodeURIComponent(item.name)
-	const searchUrl = provider === 'akp' ? `https://www.allkeyshop.com/blog/products/?search_name=${query}` : `https://fitgirl-repacks.site/?s=${query}`
+	const name = provider === 'akp' ? 'AllKeyShop' : 'FitGirl'
 	const state = providerState(observation)
-	const amount = source.status === 'ok' && source.finalMinor != null && source.currency ? formatPrice(source.finalMinor, source.currency) : null
+	const { searchUrl, pageUrl, magnets, repack } = sourceLinks(item.name, provider, observation)
+	const money = (minor: number, currency: string) => formatPrice(minor, currency, i18n.language)
+	const amount = source.status === 'ok' && source.finalMinor != null && source.currency ? money(source.finalMinor, source.currency) : null
 	const label = manual
 		? t(`admin.steam.wishlist.${source.reason === 'manualFound' ? 'manualFound' : 'manualMissing'}`)
 		: t(`admin.steam.wishlist.${providerLabelKey(state)}`, { defaultValue: t('admin.steam.wishlist.states.unknown') })
-	const merchant = source.status === 'ok' ? source.merchant : undefined
-	const metadata = [merchant, source.region].filter(Boolean).join(' · ')
-	const repack = source.status === 'ok' && source.catalogSource === 'fitgirlDaily' ? source.repackDetails : undefined
-	const repackInfo = [source.hypervisor && source.edition, repack?.size, repack?.languages].filter(Boolean).join(' · ')
-	const magnets =
-		source.hypervisor === 'without' || source.hypervisor === 'standard'
-			? (repack?.magnets ?? (repack?.magnet ? [repack.magnet] : [])).filter((link) => /^magnet:\?xt=urn:btih:(?:[a-fA-F0-9]{40}|[A-Za-z2-7]{32})(?:&[!-~]*)?$/.test(link))
-			: []
-	const details = [
-		metadata,
+	const facts = [
+		source.status === 'ok' ? source.merchant : undefined,
+		source.region,
 		source.edition,
+		source.status === 'ok' ? repack?.size : undefined,
+		source.status === 'ok' ? repack?.languages : undefined,
 		source.catalogSource && t('admin.steam.wishlist.catalogSource'),
-		source.correctionSource && t('admin.steam.wishlist.officialPriceExcluded'),
-		source.reason && t(`admin.steam.wishlist.providerReasons.${source.reason}`, { defaultValue: label }),
-		source.checkedAt && new Date(source.checkedAt).toLocaleString(),
-	]
-		.filter(Boolean)
-		.join(' · ')
-	const value =
-		amount != null ? (
-			<strong>{amount}</strong>
-		) : (
-			<span className='steam-wishlist-pill' data-status={source.hypervisor === 'with' ? 'hypervisor' : source.status}>
-				{label}
-			</span>
-		)
+		source.correctionSource && !manual && t('admin.steam.wishlist.officialPriceExcluded'),
+		source.checkedAt && formatDay(source.checkedAt, i18n.language),
+	].filter(Boolean)
+	const reason = source.reason && !manual ? t(`admin.steam.wishlist.providerReasons.${source.reason}`, { defaultValue: '' }) : ''
+
 	return (
-		<div className='steam-wishlist-source' title={details || undefined}>
+		<section className='wl-source' aria-label={name}>
+			<div className='wl-source__head'>
+				<h3>{name}</h3>
+				{amount != null ? <strong className='wl-source__price'>{amount}</strong> : <span data-hypervisor={source.hypervisor === 'with' || undefined}>{label}</span>}
+			</div>
 			{repack?.coverUrl?.startsWith('https://') && (
 				<img
-					className='steam-wishlist-repack-cover'
+					className='wl-source__cover'
 					src={repack.coverUrl}
 					loading='lazy'
 					referrerPolicy='no-referrer'
@@ -64,83 +58,76 @@ export function WishlistSource({ item, provider, observation, country, setError,
 					}}
 				/>
 			)}
-			<div className='steam-wishlist-source-heading'>
-				<a href={source.sourceUrl && (source.status === 'ok' || manual) ? source.sourceUrl : searchUrl} target='_blank' rel='noreferrer'>
-					{value}
-				</a>
-				{magnets.map((magnet, index) => {
-					const name = `${t('admin.steam.wishlist.downloadRepack')}${magnets.length > 1 ? ` ${index + 1}` : ''}`
-					return (
-						<a className='steam-wishlist-magnet' key={magnet} href={magnet} aria-label={name} title={name}>
-							<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
-								<path d='M4 5h4v8a4 4 0 0 0 8 0V5h4v8a8 8 0 0 1-16 0zM4 9h4m8 0h4' />
-							</svg>
-							{magnets.length > 1 && <span aria-hidden='true'>{index + 1}</span>}
-						</a>
-					)
-				})}
-			</div>
-			{repackInfo && source.status === 'ok' && <small className='steam-wishlist-source-meta'>{repackInfo}</small>}
-			{!!repack?.tags?.length && (
-				<span className='steam-wishlist-repack-tags'>
-					{repack.tags.slice(0, 4).map((tag) => (
-						<small key={tag}>{tag}</small>
-					))}
-				</span>
-			)}
-			{metadata && <small className='steam-wishlist-source-meta'>{metadata}</small>}
+			{amount != null && source.hypervisor && <p>{label}</p>}
+			{reason && reason !== label && <p>{reason}</p>}
+			{facts.length > 0 && <p>{facts.join(' · ')}</p>}
+			{!!repack?.tags?.length && <p>{repack.tags.slice(0, 4).join(', ')}</p>}
 			{source.unverifiedGift && (
-				<small className='steam-wishlist-source-meta'>
-					{t('admin.steam.wishlist.unverifiedGift', {
-						price: formatPrice(source.unverifiedGift.finalMinor, source.unverifiedGift.currency),
-						merchant: source.unverifiedGift.merchant,
-					})}
-				</small>
+				<p data-caution>
+					{t('admin.steam.wishlist.unverifiedGift', { price: money(source.unverifiedGift.finalMinor, source.unverifiedGift.currency), merchant: source.unverifiedGift.merchant })}
+				</p>
 			)}
 			{source.previous && (
-				<a className='steam-wishlist-previous' href={source.previous.sourceUrl} target='_blank' rel='noreferrer'>
+				<a className='wl-source__link' href={source.previous.sourceUrl} target='_blank' rel='noreferrer'>
 					{t('admin.steam.wishlist.previousObservation')}
-					{source.previous.checkedAt && ` · ${new Date(source.previous.checkedAt).toLocaleDateString()}`}
+					{source.previous.finalMinor != null && source.previous.currency ? ` ${money(source.previous.finalMinor, source.previous.currency)}` : ''}
+					{source.previous.checkedAt ? ` · ${formatDay(source.previous.checkedAt, i18n.language)}` : ''}
 				</a>
 			)}
+			<div className='wl-source__links'>
+				<a className='wl-source__link' href={pageUrl ?? searchUrl} target='_blank' rel='noreferrer'>
+					{t(pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: name })}
+				</a>
+				{magnets.map((magnet, index) => (
+					<a className='wl-source__link' key={magnet} href={magnet}>
+						{t('admin.steam.wishlist.downloadRepack')}
+						{magnets.length > 1 ? ` ${index + 1}` : ''}
+					</a>
+				))}
+			</div>
 			{source.status !== 'skipped' && (
-				<details className='steam-wishlist-override'>
+				<details className='wl-review'>
 					<summary>{t('admin.steam.wishlist.manualReview')}</summary>
 					<form
+						key={`${source.correctionSource}:${source.sourceUrl}`}
 						onSubmit={async (event) => {
 							event.preventDefault()
 							const data = new FormData(event.currentTarget)
-							const decision = String(data.get('decision'))
 							const url = String(data.get('sourceUrl') ?? '').trim()
-							setError('')
+							setSaving(true)
+							setFailed(false)
 							try {
-								await steamService.overrideWishlistSource(item.appId, country, provider, decision, url || undefined)
+								await steamService.overrideWishlistSource(item.appId, country, provider, String(data.get('decision')), url || undefined)
 								await refresh()
 							} catch {
-								setError(t('admin.steam.wishlist.manualError'))
+								setFailed(true)
+							} finally {
+								setSaving(false)
 							}
 						}}>
-						<a href={searchUrl} target='_blank' rel='noreferrer'>
-							{t('admin.steam.wishlist.searchSource')}
-						</a>
-						<label className='steam-wishlist-field'>
-							{t('admin.steam.wishlist.manualReview')}
+						<label>
+							{t('admin.steam.wishlist.manualDecision')}
 							<select name='decision' defaultValue={manual ? (source.reason === 'manualFound' ? 'found' : 'missing') : 'auto'}>
 								<option value='auto'>{t('admin.steam.wishlist.manualAuto')}</option>
 								<option value='found'>{t('admin.steam.wishlist.manualFound')}</option>
 								<option value='missing'>{t('admin.steam.wishlist.manualMissing')}</option>
 							</select>
 						</label>
-						<label className='steam-wishlist-field'>
+						<label>
 							{t('admin.steam.wishlist.manualUrl')}
 							<input type='url' name='sourceUrl' defaultValue={manual ? source.sourceUrl : ''} maxLength={500} />
 						</label>
-						<button className='btn btn-secondary btn-sm' type='submit'>
+						{failed && (
+							<p role='alert' className='wl-error'>
+								{t('admin.steam.wishlist.manualError')}
+							</p>
+						)}
+						<button className='gdb-button' type='submit' disabled={saving}>
 							{t('admin.steam.wishlist.manualSave')}
 						</button>
 					</form>
 				</details>
 			)}
-		</div>
+		</section>
 	)
 }
