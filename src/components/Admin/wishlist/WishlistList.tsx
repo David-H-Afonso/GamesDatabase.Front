@@ -113,6 +113,29 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 									{item.name}
 								</button>
 								{analysis[item.appId]?.isDlc && <small>DLC</small>}
+								{row.archive && (
+									<span className='wl-archive'>
+										{row.archive.pageUrl ? (
+											<a href={row.archive.pageUrl} target='_blank' rel='noreferrer'>
+												Archive ArchivedCatalog
+											</a>
+										) : (
+											<span>Archive ArchivedCatalog</span>
+										)}
+										{[row.archive.size, row.archive.languages].filter(Boolean).map((value) => (
+											<span key={value}>{value}</span>
+										))}
+										{row.archive.archivelinks.map((href, index, all) => (
+											<a
+												key={href}
+												className='wl-archivelink'
+												href={href}
+												aria-label={`${t('admin.steam.wishlist.downloadArchive')}${all.length > 1 ? ` ${index + 1}` : ''}: ${item.name}`}>
+												ArchiveLink{all.length > 1 && ` ${index + 1}`}
+											</a>
+										))}
+									</span>
+								)}
 							</td>
 							<td role='cell' className='wl-col-price'>
 								{row.free ? (
@@ -131,6 +154,7 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd }: Props) 
 									<span>{where}</span>
 								)}
 								{row.steamPrice && <small>{t('admin.steam.wishlist.steamAt', { price: money(row.steamPrice) })}</small>}
+								{row.keyPrice && <small>AllKeyShop: {money(row.keyPrice)}</small>}
 								{row.staleSince && <small data-caution>{t('admin.steam.wishlist.priceFrom', { date: formatDay(row.staleSince, i18n.language) })}</small>}
 							</td>
 							<td role='cell' className='wl-col-action'>
