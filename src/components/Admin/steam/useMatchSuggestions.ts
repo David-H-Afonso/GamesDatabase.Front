@@ -26,7 +26,8 @@ export const useMatchSuggestions = (source: 'library' | 'store', active: boolean
 		try {
 			setSuggestions(await (source === 'store' ? steamService.getStoreMatchSuggestions() : steamService.getMatchSuggestions()))
 		} catch (e) {
-			setError(e instanceof Error ? e.message : t(`${errors}.loadError`))
+			console.error(e)
+			setError(t(`${errors}.loadError`))
 		} finally {
 			setLoading(false)
 		}
@@ -70,7 +71,8 @@ export const useMatchSuggestions = (source: 'library' | 'store', active: boolean
 			await steamService.dismissMatchSuggestions(chosen.map((s) => ({ steamAppId: s.steamAppId, gdbGameId: s.gdbGameId })))
 			remove(chosen)
 		} catch (e) {
-			setError(e instanceof Error ? e.message : t(`${errors}.dismissError`))
+			console.error(e)
+			setError(t(`${errors}.dismissError`))
 		} finally {
 			setDismissing(false)
 		}
