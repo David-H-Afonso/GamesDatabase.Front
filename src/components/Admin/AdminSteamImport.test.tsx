@@ -6,7 +6,15 @@ import i18n from '@/i18n'
 import { AdminSteamImport } from './AdminSteamImport'
 import type { SteamLibraryGame } from '@/services/SteamService/SteamService'
 
-const mocks = vi.hoisted(() => ({ getLibrary: vi.fn(), getProfile: vi.fn(), importGames: vi.fn(), getMatchSuggestions: vi.fn(), getStoreMatchSuggestions: vi.fn(), linkGame: vi.fn(), dismissMatchSuggestions: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+	getLibrary: vi.fn(),
+	getProfile: vi.fn(),
+	importGames: vi.fn(),
+	getMatchSuggestions: vi.fn(),
+	getStoreMatchSuggestions: vi.fn(),
+	linkGame: vi.fn(),
+	dismissMatchSuggestions: vi.fn(),
+}))
 vi.mock('@/services/SteamService/SteamService', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@/services/SteamService/SteamService')>()),
 	steamService: mocks,
@@ -138,5 +146,20 @@ describe('Steam match suggestions', () => {
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.common.link') }))
 		expect(await screen.findByRole('alert')).toBeInTheDocument()
 		expect(screen.getByRole('checkbox', { name: /Mine 4/ })).toBeInTheDocument()
+	})
+
+	it('never shows the raw request failure when suggestions cannot be loaded or dismissed', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		mocks.getMatchSuggestions.mockRejectedValue(new Error('Request failed for GET: HTTP 500'))
+		mocks.dismissMatchSuggestions.mockRejectedValue(new Error('Request failed for POST: HTTP 500'))
+		await open()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabsSuggestions') }))
+		expect(await screen.findByText(i18n.t('admin.steam.suggestionsView.loadError'))).toBeInTheDocument()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.tabs.storeSuggestions') }))
+		await userEvent.click(await screen.findByRole('checkbox', { name: /Mine 5/ }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('admin.steam.common.dismissSelected') }))
+		expect(await screen.findByText(i18n.t('admin.steam.storeSuggestions.dismissError'))).toBeInTheDocument()
+		expect(screen.queryByText(/HTTP 500/)).not.toBeInTheDocument()
+		vi.mocked(console.error).mockRestore()
 	})
 })
