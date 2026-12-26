@@ -53,29 +53,20 @@ receipts and their settings, without repeating creation/import if information fa
 
 Open **Game options** (three dots) and **Fill information automatically**.
 
-1. Choose **Fill empty fields** or **Replace existing fields**, and whether to include critic rating, artwork and duration estimates.
-2. Start the lookup. If titles/editions are ambiguous, choose the correct identity.
-3. Review current/suggested values and the source link for every field.
-4. Uncheck anything you do not want, then **Save selected fields**.
+1. The lookup starts at once and says which game it found. If it is not yours, use
+   **Not this one**: pick another game or search with another title. Your game keeps its name.
+2. **Missing from your game** is already checked. **Different from what you have** is
+   not: check only what you want to replace.
+3. Pick the images you like. An image you already have stays unless you choose another.
+4. **Save** writes only what is checked.
 
-Steam is preferred, with Wikidata used for missing facts. The lookup does not
-change personal grade, notes, status, playtime or progress, and does not change
-the linked App ID. Optional story/completionist estimates use HLTB figures published
-on the public Deku Deals website, not Steam playtime. This sends only the game title,
-not your notes or playtime; it does not contact HLTB directly. Non-exact editions
-require a choice. The current fields store integer hours, so a fractional source
-value and its rounded proposal are both disclosed before Save. Missing/ambiguous
-or blocked sources leave fields unchanged. A changed game or
-expired review requires a new lookup; Cancel never applies the preview.
+Steam comes first, then Wikidata for missing facts and Deku Deals for hours and rating.
+The lookup never changes your grade, notes, status, playtime, progress or linked App ID.
+Hours are the HLTB figures published by Deku Deals, not your playtime; only the title is
+sent. A source that finds nothing or does not answer leaves your field as it was.
 
-Artwork review compares the actual and proposed Logo/Hero/Cover independently.
-These previews show their exact URLs, even when the displayed cover elsewhere uses
-Hero as a fallback; a display fallback is never copied into the saved Cover field.
-
-Critic priority is Steam-edition Metacritic, then Metacritic/OpenCritic attributed by
-Deku. The actual provider is saved; listed-platform differences are disclosed.
-SteamDB scraping and falsely named user-review percentages are not used. Replace
-checks populated groups again; confirming equal values does not create false edits.
+The rating is Steam's Metacritic, or the Metacritic/OpenCritic one attributed by Deku
+Deals. Its real provider is saved, and the review says when it may be for another platform.
 
 For multiple games, select their cards/rows and run lightning **Autofill**. It fills
 vacant fields; enabling adjacent **Replace** requires its own warning confirmation

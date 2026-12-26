@@ -7,16 +7,23 @@ the compatible API first; older releases do not implement every review-v2 featur
 
 ## Review one game
 
-Open **Game options → Fill information automatically**. Empty-only is the default.
-Choose whether to include critic rating, artwork and duration estimates, then look
-up the information. Review the edition, current/proposed values and source links;
-only checked fields are saved.
+Open **Game options → Fill information automatically**. The lookup starts at once and
+sends every source in one request (`unified: true`), so there is nothing to configure:
 
-**Replace existing fields** searches the checked groups even when they are already
-populated. For review v2 it requests fresh Deku data instead of reusing its parsed
-24-hour cache. Provider blocks, cooldowns and rate limits still apply. Missing
-information never means clearing a field. Confirming an already-matching value
-does not manufacture an edit timestamp or history entry.
+1. **Which game.** A card names the game found, its year, platforms and the sources that
+   contributed. **Not this one** opens a list of games, one row per game rather than one
+   per source, and a search with another title that never renames yours. Choosing a row
+   sends all its identities together. The list opens by itself when nothing is certain.
+2. **What changes.** Empty fields are checked, different ones are not, and equal ones are
+   only listed. Nothing that already has a value is replaced unless it is checked.
+3. **Images.** Every alternative is visible, with the current one first and selected. The
+   first alternative is preselected only when the role is empty. **Don't show again** is
+   remembered per account; **Find wordmarks** adds SteamGridDB wordmarks to the logos.
+
+If Deku Deals has several similar pages, one question settles hours and rating without
+changing the game. An expired review or a changed game offers **Refresh review**, which
+keeps only the suggestions that are still identical. Missing information never clears a
+field, and an already-matching value never creates an edit.
 
 When Steam publishes a 2× store header or capsule, the single-game and batch
 lookups prefer it for Hero. The review shows the loaded dimensions of the current
@@ -97,8 +104,8 @@ Results separate updated, unchanged, pending choices, partial, failed and cancel
 games, and list the fields actually saved. Missing optional HLTB data is not an
 edition choice. Matching prefers the exact title, then one unique cosmetic match
 (punctuation, spaces, accents and trademarks), never another sequel/DLC/remaster.
-Reviewing a game retains its siblings, filter and expanded results; Back/Previous/
-Leave pending and next keep the rest accessible. Account menu **Autofill** opens
+Saving a review continues with the next pending game. **Leave as it is** closes one without
+changing it, and Previous/Next skip it for now. The rest, the filter and the list are retained. Account menu **Autofill** opens
 current/earlier batches, including results hidden from the banner.
 
 Only **Cancel autofill** stops remaining work. An already-started transaction may

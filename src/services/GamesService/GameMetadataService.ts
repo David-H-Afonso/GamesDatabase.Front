@@ -1,7 +1,16 @@
 import { environment } from '@/environments'
 import { customFetch } from '@/utils/customFetch'
 import type { Game } from '@/models/api/Game'
-import type { MetadataArtworkOption, MetadataArtworkRole, MetadataCandidate, MetadataField, MetadataLookup, MetadataPreview } from '@/models/api/GameMetadata'
+import type {
+	MetadataArtworkOption,
+	MetadataArtworkRole,
+	MetadataCandidate,
+	MetadataField,
+	MetadataGameCandidate,
+	MetadataIdentity,
+	MetadataLookup,
+	MetadataPreview,
+} from '@/models/api/GameMetadata'
 import { metadataCriticUrl, metadataSourceUrl } from '@/utils/gameMetadataLinks'
 
 const fields = new Set<MetadataField>(['name', 'released', 'developer', 'critic', 'logo', 'hero', 'cover', 'story', 'completion'])
@@ -90,6 +99,47 @@ const criticEvidence = (candidate: MetadataCandidate, reviewVersion?: number) =>
 	)
 }
 
+const invalidIdentity = (identity: MetadataIdentity) =>
+	!identity ||
+	typeof identity.name !== 'string' ||
+	typeof identity.url !== 'string' ||
+	!sources.includes(identity.source) ||
+	(identity.releaseYear != null && (!Number.isSafeInteger(identity.releaseYear) || identity.releaseYear < 1950 || identity.releaseYear > 2200)) ||
+	(identity.platforms != null &&
+		(!Array.isArray(identity.platforms) ||
+			identity.platforms.length > 20 ||
+			identity.platforms.some((platform) => typeof platform !== 'string' || !platform.trim() || platform.length > 150))) ||
+	(identity.launchBoxId != null &&
+		(identity.source !== 'launchbox' ||
+			!Number.isSafeInteger(identity.launchBoxId) ||
+			Number(identity.launchBoxId) <= 0 ||
+			!new RegExp(`^https://gamesdb\\.launchbox-app\\.com/games/details/${identity.launchBoxId}-[a-z0-9-]+$`).test(identity.url))) ||
+	(identity.source === 'launchbox' && identity.launchBoxId == null) ||
+	(identity.steamGridDbId != null &&
+		(identity.source !== 'steamgriddb' ||
+			!Number.isSafeInteger(identity.steamGridDbId) ||
+			Number(identity.steamGridDbId) <= 0 ||
+			identity.url !== `https://www.steamgriddb.com/game/${identity.steamGridDbId}`)) ||
+	(identity.source === 'steamgriddb' && identity.steamGridDbId == null) ||
+	(identity.source === 'dekudeals' &&
+		(typeof identity.dekuDealsSlug !== 'string' ||
+			identity.dekuDealsSlug.length > 160 ||
+			!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) ||
+			identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
+
+const invalidGame = (game: MetadataGameCandidate) =>
+	!game ||
+	typeof game.name !== 'string' ||
+	!game.name.trim() ||
+	typeof game.selected !== 'boolean' ||
+	!Array.isArray(game.platforms) ||
+	game.platforms.some((platform) => typeof platform !== 'string') ||
+	(game.releaseYear != null && !Number.isSafeInteger(game.releaseYear)) ||
+	(game.imageUrl != null && typeof game.imageUrl !== 'string') ||
+	!Array.isArray(game.sources) ||
+	!game.sources.length ||
+	game.sources.some(invalidIdentity)
+
 export const previewGameMetadata = async (id: number, lookup: MetadataLookup, signal?: AbortSignal) => {
 	const data = await customFetch<MetadataPreview>(environment.apiRoutes.games.metadataPreview(id), { method: 'POST', body: lookup, signal, timeout: 30000 })
 	if (
@@ -121,35 +171,8 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 					(candidate.source !== 'dekudeals' || !Number.isSafeInteger(candidate.value) || Number(candidate.value) <= 0 || candidate.sourceHours == null))
 		) ||
 		new Set(data.fields.map((candidate) => candidate.field)).size !== data.fields.length ||
-		data.matches.some(
-			(identity) =>
-				!identity ||
-				typeof identity.name !== 'string' ||
-				typeof identity.url !== 'string' ||
-				!sources.includes(identity.source) ||
-				(identity.releaseYear != null && (!Number.isSafeInteger(identity.releaseYear) || identity.releaseYear < 1950 || identity.releaseYear > 2200)) ||
-				(identity.platforms != null &&
-					(!Array.isArray(identity.platforms) ||
-						identity.platforms.length > 20 ||
-						identity.platforms.some((platform) => typeof platform !== 'string' || !platform.trim() || platform.length > 150))) ||
-				(identity.launchBoxId != null &&
-					(identity.source !== 'launchbox' ||
-						!Number.isSafeInteger(identity.launchBoxId) ||
-						Number(identity.launchBoxId) <= 0 ||
-						!new RegExp(`^https://gamesdb\\.launchbox-app\\.com/games/details/${identity.launchBoxId}-[a-z0-9-]+$`).test(identity.url))) ||
-				(identity.source === 'launchbox' && identity.launchBoxId == null) ||
-				(identity.steamGridDbId != null &&
-					(identity.source !== 'steamgriddb' ||
-						!Number.isSafeInteger(identity.steamGridDbId) ||
-						Number(identity.steamGridDbId) <= 0 ||
-						identity.url !== `https://www.steamgriddb.com/game/${identity.steamGridDbId}`)) ||
-				(identity.source === 'steamgriddb' && identity.steamGridDbId == null) ||
-				(identity.source === 'dekudeals' &&
-					(typeof identity.dekuDealsSlug !== 'string' ||
-						identity.dekuDealsSlug.length > 160 ||
-						!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identity.dekuDealsSlug) ||
-						identity.url !== `https://www.dekudeals.com/items/${identity.dekuDealsSlug}`))
-		) ||
+		data.matches.some(invalidIdentity) ||
+		(data.candidates != null && (!Array.isArray(data.candidates) || data.candidates.length > 8 || data.candidates.some(invalidGame))) ||
 		(data.artworkOptions != null &&
 			(typeof data.artworkOptions !== 'object' ||
 				Array.isArray(data.artworkOptions) ||

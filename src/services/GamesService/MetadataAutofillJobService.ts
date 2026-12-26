@@ -100,6 +100,12 @@ export const changeMetadataJob = async (id: string, action: 'cancel' | 'retry' |
 	if (job.id !== id) throw new Error('Metadata action returned a different job')
 	return job
 }
+/** Closes a pending review without changing the game. */
+export const keepMetadataJobItem = async (id: string, gameId: number, signal?: AbortSignal) => {
+	const job = checkedMetadataJob(await customFetch<MetadataAutofillJob>(routes.keep(id, gameId), { method: 'POST', body: {}, signal, timeout: 30000 }))
+	if (job.id !== id) throw new Error('Metadata action returned a different job')
+	return job
+}
 export const applyMetadataJobReview = (
 	id: string,
 	gameId: number,

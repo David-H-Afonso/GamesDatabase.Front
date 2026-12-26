@@ -53,29 +53,20 @@ recibos nuevos/vinculados y sus ajustes, sin repetir altas/importaciones si fall
 
 Abre **Opciones del juego** (tres puntos) y **Rellenar información automáticamente**.
 
-1. Elige vacíos/sobrescribir y si incluir crítica, imágenes y estimaciones de duración.
-2. Busca. Si hay títulos/ediciones ambiguos, selecciona la identidad correcta.
-3. Revisa valor actual/propuesto y fuente por campo.
-4. Desmarca lo que no quieras y **Guardar campos seleccionados**.
+1. La búsqueda empieza sola y dice qué juego ha encontrado. Si no es el tuyo, usa
+   **No es este**: elige otro o busca con otro título. Tu ficha conserva su nombre.
+2. **Falta en tu ficha** ya viene marcado. **Distinto de lo que tienes**, no: marca solo
+   lo que quieras sustituir.
+3. Elige las imágenes que te gusten. La que ya tienes se queda si no escoges otra.
+4. **Guardar** escribe solo lo marcado.
 
-Se prioriza Steam y se usa Wikidata para datos ausentes. No cambia nota personal,
-comentario, estado, tiempo, progreso ni App ID. Steam playtime no se usa como
-duración de historia/completista. Las estimaciones opcionales proceden de las
-cifras HLTB publicadas en la web pública de Deku Deals: se envía el título, no tus
-notas ni tiempo jugado, y no se contacta directamente con HLTB. Las ediciones no
-exactas requieren elegir. Los campos actuales guardan horas enteras; la cifra
-original con fracciones y la propuesta redondeada se explican antes de guardar.
-Las fuentes ausentes, ambiguas o bloqueadas conservan los campos.
-Un juego cambiado o revisión caducada requiere buscar de nuevo. Cancelar no aplica.
+Primero va Steam, después Wikidata para lo que falte y Deku Deals para horas y nota. No
+cambia tu nota, comentarios, estado, tiempo, progreso ni App ID. Las horas son las cifras
+HLTB que publica Deku Deals, no tu tiempo jugado; solo se envía el título. Si una fuente no
+encuentra nada o no responde, tu campo se queda como estaba.
 
-La revisión de imágenes compara Logo/Hero/Cover actuales y propuestos por separado.
-Sus previews muestran la URL exacta aunque las carátulas de otras superficies usen
-Hero como respaldo; ese respaldo visual nunca se copia al campo Cover guardado.
-
-La crítica prioriza Metacritic de la edición Steam y después Metacritic/OpenCritic
-atribuidos en Deku. Guarda el proveedor real y advierte diferencias de plataforma.
-No se usa scraping SteamDB ni se renombra un porcentaje de usuarios como su crítica.
-Reemplazar consulta también grupos rellenados; confirmar coincidencias no inventa ediciones.
+La nota es el Metacritic de Steam o el Metacritic/OpenCritic que atribuye Deku Deals. Se
+guarda su proveedor real y la revisión avisa si puede ser de otra plataforma.
 
 Para varios juegos, selecciónalos y usa **Autorrellenar** con rayo. Rellena vacíos;
 **Reemplazar** al lado exige otra confirmación y no ejecuta la consulta por sí solo.

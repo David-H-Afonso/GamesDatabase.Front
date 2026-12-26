@@ -181,6 +181,29 @@ describe('metadata selections are scoped to the current account', () => {
 		expect(result.current!.background?.detail?.items).toHaveLength(2)
 		expect(calls.change).not.toHaveBeenCalled()
 	})
+	it('a settled game leaves the queue: the next pending one opens, and the last returns to the results', async () => {
+		const job = metadataJob({
+			state: 'completed',
+			active: false,
+			items: [metadataJobItem({ status: 'review', notices: ['chooseDurationIdentity'] }), metadataJobItem({ gameId: 12, status: 'review', notices: ['chooseDurationIdentity'] })],
+		})
+		calls.current.mockResolvedValue(job)
+		calls.get.mockResolvedValue(job)
+		const { result } = renderHook(useGameMetadata, { wrapper: GameMetadataProvider })
+		await waitFor(() => expect(result.current!.background?.job?.id).toBe(job.id))
+		act(() => result.current!.background!.show())
+		await waitFor(() => expect(result.current!.background?.detail?.items).toHaveLength(2))
+		act(() => result.current!.reviewJobItem!(11))
+		await waitFor(() => expect(result.current!.game?.id).toBe(11))
+		expect(result.current!.jobReview).toMatchObject({ position: 1, total: 2, jobId: job.id })
+		expect(result.current!.background?.detail?.items).toHaveLength(2)
+		act(() => result.current!.jobReview!.resolved())
+		await waitFor(() => expect(result.current!.game?.id).toBe(12))
+		expect(result.current!.jobReview).toMatchObject({ position: 1, total: 1, next: undefined, previous: undefined })
+		act(() => result.current!.jobReview!.resolved())
+		await waitFor(() => expect(result.current!.game).toBeNull())
+		expect(result.current!.background?.open).toBe(true)
+	})
 	it('keeps reopened details across same-URL history rekeys/header reconnects but hides on a real route change', async () => {
 		const job = metadataJob()
 		calls.current.mockResolvedValue(job)
