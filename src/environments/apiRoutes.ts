@@ -20,6 +20,7 @@ export const apiRoutes = {
 		byId: (id: string) => `/metadata-autofill/jobs/${encodeURIComponent(id)}`,
 		action: (id: string, action: 'cancel' | 'retry' | 'dismiss' | 'accept-listed-critics') => `/metadata-autofill/jobs/${encodeURIComponent(id)}/${action}`,
 		review: (id: string, gameId: number) => `/metadata-autofill/jobs/${encodeURIComponent(id)}/items/${gameId}/review`,
+		keep: (id: string, gameId: number) => `/metadata-autofill/jobs/${encodeURIComponent(id)}/items/${gameId}/keep`,
 	},
 	/** Games endpoints */
 	games: {

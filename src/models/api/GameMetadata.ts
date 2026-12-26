@@ -13,6 +13,16 @@ export interface MetadataIdentity {
 	steamGridDbId?: number
 	releaseYear?: number | null
 	platforms?: string[]
+	imageUrl?: string | null
+}
+/** One game, with the identity each source gives it. */
+export interface MetadataGameCandidate {
+	name: string
+	releaseYear?: number | null
+	platforms: string[]
+	imageUrl?: string | null
+	selected: boolean
+	sources: MetadataIdentity[]
 }
 export interface MetadataCandidate {
 	field: MetadataField
@@ -44,6 +54,7 @@ export interface MetadataPreview {
 	token?: string | null
 	reviewExpiresInSeconds?: number | null
 	matches: MetadataIdentity[]
+	candidates?: MetadataGameCandidate[]
 	fields: MetadataCandidate[]
 	artworkOptions?: Partial<Record<MetadataArtworkRole, MetadataArtworkOption[]>>
 	notices: string[]
@@ -64,4 +75,8 @@ export interface MetadataLookup {
 	includeArtworkWordmarks?: boolean
 	artworkRoles?: MetadataArtworkRole[]
 	bestMatch?: boolean
+	unified?: boolean
+	searchName?: string
+	confirmDekuDeals?: boolean
+	refresh?: boolean
 }

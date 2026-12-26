@@ -75,6 +75,15 @@ export const MetadataAutofillJobBanner = ({ observer }: { observer: MetadataJobO
 	)
 }
 
+const jobFilters = ['all', 'review', 'issues', 'saved', 'unchanged'] as const
+type JobFilter = (typeof jobFilters)[number]
+const matchesFilter = (item: MetadataAutofillJob['items'][number], filter: JobFilter) =>
+	filter === 'all' ||
+	(filter === 'review' && item.status === 'review') ||
+	(filter === 'issues' && ['failed', 'partial', 'cancelled'].includes(item.status)) ||
+	(filter === 'saved' && item.appliedFields.length > 0) ||
+	(filter === 'unchanged' && item.status === 'unchanged')
+
 interface Props {
 	observer: MetadataJobObserver
 	onReview: (gameId: number) => void
@@ -84,7 +93,7 @@ interface Props {
 export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, reviewError }: Props) => {
 	const { t, i18n } = useTranslation()
 	const job = observer.starting ? null : (observer.detail ?? observer.job)
-	const [filter, setFilter] = useState('all'),
+	const [filter, setFilter] = useState<JobFilter>('all'),
 		[limit, setLimit] = useState(30)
 	const [confirmCritics, setConfirmCritics] = useState(false)
 	const list = useRef<HTMLUListElement>(null),
@@ -117,13 +126,7 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 		observer.hide()
 	}
 	const items = job?.items ?? []
-	const filtered = items.filter(
-		(item) =>
-			filter === 'all' ||
-			(filter === 'review' && item.status === 'review') ||
-			(filter === 'issues' && ['failed', 'partial', 'cancelled'].includes(item.status)) ||
-			(filter === 'saved' && item.appliedFields.length > 0)
-	)
+	const filtered = items.filter((item) => matchesFilter(item, filter))
 	const canAcceptCritics = items.some(
 		(item) =>
 			item.status === 'review' &&
@@ -184,39 +187,7 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 						)}
 					</>
 				}>
-				<p className='gdb-metadata-job-sheet__help'>{t(job?.active ? 'metadata.jobs.backgroundHelp' : 'metadata.jobs.finishedHelp')}</p>
-				{observer.history.length > 0 && (
-					<div className='gdb-metadata-job-history'>
-						<label>
-							{t('metadata.jobs.history')}
-							<select
-								value={job?.id ?? ''}
-								disabled={observer.busy || Boolean(reviewLoadingId)}
-								onChange={(event) => {
-									observer.show(event.target.value)
-								}}>
-								<option value='' disabled>
-									{t('metadata.jobs.chooseBatch')}
-								</option>
-								{observer.history.map((entry) => (
-									<option key={entry.id} value={entry.id}>
-										{formatJob(entry)}
-									</option>
-								))}
-							</select>
-						</label>
-						{observer.hasMoreHistory && (
-							<button
-								type='button'
-								className='gdb-text-button'
-								onClick={() => {
-									void observer.moreHistory()
-								}}>
-								{t('metadata.jobs.older')}
-							</button>
-						)}
-					</div>
-				)}
+				{job?.active && <p className='gdb-metadata-job-sheet__help'>{t('metadata.jobs.backgroundHelp')}</p>}
 				{observer.error && (
 					<div role='alert' className='gdb-error'>
 						<p>{t(`metadata.jobs.errors.${observer.error}`)}</p>
@@ -246,15 +217,7 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 								<strong>{t('metadata.jobs.progress', progressValues(job))}</strong>
 								<span>{t(`metadata.jobs.states.${job.state}`)}</span>
 							</div>
-							<progress max={job.totalGames} value={job.processedGames} aria-label={t('metadata.jobs.progress', progressValues(job))} />
-							<dl>
-								{(['updatedGames', 'unchangedGames', 'reviewGames', 'partialGames', 'failedGames', 'cancelledGames'] as const).map((key) => (
-									<div key={key}>
-										<dt>{t(`metadata.jobs.counts.${key}`)}</dt>
-										<dd>{job[key]}</dd>
-									</div>
-								))}
-							</dl>
+							{job.active && <progress max={job.totalGames} value={job.processedGames} aria-label={t('metadata.jobs.progress', progressValues(job))} />}
 							{job.currentGameName && (
 								<p>
 									{t(job.state === 'cancelling' ? 'metadata.jobs.cancellingHelp' : 'metadata.batch.looking')} · {job.currentGameName}
@@ -262,10 +225,6 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 							)}
 							{job.state === 'waiting' && <p>{t('metadata.jobs.waitingHelp')}</p>}
 						</div>
-						<details className='gdb-metadata-job-sheet__help'>
-							<summary>{t('metadata.jobs.matchingDetails')}</summary>
-							<p>{t(job.acceptListedPlatformCritic ? 'metadata.jobs.bestMatchWithCritic' : 'metadata.jobs.bestMatch')}</p>
-						</details>
 						{canAcceptCritics && (
 							<div className='gdb-metadata-job-choice'>
 								<p>{t('metadata.jobs.acceptCriticsHelp')}</p>
@@ -274,21 +233,23 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 								</button>
 							</div>
 						)}
-						<label className='gdb-metadata-job-filter'>
-							{t('metadata.jobs.filter')}
-							<select
-								value={filter}
-								onChange={(event) => {
-									setFilter(event.target.value)
-									setLimit(30)
-								}}>
-								{['all', 'review', 'issues', 'saved'].map((value) => (
-									<option key={value} value={value}>
-										{t(`metadata.jobs.filters.${value}`)}
-									</option>
+						<div className='gdb-metadata-job-filter' role='group' aria-label={t('metadata.jobs.filter')}>
+							{jobFilters
+								.map((value) => ({ value, count: items.filter((item) => matchesFilter(item, value)).length }))
+								.filter(({ value, count }) => value === 'all' || value === filter || count > 0)
+								.map(({ value, count }) => (
+									<button
+										key={value}
+										type='button'
+										aria-pressed={filter === value}
+										onClick={() => {
+											setFilter(value)
+											setLimit(30)
+										}}>
+										{t(`metadata.jobs.filters.${value}`)} <b>{count}</b>
+									</button>
 								))}
-							</select>
-						</label>
+						</div>
 						{items.length !== job.totalGames ? (
 							<p role='status'>{t('gallery.common.loading')}</p>
 						) : filtered.length === 0 ? (
@@ -337,7 +298,43 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 								{t('metadata.batch.more')}
 							</button>
 						)}
+						<details className='gdb-metadata-job-sheet__help'>
+							<summary>{t('metadata.jobs.matchingDetails')}</summary>
+							<p>{t(job.acceptListedPlatformCritic ? 'metadata.jobs.bestMatchWithCritic' : 'metadata.jobs.bestMatch')}</p>
+						</details>
 					</>
+				)}
+				{(observer.history.length > 1 || observer.hasMoreHistory || (observer.history.length > 0 && !job)) && (
+					<div className='gdb-metadata-job-history'>
+						<label>
+							{t('metadata.jobs.history')}
+							<select
+								value={job?.id ?? ''}
+								disabled={observer.busy || Boolean(reviewLoadingId)}
+								onChange={(event) => {
+									observer.show(event.target.value)
+								}}>
+								<option value='' disabled>
+									{t('metadata.jobs.chooseBatch')}
+								</option>
+								{observer.history.map((entry) => (
+									<option key={entry.id} value={entry.id}>
+										{formatJob(entry)}
+									</option>
+								))}
+							</select>
+						</label>
+						{observer.hasMoreHistory && (
+							<button
+								type='button'
+								className='gdb-text-button'
+								onClick={() => {
+									void observer.moreHistory()
+								}}>
+								{t('metadata.jobs.older')}
+							</button>
+						)}
+					</div>
 				)}
 			</CollectionSheet>
 			<ConfirmDialog

@@ -8,16 +8,23 @@ la revisión v2.
 
 ## Revisar un juego
 
-Abre **Opciones del juego → Rellenar información automáticamente**. Por defecto
-rellena vacíos. Elige si incluir crítica, imágenes y estimaciones de duración;
-busca y revisa edición, valores actuales/propuestos y enlaces. Solo se guardan los
-campos marcados.
+Abre **Opciones del juego → Rellenar información automáticamente**. La búsqueda empieza
+sola y consulta todas las fuentes en una petición (`unified: true`), sin nada que configurar:
 
-**Sobrescribir campos rellenados** vuelve a buscar los grupos marcados aunque
-ya tengan datos. La revisión v2 pide datos frescos de Deku en vez de reutilizar la
-caché analizada de 24 horas. Se respetan bloqueos, pausas y límites de proveedor.
-Un dato ausente nunca autoriza vaciar un campo. Confirmar un valor que ya coincide
-no inventa una fecha de edición ni una entrada de historial.
+1. **Qué juego es.** Una tarjeta dice el juego encontrado, su año, plataformas y las fuentes
+   que han aportado. **No es este** abre una lista con una fila por juego, no por fuente, y
+   una búsqueda con otro título que nunca renombra el tuyo. Al elegir una fila se envían
+   juntas todas sus identidades. La lista se abre sola cuando no hay nada seguro.
+2. **Qué cambia.** Lo vacío viene marcado, lo distinto no, y lo que coincide solo se
+   enumera. Nada que ya tenga valor se sustituye si no se marca.
+3. **Imágenes.** Se ven todas las alternativas, con la actual la primera y elegida. La
+   primera alternativa solo se preselecciona si no hay imagen. **No volver a mostrar** se
+   recuerda por cuenta; **Buscar logotipos** añade los de SteamGridDB.
+
+Si Deku Deals tiene varias fichas parecidas, una pregunta resuelve horas y nota sin cambiar
+el juego. Una revisión caducada o un juego editado ofrecen **Actualizar revisión**, que solo
+conserva las sugerencias que siguen idénticas. Un dato ausente nunca vacía un campo y un
+valor que ya coincide no crea una edición.
 
 Cuando Steam publica una cabecera o cápsula de tienda 2×, el autorrellenado
 individual y por lotes la prioriza para el Hero. La revisión muestra las
@@ -99,8 +106,9 @@ Los resultados separan actualizados, sin cambios, elecciones, parciales, fallido
 cancelados, y enumeran los campos realmente guardados. La ausencia de HLTB opcional
 no es una duda de edición. Se prefiere el título exacto y después una sola
 coincidencia cosmética (puntuación, espacios, acentos o marcas), nunca otra secuela,
-DLC o remaster. Revisar un juego conserva los demás, el filtro y la lista ampliada;
-Volver/Anterior/Dejar pendiente y siguiente mantienen la cola accesible. El menú
+DLC o remaster. Al guardar una revisión se pasa al siguiente juego pendiente. **Dejar
+como está** cierra uno sin cambiarlo y Anterior/Siguiente lo saltan de momento. El resto,
+el filtro y la lista se conservan. El menú
 de cuenta **Autorrellenado** permite recuperar lotes anteriores, incluidos avisos ocultos.
 
 Solo **Cancelar autorrellenado** detiene lo pendiente. Una transacción iniciada puede

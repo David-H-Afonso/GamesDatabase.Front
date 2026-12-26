@@ -10,7 +10,7 @@ const select = (...positions: number[]) => {
 	for (const position of positions) cy.get('.gdb-game-select-target').eq(position).click('center').find('input').should('be.checked')
 }
 const proposal = (id: number) => ({
-	overwrite: false,
+	overwrite: true,
 	reviewVersion: 2,
 	token: `fixture-metadata-plan-${id}`,
 	matches: [],
@@ -175,7 +175,7 @@ describe('Durable exact-scope metadata jobs (isolated UI contracts)', () => {
 		const server = installJobs(['review', 'review'])
 		cy.intercept('POST', /\/api\/games\/\d+\/metadata\/preview$/, (request) => {
 			const id = Number(new URL(request.url).pathname.split('/')[3])
-			expect(request.body.bestMatch).to.equal(true)
+			expect(request.body.unified).to.equal(true)
 			request.reply(proposal(id))
 		}).as('manualJobLookup')
 		cy.intercept('POST', /\/api\/metadata-autofill\/jobs\/[^/]+\/items\/\d+\/review$/, (request) => {
@@ -187,18 +187,35 @@ describe('Durable exact-scope metadata jobs (isolated UI contracts)', () => {
 		select(0, 1)
 		cy.findByRole('button', { name: 'Autofill', exact: true }).click()
 		cy.wait('@startJob')
+		cy.findByRole('button', { name: `Review ${games[0].name}`, exact: true }).click()
 		for (const game of games.slice(0, 2)) {
-			cy.findByRole('button', { name: `Review ${game.name}`, exact: true }).click()
+			// Saving continues with the next pending game; the last one returns to the results.
 			cy.get('dialog.gdb-metadata-sheet').should('contain.text', game.name)
-			cy.findByRole('button', { name: 'Look up information', exact: true }).click()
 			cy.wait('@manualJobLookup')
-			cy.findByRole('button', { name: /Save selected fields/ }).click()
+			cy.findByRole('button', { name: 'Save 1 field', exact: true }).click()
 			cy.wait('@manualJobSave')
-			cy.get('dialog.gdb-metadata-job-sheet').should('be.visible')
 			cy.hash().should('eq', '#/library')
 		}
+		cy.get('dialog.gdb-metadata-job-sheet').should('be.visible')
 		cy.get('.gdb-metadata-job-results > li[data-state="review"]').should('not.exist')
 		cy.get('.gdb-metadata-job-results > li[data-state="updated"]').should('have.length', 2)
+	})
+	it('leaves a pending game as it is without writing it', () => {
+		const server = installJobs(['review', 'updated'])
+		cy.intercept('POST', /\/api\/games\/\d+\/metadata\/preview$/, (request) => request.reply(proposal(games[0].id))).as('keepLookup')
+		cy.intercept('POST', /\/api\/metadata-autofill\/jobs\/[^/]+\/items\/\d+\/keep$/, (request) => {
+			server.resolve(games[0].id)
+			request.reply(server.read()!)
+		}).as('keepItem')
+		select(0, 1)
+		cy.findByRole('button', { name: 'Autofill', exact: true }).click()
+		cy.wait('@startJob')
+		cy.findByRole('button', { name: `Review ${games[0].name}`, exact: true }).click()
+		cy.wait('@keepLookup')
+		cy.findByRole('button', { name: 'Leave as it is' }).click()
+		cy.wait('@keepItem')
+		cy.get('dialog.gdb-metadata-job-sheet').should('be.visible')
+		cy.get('.gdb-metadata-job-results > li[data-state="review"]').should('not.exist')
 	})
 	it('starts a durable empty-only job after one confirmed Steam import and preserves the per-account Steam choice', () => {
 		let imports = 0
