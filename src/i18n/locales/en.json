@@ -1522,6 +1522,7 @@
 				"notChecked": "Not checked",
 				"analysisStarting": "Starting analysis…",
 				"cancelAnalysis": "Cancel analysis",
+				"finishAnalysis": "Finish without DealForge",
 				"cancelling": "Cancelling…",
 				"analysisStartError": "Could not start wishlist analysis.",
 				"analysisCancelError": "Could not cancel wishlist analysis.",

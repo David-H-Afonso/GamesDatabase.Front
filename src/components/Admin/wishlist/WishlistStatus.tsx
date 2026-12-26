@@ -34,7 +34,7 @@ export function WishlistStatus({ data, onMarketChange }: { data: WishlistData; o
 					{(active || job.state !== 'completed') && <span className='wl-job__state'>{t(`admin.steam.wishlist.jobStates.${job.state}`)}</span>}
 					{active && (
 						<button type='button' className='gdb-text-button' disabled={job.cancelRequested} onClick={() => void cancelAnalysis()}>
-							{job.cancelRequested ? t('admin.steam.wishlist.cancelling') : t('admin.steam.wishlist.cancelAnalysis')}
+							{t(`admin.steam.wishlist.${job.cancelRequested ? 'cancelling' : job.state === 'waitingBrowser' ? 'finishAnalysis' : 'cancelAnalysis'}`)}
 						</button>
 					)}
 					{active ? (
