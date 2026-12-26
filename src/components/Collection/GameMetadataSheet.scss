@@ -428,13 +428,29 @@
 		height: 76px;
 	}
 }
+.gdb-metadata-images-wait {
+	div {
+		display: flex;
+		margin-top: 14px;
+		gap: 10px;
+		overflow: hidden;
+	}
+	span {
+		flex: 0 0 96px;
+		height: 144px;
+		border-radius: var(--gdb-radius-md);
+		background: var(--gdb-raised);
+		animation: gdb-metadata-wait 1.4s ease-in-out infinite alternate;
+	}
+}
 @keyframes gdb-metadata-wait {
 	to {
 		opacity: 0.45;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.gdb-metadata-loading span {
+	.gdb-metadata-loading span,
+	.gdb-metadata-images-wait span {
 		animation: none;
 	}
 }

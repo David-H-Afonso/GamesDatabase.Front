@@ -45,8 +45,9 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 	const same = fields.filter(matchesCurrent)
 	const added = fields.filter((field) => !same.includes(field) && suggestsEmptyField(field))
 	const changed = fields.filter((field) => !same.includes(field) && !suggestsEmptyField(field))
-	const artwork = preview ? metadataArtworkRoles.map((role) => ({ role, options: artworkChoices(preview, role) })) : []
-	const missing = preview ? missingFields(game, preview) : []
+	const imagesPending = review.artwork !== null
+	const artwork = preview && !imagesPending ? metadataArtworkRoles.map((role) => ({ role, options: artworkChoices(preview, role) })) : []
+	const missing = preview ? missingFields(game, preview).filter((field) => !imagesPending || !isArtworkField(field)) : []
 	const failed = preview ? failedSources(preview) : []
 	const dekuDeals =
 		review.selectedCandidate && preview?.notices.some((notice) => notice === 'chooseDurationIdentity' || notice === 'editionMismatch')
@@ -218,6 +219,27 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 								</div>
 							</section>
 						)}
+						{review.artwork === 'loading' && (
+							<section className='gdb-metadata-images-wait'>
+								<h3>{t('metadata.review.images')}</h3>
+								<p className='gdb-metadata-review__help' role='status'>
+									{t('metadata.review.lookingImages')}
+								</p>
+								<div aria-hidden='true'>
+									<span />
+									<span />
+									<span />
+								</div>
+							</section>
+						)}
+						{review.artwork === 'failed' && (
+							<div className='gdb-metadata-review__failed'>
+								<p>{t('metadata.review.imagesFailed')}</p>
+								<button type='button' className='gdb-text-button' disabled={busy} onClick={review.retryImages}>
+									{t('metadata.review.retry')}
+								</button>
+							</div>
+						)}
 						{artwork.some((item) => item.options.length > 0) && (
 							<section>
 								<h3>{t('metadata.review.images')}</h3>
@@ -239,7 +261,9 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 									))}
 							</section>
 						)}
-						{preview.fields.length > 0 && !added.length && !changed.length && artwork.every((item) => !item.options.length) && <p>{t('metadata.review.upToDate')}</p>}
+						{!imagesPending && preview.fields.length > 0 && !added.length && !changed.length && artwork.every((item) => !item.options.length) && (
+							<p>{t('metadata.review.upToDate')}</p>
+						)}
 						{(same.length > 0 || missing.length > 0) && preview.fields.length > 0 && (
 							<div className='gdb-metadata-review__notes'>
 								{same.length > 0 && <p>{t('metadata.review.same', { fields: names(same.map((field) => field.field)) })}</p>}

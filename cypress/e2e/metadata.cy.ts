@@ -60,7 +60,7 @@ describe('Reviewed automatic information', () => {
 	})
 	it('looks up on opening, preselects what is missing and saves only the checked fields', () => {
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, (request) => {
-			expect(request.body).to.deep.equal(lookup)
+			expect(request.body).to.deep.equal({ ...lookup, includeArtwork: request.body.includeArtwork })
 			request.reply(preview)
 		}).as('lookup')
 		cy.intercept('POST', `${API}/games/1/metadata/apply`, (request) => {
@@ -68,12 +68,51 @@ describe('Reviewed automatic information', () => {
 			request.reply({ game: { ...firstGame, developer: 'Verified studio' }, appliedFields: ['developer'] })
 		}).as('apply')
 		openLookup()
-		cy.wait('@lookup')
+		cy.wait('@lookup').its('request.body.includeArtwork').should('equal', false)
+		cy.wait('@lookup').its('request.body.includeArtwork').should('equal', true)
 		cy.findByRole('checkbox', { name: /Developer.*Verified studio/ }).should('be.checked')
 		cy.findByRole('checkbox', { name: /Release date/ }).should('not.be.checked')
 		save(1).click()
 		cy.wait('@apply')
 		cy.get('dialog.gdb-metadata-sheet').should('not.exist')
+	})
+	it('shows the facts while the images are still loading, without moving the choices', () => {
+		const cover = `${Cypress.config('baseUrl')}/sample-artwork/amber-cover.svg`
+		const option = {
+			assetId: '7',
+			role: 'cover',
+			steamGridDbId: 900,
+			value: 'https://cdn2.steamgriddb.com/grid/aaaaaaaaaaaaaaaa.png',
+			source: 'steamgriddb',
+			url: 'https://www.steamgriddb.com/game/900',
+			width: 600,
+			height: 900,
+			selectionToken: 'fixture-7',
+		}
+		cy.intercept({ method: 'GET', pathname: '/api/artwork-images/proxy', query: { url: option.value } }, image('#254f60', 600, 900))
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, (request) =>
+			request.body.includeArtwork
+				? request.reply({
+						delay: 2500,
+						body: {
+							...preview,
+							fields: [...preview.fields, { field: 'cover', current: cover, value: option.value, source: 'steamgriddb', url: option.url }],
+							artworkOptions: { cover: [option] },
+						},
+					})
+				: request.reply(preview)
+		).as('lookup')
+		openLookup()
+		cy.contains('[role="status"]', 'Looking for images').should('be.visible')
+		cy.findByRole('checkbox', { name: /Release date/ }).check()
+		save(2).should('be.enabled')
+		fits()
+		cy.screenshot('metadata-images-loading', { capture: 'viewport' })
+		cy.findByRole('radio', { name: /option 1 of 1/ }).should('exist')
+		cy.contains('Looking for images').should('not.exist')
+		cy.findByRole('checkbox', { name: /Release date/ }).should('be.checked')
+		// The game had no cover, so the first one found is preselected.
+		save(3).should('be.enabled')
 	})
 	it('Cancel writes nothing', () => {
 		let saves = 0
@@ -94,6 +133,8 @@ describe('Reviewed automatic information', () => {
 		cy.intercept('POST', `${API}/games/1/metadata/apply`, { statusCode: 409, body: { code: 'metadataConflict' } }).as('staleApply')
 		openLookup()
 		cy.wait('@lookup')
+		cy.wait('@lookup')
+		cy.contains('Looking for images').should('not.exist')
 		save(1).click()
 		cy.wait('@staleApply')
 		cy.get('dialog.gdb-metadata-sheet [role="alert"]').should('contain.text', 'changed while you were reviewing')
@@ -111,12 +152,11 @@ describe('Reviewed automatic information', () => {
 			sources: [{ source: 'wikidata', name, wikidataId: id, releaseYear: year, platforms: [platform], url: `https://www.wikidata.org/wiki/${id}` }],
 		})
 		const candidates = [wiki('Q213911', 1998, 'Nintendo 64'), wiki('Q140140365', 2026, 'Nintendo Switch 2')]
-		let lookups = 0
 		cy.viewport(390, 844)
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, (request) => {
-			if (++lookups === 1) request.reply({ ...preview, candidates, token: null, fields: [], notices: ['chooseIdentity'] })
+			if (!request.body.wikidataId) request.reply({ ...preview, candidates, token: null, fields: [], notices: ['chooseIdentity'] })
 			else {
-				expect(request.body).to.deep.equal({ ...lookup, searchName: name, wikidataId: 'Q140140365' })
+				expect(request.body).to.deep.equal({ ...lookup, includeArtwork: request.body.includeArtwork, searchName: name, wikidataId: 'Q140140365' })
 				request.reply({ ...preview, candidates: [{ ...candidates[1], selected: true }, candidates[0]] })
 			}
 		}).as('editionLookup')
@@ -142,13 +182,14 @@ describe('Reviewed automatic information', () => {
 		cy.intercept('POST', `${API}/games/1/metadata/preview`, preview).as('lookup')
 		openLookup()
 		cy.wait('@lookup')
+		cy.wait('@lookup')
 		cy.findByRole('button', { name: 'Not this one' }).click()
 		cy.findByRole('searchbox', { name: /Search with another title/ })
 			.clear()
 			.type('Another title{enter}')
 		cy.wait('@lookup')
 			.its('request.body')
-			.should('deep.equal', { ...lookup, searchName: 'Another title' })
+			.should('deep.equal', { ...lookup, includeArtwork: false, searchName: 'Another title' })
 	})
 	it('compares every image at once, remembers hidden ones and saves the chosen asset', () => {
 		const linked = { ...firstGame, steamAppId: 100, hero: `${Cypress.config('baseUrl')}/sample-artwork/amber-hero.svg` }

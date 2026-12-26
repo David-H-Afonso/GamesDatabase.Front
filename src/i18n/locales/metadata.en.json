@@ -37,7 +37,9 @@
 	"chooseDurationIdentity": "Choose the matching Deku Deals game or edition to check its data. No similar title is selected automatically.",
 	"looking": "Looking up information…",
 	"review": {
-		"looking": "Looking in Steam, Wikidata, Deku Deals and the image catalogs…",
+		"looking": "Looking in Steam, Wikidata and Deku Deals…",
+		"lookingImages": "Looking for images. You can already review and save the facts.",
+		"imagesFailed": "The images could not be looked up. The facts are still ready to save.",
 		"added": "Missing from your game",
 		"changed": "Different from what you have",
 		"changedHelp": "Check only what you want to replace.",

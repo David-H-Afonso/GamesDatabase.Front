@@ -37,7 +37,9 @@
 	"chooseDurationIdentity": "Elige el juego o la edición correspondientes de Deku Deals para consultar sus datos. No se selecciona automáticamente un título parecido.",
 	"looking": "Buscando información…",
 	"review": {
-		"looking": "Buscando en Steam, Wikidata, Deku Deals y los catálogos de imágenes…",
+		"looking": "Buscando en Steam, Wikidata y Deku Deals…",
+		"lookingImages": "Buscando imágenes. Ya puedes revisar y guardar los datos.",
+		"imagesFailed": "No se han podido buscar las imágenes. Los datos siguen listos para guardar.",
 		"added": "Falta en tu ficha",
 		"changed": "Distinto de lo que tienes",
 		"changedHelp": "Marca solo lo que quieras sustituir.",
