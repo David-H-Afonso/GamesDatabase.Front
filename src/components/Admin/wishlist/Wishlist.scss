@@ -942,8 +942,16 @@ tr[data-tone='caution'] .wl-verdict {
 		gap: 0 8px;
 	}
 
+	// The controls take half a phone, so the page scrolls past them and the table keeps a readable height.
+	.wl {
+		height: auto;
+		min-height: 0;
+	}
+
 	// Edge to edge.
 	.wl-scroll {
+		flex: none;
+		max-height: max(360px, calc(100dvh - 240px));
 		margin-inline: calc(var(--gdb-gutter) * -1);
 	}
 

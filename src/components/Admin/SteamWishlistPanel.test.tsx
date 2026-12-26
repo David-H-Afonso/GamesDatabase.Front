@@ -283,6 +283,16 @@ describe('SteamWishlistPanel: analysis', () => {
 		expect(await screen.findByRole('button', { name: 'Cancelando…' })).toBeDisabled()
 	})
 
+	it('ends an analysis that only waits for DealForge, so another one can start', async () => {
+		const waiting = job('waitingBrowser', { processed: 3 })
+		service.getCurrentWishlistAnalysisJob.mockResolvedValue(waiting)
+		service.cancelWishlistAnalysis.mockResolvedValue({ ...waiting, state: 'completedPartial', cancelRequested: true })
+		const { user } = await ui.open()
+		expect(screen.getByRole('button', { name: 'Analizar lista' })).toBeDisabled()
+		await user.click(screen.getByRole('button', { name: 'Terminar sin DealForge' }))
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Analizar lista' })).toBeEnabled())
+	})
+
 	it('polls until the analysis ends and then reloads the observations', async () => {
 		service.getCurrentWishlistAnalysisJob.mockResolvedValueOnce(job('running')).mockResolvedValue(job('completed', { processed: 3 }))
 		await ui.open()
