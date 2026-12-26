@@ -113,6 +113,41 @@ describe('filling a game is one lookup, one review and one save', () => {
 		expect(screen.getByRole('button', { name: 'Save 2 fields' })).toBeEnabled()
 	})
 
+	it('replaces everything that differs in one step, images included, and goes back to only what is missing', async () => {
+		const current = 'https://cdn2.steamgriddb.com/grid/mine.png'
+		await open({ ...withCover, fields: withCover.fields.map((field) => (field.field === 'cover' ? { ...field, current } : field)) }, { game: { ...game, cover: current } })
+		const covers = within(screen.getByRole('group', { name: 'Cover' }))
+		expect(screen.getByRole('radio', { name: 'Only what is missing' })).toBeChecked()
+		await userEvent.click(screen.getByRole('radio', { name: 'Replace too' }))
+		expect(box(/Release date/)).toBeChecked()
+		expect(covers.getByRole('radio', { name: /option 1 of 2/ })).toBeChecked()
+		expect(screen.getByRole('button', { name: 'Save 4 fields' })).toBeEnabled()
+		await userEvent.click(screen.getByRole('radio', { name: 'Only what is missing' }))
+		expect(box(/Release date/)).not.toBeChecked()
+		expect(covers.getByRole('radio', { name: /Current/ })).toBeChecked()
+		expect(screen.getByRole('button', { name: 'Save 2 fields' })).toBeEnabled()
+	})
+
+	it('replacing never swaps the recommended image for a lesser alternative', async () => {
+		const current = art('a1').value
+		await open({ ...withCover, fields: withCover.fields.map((field) => (field.field === 'cover' ? { ...field, current } : field)) }, { game: { ...game, cover: current } })
+		await userEvent.click(screen.getByRole('radio', { name: 'Replace too' }))
+		expect(within(screen.getByRole('group', { name: 'Cover' })).getByRole('radio', { name: /Current/ })).toBeChecked()
+		expect(screen.getByRole('button', { name: 'Save 3 fields' })).toBeEnabled()
+	})
+
+	it('replace chosen while everything is still loading applies to the facts and then to the images', async () => {
+		const answers: ((value: unknown) => void)[] = []
+		mocks.preview.mockImplementation(() => new Promise((resolve) => answers.push(resolve)))
+		const current = 'https://cdn2.steamgriddb.com/grid/mine.png'
+		renderWithProviders(<GameMetadataSheet game={{ ...game, cover: current }} onClose={vi.fn()} />)
+		await userEvent.click(screen.getByRole('radio', { name: 'Replace too' }))
+		await act(async () => answers[0](preview))
+		expect(box(/Release date/)).toBeChecked()
+		await act(async () => answers[1]({ ...withCover, fields: withCover.fields.map((field) => (field.field === 'cover' ? { ...field, current } : field)) }))
+		expect(screen.getByRole('radio', { name: /option 1 of 2/ })).toBeChecked()
+	})
+
 	it('saving before the images arrive cancels them and saves the facts', async () => {
 		mocks.preview.mockResolvedValueOnce(preview).mockImplementationOnce(() => new Promise(() => undefined))
 		mocks.apply.mockResolvedValue(receipt(['developer', 'story'], { developer: 'Team Cherry', story: 27 }))

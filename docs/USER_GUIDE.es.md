@@ -56,7 +56,7 @@ Abre **Opciones del juego** (tres puntos) y **Rellenar información automáticam
 1. La búsqueda empieza sola y dice qué juego ha encontrado. Si no es el tuyo, usa
    **No es este**: elige otro o busca con otro título. Tu ficha conserva su nombre.
 2. **Falta en tu ficha** ya viene marcado. **Distinto de lo que tienes**, no: marca solo
-   lo que quieras sustituir.
+   lo que quieras sustituir, o elige arriba **Reemplazar también** para marcarlo todo.
 3. Las imágenes llegan un poco después; puedes guardar sin esperarlas. Elige las que te gusten. La que ya tienes se queda si no escoges otra.
 4. **Guardar** escribe solo lo marcado.
 

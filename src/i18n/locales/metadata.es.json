@@ -38,6 +38,11 @@
 	"looking": "Buscando información…",
 	"review": {
 		"looking": "Buscando en Steam, Wikidata y Deku Deals…",
+		"mode": "Qué rellenar",
+		"onlyMissing": "Solo lo que falta",
+		"replaceToo": "Reemplazar también",
+		"onlyMissingHelp": "Lo que ya tienes no se toca, salvo que lo marques.",
+		"replaceTooHelp": "Se marca todo lo que cambia, también las imágenes. Desmarca lo que quieras conservar.",
 		"lookingImages": "Buscando imágenes. Ya puedes revisar y guardar los datos.",
 		"imagesFailed": "No se han podido buscar las imágenes. Los datos siguen listos para guardar.",
 		"added": "Falta en tu ficha",

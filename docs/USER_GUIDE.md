@@ -56,7 +56,7 @@ Open **Game options** (three dots) and **Fill information automatically**.
 1. The lookup starts at once and says which game it found. If it is not yours, use
    **Not this one**: pick another game or search with another title. Your game keeps its name.
 2. **Missing from your game** is already checked. **Different from what you have** is
-   not: check only what you want to replace.
+   not: check only what you want to replace, or choose **Replace too** above to check it all.
 3. Images arrive a little later; you can save without waiting. Pick the ones you like. An image you already have stays unless you choose another.
 4. **Save** writes only what is checked.
 

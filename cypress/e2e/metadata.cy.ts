@@ -90,29 +90,54 @@ describe('Reviewed automatic information', () => {
 			selectionToken: 'fixture-7',
 		}
 		cy.intercept({ method: 'GET', pathname: '/api/artwork-images/proxy', query: { url: option.value } }, image('#254f60', 600, 900))
-		cy.intercept('POST', `${API}/games/1/metadata/preview`, (request) =>
-			request.body.includeArtwork
-				? request.reply({
-						delay: 2500,
-						body: {
-							...preview,
-							fields: [...preview.fields, { field: 'cover', current: cover, value: option.value, source: 'steamgriddb', url: option.url }],
-							artworkOptions: { cover: [option] },
-						},
-					})
-				: request.reply(preview)
-		).as('lookup')
+		let release: () => void = () => undefined
+		const held = new Promise<void>((resolve) => (release = resolve))
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, (request) => {
+			if (!request.body.includeArtwork) return request.reply(preview)
+			return held.then(() =>
+				request.reply({
+					...preview,
+					fields: [...preview.fields, { field: 'cover', current: cover, value: option.value, source: 'steamgriddb', url: option.url }],
+					artworkOptions: { cover: [option] },
+				})
+			)
+		}).as('lookup')
 		openLookup()
-		cy.contains('[role="status"]', 'Looking for images').should('be.visible')
+		cy.contains('[role="status"]', 'Looking for images').scrollIntoView().should('be.visible')
 		cy.findByRole('checkbox', { name: /Release date/ }).check()
 		save(2).should('be.enabled')
 		fits()
 		cy.screenshot('metadata-images-loading', { capture: 'viewport' })
+		cy.then(() => release())
 		cy.findByRole('radio', { name: /option 1 of 1/ }).should('exist')
 		cy.contains('Looking for images').should('not.exist')
 		cy.findByRole('checkbox', { name: /Release date/ }).should('be.checked')
 		// The game had no cover, so the first one found is preselected.
 		save(3).should('be.enabled')
+	})
+	it('replaces what is already filled in one step, also on a phone', () => {
+		cy.viewport(390, 844)
+		cy.intercept('POST', `${API}/games/1/metadata/preview`, preview).as('lookup')
+		cy.intercept('POST', `${API}/games/1/metadata/apply`, (request) => {
+			expect(request.body).to.deep.equal({ token: preview.token, fields: ['developer', 'released'] })
+			request.reply({ game: { ...firstGame, developer: 'Verified studio', released: '2024-02-29' }, appliedFields: ['developer', 'released'] })
+		}).as('apply')
+		cy.visit(LIBRARY)
+		cy.wait('@getGames')
+		cy.get('.game-cover-view__open-art').first().click()
+		cy.get('dialog.gdb-game-sheet[open]').find('button[aria-label="Game options"]').click()
+		cy.contains('button', /^Fill information automatically$/).click()
+		cy.wait('@lookup')
+		cy.wait('@lookup')
+		save(1).should('be.enabled')
+		cy.findByRole('radio', { name: 'Replace too' }).check()
+		cy.findByRole('checkbox', { name: /Release date/ }).should('be.checked')
+		fits()
+		cy.get('.gdb-metadata-mode').scrollIntoView()
+		cy.screenshot('metadata-replace-mobile', { capture: 'viewport' })
+		save(2).click()
+		cy.wait('@apply')
+		cy.get('dialog.gdb-metadata-sheet').should('not.exist')
 	})
 	it('Cancel writes nothing', () => {
 		let saves = 0

@@ -17,7 +17,8 @@ guardar, y las imágenes llegan después sin mover lo que hayas marcado:
    una búsqueda con otro título que nunca renombra el tuyo. Al elegir una fila se envían
    juntas todas sus identidades. La lista se abre sola cuando no hay nada seguro.
 2. **Qué cambia.** Lo vacío viene marcado, lo distinto no, y lo que coincide solo se
-   enumera. Nada que ya tenga valor se sustituye si no se marca.
+   enumera. Nada que ya tenga valor se sustituye si no se marca. **Reemplazar también** marca
+   de una vez todo lo distinto y la imagen recomendada de cada tipo; sigue sin guardar nada.
 3. **Imágenes.** Se ven todas las alternativas, con la actual la primera y elegida. La
    primera alternativa solo se preselecciona si no hay imagen. **No volver a mostrar** se
    recuerda por cuenta; **Buscar logotipos** añade los de SteamGridDB. Si las imágenes fallan,

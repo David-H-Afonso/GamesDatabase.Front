@@ -16,7 +16,8 @@ images follow without moving what you have checked:
    per source, and a search with another title that never renames yours. Choosing a row
    sends all its identities together. The list opens by itself when nothing is certain.
 2. **What changes.** Empty fields are checked, different ones are not, and equal ones are
-   only listed. Nothing that already has a value is replaced unless it is checked.
+   only listed. Nothing that already has a value is replaced unless it is checked. **Replace
+   too** checks everything different and the recommended image of each kind; it saves nothing.
 3. **Images.** Every alternative is visible, with the current one first and selected. The
    first alternative is preselected only when the role is empty. **Don't show again** is
    remembered per account; **Find wordmarks** adds SteamGridDB wordmarks to the logos.

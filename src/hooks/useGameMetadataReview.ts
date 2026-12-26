@@ -11,7 +11,9 @@ import {
 	metadataArtworkRoles,
 	metadataSearchFor,
 	sameSuggestion,
-	suggestsEmptyField,
+	startingImage,
+	startsChecked,
+	type MetadataFillMode,
 	type MetadataImageChoices,
 	type MetadataSearch,
 } from '@/utils/gameMetadataReview'
@@ -27,6 +29,9 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 	const [preview, setPreview] = useState<MetadataPreview | null>(null)
 	const [facts, setFacts] = useState<MetadataField[]>([])
 	const [images, setImages] = useState<MetadataImageChoices>({})
+	const [mode, setMode] = useState<MetadataFillMode>('missing')
+	// Lookups already on their way use the mode chosen when they answer.
+	const currentMode = useRef<MetadataFillMode>('missing')
 	const [artwork, setArtwork] = useState<'loading' | 'failed' | null>(null)
 	const [phase, setPhase] = useState<'lookup' | 'refresh' | 'save' | null>('lookup')
 	const [error, setError] = useState<MetadataReviewError>(null)
@@ -77,8 +82,8 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 			setImages(
 				Object.fromEntries(
 					metadataArtworkRoles.flatMap((role) => {
-						const choices = artworkChoices(result, role)
-						const assetId = kept ? choices.find((choice) => choice.assetId === kept[role])?.assetId : game[role] ? undefined : choices[0]?.assetId
+						const option = kept ? artworkChoices(result, role).find((choice) => choice.assetId === kept[role]) : startingImage(result, role, game[role], currentMode.current)
+						const assetId = option?.assetId
 						return assetId === undefined ? [] : [[role, assetId]]
 					})
 				)
@@ -99,7 +104,7 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 						.filter((field) => !isArtworkField(field.field))
 						.filter((field) => {
 							const before = shown.find((item) => item.field === field.field)
-							return before ? current.includes(field.field) && sameSuggestion(before, field) : suggestsEmptyField(field)
+							return before ? current.includes(field.field) && sameSuggestion(before, field) : startsChecked(field, currentMode.current)
 						})
 						.map((field) => field.field)
 				)
@@ -132,7 +137,7 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 				setFacts(
 					result.fields
 						.filter((field) => !isArtworkField(field.field))
-						.filter((field) => (options.keep ? options.keep.facts.some((previous) => sameSuggestion(previous, field)) : suggestsEmptyField(field)))
+						.filter((field) => (options.keep ? options.keep.facts.some((previous) => sameSuggestion(previous, field)) : startsChecked(field, currentMode.current)))
 						.map((field) => field.field)
 				)
 				show(result)
@@ -238,6 +243,14 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 		wordmarks,
 		facts,
 		images,
+		mode,
+		setMode: (next: MetadataFillMode) => {
+			currentMode.current = next
+			setMode(next)
+			if (!preview) return
+			setFacts(preview.fields.filter((field) => !isArtworkField(field.field) && startsChecked(field, next)).map((field) => field.field))
+			if (artwork === null) chooseImages(preview)
+		},
 		selected,
 		selectedCandidate,
 		searchTitle: (name: string) => lookup({ name }, { refresh: name === search.name && preview !== null && !search.steamAppId && !search.dekuDealsSlug }),

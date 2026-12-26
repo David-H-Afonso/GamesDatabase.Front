@@ -20,6 +20,10 @@ export const suggestsEmptyField = (field: MetadataCandidate) => empty(field.curr
 export const matchesCurrent = (field: MetadataCandidate) =>
 	field.unchanged === true || (field.unchanged == null && field.current === field.value && (field.field !== 'critic' || field.currentCriticProvider === field.criticProvider))
 
+/** What starts checked: only empty fields, or also everything that differs. */
+export type MetadataFillMode = 'missing' | 'replace'
+export const startsChecked = (field: MetadataCandidate, mode: MetadataFillMode) => suggestsEmptyField(field) || (mode === 'replace' && !matchesCurrent(field))
+
 export const sameSuggestion = (previous: MetadataCandidate, fresh: MetadataCandidate) =>
 	previous.field === fresh.field &&
 	previous.current === fresh.current &&
@@ -39,6 +43,13 @@ export const artworkChoices = (preview: MetadataPreview, role: MetadataArtworkRo
 	const options = preview.artworkOptions?.[role]
 	const choices = options?.length ? options : typeof field.value === 'string' ? [{ assetId: '', role, value: field.value, source: field.source, url: field.url }] : []
 	return choices.filter((option) => option.value !== field.current)
+}
+
+/** Replacing uses the recommended image only: when that is already the current one, a lesser alternative never takes its place. */
+export const startingImage = (preview: MetadataPreview, role: MetadataArtworkRole, current: string | null | undefined, mode: MetadataFillMode) => {
+	const choices = artworkChoices(preview, role)
+	if (!current) return choices[0]
+	return mode === 'replace' ? choices.find((option) => option.value === preview.fields.find((field) => field.field === role)?.value) : undefined
 }
 
 /** An older API lists one row per source instead of one per game. */

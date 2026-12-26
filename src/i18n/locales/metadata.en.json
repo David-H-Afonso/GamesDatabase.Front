@@ -38,6 +38,11 @@
 	"looking": "Looking up information…",
 	"review": {
 		"looking": "Looking in Steam, Wikidata and Deku Deals…",
+		"mode": "What to fill",
+		"onlyMissing": "Only what is missing",
+		"replaceToo": "Replace too",
+		"onlyMissingHelp": "What you already have stays, unless you check it.",
+		"replaceTooHelp": "Everything that changes is checked, images too. Uncheck what you want to keep.",
 		"lookingImages": "Looking for images. You can already review and save the facts.",
 		"imagesFailed": "The images could not be looked up. The facts are still ready to save.",
 		"added": "Missing from your game",

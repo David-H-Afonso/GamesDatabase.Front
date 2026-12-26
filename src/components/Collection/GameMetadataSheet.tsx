@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Game } from '@/models/api/Game'
 import type { MetadataCandidate, MetadataField } from '@/models/api/GameMetadata'
@@ -26,6 +27,7 @@ import './GameMetadataSheet.scss'
 /** Looks the game up at once, says which game it found and proposes changes. Only Save writes. */
 export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; onClose: () => void; jobReview?: MetadataJobReview }) => {
 	const { t, i18n } = useTranslation()
+	const modeName = useId()
 	const review = useGameMetadataReview(game, {
 		jobId: jobReview?.jobId,
 		onSaved: () => {
@@ -179,6 +181,18 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 				onSearch={(name) => void review.searchTitle(name)}
 				onChoose={(candidate) => void review.choose(candidate)}
 			/>
+			<fieldset className='gdb-metadata-mode'>
+				<legend>{t('metadata.review.mode')}</legend>
+				<div>
+					{(['missing', 'replace'] as const).map((mode) => (
+						<label key={mode}>
+							<input type='radio' name={modeName} checked={review.mode === mode} disabled={saving || phase === 'refresh'} onChange={() => review.setMode(mode)} />
+							<span>{t(mode === 'missing' ? 'metadata.review.onlyMissing' : 'metadata.review.replaceToo')}</span>
+						</label>
+					))}
+				</div>
+				<p className='gdb-metadata-review__help'>{t(review.mode === 'missing' ? 'metadata.review.onlyMissingHelp' : 'metadata.review.replaceTooHelp')}</p>
+			</fieldset>
 			{phase === 'lookup' ? (
 				<div className='gdb-metadata-loading'>
 					<p role='status'>{t('metadata.review.looking')}</p>
@@ -203,7 +217,7 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 						{changed.length > 0 && (
 							<section>
 								<h3>{t('metadata.review.changed')}</h3>
-								<p className='gdb-metadata-review__help'>{t('metadata.review.changedHelp')}</p>
+								{review.mode === 'missing' && <p className='gdb-metadata-review__help'>{t('metadata.review.changedHelp')}</p>}
 								<ul>{changed.map(row)}</ul>
 							</section>
 						)}
