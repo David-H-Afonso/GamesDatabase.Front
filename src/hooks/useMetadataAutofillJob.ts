@@ -109,9 +109,13 @@ export const useMetadataAutofillJob = (ownerId: number | undefined) => {
 				}
 				setState((old) => (old?.ownerId === ownerId && (reconciledStart || old.error === 'status' || old.error === 'unsupported') ? { ...old, error: null } : old))
 				if (value?.active)
-					current.timer = setTimeout(() => {
-						void current.run()
-					}, 5000)
+					current.timer = setTimeout(
+						() => {
+							void current.run()
+						},
+						// Someone watching the panel sees each game finish; a closed one only needs the banner.
+						current.open ? 2000 : 5000
+					)
 			} catch (error) {
 				if (!valid() || sequence !== current.sequence) return
 				const unsupported = (error as { status?: number }).status === 404

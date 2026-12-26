@@ -9,7 +9,8 @@ la revisión v2.
 ## Revisar un juego
 
 Abre **Opciones del juego → Rellenar información automáticamente**. La búsqueda empieza
-sola y consulta todas las fuentes en una petición (`unified: true`), sin nada que configurar:
+sola en todas las fuentes, sin nada que configurar. Primero salen los datos, que ya se pueden
+guardar, y las imágenes llegan después sin mover lo que hayas marcado:
 
 1. **Qué juego es.** Una tarjeta dice el juego encontrado, su año, plataformas y las fuentes
    que han aportado. **No es este** abre una lista con una fila por juego, no por fuente, y
@@ -19,7 +20,8 @@ sola y consulta todas las fuentes en una petición (`unified: true`), sin nada q
    enumera. Nada que ya tenga valor se sustituye si no se marca.
 3. **Imágenes.** Se ven todas las alternativas, con la actual la primera y elegida. La
    primera alternativa solo se preselecciona si no hay imagen. **No volver a mostrar** se
-   recuerda por cuenta; **Buscar logotipos** añade los de SteamGridDB.
+   recuerda por cuenta; **Buscar logotipos** añade los de SteamGridDB. Si las imágenes fallan,
+   los datos siguen listos y **Volver a intentar** repite solo las imágenes.
 
 Si Deku Deals tiene varias fichas parecidas, una pregunta resuelve horas y nota sin cambiar
 el juego. Una revisión caducada o un juego editado ofrecen **Actualizar revisión**, que solo

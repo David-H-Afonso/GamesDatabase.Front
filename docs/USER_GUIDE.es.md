@@ -57,7 +57,7 @@ Abre **Opciones del juego** (tres puntos) y **Rellenar información automáticam
    **No es este**: elige otro o busca con otro título. Tu ficha conserva su nombre.
 2. **Falta en tu ficha** ya viene marcado. **Distinto de lo que tienes**, no: marca solo
    lo que quieras sustituir.
-3. Elige las imágenes que te gusten. La que ya tienes se queda si no escoges otra.
+3. Las imágenes llegan un poco después; puedes guardar sin esperarlas. Elige las que te gusten. La que ya tienes se queda si no escoges otra.
 4. **Guardar** escribe solo lo marcado.
 
 Primero va Steam, después Wikidata para lo que falte y Deku Deals para horas y nota. No

@@ -57,7 +57,7 @@ Open **Game options** (three dots) and **Fill information automatically**.
    **Not this one**: pick another game or search with another title. Your game keeps its name.
 2. **Missing from your game** is already checked. **Different from what you have** is
    not: check only what you want to replace.
-3. Pick the images you like. An image you already have stays unless you choose another.
+3. Images arrive a little later; you can save without waiting. Pick the ones you like. An image you already have stays unless you choose another.
 4. **Save** writes only what is checked.
 
 Steam comes first, then Wikidata for missing facts and Deku Deals for hours and rating.

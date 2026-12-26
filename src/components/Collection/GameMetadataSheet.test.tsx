@@ -67,6 +67,8 @@ const withCover = {
 	artworkOptions: { cover: [art('a1'), art('b2')] },
 }
 const lookup = { reviewVersion: 2, unified: true, overwrite: true, includeArtwork: true, includeDurations: true, includeCritic: true, artworkProvider: 'all' }
+/** Every new search asks for the facts alone before its images. */
+const factsLookup = { ...lookup, includeArtwork: false }
 const receipt = (names: string[], values: Partial<Game>) => ({ game: { ...game, ...values }, appliedFields: names })
 const box = (name: RegExp) => screen.getByRole('checkbox', { name })
 const lastLookup = () => mocks.preview.mock.calls[mocks.preview.mock.calls.length - 1][1]
@@ -74,7 +76,7 @@ const open = async (response: unknown = preview, props: Partial<Parameters<typeo
 	mocks.preview.mockResolvedValue(response)
 	const onClose = vi.fn()
 	renderWithProviders(<GameMetadataSheet game={game} onClose={onClose} {...props} />)
-	await waitFor(() => expect(screen.queryByText(/Looking in Steam/)).not.toBeInTheDocument())
+	await waitFor(() => expect(screen.queryByText(/Looking in Steam|Looking for images/)).not.toBeInTheDocument())
 	return onClose
 }
 
@@ -86,7 +88,7 @@ describe('filling a game is one lookup, one review and one save', () => {
 
 	it('looks up at once and preselects only what the game is missing', async () => {
 		await open()
-		expect(mocks.preview).toHaveBeenCalledWith(51, lookup, expect.any(AbortSignal))
+		expect(mocks.preview.mock.calls.map((call) => call[1])).toEqual([factsLookup, lookup])
 		expect(mocks.apply).not.toHaveBeenCalled()
 		expect(box(/Developer.*Team Cherry/)).toBeChecked()
 		expect(box(/Release date/)).not.toBeChecked()
@@ -94,6 +96,43 @@ describe('filling a game is one lookup, one review and one save', () => {
 		expect(screen.getByText('Already matches: Title.')).toBeVisible()
 		expect(screen.getByText(/The source says 26.5 h/)).toBeVisible()
 		expect(screen.getByRole('button', { name: 'Save 2 fields' })).toBeEnabled()
+	})
+
+	it('shows the facts before the images, keeps what the user changes meanwhile and then adds the images', async () => {
+		let answer: (value: unknown) => void = () => undefined
+		mocks.preview.mockResolvedValueOnce(preview).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+		expect(await screen.findByText(/Looking for images/)).toBeVisible()
+		expect(screen.queryByText(/No source has: .*Cover/)).not.toBeInTheDocument()
+		await userEvent.click(box(/Main story/))
+		expect(screen.getByRole('button', { name: 'Save 1 field' })).toBeEnabled()
+		await act(async () => answer(withCover))
+		expect(screen.queryByText(/Looking for images/)).not.toBeInTheDocument()
+		expect(screen.getByRole('radio', { name: /option 1 of 2/ })).toBeChecked()
+		expect(box(/Main story/)).not.toBeChecked()
+		expect(screen.getByRole('button', { name: 'Save 2 fields' })).toBeEnabled()
+	})
+
+	it('saving before the images arrive cancels them and saves the facts', async () => {
+		mocks.preview.mockResolvedValueOnce(preview).mockImplementationOnce(() => new Promise(() => undefined))
+		mocks.apply.mockResolvedValue(receipt(['developer', 'story'], { developer: 'Team Cherry', story: 27 }))
+		const onClose = vi.fn()
+		renderWithProviders(<GameMetadataSheet game={game} onClose={onClose} />)
+		await screen.findByText(/Looking for images/)
+		await userEvent.click(screen.getByRole('button', { name: 'Save 2 fields' }))
+		expect((mocks.preview.mock.calls[1][2] as AbortSignal).aborted).toBe(true)
+		await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+	})
+
+	it('failed images never hide the facts and can be tried again', async () => {
+		mocks.preview.mockResolvedValueOnce(preview).mockRejectedValueOnce(new Error('offline'))
+		renderWithProviders(<GameMetadataSheet game={game} onClose={vi.fn()} />)
+		expect(await screen.findByText(/images could not be looked up/)).toBeVisible()
+		expect(screen.getByRole('button', { name: 'Save 2 fields' })).toBeEnabled()
+		mocks.preview.mockResolvedValue(withCover)
+		await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+		expect(await screen.findByRole('radio', { name: /option 1 of 2/ })).toBeChecked()
+		expect(box(/Developer/)).toBeChecked()
 	})
 
 	it('replaces an existing value only when it is checked, and saves exactly the selection', async () => {

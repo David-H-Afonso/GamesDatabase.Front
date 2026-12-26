@@ -8,7 +8,8 @@ the compatible API first; older releases do not implement every review-v2 featur
 ## Review one game
 
 Open **Game options → Fill information automatically**. The lookup starts at once and
-sends every source in one request (`unified: true`), so there is nothing to configure:
+asks every source, with nothing to configure. Facts appear first and can already be saved;
+images follow without moving what you have checked:
 
 1. **Which game.** A card names the game found, its year, platforms and the sources that
    contributed. **Not this one** opens a list of games, one row per game rather than one
@@ -19,6 +20,7 @@ sends every source in one request (`unified: true`), so there is nothing to conf
 3. **Images.** Every alternative is visible, with the current one first and selected. The
    first alternative is preselected only when the role is empty. **Don't show again** is
    remembered per account; **Find wordmarks** adds SteamGridDB wordmarks to the logos.
+   If the images fail, the facts stay ready and **Try again** repeats only the images.
 
 If Deku Deals has several similar pages, one question settles hours and rating without
 changing the game. An expired review or a changed game offers **Refresh review**, which

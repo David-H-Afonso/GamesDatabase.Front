@@ -19,11 +19,15 @@ import {
 export type MetadataReviewError = 'lookup' | 'limit' | 'save' | 'conflict' | 'keep' | null
 const legacyReviewLifetimeSeconds = 600
 
-/** One automatic lookup, one signed review and one save. Nothing is written before `save`. */
+/**
+ * One automatic lookup, one signed review and one save. Nothing is written before `save`.
+ * Facts arrive first and can be saved at once; images follow without blocking them.
+ */
 export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: string; onSaved: () => void }) => {
 	const [preview, setPreview] = useState<MetadataPreview | null>(null)
 	const [facts, setFacts] = useState<MetadataField[]>([])
 	const [images, setImages] = useState<MetadataImageChoices>({})
+	const [artwork, setArtwork] = useState<'loading' | 'failed' | null>(null)
 	const [phase, setPhase] = useState<'lookup' | 'refresh' | 'save' | null>('lookup')
 	const [error, setError] = useState<MetadataReviewError>(null)
 	const [expiredToken, setExpiredToken] = useState<string | null>(null)
@@ -42,6 +46,71 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 		return () => window.clearTimeout(timer)
 	}, [token])
 
+	const ask = useCallback(
+		({ name, ...identity }: MetadataSearch, signal: AbortSignal, options: { includeArtwork: boolean; refresh?: boolean; wordmarks?: boolean }) =>
+			previewGameMetadata(
+				game.id,
+				{
+					reviewVersion: 2,
+					unified: true,
+					overwrite: true,
+					includeArtwork: options.includeArtwork,
+					includeDurations: true,
+					includeCritic: true,
+					artworkProvider: 'all',
+					...(name !== game.name ? { searchName: name } : {}),
+					...identity,
+					...(options.wordmarks ? { includeArtworkWordmarks: true } : {}),
+					...(options.refresh ? { refresh: true } : {}),
+				},
+				signal
+			),
+		[game]
+	)
+	const show = useCallback((result: MetadataPreview) => {
+		deadline.current = result.token ? Date.now() + (result.reviewExpiresInSeconds ?? legacyReviewLifetimeSeconds) * 1000 : null
+		setPreview(result)
+		setExpiredToken(null)
+	}, [])
+	const chooseImages = useCallback(
+		(result: MetadataPreview, kept?: MetadataImageChoices) =>
+			setImages(
+				Object.fromEntries(
+					metadataArtworkRoles.flatMap((role) => {
+						const choices = artworkChoices(result, role)
+						const assetId = kept ? choices.find((choice) => choice.assetId === kept[role])?.assetId : game[role] ? undefined : choices[0]?.assetId
+						return assetId === undefined ? [] : [[role, assetId]]
+					})
+				)
+			),
+		[game]
+	)
+	/** The server already has the facts of this search, so this only waits for the image catalogs. */
+	const loadImages = useCallback(
+		async (next: MetadataSearch, shown: MetadataCandidate[], controller: AbortController) => {
+			setArtwork('loading')
+			try {
+				const result = await ask(next, controller.signal, { includeArtwork: true })
+				if (controller.signal.aborted) return
+				chooseImages(result)
+				// What the user has checked or unchecked meanwhile stays, unless the suggestion itself is another one.
+				setFacts((current) =>
+					result.fields
+						.filter((field) => !isArtworkField(field.field))
+						.filter((field) => {
+							const before = shown.find((item) => item.field === field.field)
+							return before ? current.includes(field.field) && sameSuggestion(before, field) : suggestsEmptyField(field)
+						})
+						.map((field) => field.field)
+				)
+				show(result)
+				setArtwork(null)
+			} catch {
+				if (!controller.signal.aborted) setArtwork('failed')
+			}
+		},
+		[ask, chooseImages, show]
+	)
 	const lookup = useCallback(
 		async (next: MetadataSearch, options: { keep?: { facts: MetadataCandidate[]; images: MetadataImageChoices }; refresh?: boolean; wordmarks?: boolean } = {}) => {
 			if (active.current === 'save') return
@@ -51,50 +120,31 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 			active.current = 'lookup'
 			setPhase(options.keep ? 'refresh' : 'lookup')
 			setError(null)
-			const { name, ...identity } = next
+			const factsFirst = !options.keep && !options.wordmarks
 			try {
-				const result = await previewGameMetadata(
-					game.id,
-					{
-						reviewVersion: 2,
-						unified: true,
-						overwrite: true,
-						includeArtwork: true,
-						includeDurations: true,
-						includeCritic: true,
-						artworkProvider: 'all',
-						...(name !== game.name ? { searchName: name } : {}),
-						...identity,
-						...(options.wordmarks ? { includeArtworkWordmarks: true } : {}),
-						...(options.refresh ? { refresh: true } : {}),
-					},
-					controller.signal
-				)
+				const result = await ask(next, controller.signal, { includeArtwork: !factsFirst, refresh: options.refresh, wordmarks: options.wordmarks })
 				if (controller.signal.aborted) return
-				const roles = metadataArtworkRoles.map((role) => [role, artworkChoices(result, role)] as const)
-				setImages(
-					Object.fromEntries(
-						roles.flatMap(([role, choices]) => {
-							const kept = options.keep?.images[role]
-							const assetId = options.keep ? choices.find((choice) => choice.assetId === kept)?.assetId : game[role] ? undefined : choices[0]?.assetId
-							return assetId === undefined ? [] : [[role, assetId]]
-						})
-					)
-				)
+				if (factsFirst) setImages({})
+				else {
+					chooseImages(result, options.keep?.images)
+					setArtwork(null)
+				}
 				setFacts(
 					result.fields
 						.filter((field) => !isArtworkField(field.field))
 						.filter((field) => (options.keep ? options.keep.facts.some((previous) => sameSuggestion(previous, field)) : suggestsEmptyField(field)))
 						.map((field) => field.field)
 				)
-				deadline.current = result.token ? Date.now() + (result.reviewExpiresInSeconds ?? legacyReviewLifetimeSeconds) * 1000 : null
-				setPreview(result)
+				show(result)
 				setSearch(next)
 				setWordmarks(options.wordmarks === true)
-				setExpiredToken(null)
 				setRefreshed(options.refresh === true && options.keep !== undefined)
+				if (factsFirst) void loadImages(next, result.fields, controller)
 			} catch (reason) {
-				if (!controller.signal.aborted) setError((reason as { status?: number } | null)?.status === 429 ? 'limit' : 'lookup')
+				if (controller.signal.aborted) return
+				setError((reason as { status?: number } | null)?.status === 429 ? 'limit' : 'lookup')
+				// The review on screen stays: images still on their way were cancelled by this lookup.
+				setArtwork((current) => (current === 'loading' ? 'failed' : current))
 			} finally {
 				if (request.current === controller) {
 					active.current = null
@@ -102,7 +152,7 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 				}
 			}
 		},
-		[game]
+		[ask, chooseImages, loadImages, show]
 	)
 	const first = useRef(lookup)
 	useEffect(() => {
@@ -116,6 +166,7 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 
 	const run = async (work: (signal: AbortSignal) => Promise<void>, failed: (reason: { status?: number; code?: string } | null | undefined) => void) => {
 		active.current = 'save'
+		request.current?.abort()
 		const controller = new AbortController()
 		request.current = controller
 		setPhase('save')
@@ -123,7 +174,9 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 		try {
 			await work(controller.signal)
 		} catch (reason) {
-			if (!controller.signal.aborted) failed(reason as { status?: number; code?: string } | null | undefined)
+			if (controller.signal.aborted) return
+			failed(reason as { status?: number; code?: string } | null | undefined)
+			setArtwork((current) => (current === 'loading' ? 'failed' : current))
 		} finally {
 			if (request.current === controller) {
 				active.current = null
@@ -166,7 +219,6 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 	}
 	const keepAsIs = async () => {
 		if (!jobId || active.current === 'save') return
-		request.current?.abort()
 		await run(
 			async (signal) => {
 				await keepMetadataJobItem(jobId, game.id, signal)
@@ -177,6 +229,7 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 	}
 	return {
 		preview,
+		artwork,
 		phase,
 		error,
 		expired,
@@ -200,6 +253,12 @@ export const useGameMetadataReview = (game: Game, { jobId, onSaved }: { jobId?: 
 				{ wordmarks }
 			),
 		showWordmarks: () => lookup(search, { keep: kept(), wordmarks: true }),
+		retryImages: () => {
+			if (active.current || !preview) return
+			const controller = new AbortController()
+			request.current = controller
+			void loadImages(search, preview.fields, controller)
+		},
 		refreshReview: () => lookup(search, { keep: kept(), wordmarks, refresh: true }),
 		toggleFact: (field: MetadataField, checked: boolean) => setFacts((current) => (checked ? [...new Set([...current, field])] : current.filter((item) => item !== field))),
 		chooseImage: (role: MetadataArtworkRole, option?: MetadataArtworkOption) => setImages((current) => ({ ...current, [role]: option?.assetId })),
