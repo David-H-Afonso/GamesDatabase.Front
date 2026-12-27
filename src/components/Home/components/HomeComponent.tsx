@@ -25,10 +25,10 @@ import { GALLERY_PAGE_SIZE } from '@/utils/constants'
 import './HomeComponent.scss'
 import './GalleryLibrary.scss'
 import { areFiltersEqual } from '@/utils/filterUtils/filterUtils'
-import { useGameMetadata } from '@/components/Collection/gameMetadataContext'
+import { useBulkGameActions, type BulkNotice } from '@/hooks/useBulkGameActions'
+import { PlaylistAddSheet } from '@/components/Playlists/PlaylistAddSheet'
 
 const BulkEditModal = lazy(() => import('./BulkEditModal'))
-type BulkImageField = 'logo' | 'hero' | 'cover'
 
 const rowHeaderColumns = [
 	{ className: 'gr-status', labelKey: 'home.columns.status', sortBy: 'status' },
@@ -48,7 +48,7 @@ const rowHeaderColumns = [
 ] as const
 
 const HomeComponent = () => {
-	const { games, error, loading, lastAppliedFilters, pagination, refreshGames, deleteGameById, bulkUpdateGamesById } = useGames()
+	const { games, error, loading, lastAppliedFilters, pagination, refreshGames, deleteGameById } = useGames()
 	const { publicGameViews, loadPublicGameViews } = useGameViews()
 
 	const { t } = useTranslation()
@@ -67,10 +67,12 @@ const HomeComponent = () => {
 	const [exportModalOpen, setExportModalOpen] = useState(false)
 	const [exportPreSelected, setExportPreSelected] = useState<Array<{ id: number; name: string }>>([])
 	const [pendingDelete, setPendingDelete] = useState<{ kind: 'bulk' } | { kind: 'single'; id: number } | null>(null)
-	const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
-	const metadata = useGameMetadata()
-	const bulkImageRefreshing = Boolean(metadata?.batch?.busy && metadata.batch.artworkField)
-	const bulkAutofillBusy = Boolean(metadata?.batch?.busy)
+	const [toast, setToast] = useState<BulkNotice | null>(null)
+	const [addingToPlaylist, setAddingToPlaylist] = useState(false)
+	const bulk = useBulkGameActions(
+		games.filter((game) => selectedGames.includes(game.id)),
+		setToast
+	)
 	const [selecting, setSelecting] = useState(false),
 		[advancedColumns, setAdvancedColumns] = useState(false)
 	const rawViewId = searchParams.get('viewId'),
@@ -282,43 +284,8 @@ const HomeComponent = () => {
 	}
 
 	const handleBulkEdit = async (updates: BulkEditData) => {
-		try {
-			const result = await bulkUpdateGamesById({
-				gameIds: selectedGames,
-				...updates,
-			})
-
-			// Type assertion since we know the shape of the result
-			const bulkResult = result as { updatedCount: number; totalRequested: number }
-			setToast({ message: t('home.bulkUpdateSuccess', { updated: bulkResult.updatedCount, total: bulkResult.totalRequested }), type: 'success' })
-			setSelectedGames([])
-			setBulkEditOpen(false)
-		} catch (err) {
-			console.error('Error bulk editing games', err)
-			throw err
-		}
-	}
-
-	const handleBulkRefreshImages = (field: BulkImageField) => {
-		if (bulkAutofillBusy) return
-		const selectedSteamGames = games.filter((game: any) => selectedGames.includes(game.id) && game.steamAppId)
-		if (selectedSteamGames.length === 0) {
-			setToast({ message: t('home.bulkImageRefreshNoSteam'), type: 'error' })
-			return
-		}
-
-		if (
-			!metadata?.openArtworkBatch(
-				selectedSteamGames.map((game) => ({ id: game.id, name: game.name })),
-				field
-			)
-		)
-			setToast({ message: t('metadata.batch.startFailed'), type: 'error' })
-	}
-	const handleBulkAutofill = (options: { overwrite: boolean }) => {
-		if (bulkAutofillBusy) return
-		const selected = games.filter((game) => selectedGames.includes(game.id)).map((game) => ({ id: game.id, name: game.name }))
-		if (!metadata?.openBatch(selected, options)) setToast({ message: t('metadata.batch.startFailed'), type: 'error' })
+		await bulk.edit(updates)
+		setSelectedGames([])
 	}
 	const libraryCountLabel =
 		summary.data && !loading && pagination.totalCount !== summary.data.totalGames
@@ -424,10 +391,11 @@ const HomeComponent = () => {
 					onDeselectAll={() => setSelectedGames([])}
 					onBulkDelete={handleBulkDelete}
 					onBulkEdit={() => setBulkEditOpen(true)}
-					onBulkRefreshImages={handleBulkRefreshImages}
-					bulkImagesDisabled={bulkImageRefreshing}
-					onBulkAutofill={handleBulkAutofill}
-					bulkAutofillBusy={bulkAutofillBusy}
+					onBulkRefreshImages={bulk.refreshImages}
+					bulkImagesDisabled={bulk.refreshingImages}
+					onBulkAutofill={bulk.autofill}
+					bulkAutofillBusy={bulk.busy}
+					onAddToPlaylist={() => setAddingToPlaylist(true)}
 					selectionKey={`${ownerId ?? 'anonymous'}:${JSON.stringify(query)}:${[...selectedGames].sort((a, b) => a - b).join(',')}`}
 					onBulkExport={() => {
 						const preSelected = games.filter((g: any) => selectedGames.includes(g.id)).map((g: any) => ({ id: g.id as number, name: g.name as string }))
@@ -523,6 +491,7 @@ const HomeComponent = () => {
 			<Suspense fallback={null}>
 				<BulkEditModal isOpen={bulkEditOpen} onClose={() => setBulkEditOpen(false)} selectedCount={selectedGames.length} onSave={handleBulkEdit} />
 			</Suspense>
+			{addingToPlaylist && <PlaylistAddSheet gameIds={selectedGames} onClose={() => setAddingToPlaylist(false)} />}
 			<SelectiveExportModal isOpen={exportModalOpen} onClose={() => setExportModalOpen(false)} preSelectedGames={exportPreSelected} />
 
 			<ConfirmDialog

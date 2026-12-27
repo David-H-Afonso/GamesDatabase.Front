@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -9,9 +9,9 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setCardStyle } from '@/store/features/theme/themeSlice'
 import { usePlaylists } from '@/hooks'
-import { setCurrentPlaylist } from '@/store/features/playlists'
+import { refreshCurrentPlaylist, setCurrentPlaylist } from '@/store/features/playlists/playlistSlice'
 import { getGames } from '@/services/GamesService/GamesService'
-import { ConfirmDialog, Modal, OptimizedImage } from '@/components/elements'
+import { ConfirmDialog, Modal, OptimizedImage, Toast } from '@/components/elements'
 import { GameCard } from '@/components/elements/GameCard/GameCard'
 import type { Game } from '@/models/api/Game'
 import type { Playlist, PlaylistCreateDto, PlaylistItem, PlaylistSummary, PlaylistTransfer } from '@/models/api/Playlist'
@@ -28,6 +28,13 @@ import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { effectivePlaytime } from '@/utils/collectionFormatting'
 import { useDisplayedGames } from '@/hooks/useDisplayedGames'
 import { CollectionMenu } from '@/components/Collection/CollectionMenu'
+import { LibrarySelectionToolbar } from '@/components/Home/components/LibrarySelectionToolbar'
+import { useBulkGameActions, type BulkNotice } from '@/hooks/useBulkGameActions'
+import { getPlaylistById, removePlaylistGames } from '@/services/PlaylistService/PlaylistService'
+import { subscribeCollection } from '@/services/CollectionService/collectionEvents'
+import { PlaylistAddSheet } from './PlaylistAddSheet'
+
+const BulkEditModal = lazy(() => import('@/components/Home/components/BulkEditModal'))
 
 const Icon = ({ path }: { path: string }) => (
 	<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
@@ -77,6 +84,9 @@ const SortableGame = ({
 	onGameUpdated,
 	onMoveUp,
 	onMoveDown,
+	selecting,
+	selected,
+	onSelect,
 }: {
 	item: PlaylistItem
 	cardStyle: 'card' | 'row' | 'cover'
@@ -87,6 +97,9 @@ const SortableGame = ({
 	onGameUpdated: (game: Game) => void
 	onMoveUp?: () => void
 	onMoveDown?: () => void
+	selecting: boolean
+	selected: boolean
+	onSelect: (gameId: number, selected: boolean) => void
 }) => {
 	const { t } = useTranslation()
 	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
@@ -150,8 +163,16 @@ const SortableGame = ({
 			ref={setNodeRef}
 			style={{ transform: CSS.Transform.toString(transform), transition }}
 			className={`playlist-game playlist-game--${cardStyle}${isDragging ? ' is-dragging' : ''}${isDropTarget ? ' is-drop-target' : ''}`}>
-			{toolbar}
-			<GameCard game={item.game} variant={cardStyle} hideSelection={true} onGameUpdated={onGameUpdated} />
+			{!selecting && toolbar}
+			<GameCard
+				game={item.game}
+				variant={cardStyle}
+				hideSelection={true}
+				selecting={selecting}
+				isSelected={selected}
+				onSelect={selecting ? onSelect : undefined}
+				onGameUpdated={onGameUpdated}
+			/>
 		</article>
 	)
 }
@@ -214,6 +235,11 @@ export default function Playlists() {
 	const [coverPreference, setCoverPreference] = useState<{ key: string; columns: number }>()
 	const [activeGameId, setActiveGameId] = useState<number | null>(null)
 	const [overGameId, setOverGameId] = useState<number | null>(null)
+	const [selecting, setSelecting] = useState(false)
+	const [chosenIds, setChosenIds] = useState<ReadonlySet<number>>(new Set())
+	const [bulkOpen, setBulkOpen] = useState<'edit' | 'playlist' | 'remove' | null>(null)
+	const [removing, setRemoving] = useState(false)
+	const [notice, setNotice] = useState<BulkNotice | null>(null)
 	const orderPending = useRef(false)
 	const searchRef = useRef<HTMLDivElement>(null)
 	const menuRef = useRef<HTMLDivElement>(null)
@@ -249,7 +275,35 @@ export default function Playlists() {
 		setAddOpen(false)
 		setGameQuery('')
 		setMenuOpen(false)
+		setSelecting(false)
+		setChosenIds(new Set())
+		setBulkOpen(null)
 	}, [selectedId])
+	// Autofill works in the background: show what it saves without a loading state.
+	useEffect(() => {
+		if (selectedId === null) return
+		let controller: AbortController | undefined
+		let timer: number | undefined
+		const stop = subscribeCollection(() => {
+			window.clearTimeout(timer)
+			controller?.abort()
+			timer = window.setTimeout(() => {
+				const request = (controller = new AbortController())
+				getPlaylistById(selectedId, request.signal)
+					.then((fresh) => {
+						if (!request.signal.aborted && !orderPending.current) dispatch(refreshCurrentPlaylist(fresh))
+					})
+					.catch(() => {
+						/* What is shown stays; the next change or visit reads it again. */
+					})
+			}, 400)
+		})
+		return () => {
+			stop()
+			window.clearTimeout(timer)
+			controller?.abort()
+		}
+	}, [selectedId, dispatch])
 	useEffect(() => {
 		if (!editor) setCreatedDraft(null)
 	}, [editor])
@@ -412,7 +466,43 @@ export default function Playlists() {
 	const rules = currentPlaylist?.isAutomatic ? currentPlaylist.rules : undefined
 	const priority = rules?.groupByStatus ? (rules.statusPriorityIds?.length ? rules.statusPriorityIds : rules.statusIds) : []
 	const statusRank = (item: PlaylistItem) => priority.indexOf(item.game.statusId)
-	const canReorder = displayOrder === 'position' && !reordering && displayItems.length > 1
+	const canReorder = displayOrder === 'position' && !selecting && !reordering && displayItems.length > 1
+	const chosenGames = displayItems.filter((item) => chosenIds.has(item.gameId)).map((item) => item.game)
+	const bulk = useBulkGameActions(chosenGames, setNotice)
+	const finishSelection = () => {
+		setSelecting(false)
+		setChosenIds(new Set())
+	}
+	const chooseGame = (gameId: number, chosen: boolean) =>
+		setChosenIds((current) => {
+			const next = new Set(current)
+			if (chosen) next.add(gameId)
+			else next.delete(gameId)
+			return next
+		})
+	const removeChosen = async () => {
+		if (!currentPlaylist || removing) return
+		setRemoving(true)
+		try {
+			dispatch(
+				refreshCurrentPlaylist(
+					await removePlaylistGames(
+						currentPlaylist.id,
+						chosenGames.map((game) => game.id)
+					)
+				)
+			)
+			finishSelection()
+			void fetchAll().catch(() => {
+				/* Only the count in the sidebar waits for the next read. */
+			})
+		} catch {
+			setNotice({ message: t('gallery.common.saveError'), type: 'error' })
+		} finally {
+			setRemoving(false)
+			setBulkOpen(null)
+		}
+	}
 	useDisplayedGames(playlistMatchesRoute ? displayItems.map((item) => item.game) : [], `playlist:${selectedId}:${displayOrder}`, loading || !playlistMatchesRoute)
 	const allowedStatuses = statusOptions.filter(
 		(status) =>
@@ -425,8 +515,6 @@ export default function Playlists() {
 		try {
 			await addItem(currentPlaylist.id, game.id, statusId)
 			setPendingGame(null)
-			setGameQuery('')
-			setSearchOpen(false)
 		} catch (error) {
 			setAddError(error instanceof Error ? error.message : String(error))
 		} finally {
@@ -687,8 +775,30 @@ export default function Playlists() {
 									<CollectionIcon name='folder' />
 									{t('gallery.playlist.move')}
 								</button>
+								{displayItems.length > 0 && (
+									<button type='button' className='gdb-text-button playlist-select' aria-pressed={selecting} onClick={() => (selecting ? finishSelection() : setSelecting(true))}>
+										<CollectionIcon name='select' />
+										{t('gallery.library.select')}
+									</button>
+								)}
 							</div>
-							<div className='playlist-tools'>
+							{selecting && (
+								<LibrarySelectionToolbar
+									selectedCount={chosenGames.length}
+									selectionKey={`${currentPlaylist.id}:${chosenGames.map((game) => game.id).join()}`}
+									onSelectAll={() => setChosenIds(new Set(displayItems.map((item) => item.gameId)))}
+									onDeselectAll={() => setChosenIds(new Set())}
+									onBulkAutofill={bulk.autofill}
+									bulkAutofillBusy={bulk.busy}
+									onAddToPlaylist={() => setBulkOpen('playlist')}
+									onBulkEdit={() => setBulkOpen('edit')}
+									onBulkRefreshImages={bulk.refreshImages}
+									bulkImagesDisabled={bulk.refreshingImages}
+									onRemove={() => setBulkOpen('remove')}
+									onDone={finishSelection}
+								/>
+							)}
+							<div className='playlist-tools' hidden={selecting}>
 								<span className='playlist-count'>{t('gallery.common.games', { count: currentPlaylist.items.length })}</span>
 								<button type='button' className='gdb-button playlist-add' disabled={isFull} onClick={() => setAddOpen(true)}>
 									<CollectionIcon name='plus' />
@@ -754,7 +864,7 @@ export default function Playlists() {
 									{t('gallery.common.saveError')}
 								</p>
 							)}
-							{displayItems.length > 1 && (displayOrder !== 'position' || priority.length > 0) && (
+							{!selecting && displayItems.length > 1 && (displayOrder !== 'position' || priority.length > 0) && (
 								<p className='playlist-order-hint gdb-hint'>{t(displayOrder !== 'position' ? 'gallery.playlist.orderRequired' : 'gallery.playlist.groupOrderRequired')}</p>
 							)}
 							{transferError && !importOpen && (
@@ -807,6 +917,9 @@ export default function Playlists() {
 												item={item}
 												cardStyle={cardStyle}
 												canReorder={canReorder}
+												selecting={selecting}
+												selected={chosenIds.has(item.gameId)}
+												onSelect={chooseGame}
 												statusRank={statusRank(item)}
 												isDropTarget={overGameId === item.id && activeGameId !== item.id}
 												onRemove={() => {
@@ -905,6 +1018,33 @@ export default function Playlists() {
 					}}
 				/>
 			)}
+			{bulkOpen === 'playlist' && (
+				<PlaylistAddSheet
+					gameIds={chosenGames.map((game) => game.id)}
+					excludeId={currentPlaylist?.id}
+					onClose={() => setBulkOpen(null)}
+					onAdded={() => {
+						void fetchAll().catch(() => {
+							/* Only the sidebar waits for the next read. */
+						})
+					}}
+				/>
+			)}
+			<Suspense fallback={null}>
+				<BulkEditModal isOpen={bulkOpen === 'edit'} onClose={() => setBulkOpen(null)} selectedCount={chosenGames.length} onSave={bulk.edit} />
+			</Suspense>
+			<ConfirmDialog
+				isOpen={bulkOpen === 'remove'}
+				title={t('gallery.playlist.removeSelected')}
+				message={t('gallery.playlist.removeMessage', { count: chosenGames.length, name: currentPlaylist?.name })}
+				confirmLabel={t('gallery.playlist.removeSelected')}
+				isConfirming={removing}
+				onCancel={() => {
+					if (!removing) setBulkOpen(null)
+				}}
+				onConfirm={() => void removeChosen()}
+			/>
+			<Toast isOpen={notice !== null} message={notice?.message ?? ''} type={notice?.type} onClose={() => setNotice(null)} />
 			<CollectionSheet open={addOpen} onClose={() => setAddOpen(false)} title={t('playlists.addPlaceholder')} subtitle={currentPlaylist?.name} className='gdb-playlist-add-sheet'>
 				<div className='playlist-search-area' ref={searchRef}>
 					<label className='playlist-search'>
@@ -913,7 +1053,10 @@ export default function Playlists() {
 						<input
 							disabled={isFull || adding}
 							value={gameQuery}
-							onFocus={() => setSearchOpen(true)}
+							onFocus={(event) => {
+								setSearchOpen(true)
+								event.target.select()
+							}}
 							onChange={(event) => {
 								setSearchOpen(true)
 								setGameQuery(event.target.value)

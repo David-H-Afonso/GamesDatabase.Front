@@ -206,6 +206,9 @@
 	color: var(--gdb-secondary);
 	white-space: nowrap;
 }
+.playlist-tools[hidden] {
+	display: none;
+}
 .playlist-tools > .playlist-add {
 	padding: 10px 12px;
 	font: 450 13px/1.5 var(--gdb-body);
@@ -962,7 +965,7 @@
 		width: 18px;
 		height: 18px;
 	}
-	.gallery-app .playlist-tools {
+	.gallery-app .playlist-tools:not([hidden]) {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;

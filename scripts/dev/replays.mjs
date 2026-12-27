@@ -63,8 +63,10 @@ export function seedReplays(path) {
 		const date = new Date().toISOString().slice(0, 19).replace('T', ' ')
 		insert.run(user, 2026, JSON.stringify(summary(2026, 1, 132)), date)
 		insert.run(user, 2024, JSON.stringify(summary(2024, 0.2, 14)), date)
-		// The most played one is also in the library.
-		db.prepare('UPDATE game SET steam_app_id = 900000 WHERE id = (SELECT MAX(id) FROM game WHERE user_id = ?)').run(user)
+		// Some of the most played ones are also in the library.
+		const owned = db.prepare('SELECT id FROM game WHERE user_id = ? ORDER BY id DESC LIMIT 40').all(user)
+		const link = db.prepare('UPDATE game SET steam_app_id = ? WHERE id = ?')
+		owned.forEach(({ id }, index) => link.run(900000 + index * 2, id))
 	} finally {
 		db.close()
 	}

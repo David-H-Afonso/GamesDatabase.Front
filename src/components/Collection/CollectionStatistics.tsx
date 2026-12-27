@@ -15,6 +15,7 @@ import { CollectionSegmentedControl } from './CollectionSegmentedControl'
 import { CollectionGamePicker, type CollectionPickerQuery } from './CollectionGamePicker'
 import { GameArtwork } from './GameArtwork'
 import { SteamReplay } from './SteamReplay'
+import { PlaylistAddSheet } from '@/components/Playlists/PlaylistAddSheet'
 import { collectionMonth, effectivePlaytime, formatCollectionDate, formatCollectionNumber, playtimeSourceKey } from '@/utils/collectionFormatting'
 import './CollectionStatistics.scss'
 import { useCollectionDetails } from './collectionDetailsContext'
@@ -49,6 +50,7 @@ export default function CollectionStatistics() {
 		[saving, setSaving] = useState(false),
 		[saveError, setSaveError] = useState(false),
 		[completionPage, setCompletionPage] = useState(1)
+	const [playlistOpen, setPlaylistOpen] = useState(false)
 	const studioForm = useRef<HTMLFormElement>(null)
 	const navigation = useRef<HTMLElement>(null)
 	// On a phone the row of tabs is wider than the screen: show the open one.
@@ -330,6 +332,12 @@ export default function CollectionStatistics() {
 						<span className='gdb-eyebrow'>{t('gallery.statistics.recordCount', { count: stats.records.length })}</span>
 						<h3>{t('gallery.statistics.periodGames')}</h3>
 					</div>
+					{stats.records.length > 0 && (
+						<button type='button' className='gdb-text-button' onClick={() => setPlaylistOpen(true)}>
+							<CollectionIcon name='playlists' />
+							{t('gallery.playlist.createFrom')}
+						</button>
+					)}
 				</div>
 				<div className='gdb-period-game-grid'>{stats.records.slice(0, limit).map(activityCard)}</div>
 				{!stats.records.length && (
@@ -339,6 +347,13 @@ export default function CollectionStatistics() {
 					</div>
 				)}
 				{more(stats.records.length)}
+				{playlistOpen && (
+					<PlaylistAddSheet
+						gameIds={[...new Set(stats.records.map((entry) => entry.game.id))]}
+						suggestedName={t(dateKind === 'started' ? 'gallery.playlist.startedName' : 'gallery.playlist.finishedName', { period })}
+						onClose={() => setPlaylistOpen(false)}
+					/>
+				)}
 			</section>
 			<details className='gdb-metric-help'>
 				<summary>{t('gallery.statistics.completionDefinitions')}</summary>

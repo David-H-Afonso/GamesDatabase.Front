@@ -11,12 +11,27 @@ import type { Playlist } from '@/models/api/Playlist'
 import { blankPlaylistRules } from '@/utils/playlistRules'
 import i18n from '@/i18n'
 import Playlists from './Playlists'
+import { GameMetadataContext } from '@/components/Collection/gameMetadataContext'
+import { invalidateCollection } from '@/services/CollectionService/collectionEvents'
 
 // Cards have independent tests; keep these journeys focused on real routes,
 // Redux thunks, HTTP contracts, capacities and playlist mutations.
 vi.mock('@/components/elements/GameCard/GameCard', () => ({
-	GameCard: ({ game, onGameUpdated }: { game: Game; onGameUpdated?: (game: Game) => void }) => (
+	GameCard: ({
+		game,
+		onGameUpdated,
+		selecting,
+		isSelected,
+		onSelect,
+	}: {
+		game: Game
+		onGameUpdated?: (game: Game) => void
+		selecting?: boolean
+		isSelected?: boolean
+		onSelect?: (id: number, selected: boolean) => void
+	}) => (
 		<div data-testid='playlist-game-fixture'>
+			{selecting && <input type='checkbox' aria-label={`Select ${game.name}`} checked={isSelected} onChange={(event) => onSelect?.(game.id, event.target.checked)} />}
 			<strong>{game.name}</strong>
 			<button type='button' onClick={() => onGameUpdated?.({ ...game, comment: 'Explicit fixture update' })}>
 				Update {game.name} fixture
@@ -308,6 +323,63 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await user.click(await sheet.findByRole('button', { name: /Outside game/ }))
 		await waitFor(() => expect(writes).toContainEqual({ method: 'POST', path: '/api/playlists/7/items', body: { gameId: 53 } }))
 		expect(writes).toHaveLength(1)
+		// The results stay open, so the next game is one tap away.
+		expect(await sheet.findByRole('button', { name: /Outside game.*Already added/ })).toBeDisabled()
+	})
+	it('autofills, copies and removes several chosen games', async () => {
+		const openBatch = vi.fn().mockReturnValue(true)
+		server.use(
+			http.get(`${API}/playlists`, () => HttpResponse.json([{ ...data, items: undefined }, fixture({ id: 8, name: 'Other list', items: [], gameCount: 0 })])),
+			http.post(`${API}/playlists/:id/items/batch`, async ({ request }) => {
+				await record(request)
+				return HttpResponse.json(fixture({ id: 8, name: 'Other list' }))
+			}),
+			http.post(`${API}/playlists/:id/items/remove`, async ({ request }) => {
+				const body = await record(request)
+				data = { ...data, items: data.items.filter((item) => !body.gameIds.includes(item.gameId)) }
+				return HttpResponse.json(data)
+			})
+		)
+		const view = renderWithProviders(
+			<GameMetadataContext.Provider value={{ openBatch } as never}>
+				<Routes>
+					<Route path='/playlists/:id?' element={<Playlists />} />
+				</Routes>
+			</GameMetadataContext.Provider>,
+			{ preloadedState: { auth }, route: '/playlists/7' }
+		)
+		const user = userEvent.setup()
+		await user.click(await screen.findByRole('button', { name: i18n.t('gallery.library.select') }))
+		const toolbar = within(screen.getByRole('group', { name: i18n.t('gallery.bulkToolbar.label') }))
+		await user.click(screen.getByRole('checkbox', { name: 'Select Second game' }))
+		await user.click(toolbar.getByRole('button', { name: i18n.t('gallery.bulkToolbar.autofill') }))
+		expect(openBatch).toHaveBeenCalledWith([{ id: 52, name: 'Second game' }], { overwrite: false })
+		// What the background job saves appears by itself, and the selection is kept.
+		data = { ...data, items: data.items.map((item) => ({ ...item, game: { ...item.game, comment: 'Filled' } })) }
+		act(() => invalidateCollection())
+		await waitFor(() => expect(view.store.getState().playlists.currentPlaylist?.items[0].game.comment).toBe('Filled'))
+		expect(screen.getByRole('checkbox', { name: 'Select Second game' })).toBeChecked()
+
+		await user.click(toolbar.getByRole('button', { name: i18n.t('gallery.library.selectVisible') }))
+		await user.click(toolbar.getByRole('button', { name: i18n.t('gallery.playlist.addTo') }))
+		const sheet = within(screen.getByRole('dialog', { name: i18n.t('gallery.playlist.addTo') }))
+		await user.click(sheet.getByRole('radio', { name: i18n.t('gallery.playlist.targetExisting') }))
+		await sheet.findByRole('option', { name: 'Other list (0)' })
+		expect(sheet.queryByRole('option', { name: /Personal playlist/ })).not.toBeInTheDocument()
+		await user.selectOptions(sheet.getByRole('combobox'), '8')
+		await user.click(sheet.getByRole('button', { name: 'Add 2 games' }))
+		expect(await sheet.findByRole('status')).toHaveTextContent('2 games added to “Other list”.')
+		expect(writes).toEqual([{ method: 'POST', path: '/api/playlists/8/items/batch', body: { gameIds: [51, 52] } }])
+		await user.click(sheet.getAllByRole('button', { name: i18n.t('common.close') }).at(-1)!)
+
+		await user.click(screen.getByRole('checkbox', { name: 'Select First game' }))
+		await user.click(toolbar.getByRole('button', { name: i18n.t('gallery.playlist.removeSelected') }))
+		expect(writes).toHaveLength(1)
+		const confirm = within(screen.getByText(/It stays in your library/).closest<HTMLElement>('[role="dialog"], [role="alertdialog"], dialog')!)
+		await user.click(confirm.getByRole('button', { name: i18n.t('gallery.playlist.removeSelected') }))
+		await waitFor(() => expect(screen.queryByText('Second game')).not.toBeInTheDocument())
+		expect(writes.at(-1)).toEqual({ method: 'POST', path: '/api/playlists/7/items/remove', body: { gameIds: [52] } })
+		expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
 	})
 	it('does not exceed the real saved capacity', async () => {
 		data = fixture({ maxLength: 2 })

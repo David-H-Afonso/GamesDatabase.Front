@@ -13,6 +13,9 @@ const service = vi.hoisted(() => ({ list: vi.fn(), import: vi.fn(), game: vi.fn(
 vi.mock('@/services/SteamService/steamReplays', () => ({ getSteamReplays: service.list, importSteamReplays: service.import }))
 vi.mock('@/services/SteamService/SteamService', () => ({ steamService: { addStoreGame: service.add } }))
 vi.mock('@/services/GamesService/GamesService', () => ({ getGameById: service.game }))
+const playlists = vi.hoisted(() => ({ import: vi.fn(), list: vi.fn() }))
+vi.mock('@/services/PlaylistService/PlaylistService', () => ({ importPlaylist: playlists.import, getPlaylists: playlists.list, addPlaylistGames: vi.fn() }))
+vi.mock('@/services/PlaylistService/PlaylistGroupService', () => ({ getPlaylistGroups: async () => [] }))
 
 const year = (value: number, hours: number): SteamReplayYear => ({
 	year: value,
@@ -126,6 +129,38 @@ describe('SteamReplay', () => {
 		service.game.mockResolvedValue(createGame({ id: 9, name: 'Half-Life' }))
 		await userEvent.click(screen.getByRole('button', { name: 'Abrirlo' }))
 		await waitFor(() => expect(service.game).toHaveBeenCalledWith(9))
+	})
+
+	it('makes a playlist with the most played games of the year', async () => {
+		const played = year(2026, 40)
+		played.replay.games = Array.from({ length: 14 }, (_, index) => ({
+			appId: 100 + index,
+			name: `Game ${index}`,
+			seconds: 9000 - index,
+			sessions: 1,
+			isNew: false,
+			isDemo: index === 13,
+		}))
+		played.gameIds = Object.fromEntries(played.replay.games.filter((_, index) => index !== 1).map((game) => [game.appId, game.appId + 1000]))
+		service.list.mockResolvedValue([played])
+		playlists.list.mockResolvedValue([])
+		playlists.import.mockRejectedValueOnce(Object.assign(new Error('taken'), { status: 409 })).mockImplementation(async (data) => ({ id: 5, name: data.name, items: [] }))
+		show()
+		await userEvent.click(await screen.findByRole('button', { name: 'Crear playlist' }))
+		const sheet = within(screen.getByRole('dialog', { name: 'Añadir a playlist' }))
+		expect(sheet.getByRole('textbox')).toHaveValue('Steam 2026')
+		expect(sheet.getByText(/^1 juego de este periodo no está en GDB/)).toBeVisible()
+		await userEvent.click(sheet.getByRole('radio', { name: 'Top 10' }))
+		await userEvent.click(sheet.getByRole('button', { name: 'Crear con 10 juegos' }))
+		expect(await sheet.findByRole('alert')).toHaveTextContent('Ya tienes una playlist con ese nombre')
+		await userEvent.type(sheet.getByRole('textbox'), ' top')
+		await userEvent.click(sheet.getByRole('button', { name: 'Crear con 10 juegos' }))
+		expect(await sheet.findByRole('status')).toHaveTextContent('«Steam 2026 top» creada con 10 juegos.')
+		// In order of hours, without the demo and the game that GDB does not have.
+		expect(playlists.import.mock.lastCall![0]).toMatchObject({
+			name: 'Steam 2026 top',
+			games: [100, 102, 103, 104, 105, 106, 107, 108, 109, 110].map((id) => ({ gameId: id + 1000 })),
+		})
 	})
 
 	it('shows in the game the years and months it was played', async () => {

@@ -115,6 +115,11 @@ Manual playlists contain the games and order you choose. Automatic playlists
 follow saved filters; optional templates are editable starting points. Capacity
 is separate from preview size. Removing a game from a playlist does not delete it.
 
+**Select** in a playlist chooses several games: autofill them (what it saves appears by
+itself), edit them, refresh artwork, add them to another playlist or take them off this
+one. **Add to playlist** is also in the Library selection, and **Create playlist** makes one
+from the games of a Steam Replay year or month, or of a year in Statistics.
+
 Folders organize playlists. Their action menus provide direct Edit/Move without
 entering check mode. Item menus/handles reorder membership; a view-only sort must
 be changed back to Playlist order before moving games. Bulk-list selection remains.

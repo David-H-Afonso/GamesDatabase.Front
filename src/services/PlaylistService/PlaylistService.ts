@@ -18,6 +18,11 @@ export const reorderPlaylists = (orderedIds: number[]) =>
 	customFetch<void>(BASE.reorder, { method: 'POST', body: { orderedIds }, baseURL: environment.baseUrl }).then(collectionChanged)
 export const addPlaylistItem = (id: number, gameId: number, statusId?: number) =>
 	customFetch<Playlist>(BASE.items(id), { method: 'POST', body: { gameId, ...(statusId !== undefined ? { statusId } : {}) }, baseURL: environment.baseUrl }).then(collectionChanged)
+/** Games already in the playlist stay where they are. */
+export const addPlaylistGames = (id: number, gameIds: number[]) =>
+	customFetch<Playlist>(BASE.addGames(id), { method: 'POST', body: { gameIds }, baseURL: environment.baseUrl }).then(collectionChanged)
+export const removePlaylistGames = (id: number, gameIds: number[]) =>
+	customFetch<Playlist>(BASE.removeGames(id), { method: 'POST', body: { gameIds }, baseURL: environment.baseUrl }).then(collectionChanged)
 export const removePlaylistItem = (id: number, itemId: number) =>
 	customFetch<Playlist>(BASE.removeItem(id, itemId), { method: 'DELETE', baseURL: environment.baseUrl }).then(collectionChanged)
 export const reorderPlaylistItems = (id: number, orderedIds: number[]) =>

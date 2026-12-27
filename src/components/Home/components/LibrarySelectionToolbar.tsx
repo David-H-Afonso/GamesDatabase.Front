@@ -17,6 +17,9 @@ interface Props {
 	onDeselectAll?: () => void
 	onBulkEdit?: () => void
 	onBulkDelete?: () => void
+	onAddToPlaylist?: () => void
+	/** Takes the games off the list they are shown in, without deleting them. */
+	onRemove?: () => void
 	onBulkExport?: () => void
 	onBulkRefreshImages?: (field: ArtworkField) => void
 	bulkImagesDisabled?: boolean
@@ -33,6 +36,8 @@ export const LibrarySelectionToolbar = ({
 	onDeselectAll,
 	onBulkEdit,
 	onBulkDelete,
+	onAddToPlaylist,
+	onRemove,
 	onBulkExport,
 	onBulkRefreshImages,
 	bulkImagesDisabled = false,
@@ -58,9 +63,9 @@ export const LibrarySelectionToolbar = ({
 	const restoreAction = useRef<string | null>(null)
 	const present: Record<OptionalGroup, boolean> = {
 		selection: Boolean(onSelectAll || onDeselectAll),
-		edit: Boolean(onBulkEdit),
+		edit: Boolean(onBulkEdit || onAddToPlaylist),
 		artwork: Boolean(onBulkRefreshImages),
-		secondary: Boolean(onBulkExport || onBulkDelete),
+		secondary: Boolean(onBulkExport || onBulkDelete || onRemove),
 	}
 	const measurementKey = JSON.stringify([
 		i18n.resolvedLanguage ?? i18n.language,
@@ -72,6 +77,8 @@ export const LibrarySelectionToolbar = ({
 		Boolean(onDeselectAll),
 		Boolean(onBulkExport),
 		Boolean(onBulkDelete),
+		Boolean(onAddToPlaylist),
+		Boolean(onRemove),
 		...collapseOrder.map((group) => present[group]),
 		bulkImagesDisabled,
 	])
@@ -194,13 +201,22 @@ export const LibrarySelectionToolbar = ({
 			)}
 		</>
 	)
-	const editAction = (close?: () => void) =>
-		onBulkEdit && (
-			<button type='button' className='gdb-bulk-toolbar__button' data-bulk-action='edit' disabled={disabled} onClick={() => run(onBulkEdit, close)}>
-				<CollectionIcon name='edit' />
-				{t('home.chips.bulkEdit')}
-			</button>
-		)
+	const editActions = (close?: () => void) => (
+		<>
+			{onAddToPlaylist && (
+				<button type='button' className='gdb-bulk-toolbar__button' data-bulk-action='playlist' disabled={disabled} onClick={() => run(onAddToPlaylist, close)}>
+					<CollectionIcon name='playlists' />
+					{t('gallery.playlist.addTo')}
+				</button>
+			)}
+			{onBulkEdit && (
+				<button type='button' className='gdb-bulk-toolbar__button' data-bulk-action='edit' disabled={disabled} onClick={() => run(onBulkEdit, close)}>
+					<CollectionIcon name='edit' />
+					{t('home.chips.bulkEdit')}
+				</button>
+			)}
+		</>
+	)
 	const artworkActions = (close?: () => void) => (
 		<div className='gdb-bulk-toolbar__artwork' role='group' aria-label={t('gallery.bulkToolbar.artwork')}>
 			<select
@@ -232,6 +248,12 @@ export const LibrarySelectionToolbar = ({
 					{t('home.chips.bulkExport')}
 				</button>
 			)}
+			{onRemove && (
+				<button type='button' className='gdb-bulk-toolbar__button' data-bulk-action='remove' disabled={disabled} onClick={() => run(onRemove, close)}>
+					<CollectionIcon name='close' />
+					{t('gallery.playlist.removeSelected')}
+				</button>
+			)}
 			{onBulkDelete && (
 				<button
 					type='button'
@@ -257,7 +279,7 @@ export const LibrarySelectionToolbar = ({
 					{(close) => (
 						<>
 							{overflowed('selection') && <div className='gdb-bulk-toolbar-menu__group'>{selectionActions(close)}</div>}
-							{overflowed('edit') && editAction(close)}
+							{overflowed('edit') && editActions(close)}
 							{overflowed('artwork') && (
 								<div className='gdb-bulk-toolbar-menu__group'>
 									<p>{t('gallery.bulkToolbar.artwork')}</p>
@@ -368,7 +390,7 @@ export const LibrarySelectionToolbar = ({
 						groups.current.edit = node
 					}}
 					className='gdb-bulk-toolbar__group'>
-					{editAction()}
+					{editActions()}
 				</div>
 			)}
 			{present.artwork && !overflowed('artwork') && (

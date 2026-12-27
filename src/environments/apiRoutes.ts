@@ -129,6 +129,8 @@ export const apiRoutes = {
 		delete: (id: number) => `/playlists/${id}`,
 		reorder: '/playlists/reorder',
 		items: (id: number) => `/playlists/${id}/items`,
+		addGames: (id: number) => `/playlists/${id}/items/batch`,
+		removeGames: (id: number) => `/playlists/${id}/items/remove`,
 		removeItem: (id: number, itemId: number) => `/playlists/${id}/items/${itemId}`,
 		reorderItems: (id: number) => `/playlists/${id}/items/reorder`,
 		export: (id: number, reference: 'id' | 'name') => `/playlists/${id}/export?reference=${reference}`,

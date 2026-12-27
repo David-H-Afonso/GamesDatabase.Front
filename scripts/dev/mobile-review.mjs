@@ -56,12 +56,29 @@ const SCREENS = {
 	'playlists': ['/playlists'],
 	'playlist-folders': ['/playlists', click('.playlist-library__collapse')],
 	'playlist': ['/playlists/1'],
+	'playlist-selection': [
+		'/playlists/1',
+		async (page) => (
+			await click('.playlist-select')(page),
+			await click('.playlist-game .gdb-game-select-target')(page),
+			await click('.playlist-game .gdb-game-select-target', 1)(page)
+		),
+	],
+	'playlist-selection-menu': [
+		'/playlists/1',
+		async (page) => (
+			await click('.playlist-select')(page),
+			await click('.playlist-game .gdb-game-select-target')(page),
+			await click('.gdb-bulk-toolbar .gdb-context-menu>button')(page)
+		),
+	],
 	'statistics': ['/statistics'],
 	...Object.fromEntries(['year', 'achievements', 'completion', 'time', 'ranking', 'developers', 'replay'].map((tab) => [`statistics-${tab}`, [`/statistics?tab=${tab}`]])),
 	'statistics-replay-games': [
 		'/statistics?tab=replay',
 		async (page) => (await click('.gdb-activity-bars button', 6)(page), await page.locator('.gdb-replay__games').scrollIntoViewIfNeeded()),
 	],
+	'statistics-replay-playlist': ['/statistics?tab=replay', click('.gdb-replay__games-heading > .gdb-text-button')],
 	'statistics-replay-end': ['/statistics?tab=replay', (page) => page.locator('.gdb-replay__side').scrollIntoViewIfNeeded()],
 	'focus': ['/focus'],
 	'shelves': ['/shelves'],
@@ -215,6 +232,34 @@ const FLOWS = {
 		await settled(page)
 		const after = await page.evaluate(() => window.scrollY)
 		expect(page.url().includes('tab=replay') && Math.abs(after - before) < 5, `it ended at ${page.url()}, from ${before}px to ${after}px`)
+	},
+	'make a playlist from a Steam Replay, add its games to another and take some off': async (page) => {
+		await page.goto(`${environment.webUrl}/#/statistics?tab=replay`)
+		await page.getByRole('button', { name: 'Create playlist' }).click()
+		const dialog = page.locator('dialog[open]')
+		await dialog.getByText('Top 10', { exact: true }).click()
+		await dialog.getByRole('button', { name: 'Create with 10 games' }).click()
+		await dialog.getByRole('button', { name: 'Open playlist' }).click()
+		await page.getByRole('heading', { name: 'Steam 2026', level: 1 }).waitFor()
+		const games = page.locator('.playlist-game')
+		expect((await games.count()) === 10, `it has ${await games.count()} games`)
+		await page.locator('.playlist-select').click()
+		for (const index of [0, 1, 2]) await games.nth(index).locator('.gdb-game-select-target').click()
+		const more = page.locator('.gdb-bulk-toolbar .gdb-context-menu > button')
+		await more.click()
+		await page.getByRole('button', { name: 'Add to playlist' }).click()
+		await dialog.getByText('One I already have').click()
+		await dialog.locator('select').selectOption({ label: 'Weekend shortlist (8)' })
+		await dialog.getByRole('button', { name: 'Add 3 games' }).click()
+		await dialog.getByText('3 games added to').waitFor()
+		await dialog.getByRole('button', { name: 'Close' }).last().click()
+		await more.click()
+		await page.getByRole('button', { name: 'Remove from playlist' }).click()
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Remove from playlist' }).click()
+		await page.waitForFunction(() => document.querySelectorAll('.playlist-game').length === 7)
+		await page.reload()
+		await games.first().waitFor()
+		expect((await games.count()) === 7, 'the removed games came back')
 	},
 	'open a game of the library and close it in the same place': async (page) => {
 		await page.goto(`${environment.webUrl}/#/library`)

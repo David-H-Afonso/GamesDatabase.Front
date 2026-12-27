@@ -34,6 +34,7 @@ interface Props {
 	onBulkDelete?: () => void
 	onBulkEdit?: () => void
 	onBulkAutofill?: (options: { overwrite: boolean }) => void
+	onAddToPlaylist?: () => void
 	bulkAutofillBusy?: boolean
 	selectionKey?: string
 	onBulkRefreshImages?: (field: 'logo' | 'hero' | 'cover') => void
@@ -100,6 +101,7 @@ const GameFiltersChips: React.FC<Props> = ({
 	onBulkDelete,
 	onBulkEdit,
 	onBulkAutofill,
+	onAddToPlaylist,
 	bulkAutofillBusy = false,
 	selectionKey,
 	onBulkRefreshImages,
@@ -525,6 +527,7 @@ const GameFiltersChips: React.FC<Props> = ({
 					onBulkRefreshImages={onBulkRefreshImages}
 					bulkImagesDisabled={bulkImagesDisabled}
 					onBulkAutofill={onBulkAutofill}
+					onAddToPlaylist={onAddToPlaylist}
 					bulkAutofillBusy={bulkAutofillBusy}
 					onDone={onToggleSelection}
 				/>
@@ -1572,7 +1575,6 @@ const GameFiltersChips: React.FC<Props> = ({
 												</button>
 											</>
 										)}
-
 									</div>
 								)}
 

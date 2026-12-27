@@ -5,6 +5,7 @@ import type { SteamReplayGame } from '@/services/SteamService/steamReplays'
 import { WishlistArt } from '@/components/Admin/wishlist/WishlistArt'
 import { CollectionIcon } from './CollectionIcon'
 import { CollectionSegmentedControl } from './CollectionSegmentedControl'
+import { PlaylistAddSheet } from '@/components/Playlists/PlaylistAddSheet'
 
 const PAGE = 15
 
@@ -13,6 +14,8 @@ interface Props {
 	/** The GDB game of each AppID that is in the library. */
 	gameIds: Record<number, number>
 	title: string
+	/** Suggested for a playlist made with these games. */
+	playlistName: string
 	/** Set while one month is chosen. */
 	onWholeYear?: () => void
 	onOpen: (id: number) => void
@@ -21,17 +24,19 @@ interface Props {
 }
 
 /** The games of a year or a month: open the ones in GDB, add the others, and go to Steam from any of them. */
-export function SteamReplayGames({ games, gameIds, title, onWholeYear, onOpen, hours, share }: Props) {
+export function SteamReplayGames({ games, gameIds, title, playlistName, onWholeYear, onOpen, hours, share }: Props) {
 	const { t } = useTranslation()
 	const [limit, setLimit] = useState(PAGE)
 	const [onlyAbsent, setOnlyAbsent] = useState(false)
 	const [adding, setAdding] = useState<ReadonlySet<number>>(new Set())
+	const [playlistOpen, setPlaylistOpen] = useState(false)
 	const [notice, setNotice] = useState<{ name: string; id?: number }>()
 
 	const name = (game: SteamReplayGame) => game.name || t('gallery.steamReplay.unnamed', { id: game.appId })
 	// Steam has no page to fill the record of a game without a name, and a demo is not a game of the collection.
 	const canAdd = (game: SteamReplayGame) => !gameIds[game.appId] && !game.isDemo && Boolean(game.name)
 	const absent = games.filter(canAdd)
+	const owned = [...new Set(games.filter((game) => !game.isDemo && gameIds[game.appId]).map((game) => gameIds[game.appId]))]
 	const shown = onlyAbsent ? absent : games
 
 	const add = async (game: SteamReplayGame) => {
@@ -56,6 +61,12 @@ export function SteamReplayGames({ games, gameIds, title, onWholeYear, onOpen, h
 						{t('gallery.statistics.allYear')}
 					</button>
 				)}
+				{owned.length > 0 && (
+					<button type='button' className='gdb-text-button' onClick={() => setPlaylistOpen(true)}>
+						<CollectionIcon name='playlists' />
+						{t('gallery.playlist.createFrom')}
+					</button>
+				)}
 				{(absent.length > 0 || onlyAbsent) && (
 					<CollectionSegmentedControl
 						label={t('gallery.steamReplay.filter')}
@@ -71,6 +82,7 @@ export function SteamReplayGames({ games, gameIds, title, onWholeYear, onOpen, h
 					/>
 				)}
 			</div>
+			{playlistOpen && <PlaylistAddSheet gameIds={owned} suggestedName={playlistName} ranked leftOut={absent.length} onClose={() => setPlaylistOpen(false)} />}
 			<div role='status' className='gdb-replay__added'>
 				{notice &&
 					(notice.id ? (

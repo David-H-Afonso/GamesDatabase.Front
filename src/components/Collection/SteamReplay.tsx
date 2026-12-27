@@ -216,6 +216,11 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 					games={games}
 					gameIds={shown.gameIds}
 					title={month ? t('gallery.steamReplay.monthGames', { month: collectionMonth(month.month, i18n.language) }) : t('gallery.steamReplay.yearGames')}
+					playlistName={
+						month
+							? t('gallery.playlist.replayMonthName', { month: collectionMonth(month.month, i18n.language), year: shown.year })
+							: t('gallery.playlist.replayName', { year: shown.year })
+					}
 					onWholeYear={month && (() => select(shown.year))}
 					onOpen={(id) => void open(id)}
 					hours={hours}

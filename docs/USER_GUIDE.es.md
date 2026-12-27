@@ -115,6 +115,11 @@ Las manuales guardan juegos/orden elegidos. Las automáticas siguen filtros;
 las plantillas son puntos de partida editables. Capacidad y preview son distintos.
 Quitar de una playlist no elimina el juego.
 
+**Seleccionar**, dentro de una playlist, elige varios juegos: autocompletarlos (lo que guarda
+aparece solo), editarlos, refrescar imágenes, añadirlos a otra playlist o quitarlos de esta.
+**Añadir a playlist** está también en la selección de la Biblioteca, y **Crear playlist** hace
+una con los juegos de un año o mes de Steam Replay, o de un año en Estadísticas.
+
 Los menús de playlists ofrecen Editar/Mover sin entrar antes en checks. Los menús
 y tiradores de sus juegos ordenan pertenencia; vuelve a Orden de la playlist
 antes de mover desde otra ordenación visual. Se conserva la selección múltiple.
