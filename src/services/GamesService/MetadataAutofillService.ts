@@ -21,6 +21,7 @@ const unavailableSources = new Set([
 	'wikidataUnavailable',
 	'durationSourceUnavailable',
 	'criticSourceUnavailable',
+	'platformCriticSourceUnavailable',
 	'catalogSourceUnavailable',
 	'artworkSourceUnavailable',
 ])

@@ -65,7 +65,8 @@ cambia tu nota, comentarios, estado, tiempo, progreso ni App ID. Las horas son l
 HLTB que publica Deku Deals, no tu tiempo jugado; solo se envía el título. Si una fuente no
 encuentra nada o no responde, tu campo se queda como estaba.
 
-La nota es el Metacritic de Steam o el Metacritic/OpenCritic que atribuye Deku Deals. Se
+La nota es el Metacritic de Steam o el de la plataforma de tu copia, desde Wikipedia. Si no
+hay ninguno, el Metacritic/OpenCritic que atribuye Deku Deals. Se
 guarda su proveedor real y la revisión avisa si puede ser de otra plataforma.
 
 Para varios juegos, selecciónalos y usa **Autorrellenar** con rayo. Rellena vacíos;

@@ -383,6 +383,17 @@ describe('filling a game is one lookup, one review and one save', () => {
 		expect(within(row).getByText('May be from another platform')).toBeVisible()
 	})
 
+	it.each([
+		[{ source: 'wikipedia', criticScope: 'own-platform', criticProvider: 'Metacritic' }, "Your platform's score"],
+		[{ source: 'dekudeals', criticScope: 'listed-platform', criticProvider: 'OpenCritic' }, 'Average of all platforms'],
+	])('says whose score it is %#', async (evidence, text) => {
+		const url = evidence.source === 'wikipedia' ? 'https://en.wikipedia.org/wiki/Hollow_Knight' : 'https://www.dekudeals.com/items/hollow-knight'
+		await open({ ...preview, fields: [{ field: 'critic', current: null, value: 78, url, criticUrl: null, ...evidence }], candidates: [found] })
+		const row = box(/78\/100/).closest('li')!
+		expect(within(row).getByText(text)).toBeVisible()
+		expect(within(row).getByRole('link')).toHaveAttribute('href', url)
+	})
+
 	it('works with an API that does not group candidates yet', async () => {
 		await open({ ...preview, candidates: undefined, matches: [steam, deku] })
 		expect(screen.getByRole('region', { name: 'Game found' })).toHaveTextContent('Hollow Knight')

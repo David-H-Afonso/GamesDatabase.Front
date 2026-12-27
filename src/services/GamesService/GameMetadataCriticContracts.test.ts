@@ -30,6 +30,22 @@ describe('critic provenance transport contracts, not live-source proof', () => {
 		request.mockResolvedValue(attributed)
 		expect(await previewGameMetadata(51, lookup)).toBe(attributed)
 	})
+	it('accepts the score of the copy’s own platform from Wikipedia, and nothing else from it', async () => {
+		const own = {
+			...critic,
+			source: 'wikipedia',
+			url: 'https://en.wikipedia.org/wiki/Hollow_Knight',
+			criticProvider: 'Metacritic',
+			criticScope: 'own-platform',
+			criticUrl: 'https://www.metacritic.com/game/hollow-knight/critic-reviews/?platform=pc',
+		}
+		request.mockResolvedValueOnce({ ...preview, fields: [own] })
+		expect((await previewGameMetadata(51, lookup)).fields).toEqual([own])
+		for (const overrides of [{ criticScope: 'listed-platform' }, { criticProvider: 'OpenCritic', criticUrl: null }, { field: 'developer', value: 'Studio' }]) {
+			request.mockResolvedValueOnce({ ...preview, fields: [{ ...own, ...overrides }] })
+			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
+		}
+	})
 	it.each([
 		{ criticProvider: 'SteamDB' },
 		{ criticProvider: undefined },

@@ -35,8 +35,10 @@ use **Edit game → Artwork → Refresh hero from Steam** before saving.
 
 ### Critic provenance
 
-The order is **Steam-edition Metacritic → Metacritic published by Deku Deals →
-OpenCritic published by Deku Deals**. The saved game retains the real provider,
+The order is **Steam-edition Metacritic (PC copies) → Metacritic for your copy's own
+platform, from Wikipedia → Metacritic or OpenCritic published by Deku Deals**. Deku does
+not say which platform its Metacritic score is for, so its OpenCritic, an average of all
+platforms, is used when both differ by more than five points. The saved game retains the real provider,
 not a provider chosen from the account default. Critic ratings use /100; the
 adjacent Metacritic user badge is not a critic rating.
 

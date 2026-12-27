@@ -65,8 +65,8 @@ The lookup never changes your grade, notes, status, playtime, progress or linked
 Hours are the HLTB figures published by Deku Deals, not your playtime; only the title is
 sent. A source that finds nothing or does not answer leaves your field as it was.
 
-The rating is Steam's Metacritic, or the Metacritic/OpenCritic one attributed by Deku
-Deals. Its real provider is saved, and the review says when it may be for another platform.
+The rating is Steam's Metacritic, or the one for your copy's platform from Wikipedia. If
+neither exists, it is the Metacritic/OpenCritic one attributed by Deku Deals. Its real provider is saved, and the review says when it may be for another platform.
 
 For multiple games, select their cards/rows and run lightning **Autofill**. It fills
 vacant fields; enabling adjacent **Replace** requires its own warning confirmation

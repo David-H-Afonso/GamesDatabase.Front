@@ -37,8 +37,10 @@ Imágenes → Actualizar hero desde Steam** antes de guardar.
 
 ### Procedencia de la crítica
 
-El orden es **Metacritic de la edición Steam → Metacritic publicado en Deku Deals →
-OpenCritic publicado en Deku Deals**. El juego conserva el proveedor real, no el
+El orden es **Metacritic de la edición Steam (copias de PC) → Metacritic de la plataforma
+de tu copia, desde Wikipedia → Metacritic u OpenCritic publicado en Deku Deals**. Deku no
+dice de qué plataforma es su Metacritic, así que se usa su OpenCritic, media de todas las
+plataformas, si difieren en más de cinco puntos. El juego conserva el proveedor real, no el
 predeterminado de la cuenta. Crítica usa /100; el indicador contiguo de usuarios de
 Metacritic no es una nota de crítica.
 

@@ -102,7 +102,8 @@ export const GameMetadataSheet = ({ game, onClose, jobReview }: { game: Game; on
 						</a>
 					)}
 					{rounded && <span>{t('metadata.review.rounded', { source: formatCollectionNumber(field.sourceHours!, i18n.language, 2) })}</span>}
-					{field.criticScope === 'listed-platform' && <span>{t('metadata.review.otherPlatform')}</span>}
+					{field.criticScope === 'own-platform' && <span>{t('metadata.review.ownPlatform')}</span>}
+					{field.criticScope === 'listed-platform' && <span>{t(field.criticProvider === 'OpenCritic' ? 'metadata.review.allPlatforms' : 'metadata.review.otherPlatform')}</span>}
 				</p>
 			</li>
 		)

@@ -99,6 +99,7 @@ const unavailableSources: Record<string, string> = {
 	wikidataUnavailable: 'Wikidata',
 	durationSourceUnavailable: 'Deku Deals',
 	criticSourceUnavailable: 'Deku Deals',
+	platformCriticSourceUnavailable: 'Wikipedia',
 	catalogSourceUnavailable: 'Deku Deals',
 	artworkSourceUnavailable: 'SteamGridDB / LaunchBox',
 }
@@ -108,6 +109,7 @@ export const metadataSourceNames: Record<string, string> = {
 	steam: 'Steam',
 	wikidata: 'Wikidata',
 	dekudeals: 'Deku Deals',
+	wikipedia: 'Wikipedia',
 	steamgriddb: 'SteamGridDB',
 	launchbox: 'LaunchBox',
 	nintendo: 'Nintendo',

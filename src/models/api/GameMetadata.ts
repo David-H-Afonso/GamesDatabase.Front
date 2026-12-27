@@ -34,7 +34,7 @@ export interface MetadataCandidate {
 	criticProvider?: MetadataCriticProvider | null
 	currentCriticProvider?: MetadataCriticProvider | null
 	criticUrl?: string | null
-	criticScope?: 'steam-edition' | 'listed-platform' | null
+	criticScope?: 'steam-edition' | 'own-platform' | 'listed-platform' | null
 	unchanged?: boolean
 }
 export interface MetadataArtworkOption {
