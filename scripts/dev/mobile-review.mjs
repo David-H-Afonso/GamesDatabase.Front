@@ -252,7 +252,7 @@ const FLOWS = {
 		await dialog.locator('select').selectOption({ label: 'Weekend shortlist (8)' })
 		await dialog.getByRole('button', { name: 'Add 3 games' }).click()
 		await dialog.getByText('3 games added to').waitFor()
-		await dialog.getByRole('button', { name: 'Close' }).last().click()
+		await dialog.getByRole('button', { name: 'Stay here' }).click()
 		await more.click()
 		await page.getByRole('button', { name: 'Remove from playlist' }).click()
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Remove from playlist' }).click()

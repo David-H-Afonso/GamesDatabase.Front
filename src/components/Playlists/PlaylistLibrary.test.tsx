@@ -40,6 +40,11 @@ const renderLibrary = async (options: { route?: string; moveRequest?: { id: numb
 	await screen.findByRole('button', { name: /^Fixture folder/ })
 	return { ...view, actions }
 }
+const libraryMenu = async (label: string) => {
+	const name = i18n.t('gallery.playlist.libraryActions')
+	await userEvent.click(screen.getByRole('button', { name }))
+	await userEvent.click(within(screen.getByRole('dialog', { name })).getByRole('button', { name: label }))
+}
 const folder = () => screen.getByRole('button', { name: /^Fixture folder/ }).closest('section')!
 const folderOptions = () => `${i18n.t('playlists.options')}: Fixture folder`
 const folderMenu = async (label: string) => {
@@ -84,6 +89,15 @@ describe('owned playlist folders, selection and explicit order', () => {
 		expect(screen.getByRole('searchbox')).toBeInTheDocument()
 		expect(trigger).toHaveFocus()
 	})
+	it('closes the list on a phone once a playlist is chosen', async () => {
+		vi.stubGlobal('scrollTo', vi.fn())
+		vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+		const { container } = renderWithProviders(<PlaylistLibrary playlists={lists} selectedId={7} {...callbacks()} />, { preloadedState: { auth } })
+		await userEvent.click(container.querySelector<HTMLButtonElement>('[aria-controls="playlist-library-content"]')!)
+		await userEvent.click(await screen.findByRole('button', { name: /^First list/ }))
+		expect(container.querySelector('#playlist-library-content')).toHaveAttribute('hidden')
+		expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
+	})
 	it('collapses an owned folder while literal search can still find its contents', async () => {
 		await renderLibrary()
 		const user = userEvent.setup()
@@ -104,7 +118,7 @@ describe('owned playlist folders, selection and explicit order', () => {
 	it('creates a folder only through Save and keeps the name on a failed write', async () => {
 		await renderLibrary()
 		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: i18n.t('playlists.newGroup') }))
+		await libraryMenu(i18n.t('playlists.newGroup'))
 		const dialog = within(screen.getByRole('dialog', { name: i18n.t('playlists.newGroup') }))
 		await user.type(dialog.getByLabelText(i18n.t('playlists.groupName')), 'Personal folder')
 		services.save.mockRejectedValueOnce(new Error('Fixture failure'))
@@ -169,7 +183,7 @@ describe('owned playlist folders, selection and explicit order', () => {
 	it('moves only checked playlist IDs and clears selection after the confirmed operation', async () => {
 		const { actions } = await renderLibrary()
 		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: i18n.t('playlists.selectionMode') }))
+		await libraryMenu(i18n.t('gallery.playlist.organizeLists'))
 		await user.click(screen.getByRole('checkbox', { name: 'Select First list' }))
 		await user.selectOptions(screen.getByRole('combobox', { name: i18n.t('playlists.moveToGroup') }), '2')
 		await user.click(screen.getByRole('button', { name: 'Move selected' }))
@@ -190,11 +204,56 @@ describe('owned playlist folders, selection and explicit order', () => {
 	})
 	it('organizes with one row per list: grip first, checkbox last and no arrow buttons', async () => {
 		await renderLibrary()
-		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.selectionMode') }))
+		await libraryMenu(i18n.t('gallery.playlist.organizeLists'))
 		const row = screen.getByRole('checkbox', { name: 'Select First list' }).closest('.playlist-library__row')!
 		expect(row.firstElementChild).toHaveAccessibleName(i18n.t('playlists.dragPlaylist', { name: 'First list' }))
 		expect(row.lastElementChild).toContainElement(screen.getByRole('checkbox', { name: 'Select First list' }))
 		expect(screen.queryByRole('button', { name: /^Move (up|down)/ })).not.toBeInTheDocument()
+	})
+	it('sorts by name or by what was opened last without touching the saved order, and remembers it', async () => {
+		const opened = [{ ...lists[1], lastOpenedAt: '2026-12-01T00:00:00Z' }, { ...lists[2], lastOpenedAt: '2026-12-20T00:00:00Z' }, lists[0]]
+		const { container } = renderWithProviders(<PlaylistLibrary playlists={opened} selectedId={7} {...callbacks()} />, { preloadedState: { auth } })
+		await screen.findByRole('button', { name: /^Fixture folder/ })
+		const names = () => [...container.querySelectorAll('.playlist-library__name')].map((node) => node.firstChild?.textContent)
+		await userEvent.selectOptions(screen.getByLabelText('Sort playlists'), 'opened')
+		expect(names()).toEqual(['Ungrouped list', 'Second list', 'First list'])
+		// Without its folder around, each list says which one it is in.
+		expect(screen.getByRole('button', { name: /^First list/ })).toHaveTextContent('Fixture folder')
+		await userEvent.selectOptions(screen.getByLabelText('Sort playlists'), 'name')
+		expect([...folder().querySelectorAll('.playlist-library__name')].map((node) => node.textContent)).toEqual(['First list', 'Second list'])
+		expect(localStorage.getItem('gdb.playlist-sort.1')).toBe('name')
+		expect(services.reorder).not.toHaveBeenCalled()
+	})
+	it('keeps the pinned lists at hand and offers every action for a list that is not open', async () => {
+		const actions = { onPin: vi.fn(), onEdit: vi.fn(), onDuplicate: vi.fn(), onExport: vi.fn(), onDelete: vi.fn() }
+		renderWithProviders(<PlaylistLibrary playlists={[lists[0], { ...lists[1], pinned: true }, lists[2]]} selectedId={7} {...callbacks()} actions={actions} />, {
+			preloadedState: { auth },
+		})
+		await screen.findByRole('button', { name: /^Fixture folder/ })
+		const pinned = within(screen.getByRole('heading', { name: 'Pinned' }).closest('section')!)
+		expect(pinned.getByRole('button', { name: /^Second list/ })).toBeInTheDocument()
+		const name = `${i18n.t('playlists.options')}: Ungrouped list`
+		for (const [label, action] of [
+			['Pin to the top', actions.onPin],
+			['Edit playlist', actions.onEdit],
+			['Export JSON', actions.onExport],
+			['Delete', actions.onDelete],
+		] as const) {
+			await userEvent.click(screen.getByRole('button', { name }))
+			await userEvent.click(within(screen.getByRole('dialog', { name })).getByRole('button', { name: label }))
+			expect(action).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 9, name: 'Ungrouped list' }))
+		}
+	})
+	it('moves a list to a folder made on the spot', async () => {
+		services.save.mockResolvedValue({ id: 5, name: 'Brand new', sortOrder: 3 })
+		await renderLibrary({ moveRequest: { id: 9 } })
+		const dialog = within(screen.getByRole('dialog', { name: i18n.t('gallery.playlist.move') }))
+		await userEvent.selectOptions(dialog.getByRole('combobox', { name: i18n.t('playlists.moveToGroup') }), 'new')
+		await userEvent.type(dialog.getByRole('textbox', { name: 'Name of the new folder' }), 'Brand new{Enter}')
+		await waitFor(() => expect(dialog.getByRole('combobox', { name: i18n.t('playlists.moveToGroup') })).toHaveValue('5'))
+		expect(services.move).not.toHaveBeenCalled()
+		await userEvent.click(dialog.getByRole('button', { name: i18n.t('gallery.playlist.confirmMove') }))
+		await waitFor(() => expect(services.move).toHaveBeenCalledExactlyOnceWith(9, 5))
 	})
 	it('opens the direct move dialog, not selection, for an explicit move request and ignores malformed saved collapse state', async () => {
 		localStorage.setItem('gdb.playlist-groups.1', '{invalid')
@@ -214,7 +273,7 @@ describe('owned playlist folders, selection and explicit order', () => {
 	it('lets parent create/import controls act only on an explicit click', async () => {
 		const { actions } = await renderLibrary()
 		await userEvent.click(screen.getByRole('button', { name: 'New playlist' }))
-		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.import') }))
+		await libraryMenu(i18n.t('playlists.import'))
 		expect(actions.onCreate).toHaveBeenCalledOnce()
 		expect(actions.onImport).toHaveBeenCalledOnce()
 		expect(services.save).not.toHaveBeenCalled()

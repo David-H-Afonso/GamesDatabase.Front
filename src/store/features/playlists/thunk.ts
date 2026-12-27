@@ -13,6 +13,7 @@ import {
 	updatePlaylist,
 } from '@/services'
 import type { PlaylistCreateDto, PlaylistTransfer, PlaylistUpdateDto } from '@/models/api/Playlist'
+import type { AddPlaylistItemOptions } from '@/services/PlaylistService/PlaylistService'
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Playlist request failed')
 
@@ -62,9 +63,9 @@ export const reorderPlaylistsThunk = createAsyncThunk('playlists/reorder', async
 })
 export const addPlaylistItemThunk = createAsyncThunk(
 	'playlists/addItem',
-	async ({ id, gameId, statusId }: { id: number; gameId: number; statusId?: number }, { rejectWithValue }) => {
+	async ({ id, gameId, options }: { id: number; gameId: number; options?: AddPlaylistItemOptions }, { rejectWithValue }) => {
 		try {
-			return await addPlaylistItem(id, gameId, statusId)
+			return await addPlaylistItem(id, gameId, options)
 		} catch (error) {
 			return rejectWithValue(errorMessage(error))
 		}

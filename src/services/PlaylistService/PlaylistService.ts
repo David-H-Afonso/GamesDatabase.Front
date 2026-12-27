@@ -1,6 +1,6 @@
 import { customFetch } from '@/utils/customFetch'
 import { environment } from '@/environments'
-import type { Playlist, PlaylistCreateDto, PlaylistSummary, PlaylistUpdateDto, PlaylistTransfer, PlaylistRules, PlaylistPreview } from '@/models/api/Playlist'
+import type { Playlist, PlaylistFit, PlaylistCreateDto, PlaylistSummary, PlaylistUpdateDto, PlaylistTransfer, PlaylistRules, PlaylistPreview } from '@/models/api/Playlist'
 import { collectionChanged } from '@/services/CollectionService/collectionEvents'
 
 const BASE = environment.apiRoutes.playlists
@@ -16,8 +16,18 @@ export const updatePlaylist = (id: number, data: PlaylistUpdateDto) =>
 export const deletePlaylist = (id: number) => customFetch<void>(BASE.delete(id), { method: 'DELETE', baseURL: environment.baseUrl }).then(collectionChanged)
 export const reorderPlaylists = (orderedIds: number[]) =>
 	customFetch<void>(BASE.reorder, { method: 'POST', body: { orderedIds }, baseURL: environment.baseUrl }).then(collectionChanged)
-export const addPlaylistItem = (id: number, gameId: number, statusId?: number) =>
-	customFetch<Playlist>(BASE.items(id), { method: 'POST', body: { gameId, ...(statusId !== undefined ? { statusId } : {}) }, baseURL: environment.baseUrl }).then(collectionChanged)
+export const setPlaylistPinned = (id: number, pinned: boolean) => customFetch<void>(BASE.pin(id), { method: 'PUT', body: { pinned }, baseURL: environment.baseUrl })
+export const recordPlaylistOpened = (id: number) => customFetch<void>(BASE.opened(id), { method: 'POST', baseURL: environment.baseUrl })
+/** Whether a game belongs in an automatic playlist and, if not, what is missing. */
+export const getPlaylistFit = (id: number, gameId: number) => customFetch<PlaylistFit>(BASE.fit(id, gameId), { method: 'GET', baseURL: environment.baseUrl })
+export interface AddPlaylistItemOptions {
+	/** Changes the game to this status, so that it meets the rules of an automatic playlist. */
+	statusId?: number
+	/** Keeps the game in an automatic playlist by hand, whatever its rules say. */
+	alwaysInclude?: boolean
+}
+export const addPlaylistItem = (id: number, gameId: number, options: AddPlaylistItemOptions = {}) =>
+	customFetch<Playlist>(BASE.items(id), { method: 'POST', body: { gameId, ...options }, baseURL: environment.baseUrl }).then(collectionChanged)
 /** Games already in the playlist stay where they are. */
 export const addPlaylistGames = (id: number, gameIds: number[]) =>
 	customFetch<Playlist>(BASE.addGames(id), { method: 'POST', body: { gameIds }, baseURL: environment.baseUrl }).then(collectionChanged)

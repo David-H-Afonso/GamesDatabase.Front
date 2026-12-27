@@ -1,4 +1,5 @@
 @use './collection-selects.scss';
+@use './focus-fields.scss';
 @use './legacy-controls.scss';
 
 @font-face {
@@ -44,11 +45,6 @@ html[data-experience='gallery'] {
 	:focus-visible {
 		outline: 2px solid var(--gdb-accent);
 		outline-offset: 4px;
-	}
-	// Compound search fields keep their focus ring on the outer control only.
-	:is(.gdb-search-input, .focus-search, .playlist-search) > input:is(:focus, :focus-visible) {
-		outline: 0;
-		box-shadow: none;
 	}
 	::selection {
 		background: var(--gdb-accent);

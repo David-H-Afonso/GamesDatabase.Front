@@ -1,16 +1,28 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useGamePlatform, useGamePlayedStatus, useGameStatus } from '@/hooks'
-import type { PlaylistPreview, PlaylistRules } from '@/models/api/Playlist'
+import { useRuleCatalogs } from '@/hooks'
+import type { PlaylistConditions, PlaylistPreview, PlaylistRules } from '@/models/api/Playlist'
 import type { NameSearch } from '@/models/api/NameSearch'
 import { previewPlaylist } from '@/services/PlaylistService/PlaylistService'
+import {
+	activeConditions,
+	blankConditions,
+	conditionDefaults,
+	conditionGroups,
+	conditionSets,
+	exclusiveYears,
+	playlistConditions,
+	withConditionSets,
+	withoutCondition,
+	type PlaylistCondition,
+} from '@/utils/playlistConditions'
 import { describePlaylistRules, playlistNameSearch } from '@/utils/playlistRules'
 import { useAppSelector } from '@/store/hooks'
-import { MultiSelectField } from './MultiSelectField'
-import { NameSearchField, type NameSearchFieldHandle } from './NameSearchField'
+import type { NameSearchFieldHandle } from './NameSearchField'
+import { PlaylistConditionField } from './PlaylistConditionField'
 import { CollectionIcon } from './CollectionIcon'
 import { GameArtwork } from './GameArtwork'
-import { localReleaseTimeZone } from '@/utils/collectionTemplates'
+import './PlaylistRulesFields.scss'
 
 export interface PlaylistRulesFieldsHandle {
 	getValue: () => PlaylistRules
@@ -20,26 +32,82 @@ interface Props {
 	onChange: (rules: PlaylistRules) => void
 	maxLength?: number | null
 	requireNameTerm?: boolean
+	/** Names for the games that were added or taken out by hand. */
+	knownGames?: ReadonlyArray<{ id: number; name: string }>
 }
-export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(function PlaylistRulesFields({ rules, onChange, maxLength = null, requireNameTerm = false }, ref) {
-	const { t } = useTranslation(),
-		{ statuses, activeStatuses } = useGameStatus(),
-		{ platforms, activePlatforms } = useGamePlatform(),
-		{ playedStatuses, activePlayedStatuses } = useGamePlayedStatus()
+interface Block {
+	key: number
+	value: PlaylistConditions
+	/** The conditions on screen, in the order they were added; some may still be blank. */
+	shown: string[]
+}
+/** The API takes the first set and ten more. */
+const maxBlocks = 11
+const sortOptions: PlaylistRules['sortBy'][] = [
+	'Name',
+	'Grade',
+	'EffectiveGrade',
+	'EffectivePlayedDate',
+	'Critic',
+	'Metacritic',
+	'Steam',
+	'Score',
+	'Released',
+	'Added',
+	'Updated',
+	'Story',
+	'Completion',
+	'Playtime',
+	'Position',
+]
+const conditionById = new Map(playlistConditions.map((condition) => [condition.id, condition]))
+const withName = (value: PlaylistConditions, name?: NameSearch): PlaylistConditions => {
+	const nameSearch = name ?? playlistNameSearch(value)
+	return { ...value, search: undefined, nameSearch: nameSearch.includeTerms.length || nameSearch.excludeTerms.length ? nameSearch : undefined }
+}
+
+export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(function PlaylistRulesFields(
+	{ rules, onChange, maxLength = null, requireNameTerm = false, knownGames },
+	ref
+) {
+	const { t } = useTranslation()
+	const catalogs = useRuleCatalogs()
 	const storedGames = useAppSelector((state) => state.games.games)
-	const statusOptions = useMemo(() => [...new Map([...statuses, ...activeStatuses].map((value) => [value.id, value])).values()], [statuses, activeStatuses])
-	const platformOptions = platforms.length ? platforms : activePlatforms,
-		playedOptions = playedStatuses.length ? playedStatuses : activePlayedStatuses
-	const names = useRef<NameSearchFieldHandle>(null)
-	const [effectiveSearch, setEffectiveSearch] = useState<NameSearch>(() => playlistNameSearch(rules))
+	const nextKey = useRef(0)
+	const newBlock = (value: PlaylistConditions): Block => ({ key: nextKey.current++, value, shown: activeConditions(value).map((condition) => condition.id) })
+	const [blocks, setBlocks] = useState<Block[]>(() =>
+		conditionSets(rules).map((value, index) => {
+			const block = newBlock(value)
+			return requireNameTerm && !index && !block.shown.includes('name') ? { ...block, shown: ['name', ...block.shown] } : block
+		})
+	)
+	const root = useRef<HTMLDivElement>(null)
+	const names = useRef(new Map<number, NameSearchFieldHandle>())
+	// What is typed in the name fields counts before it is confirmed as a term.
+	const [typedNames, setTypedNames] = useState<Record<number, NameSearch>>({})
+	const [added, setAdded] = useState<string>()
 	const [preview, setPreview] = useState<{ value: PlaylistPreview | null; loading: boolean; error: boolean }>({ value: null, loading: true, error: false })
-	const effective = { ...rules, search: undefined, nameSearch: effectiveSearch },
-		signature = JSON.stringify(effective)
-	const missingNameTerm = requireNameTerm && !effectiveSearch.includeTerms.length
-	const yearRule = rules.gotyYear != null ? 'gotyYear' : rules.playedYear != null ? 'playedYear' : rules.releaseYear != null ? 'releaseYear' : undefined
-	const year = yearRule ? rules[yearRule] : undefined
-	const invalidYear = year != null && (year < 1900 || year > 2100 || !Number.isInteger(year))
-	useImperativeHandle(ref, () => ({ getValue: () => ({ ...rules, search: undefined, nameSearch: names.current?.getValue() ?? playlistNameSearch(rules) }) }), [rules])
+
+	const effective = withConditionSets(
+		rules,
+		blocks.map((block) => withName(block.value, block.shown.includes('name') ? typedNames[block.key] : undefined))
+	)
+	const signature = JSON.stringify(effective)
+	const missingNameTerm = requireNameTerm && !(typedNames[blocks[0].key] ?? playlistNameSearch(blocks[0].value)).includeTerms.length
+	const invalidYear = blocks.some(({ value, shown }) =>
+		shown.some((id) => {
+			const condition = conditionById.get(id)!
+			const year = condition.kind === 'year' ? (value[condition.field] as number | undefined) : undefined
+			return year != null && (year < 1900 || year > 2100 || !Number.isInteger(year))
+		})
+	)
+	useImperativeHandle(ref, () => ({
+		getValue: () =>
+			withConditionSets(
+				rules,
+				blocks.map((block) => withName(block.value, block.shown.includes('name') ? names.current.get(block.key)?.getValue() : undefined))
+			),
+	}))
 	useEffect(() => {
 		if (missingNameTerm || invalidYear) return
 		const controller = new AbortController()
@@ -58,42 +126,30 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 			controller.abort()
 		}
 	}, [signature, maxLength, missingNameTerm, invalidYear])
+	useEffect(() => {
+		if (added) root.current?.querySelector<HTMLElement>(`[data-condition="${added}"] :is(input, select, summary)`)?.focus()
+	}, [added])
+
 	const update = (patch: Partial<PlaylistRules>) => onChange({ ...rules, ...patch })
-	const tri = (field: 'favorite' | 'hasSteam' | 'fullCompletion' | 'allAchievements', label: string) => (
-		<label>
-			{label}
-			<select
-				value={rules[field] == null ? '' : String(rules[field])}
-				onChange={(event) => update({ [field]: event.target.value === '' ? undefined : event.target.value === 'true' })}>
-				<option value=''>{t('gallery.rules.any')}</option>
-				<option value='true'>{t('gallery.rules.yes')}</option>
-				<option value='false'>{t('gallery.rules.no')}</option>
-			</select>
-		</label>
-	)
-	const numberField = (
-		field: 'minGrade' | 'maxGrade' | 'minCritic' | 'maxCritic' | 'minScore' | 'maxScore' | 'releasedFromYear' | 'releasedToYear' | 'limit',
-		label: string,
-		minimum: number,
-		maximum?: number,
-		step = 1
-	) => (
-		<label>
-			{label}
-			<input
-				type='number'
-				min={minimum}
-				max={maximum}
-				step={step}
-				value={rules[field] ?? ''}
-				onChange={(event) => update({ [field]: event.target.value === '' ? undefined : Number(event.target.value) })}
-			/>
-		</label>
-	)
+	const changeBlocks = (next: Block[]) => {
+		setBlocks(next)
+		onChange(
+			withConditionSets(
+				rules,
+				next.map((block) => withName(block.value))
+			)
+		)
+	}
+	const changeBlock = (key: number, change: (block: Block) => Block) => changeBlocks(blocks.map((block) => (block.key === key ? change(block) : block)))
+	const addCondition = (block: Block, condition: PlaylistCondition) => {
+		changeBlock(block.key, (current) => ({ ...current, shown: [...current.shown, condition.id], value: { ...current.value, ...conditionDefaults(condition) } }))
+		setAdded(`${block.key}-${condition.id}`)
+	}
+	const removeCondition = (block: Block, condition: PlaylistCondition) =>
+		changeBlock(block.key, (current) => ({ ...current, shown: current.shown.filter((id) => id !== condition.id), value: withoutCondition(current.value, condition) }))
+
+	const several = blocks.length > 1
 	const priorities = rules.statusPriorityIds?.length ? rules.statusPriorityIds : rules.statusIds
-	const sortOptions: PlaylistRules['sortBy'][] = ['Name', 'Grade', 'Critic', 'Metacritic', 'Steam', 'Story', 'Score', 'Released', 'Updated', 'Position']
-	if (yearRule === 'gotyYear' || yearRule === 'playedYear') sortOptions.unshift('EffectiveGrade')
-	if (yearRule === 'playedYear') sortOptions.unshift('EffectivePlayedDate')
 	const move = (index: number, delta: number) => {
 		const ids = [...priorities],
 			next = index + delta
@@ -102,100 +158,126 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 			update({ statusPriorityIds: ids })
 		}
 	}
+	const gameName = (id: number) => [...(knownGames ?? []), ...storedGames].find((game) => game.id === id)?.name ?? `#${id}`
+	const handpicked = (field: 'includedGameIds' | 'excludedGameIds', title: string, action: string) =>
+		Boolean(rules[field]?.length) && (
+			<div className='gdb-rule-exclusions'>
+				<h4>{title}</h4>
+				{rules[field]!.map((id) => (
+					<div key={id}>
+						<span>{gameName(id)}</span>
+						<button
+							type='button'
+							className='gdb-text-button'
+							aria-label={`${action}: ${gameName(id)}`}
+							onClick={() => update({ [field]: rules[field]?.filter((value) => value !== id) })}>
+							{action}
+						</button>
+					</div>
+				))}
+			</div>
+		)
 	return (
-		<div className='gdb-rules-fields'>
+		<div className='gdb-rules-fields' ref={root}>
 			<section className='gdb-rules-section'>
 				<div className='gdb-rules-section__heading'>
 					<h3>{t('gallery.rules.contentHeading')}</h3>
-					<span>{t('gallery.rules.allGroups')}</span>
 				</div>
-				{yearRule && (
-					<div className='gdb-rules-semantic'>
-						<label>
-							{t(`gallery.rules.${yearRule}`)}
-							<input type='number' min={1900} max={2100} required value={year || ''} onChange={(event) => update({ [yearRule]: Number(event.target.value) })} />
-						</label>
-						<p className='gdb-hint'>
-							{t(
-								yearRule === 'gotyYear'
-									? 'gallery.templates.goty.description'
-									: yearRule === 'playedYear'
-										? 'gallery.templates.playedYear.description'
-										: 'gallery.templates.releaseYear.description'
-							)}
-						</p>
-					</div>
-				)}
 				{requireNameTerm && <p className='gdb-hint'>{t('gallery.templates.saga.help')}</p>}
-				<div className='gdb-rules-name'>
-					<NameSearchField
-						ref={names}
-						value={playlistNameSearch(rules)}
-						exact
-						initiallyExpanded
-						onChange={(value) => update({ nameSearch: value, search: undefined })}
-						onEffectiveChange={setEffectiveSearch}
-					/>
-				</div>
-				<div className='gdb-rules-selectors'>
-					<MultiSelectField
-						label={t('gallery.rules.statuses')}
-						selected={rules.statusIds}
-						options={statusOptions.map((value) => ({ id: value.id, label: value.name }))}
-						onChange={(ids) => update({ statusIds: ids })}
-					/>
-					<MultiSelectField
-						label={t('gallery.rules.platforms')}
-						selected={rules.platformIds}
-						options={platformOptions.map((value) => ({ id: value.id, label: value.name }))}
-						onChange={(ids) => update({ platformIds: ids })}
-					/>
-					<MultiSelectField
-						label={t('gallery.rules.playedStatuses')}
-						selected={rules.playedStatusIds}
-						options={playedOptions.map((value) => ({ id: value.id, label: value.name }))}
-						onChange={(ids) => update({ playedStatusIds: ids })}
-					/>
-				</div>
-				<div className='gdb-form-grid'>
-					{tri('favorite', t('gallery.rules.favorite'))}
-					{tri('hasSteam', t('gallery.rules.steam'))}
-					{tri('fullCompletion', t('gallery.rules.completed'))}
-					{tri('allAchievements', t('gallery.rules.strict'))}
-				</div>
-				<div className='gdb-rules-semantic'>
-					<label className='gdb-check-label'>
-						<input type='checkbox' checked={rules.playingNow ?? false} onChange={(event) => update({ playingNow: event.target.checked })} />
-						{t('gallery.rules.playingNow')}
-					</label>
-					<label className='gdb-check-label'>
-						<input
-							type='checkbox'
-							checked={rules.upcomingReleases ?? false}
-							onChange={(event) =>
-								update({ upcomingReleases: event.target.checked, releaseTimeZone: event.target.checked ? rules.releaseTimeZone || localReleaseTimeZone() : undefined })
-							}
-						/>
-						{t('gallery.rules.upcoming')}
-					</label>
-					{rules.upcomingReleases && <p className='gdb-hint'>{t('gallery.rules.upcomingHelp', { timeZone: rules.releaseTimeZone })}</p>}
-				</div>
-				<details className='gdb-rules-advanced'>
-					<summary>
-						{t('gallery.rules.bounds')}
-						<CollectionIcon name='down' />
-					</summary>
-					<div className='gdb-form-grid'>
-						{numberField('minGrade', t('gallery.rules.minGrade'), 0, 100)}
-						{numberField('maxGrade', t('gallery.rules.maxGrade'), 0, 100)}
-						{numberField('minCritic', t('gallery.rules.minCritic'), 0, 100)}
-						{numberField('maxCritic', t('gallery.rules.maxCritic'), 0, 100)}
-						{numberField('minScore', t('gallery.rules.minScore'), 0, 10, 0.01)}
-						{numberField('maxScore', t('gallery.rules.maxScore'), 0, 10, 0.01)}
-						{numberField('releasedFromYear', t('gallery.rules.releasedIn'), 1970, 2100)}
-						{numberField('releasedToYear', t('gallery.rules.releasedTo'), 1970, 2100)}
+				{several && <p className='gdb-hint'>{t('gallery.rules.alternativeHelp')}</p>}
+				{blocks.map((block, index) => (
+					<div key={block.key} className='gdb-condition-block' role='group' aria-label={`${t(index ? 'gallery.rules.orMeetsAll' : 'gallery.rules.meetsAll')} (${index + 1})`}>
+						{index > 0 && <span className='gdb-condition-block__or'>{t('gallery.rules.or')}</span>}
+						<div className={several ? 'gdb-condition-block__box' : undefined}>
+							{several && (
+								<header>
+									<strong>{t(index ? 'gallery.rules.orMeetsAll' : 'gallery.rules.meetsAll')}</strong>
+									<button
+										type='button'
+										className='gdb-icon-button'
+										aria-label={t('gallery.rules.duplicateAlternative')}
+										title={t('gallery.rules.duplicateAlternative')}
+										disabled={blocks.length >= maxBlocks || !activeConditions(block.value).length}
+										onClick={() => {
+											const copy = newBlock(structuredClone(withName(block.value, names.current.get(block.key)?.getValue())))
+											changeBlocks([...blocks.slice(0, index + 1), copy, ...blocks.slice(index + 1)])
+										}}>
+										<CollectionIcon name='copy' />
+									</button>
+									<button
+										type='button'
+										className='gdb-icon-button'
+										aria-label={t('gallery.rules.removeAlternative')}
+										title={t('gallery.rules.removeAlternative')}
+										onClick={() => changeBlocks(blocks.filter((value) => value.key !== block.key))}>
+										<CollectionIcon name='trash' />
+									</button>
+								</header>
+							)}
+							{block.shown.map((id) => {
+								const condition = conditionById.get(id)!
+								const fixed = requireNameTerm && !index && id === 'name'
+								return (
+									<div key={id} className='gdb-condition' data-condition={`${block.key}-${id}`}>
+										<div className='gdb-condition__field'>
+											<PlaylistConditionField
+												condition={condition}
+												value={block.value}
+												catalogs={catalogs}
+												nameRef={(handle) => {
+													if (handle) names.current.set(block.key, handle)
+													else names.current.delete(block.key)
+												}}
+												onEffectiveName={(name) => setTypedNames((current) => ({ ...current, [block.key]: name }))}
+												onChange={(patch) => changeBlock(block.key, (current) => ({ ...current, value: { ...current.value, ...patch } }))}
+											/>
+										</div>
+										{!fixed && (
+											<button
+												type='button'
+												className='gdb-icon-button'
+												aria-label={t('gallery.rules.removeCondition', { label: t(condition.label) })}
+												title={t('gallery.rules.removeCondition', { label: t(condition.label) })}
+												onClick={() => removeCondition(block, condition)}>
+												<CollectionIcon name='close' />
+											</button>
+										)}
+									</div>
+								)
+							})}
+							{!block.shown.length && <p className='gdb-hint'>{t(several ? 'gallery.rules.emptyAlternative' : 'gallery.rules.noConditions')}</p>}
+							<div className='gdb-condition-add'>
+								<CollectionIcon name='plus' />
+								<select
+									aria-label={t('gallery.rules.addCondition')}
+									value=''
+									onChange={(event) => {
+										const condition = conditionById.get(event.target.value)
+										if (condition) addCondition(block, condition)
+									}}>
+									<option value=''>{t('gallery.rules.addCondition')}</option>
+									{conditionGroups.map((group) => (
+										<optgroup key={group} label={t(`gallery.rules.group${group}`)}>
+											{playlistConditions
+												.filter((condition) => condition.group === group && !block.shown.includes(condition.id))
+												.map((condition) => (
+													<option key={condition.id} value={condition.id} disabled={exclusiveYears.includes(condition.id) && exclusiveYears.some((id) => block.shown.includes(id))}>
+														{t(condition.label)}
+													</option>
+												))}
+										</optgroup>
+									))}
+								</select>
+							</div>
+						</div>
 					</div>
-				</details>
+				))}
+				{blocks.length < maxBlocks && (several || blocks[0].shown.length > 0) && (
+					<button type='button' className='gdb-text-button gdb-condition-or' onClick={() => changeBlocks([...blocks, newBlock(blankConditions())])}>
+						<CollectionIcon name='plus' />
+						{t('gallery.rules.addAlternative')}
+					</button>
+				)}
 			</section>
 			<section className='gdb-rules-section'>
 				<h3>{t('gallery.rules.orderLimits')}</h3>
@@ -210,33 +292,42 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 							))}
 						</select>
 					</label>
-					{numberField('limit', t('gallery.rules.resultLimit'), 1)}
+					<label>
+						{t('gallery.rules.resultLimit')}
+						<input
+							type='number'
+							min={1}
+							placeholder={t('gallery.rules.unlimited')}
+							value={rules.limit ?? ''}
+							onChange={(event) => update({ limit: event.target.value === '' ? undefined : Number(event.target.value) })}
+						/>
+					</label>
 				</div>
 				{(rules.sortBy === 'Metacritic' || rules.sortBy === 'Steam') && <p className='gdb-hint'>{t('gallery.rules.ratingSortHelp')}</p>}
-				<label className='gdb-check-label'>
-					<input type='checkbox' checked={rules.sortDescending} onChange={(event) => update({ sortDescending: event.target.checked })} />
-					{t('gallery.rules.descending')}
-				</label>
-				<label className='gdb-check-label'>
-					<input
-						type='checkbox'
-						checked={rules.groupByStatus ?? false}
-						onChange={(event) =>
-							update({ groupByStatus: event.target.checked, ...(event.target.checked && !priorities.length ? { statusPriorityIds: statusOptions.map((value) => value.id) } : {}) })
-						}
-					/>
-					{t('gallery.rules.groupByStatus')}
-				</label>
-				<details className='gdb-rules-advanced'>
-					<summary>
-						{t('gallery.rules.priorities')}
-						<CollectionIcon name='down' />
-					</summary>
-					<p className='gdb-hint'>{t('gallery.rules.prioritiesHelp')}</p>
+				<div className='gdb-check-options'>
+					<label>
+						<input type='checkbox' checked={rules.sortDescending} onChange={(event) => update({ sortDescending: event.target.checked })} />
+						{t('gallery.rules.descending')}
+					</label>
+					<label>
+						<input
+							type='checkbox'
+							checked={rules.groupByStatus ?? false}
+							onChange={(event) =>
+								update({
+									groupByStatus: event.target.checked,
+									...(event.target.checked && !priorities.length ? { statusPriorityIds: catalogs.statuses.map((value) => value.id) } : {}),
+								})
+							}
+						/>
+						{t('gallery.rules.groupByStatus')}
+					</label>
+				</div>
+				{rules.groupByStatus && (
 					<div className='gdb-status-priorities'>
 						{priorities.map((id, index) => (
 							<div key={id}>
-								<span>{statusOptions.find((value) => value.id === id)?.name ?? `#${id}`}</span>
+								<span>{catalogs.statuses.find((value) => value.id === id)?.name ?? `#${id}`}</span>
 								<button type='button' className='gdb-icon-button' aria-label={t('gallery.home.moveUp')} disabled={!index} onClick={() => move(index, -1)}>
 									<CollectionIcon name='up' />
 								</button>
@@ -246,26 +337,15 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 							</div>
 						))}
 					</div>
-					{rules.orderedGameIds.length > 0 && (
-						<button type='button' className='gdb-text-button' onClick={() => update({ orderedGameIds: [] })}>
-							{t('playlists.resetOrder')}
-						</button>
-					)}
-					<div className='gdb-rule-exclusions'>
-						{rules.excludedGameIds?.length ? (
-							rules.excludedGameIds.map((id) => (
-								<div key={id}>
-									<span>{storedGames.find((game) => game.id === id)?.name ?? `#${id}`}</span>
-									<button type='button' className='gdb-text-button' onClick={() => update({ excludedGameIds: rules.excludedGameIds?.filter((value) => value !== id) })}>
-										{t('gallery.rules.restore')}
-									</button>
-								</div>
-							))
-						) : (
-							<p className='gdb-hint'>{t('gallery.rules.noExclusions')}</p>
-						)}
-					</div>
-				</details>
+				)}
+				{rules.orderedGameIds.length > 0 && (
+					<button type='button' className='gdb-text-button gdb-condition-or' onClick={() => update({ orderedGameIds: [] })}>
+						<CollectionIcon name='refresh' />
+						{t('playlists.resetOrder')}
+					</button>
+				)}
+				{handpicked('includedGameIds', t('gallery.rules.includedGames'), t('gallery.rules.takeOut'))}
+				{handpicked('excludedGameIds', t('gallery.rules.excludedGames'), t('gallery.rules.restore'))}
 			</section>
 			{!missingNameTerm && !invalidYear && (
 				<section className='gdb-rule-preview' aria-live='polite' aria-busy={preview.loading}>
@@ -280,7 +360,7 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 								{t('gallery.rules.matching', { count: preview.value.totalMatches })}
 								{preview.value.totalMatches !== preview.value.returnedCount ? ` · ${t('gallery.rules.afterLimits', { count: preview.value.returnedCount })}` : ''}
 							</strong>
-							<p>{describePlaylistRules(effective, t, { statuses: statusOptions, platforms: platformOptions, playedStatuses: playedOptions })}</p>
+							<p>{describePlaylistRules(effective, t, catalogs)}</p>
 							<div className='gdb-rule-preview__games'>
 								{preview.value.games.map((game) => (
 									<span key={game.id}>

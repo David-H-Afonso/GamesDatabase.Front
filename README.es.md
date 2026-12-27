@@ -11,12 +11,11 @@ servidor, con una biblioteca independiente para cada usuario.
 ## Funciones
 
 - **Una biblioteca fácil de consultar.** Filtra por plataforma, estado, favoritos,
-  notas y otros criterios. Guarda las vistas que uses a menudo y elige entre
-  carátulas, tarjetas o filas.
+  notas y otros criterios, y elige entre carátulas, tarjetas o filas.
 - **Playlists y estanterías.** Prepara una lista ordenada o crea una automática
   mediante reglas. Agrúpalas en carpetas, explora sus carátulas en Estanterías y
-  reserva Focus para una selección pequeña. Inicio puede mostrar tus listas y
-  vistas habituales.
+  reserva Focus para una selección pequeña. Inicio puede mostrar las que más
+  uses.
 - **Registro de partidas.** Guarda fechas, tiempo, notas y comentarios, con registros
   separados para las rejugadas y estadísticas de toda tu colección.
 - **Steam e información de los juegos.** Importa tu biblioteca de Steam, consulta

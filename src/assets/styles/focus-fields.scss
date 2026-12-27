@@ -1,0 +1,19 @@
+// One contour per field: the ring covers the field's own border instead of floating around it, and a
+// field made of an icon plus an input shows it only on the outside.
+html[data-experience='gallery'] {
+	--gdb-field-ring: 2px solid var(--gdb-accent);
+
+	:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit']), textarea, select):focus-visible,
+	:is(.gdb-search-input, .gdb-date-search, .playlist-search, .playlist-library__search, .focus-search, .game-filters-chips__search-control, .gdb-detail-status):has(
+		:is(input, select):focus-visible
+	) {
+		outline: var(--gdb-field-ring) !important;
+		outline-offset: -1px !important;
+		box-shadow: none !important;
+	}
+	:is(.gdb-search-input, .gdb-date-search, .playlist-search, .playlist-library__search, .focus-search, .game-filters-chips__search-control, .gdb-detail-status)
+		> :is(input, select):is(:focus, :focus-visible) {
+		outline: none !important;
+		box-shadow: none !important;
+	}
+}

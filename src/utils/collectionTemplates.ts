@@ -1,12 +1,11 @@
 import type { HomeRow } from '@/models/api/Collection'
 import type { PlaylistCreateDto, PlaylistRules } from '@/models/api/Playlist'
 import { blankPlaylistRules } from './playlistRules'
+import { localReleaseTimeZone } from './localTimeZone'
 
 export const collectionTemplateIds = ['favorites', 'playingNow', 'upcoming'] as const
 export type CollectionTemplateId = (typeof collectionTemplateIds)[number]
 type Translate = (key: string) => string
-
-export const localReleaseTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 /** Templates are new editable drafts, never pre-created lists or sample game data. */
 export const collectionTemplateRules = (id: CollectionTemplateId, timeZone = localReleaseTimeZone()): PlaylistRules => {

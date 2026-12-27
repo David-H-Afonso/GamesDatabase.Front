@@ -466,10 +466,6 @@
 	font: 450 16px var(--gdb-body);
 	color: var(--gdb-text);
 }
-.focus-search:focus-within {
-	outline: 2px solid var(--gdb-accent);
-	outline-offset: 3px;
-}
 .focus-search__capacity {
 	font: 450 10px/1.5 var(--gdb-body);
 	white-space: nowrap;

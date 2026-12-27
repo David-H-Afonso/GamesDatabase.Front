@@ -90,13 +90,9 @@ cancelación y refresco seguro de un rol de imagen.
 - Cambia entre **Covers**, **Cards** y **Row**. Cards usa cuatro columnas por defecto
   si hay anchura y conserva una elección explícita de tres. Esta preferencia se aplica inmediatamente.
   Row ampliado añade columnas. Nota y Crítica usan /100; Score calculado /10.
-- Las vistas guardadas conservan filtros/orden. Los atajos son las dos últimas
-  usadas, o las dos primeras inicialmente. Reutilizarlas no cambia su posición.
-  Fija hasta dos con la chincheta al pasar el puntero o enfocar con teclado. Las
-  fijadas conservan su posición y los huecos libres usan vistas recientes. En touch,
-  elige una vista y pulsa su chincheta adyacente; vuelve a pulsar para desfijar.
-  Una tercera no desplaza las existentes. Se guardan por cuenta sin cambiar filtros,
-  orden ni selección.
+- Arriba están tus playlists fijadas o las últimas que abriste y **Ir a una playlist…**,
+  con todas por carpetas. Las vistas guardadas ya no aparecen aquí: cada una se copió a
+  una playlist automática con los mismos juegos. Siguen en Administración.
 
 La guía permite añadir explícitamente vistas Favoritos, Sin valorar y Juegos cortos,
 con o sin juegos ficticios. Son vistas dinámicas normales que puedes editar;
@@ -111,18 +107,24 @@ de reemplazo. Refrescar imágenes no vacía URLs primero ni sincroniza jugadores
 
 ## Playlists, carpetas, estanterías y Focus
 
-Las manuales guardan juegos/orden elegidos. Las automáticas siguen filtros;
-las plantillas son puntos de partida editables. Capacidad y preview son distintos.
-Quitar de una playlist no elimina el juego.
+Las manuales guardan los juegos y el orden que eliges. Las automáticas se llenan solas:
+añade condiciones y entra el juego que las cumpla **todas**. Con **O que cumplan otra cosa**
+creas otro bloque, y basta con cumplir uno entero. Quitar de una playlist no elimina el juego.
+
+Si añades a una automática un juego que no cumple, la ventana dice qué le falta. Puedes
+**Añadirlo igualmente**, que lo deja dentro sin cambiar el juego, o cambiar su estado cuando
+eso baste.
 
 **Seleccionar**, dentro de una playlist, elige varios juegos: autocompletarlos (lo que guarda
 aparece solo), editarlos, refrescar imágenes, añadirlos a otra playlist o quitarlos de esta.
 **Añadir a playlist** está también en la selección de la Biblioteca, y **Crear playlist** hace
 una con los juegos de un año o mes de Steam Replay, o de un año en Estadísticas.
 
-Los menús de playlists ofrecen Editar/Mover sin entrar antes en checks. Los menús
-y tiradores de sus juegos ordenan pertenencia; vuelve a Orden de la playlist
-antes de mover desde otra ordenación visual. Se conserva la selección múltiple.
+El menú ⋯ de cada playlist, en la lista y en su página, reúne fijar, editar, duplicar,
+mover a carpeta, exportar y eliminar. La lista lateral se busca y se ordena a tu manera,
+por nombre, por cambio o por uso; arriba quedan las fijadas y las abiertas hace poco.
+**Mover y ordenar varias** está en el ⋯ junto a **Nueva playlist**. Los menús y tiradores
+de los juegos cambian su orden; vuelve antes a Orden de la lista.
 Las carpetas organizan playlists mediante drag/drop o controles Mover. Borrar
 una carpeta desagrupa las listas. Estanterías presenta las manuales y sus juegos,
 no otro catálogo.
@@ -136,7 +138,7 @@ un error reintentable en vez de otro juego.
 
 ## Inicio y recomendaciones
 
-**Personalizar** añade/oculta/ordena filas de playlists, vistas, filtros,
+**Personalizar** añade/oculta/ordena filas de playlists, filtros,
 Jugando/estadísticas o recomendaciones. **Guardar fila** actualiza el borrador;
 **Guardar inicio** conserva la composición. Quitar fila no borra su origen.
 **Ver todos** abre el origen completo, independientemente de la preview.

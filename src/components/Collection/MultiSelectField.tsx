@@ -10,15 +10,17 @@ interface Props {
 	selected: number[]
 	onChange: (ids: number[]) => void
 	emptyLabel?: string
+	initiallyOpen?: boolean
 }
-export const MultiSelectField = ({ label, options, selected, onChange, emptyLabel }: Props) => {
+export const MultiSelectField = ({ label, options, selected, onChange, emptyLabel, initiallyOpen = false }: Props) => {
 	const { t } = useTranslation(),
 		id = useId(),
-		[query, setQuery] = useState('')
+		[query, setQuery] = useState(''),
+		[startOpen] = useState(initiallyOpen)
 	const visible = options.filter((option) => normalizeSearchText(option.label).includes(normalizeSearchText(query)))
 	const names = options.filter((option) => selected.includes(option.id)).map((option) => option.label)
 	return (
-		<details className='gdb-multi-select'>
+		<details className='gdb-multi-select' open={startOpen || undefined}>
 			<summary>
 				<span>{label}</span>
 				<b>{names.length ? names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '') : (emptyLabel ?? t('gallery.rules.any'))}</b>

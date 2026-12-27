@@ -37,96 +37,45 @@
 .gdb-count-select[aria-pressed='true'] {
 	color: var(--gdb-accent);
 }
-.gdb-saved-views {
+.gdb-library-playlists {
 	display: flex;
 	align-items: center;
 	gap: 4px;
 	min-width: 0;
 }
-.gdb-saved-views > div {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-}
-.gdb-saved-views button {
+.gdb-library-playlists > a {
 	display: flex;
 	align-items: center;
 	gap: 6px;
+	min-width: 0;
 	min-height: 44px;
-	margin: 0;
-	padding: 8px 13px;
-	border: 0;
+	padding: 8px 12px;
 	border-radius: var(--gdb-radius-md);
-	background: transparent;
 	color: var(--gdb-secondary);
 	font: 500 13px/1.5 var(--gdb-body);
-	white-space: nowrap;
-	cursor: pointer;
+	text-decoration: none;
 }
-.gdb-saved-views button[aria-pressed='true'] {
+.gdb-library-playlists > a:hover {
+	background: var(--gdb-surface);
 	color: var(--gdb-text);
-	background: var(--gdb-surface);
 }
-.gdb-quick-view {
-	display: flex;
-	align-items: center;
-	min-width: 0;
-	border-radius: var(--gdb-radius-md);
-}
-.gdb-quick-view[data-active='true'] {
-	background: var(--gdb-surface);
-}
-.gdb-saved-views .gdb-quick-view__choose {
-	max-width: 180px;
+.gdb-library-playlists > a > span {
+	max-width: 160px;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	display: block;
+	white-space: nowrap;
 }
-.gdb-saved-views .gdb-view-pin {
-	display: grid;
-	place-items: center;
-	flex: 0 0 44px;
-	width: 44px;
-	height: 44px;
-	min-height: 44px;
-	padding: 0;
-	color: var(--gdb-secondary);
-	background: transparent;
+.gdb-library-playlists > a > .gdb-icon {
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
 }
-.gdb-saved-views .gdb-view-pin[aria-pressed='true'] {
-	color: var(--gdb-accent);
-	background: transparent;
-}
-.gdb-saved-views .gdb-view-pin > .gdb-icon {
-	width: 16px;
-	height: 16px;
-}
-.gdb-saved-views .gdb-view-pin:focus-visible {
-	outline: 2px solid var(--gdb-accent);
-	outline-offset: 1px;
-}
-.gdb-saved-views .gdb-view-pin:disabled {
-	opacity: 0.5;
-	cursor: wait;
-}
-.gdb-saved-views .gdb-view-pin--current {
-	display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-	.gdb-quick-view:not([data-pinned='true']) > .gdb-view-pin {
-		opacity: 0;
-	}
-	.gdb-quick-view:hover > .gdb-view-pin,
-	.gdb-quick-view:focus-within > .gdb-view-pin {
-		opacity: 1;
+@media (max-width: 800px) {
+	.gdb-library-playlists > a {
+		display: none;
 	}
 }
-@media (max-width: 1050px) {
-	.gdb-saved-views .gdb-view-pin--current {
-		display: grid;
-	}
-}
-.gdb-saved-views select {
+.gdb-library-playlists select {
 	max-width: 180px;
 	min-height: 44px;
 	margin: 0;
@@ -200,10 +149,6 @@
 	color: var(--gdb-secondary);
 	box-shadow: none;
 	font: 450 16px/1.5 var(--gdb-body);
-}
-.gallery-app .game-filters-chips__search-control:focus-within {
-	outline: 2px solid var(--gdb-accent);
-	outline-offset: 2px;
 }
 .gallery-app .game-filters-chips__search-control > svg {
 	position: static;
@@ -677,12 +622,6 @@
 	font: 450 13px var(--gdb-body);
 	color: var(--gdb-secondary);
 }
-@media (hover: hover) and (pointer: fine) {
-	.gdb-saved-views button:hover {
-		background: var(--gdb-raised);
-		color: var(--gdb-text);
-	}
-}
 @media (min-width: 1700px) {
 	.gallery-app .home-component.gdb-library {
 		padding-top: 38px;
@@ -699,12 +638,6 @@
 	}
 }
 @media (max-width: 1050px) {
-	.gdb-saved-views > div {
-		display: none;
-	}
-	.gdb-saved-views {
-		margin: 0;
-	}
 	.gallery-app .game-filters-chips__field--sort > .game-filters-chips__select-pill {
 		max-width: 135px;
 		font-size: var(--gdb-font-sm);
@@ -722,11 +655,6 @@
 	.gallery-app .game-filters-chips__field--sort,
 	.gallery-app .gdb-select-mode {
 		display: none;
-	}
-	.gdb-saved-views select {
-		border: 0;
-		border-radius: 0;
-		background: transparent;
 	}
 	.gallery-app .game-filters-chips__advanced-btn {
 		font-size: var(--gdb-font-sm);
@@ -751,15 +679,6 @@
 	.gdb-library > .gdb-page-heading .gdb-count {
 		display: block;
 		margin: 0;
-	}
-	.gdb-saved-views select {
-		max-width: 141px;
-		width: 141px;
-		font-size: var(--gdb-font-lg);
-		padding: 0 20px 0 6px;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
 	}
 	.gallery-app .game-filters-chips {
 		margin-bottom: 16px;
@@ -885,14 +804,6 @@
 }
 
 .gallery-app :is(.game-filters-chips__advanced-btn, .game-filters-chips__field--sort, .game-filters-chips__view-toggle, .gdb-filter-select, .gdb-select-mode),
-.gdb-saved-views.gdb-saved-views select {
-	box-sizing: border-box;
-	height: 44px;
-	min-height: 44px;
-	border: 1px solid var(--gdb-control);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-input);
-}
 .gallery-app .game-filters-chips__field--sort {
 	padding-left: 12px;
 }
@@ -915,10 +826,6 @@
 		border-left: 0;
 		border-radius: 0 var(--gdb-radius-md) var(--gdb-radius-md) 0;
 	}
-}
-
-.gdb-saved-views > label select {
-	min-width: 11.5rem;
 }
 
 // Phone header: view and count, search and filters, order and layout. Three
@@ -945,25 +852,6 @@
 		display: block;
 		width: 19px;
 		height: 19px;
-	}
-	.gdb-library > .gdb-page-heading > .gdb-saved-views {
-		flex: 1 1 auto;
-	}
-	.gdb-saved-views.gdb-saved-views > label {
-		min-width: 0;
-	}
-	.gdb-saved-views.gdb-saved-views > label > select {
-		field-sizing: content;
-		width: auto;
-		min-width: 0;
-		max-width: 100%;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		font: 500 22px/1.3 var(--gdb-display);
-		letter-spacing: -0.4px;
-		overflow: hidden;
-		white-space: nowrap;
 	}
 	.gallery-app .game-filters-chips__top.game-filters-chips__top {
 		display: grid;

@@ -90,12 +90,10 @@ protected saves, cancellation and safe role-only artwork refresh.
   on sufficiently wide screens; an explicitly saved three-column choice is kept.
   This presentation preference applies immediately.
   Extended Row exposes more columns. Grade and Critic use /100; calculated Score /10.
-- Saved views retain their filters/sorting. The two shortcuts are the last two
-  used views, or the first two initially. Reusing either does not shuffle the pair.
-  Pin up to two with the pin shown on hover or keyboard focus; pinned positions stay
-  fixed and remaining positions use recent views. On touch, select a view and use
-  its adjacent pin. Press again to unpin; a third pin never displaces an existing one.
-  Pins persist per account without changing filters, sorting or selection.
+- Your pinned playlists, or the last ones you opened, sit at the top next to
+  **Go to a playlist…**, which lists them all by folder. Saved views are no longer here:
+  each one was copied to an automatic playlist with the same games. They remain in
+  Administration.
 
 The guide can explicitly add Favorites, Not rated and Short games example views,
 with or without fictional games. These are normal dynamic views you can edit;
@@ -111,18 +109,24 @@ not clear URLs first or run player sync.
 
 ## Playlists, folders, shelves and Focus
 
-Manual playlists contain the games and order you choose. Automatic playlists
-follow saved filters; optional templates are editable starting points. Capacity
-is separate from preview size. Removing a game from a playlist does not delete it.
+Manual playlists contain the games and order you choose. Automatic playlists fill
+themselves: add conditions and a game enters when it meets **all** of them. **Or games that
+meet something else** starts another block, and meeting one whole block is enough. Removing
+a game from a playlist does not delete it.
+
+Adding a game that does not meet an automatic playlist says what it is missing. **Add it
+anyway** keeps it there without changing the game, or change its status when that is enough.
 
 **Select** in a playlist chooses several games: autofill them (what it saves appears by
 itself), edit them, refresh artwork, add them to another playlist or take them off this
 one. **Add to playlist** is also in the Library selection, and **Create playlist** makes one
 from the games of a Steam Replay year or month, or of a year in Statistics.
 
-Folders organize playlists. Their action menus provide direct Edit/Move without
-entering check mode. Item menus/handles reorder membership; a view-only sort must
-be changed back to Playlist order before moving games. Bulk-list selection remains.
+The ⋯ menu of each playlist, in the list and on its page, holds pin, edit, duplicate,
+move to folder, export and delete. The side list can be searched and sorted your way, by
+name, by change or by use; pinned and recently opened lists stay on top. **Move and sort
+several** is in the ⋯ next to **New playlist**. Item menus and handles change the order of
+the games; go back to the list order first.
 Use drag/drop or the alternative Move controls;
 deleting a folder ungroups its playlists. Shelves presents manual lists and opens
 their existing games, not another catalog.
@@ -136,7 +140,7 @@ invalid list/game identities show a retryable load error instead of another game
 
 ## Home and recommendations
 
-**Customize** adds, hides and reorders playlist/view/filter/Playing/statistics or
+**Customize** adds, hides and reorders playlist/filter/Playing/statistics or
 daily-recommendation rows. Configure a row, **Save row** into the Home draft,
 then **Save home** to keep the layout. Removing a row does not remove its source.
 **View all** opens the full source, independently of preview count.

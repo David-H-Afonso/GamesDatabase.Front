@@ -350,10 +350,6 @@ body:has(dialog.gdb-sheet[open]) {
 	font: 450 16px var(--gdb-body);
 	outline: 0;
 }
-.gdb-search-input:focus-within {
-	outline: 2px solid var(--gdb-accent);
-	outline-offset: 2px;
-}
 .gdb-search-input > .gdb-icon {
 	width: 18px;
 	height: 18px;

@@ -144,7 +144,11 @@ describe('SteamReplay', () => {
 		played.gameIds = Object.fromEntries(played.replay.games.filter((_, index) => index !== 1).map((game) => [game.appId, game.appId + 1000]))
 		service.list.mockResolvedValue([played])
 		playlists.list.mockResolvedValue([])
-		playlists.import.mockRejectedValueOnce(Object.assign(new Error('taken'), { status: 409 })).mockImplementation(async (data) => ({ id: 5, name: data.name, items: [] }))
+		playlists.import.mockRejectedValueOnce(Object.assign(new Error('taken'), { status: 409 })).mockImplementation(async (data) => ({
+			id: 5,
+			name: data.name,
+			items: data.games.map(({ gameId }: { gameId: number }) => ({ id: gameId, gameId, game: createGame({ id: gameId }) })),
+		}))
 		show()
 		await userEvent.click(await screen.findByRole('button', { name: 'Crear playlist' }))
 		const sheet = within(screen.getByRole('dialog', { name: 'Añadir a playlist' }))

@@ -11,10 +11,10 @@ each user.
 ## Features
 
 - **A searchable library.** Filter by platform, status, favorites, ratings and more.
-  Save useful views and switch between Covers, Cards and Row layouts.
+  Switch between Covers, Cards and Row layouts.
 - **Playlists and shelves.** Make an ordered list or let rules build one for you.
   Group playlists in folders, browse their covers on shelves and keep a small
-  selection in Focus. Home can show the lists and views you use most.
+  selection in Focus. Home can show the lists you use most.
 - **Playthrough records.** Keep dates, time, ratings and notes, with separate records
   for replays and statistics across your collection.
 - **Steam and metadata.** Import from Steam, track achievements and review catalog

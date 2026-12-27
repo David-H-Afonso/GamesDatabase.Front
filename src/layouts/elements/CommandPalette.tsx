@@ -10,7 +10,6 @@ import type { Game } from '@/models/api/Game'
 import { getGames } from '@/services/GamesService/GamesService'
 import { getPlaylists } from '@/services/PlaylistService/PlaylistService'
 import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
-import { getGameViews } from '@/services/GameViewService/GameViewService'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { createNameSearch, matchesNameSearch, hasSearchTerms } from '@/utils/nameSearch'
@@ -120,9 +119,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 	)
 	const playlists = useCollectionResource('global-playlists', (signal) => getPlaylists(signal), isOpen)
 	const folders = useCollectionResource('global-folders', () => getPlaylistGroups(), isOpen)
-	const views = useCollectionResource('global-views', (signal) => getGameViews({ pageSize: 200 }, signal), isOpen)
 	const apiGames = debouncedKey === searchKey ? (games.data?.data ?? []) : [],
-		searching = games.loading || playlists.loading || folders.loading || views.loading || debouncedKey !== searchKey
+		searching = games.loading || playlists.loading || folders.loading || debouncedKey !== searchKey
 	const inputRef = useRef<HTMLInputElement>(null)
 	const listRef = useRef<HTMLDivElement>(null)
 	const keyboardSelection = useRef(false)
@@ -188,9 +186,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 					icon: <CollectionIcon name='folder' />,
 					run: () => go(`/playlists?folder=${folder.id}`),
 				})
-		for (const view of views.data ?? [])
-			if (matchesNameSearch(`${view.name} · ${view.description ?? ''}`, search))
-				list.push({ id: `view-${view.id}`, group: t('gallery.home.view'), label: view.name, icon: <CollectionIcon name='bookmark' />, run: () => go(`/library?viewId=${view.id}`) })
 
 		const goto: CommandItem[] = [
 			{ id: 'go-home', group: t('command.goto'), label: t('gallery.nav.home'), icon: IconHome, keywords: 'home inicio start', run: () => go('/') },
@@ -305,7 +300,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 
 		const match = (it: CommandItem) => matchesNameSearch(`${it.label} · ${it.keywords ?? ''}`, search)
 		return [...list, ...goto.filter(match), ...adminPages.filter(match), ...actions.filter(match)]
-	}, [query, searchKey, apiGames, playlists.data, folders.data, views.data, filters, isAdmin, currentTheme, i18n.language])
+	}, [query, searchKey, apiGames, playlists.data, folders.data, filters, isAdmin, currentTheme, i18n.language])
 
 	const groups = useMemo(() => {
 		const order: string[] = []
@@ -390,7 +385,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 						onKeyDown,
 					}}
 				/>
-				{(games.error || playlists.error || folders.error || views.error) && (
+				{(games.error || playlists.error || folders.error) && (
 					<p className='gdb-error gdb-global-search-error' role='alert'>
 						{t('gallery.common.loadError')}
 					</p>

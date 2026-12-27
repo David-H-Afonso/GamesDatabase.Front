@@ -4,12 +4,18 @@ import { useNavigate } from 'react-router-dom'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { CollectionSegmentedControl } from '@/components/Collection/CollectionSegmentedControl'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
+import { GameArtwork } from '@/components/Collection/GameArtwork'
+import type { Playlist } from '@/models/api/Playlist'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { isCollectionConflict } from '@/services/CollectionService/collectionEvents'
-import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
+import { getPlaylistGroups, movePlaylistToGroup } from '@/services/PlaylistService/PlaylistGroupService'
 import { addPlaylistGames, getPlaylists, importPlaylist } from '@/services/PlaylistService/PlaylistService'
+import { PlaylistFolderField } from './PlaylistFolderField'
+import './GalleryPlaylists.scss'
+import { PlaylistOptions } from './PlaylistOptions'
 
 const NAME_LENGTH = 150
+const coversShown = 6
 
 interface Props {
 	/** In the order they should have in the playlist. */
@@ -37,14 +43,13 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 	const [top, setTop] = useState('all')
 	const [saving, setSaving] = useState(false)
 	const [error, setError] = useState<string>()
-	const [done, setDone] = useState<{ id: number; message: string }>()
+	const [done, setDone] = useState<{ playlist: Playlist; created: boolean; added: number; folderFailed?: boolean; message: string }>()
+	const [groupId, setGroupId] = useState<number | null>(null)
 
 	const chosen = top === 'all' ? gameIds : gameIds.slice(0, Number(top))
 	const tops = ranked ? [10, 25, 50].filter((count) => count < gameIds.length) : []
 	const manual = lists.data?.playlists.filter((playlist) => !playlist.isAutomatic && playlist.id !== excludeId)
-	const folders = [...(lists.data?.groups ?? []).map((group) => ({ id: group.id as number | null, name: group.name })), { id: null, name: t('playlists.ungrouped') }]
-		.map((folder) => ({ ...folder, playlists: manual?.filter((playlist) => (playlist.groupId ?? null) === folder.id) ?? [] }))
-		.filter((folder) => folder.playlists.length)
+	const covers = done?.playlist.items.filter((item) => chosen.includes(item.gameId)) ?? []
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault()
@@ -54,12 +59,25 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 		try {
 			if (target === 'new') {
 				const created = await importPlaylist({ format: 'games-database-playlist', version: 1, name: name.trim(), games: chosen.map((gameId) => ({ gameId })) })
-				setDone({ id: created.id, message: t('gallery.playlist.createdWith', { name: created.name, count: chosen.length }) })
+				// The playlist exists by now: a folder that fails must not ask to create it again.
+				const folderFailed =
+					groupId !== null &&
+					(await movePlaylistToGroup(created.id, groupId).then(
+						() => false,
+						() => true
+					))
+				setDone({
+					playlist: created,
+					created: true,
+					added: created.items.length,
+					folderFailed,
+					message: t('gallery.playlist.createdWith', { name: created.name, count: created.items.length }),
+				})
 			} else {
 				const before = manual?.find((playlist) => playlist.id === Number(playlistId))?.gameCount ?? 0
 				const saved = await addPlaylistGames(Number(playlistId), chosen)
 				const added = Math.max(0, saved.items.length - before)
-				setDone({ id: saved.id, message: t(added ? 'gallery.playlist.addedTo' : 'gallery.playlist.addedNone', { name: saved.name, count: added }) })
+				setDone({ playlist: saved, created: false, added, message: t(added ? 'gallery.playlist.addedTo' : 'gallery.playlist.addedNone', { name: saved.name, count: added }) })
 			}
 			onAdded?.()
 		} catch (failure) {
@@ -73,22 +91,30 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 	return (
 		<CollectionSheet
 			open
-			title={t('gallery.playlist.addTo')}
-			subtitle={t('gallery.common.games', { count: gameIds.length })}
+			title={
+				!done
+					? t('gallery.playlist.addTo')
+					: done.created
+						? t('gallery.playlist.createdTitle')
+						: done.added
+							? t('gallery.playlist.addedTitle', { count: done.added })
+							: t('gallery.playlist.nothingAdded')
+			}
+			subtitle={done ? undefined : t('gallery.common.games', { count: gameIds.length })}
 			closeDisabled={saving}
 			onClose={onClose}
 			footer={
 				done ? (
 					<>
 						<button type='button' className='gdb-button' onClick={onClose}>
-							{t('common.close')}
+							{t('gallery.playlist.stay')}
 						</button>
 						<button
 							type='button'
 							className='gdb-button gdb-button--primary'
 							onClick={() => {
 								onClose()
-								navigate(`/playlists/${done.id}`)
+								navigate(`/playlists/${done.playlist.id}`)
 							}}>
 							{t('gallery.playlist.openList')}
 						</button>
@@ -105,9 +131,27 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 				)
 			}>
 			{done ? (
-				<p role='status'>
-					<CollectionIcon name='check' /> {done.message}
-				</p>
+				<div className='playlist-added'>
+					{covers.length > 0 && (
+						<div className='playlist-added__covers' aria-hidden='true'>
+							{covers.slice(0, coversShown).map((item) => (
+								<span key={item.gameId}>
+									<GameArtwork game={item.game} decorative />
+								</span>
+							))}
+						</div>
+					)}
+					<p role='status'>
+						<CollectionIcon name='check' />
+						{done.message}
+					</p>
+					<ul>
+						{!done.created && <li>{t('gallery.playlist.nowHas', { count: done.playlist.items.length })}</li>}
+						{!done.created && done.added > 0 && chosen.length > done.added && <li>{t('gallery.playlist.alreadyIn', { count: chosen.length - done.added })}</li>}
+						{leftOut > 0 && <li>{t('gallery.playlist.notInGdb', { count: leftOut })}</li>}
+						{done.folderFailed && <li>{t('gallery.playlist.folderFailed')}</li>}
+					</ul>
+				</div>
 			) : (
 				<form id={formId} className='gdb-form' onSubmit={submit}>
 					<CollectionSegmentedControl
@@ -124,10 +168,13 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 						}}
 					/>
 					{target === 'new' ? (
-						<label>
-							{t('playlists.name')}
-							<input maxLength={NAME_LENGTH} value={name} onChange={(event) => setName(event.target.value)} disabled={saving} required />
-						</label>
+						<>
+							<label>
+								{t('playlists.name')}
+								<input maxLength={NAME_LENGTH} value={name} onChange={(event) => setName(event.target.value)} disabled={saving} required />
+							</label>
+							<PlaylistFolderField label={t('gallery.rules.folder')} groups={lists.data?.groups ?? []} value={groupId} onChange={setGroupId} disabled={saving} />
+						</>
 					) : lists.error ? (
 						<p className='gdb-error' role='alert'>
 							{t('gallery.common.loadError')}{' '}
@@ -142,15 +189,7 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 							{t('gallery.playlist.manualLists')}
 							<select value={playlistId} onChange={(event) => setPlaylistId(event.target.value)} disabled={saving || !manual} required>
 								<option value=''>{t(manual ? 'gallery.playlist.choose' : 'gallery.common.loading')}</option>
-								{folders.map((folder) => (
-									<optgroup key={folder.id ?? 'none'} label={folder.name}>
-										{folder.playlists.map((playlist) => (
-											<option key={playlist.id} value={playlist.id}>
-												{`${playlist.name} (${playlist.gameCount})`}
-											</option>
-										))}
-									</optgroup>
-								))}
+								<PlaylistOptions playlists={manual ?? []} groups={lists.data?.groups ?? []} />
 							</select>
 						</label>
 					)}

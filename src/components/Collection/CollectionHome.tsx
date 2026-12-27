@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { getHomeConfig, resolveHomeRows, saveHomeConfig } from '@/services/CollectionService/CollectionService'
 import { getPlaylists } from '@/services/PlaylistService/PlaylistService'
+import { useRuleCatalogs } from '@/hooks/useRuleCatalogs'
+import { PlaylistOptions } from '@/components/Playlists/PlaylistOptions'
+import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
 import { getGameViews } from '@/services/GameViewService/GameViewService'
 import { invalidateCollection, isCollectionConflict } from '@/services/CollectionService/collectionEvents'
 import type { CollectionTotals, HomeConfig, HomeRow, HomeRowResult, HomeSource } from '@/models/api/Collection'
@@ -53,6 +56,7 @@ export default function CollectionHome() {
 		[saveError, setSaveError] = useState(false),
 		[game, setLocalGame] = useState<Game | null>(null)
 	const details = useCollectionDetails()
+	const catalogs = useRuleCatalogs()
 	const setGame = (value: Game | null) => {
 		if (value && details) details.open(value)
 		else setLocalGame(value)
@@ -65,7 +69,7 @@ export default function CollectionHome() {
 		filterForm = useRef<HTMLFormElement>(null)
 	const sources = useCollectionResource(
 		'home-sources',
-		(signal) => Promise.all([getPlaylists(signal), getGameViews(undefined, signal)]).then(([lists, views]) => ({ lists, views })),
+		(signal) => Promise.all([getPlaylists(signal), getPlaylistGroups(), getGameViews(undefined, signal)]).then(([lists, groups, views]) => ({ lists, groups, views })),
 		Boolean(draft)
 	)
 	const previewKey = JSON.stringify(draft?.rows ?? [])
@@ -521,9 +525,8 @@ export default function CollectionHome() {
 									{t('gallery.home.sourcePlaylist')}
 								</option>
 								<option value='filter'>{t('gallery.home.sourceFilter')}</option>
-								<option value='view' disabled={!views.length}>
-									{t('gallery.home.sourceView')}
-								</option>
+								{/* Views are becoming playlists: only a row that still has one can keep it. */}
+								{rowDraft.source.kind === 'view' && <option value='view'>{t('gallery.home.sourceView')}</option>}
 								<option value='playingNow'>{t('gallery.home.sourcePlaying')}</option>
 								<option value='recommendations'>{t('gallery.discovery.recommendations')}</option>
 								<option value='summary'>{t('gallery.home.sourceSummary')}</option>
@@ -539,11 +542,7 @@ export default function CollectionHome() {
 									{!lists.some((list) => rowDraft.source.kind === 'playlist' && list.id === rowDraft.source.playlistId) && (
 										<option value={rowDraft.source.playlistId}>{t('gallery.home.unavailable')}</option>
 									)}
-									{lists.map((list) => (
-										<option key={list.id} value={list.id}>
-											{list.name} · {list.gameCount}
-										</option>
-									))}
+									<PlaylistOptions playlists={lists} groups={sources.data?.groups ?? []} />
 								</select>
 							</label>
 						)}
@@ -564,7 +563,7 @@ export default function CollectionHome() {
 						)}
 						{rowDraft.source.kind === 'filter' && (
 							<div className='gdb-home-filter-summary'>
-								<p>{describePlaylistRules(rowDraft.source.rules, t)}</p>
+								<p>{describePlaylistRules(rowDraft.source.rules, t, catalogs)}</p>
 								<button type='button' className='gdb-button' onClick={() => rowDraft.source.kind === 'filter' && setFilterDraft(structuredClone(rowDraft.source.rules))}>
 									<CollectionIcon name='filter' />
 									{t('gallery.home.filterRules')}

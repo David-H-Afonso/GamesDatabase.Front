@@ -75,10 +75,11 @@ const renderPlaylist = async () => {
 	await waitFor(() => expect(view.container.querySelector('.playlists-page')).toHaveAttribute('aria-busy', 'false'))
 	return view
 }
-const openMenu = async () => {
-	await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.options') }))
-	return within(screen.getByRole('dialog', { name: i18n.t('playlists.options') }))
+const openMenu = async (name = i18n.t('gallery.playlist.actions')) => {
+	await userEvent.click(screen.getByRole('button', { name }))
+	return within(screen.getByRole('dialog', { name }))
 }
+const openImport = async () => (await openMenu(i18n.t('gallery.playlist.libraryActions'))).getByRole('button', { name: i18n.t('playlists.import') })
 
 describe('playlist journeys with isolated HTTP fixtures and real Redux state', () => {
 	beforeEach(async () => {
@@ -91,6 +92,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 			http.get(`${API}/playlists/groups`, () => HttpResponse.json([{ id: 1, name: 'Fixture folder', sortOrder: 1 }])),
 			http.get(`${API}/playlists`, () => HttpResponse.json([{ ...data, items: undefined }])),
 			http.get(`${API}/playlists/:id`, () => HttpResponse.json(data)),
+			http.post(`${API}/playlists/:id/opened`, () => new HttpResponse(null, { status: 204 })),
 			http.post(`${API}/playlists/:id/items`, async ({ request }) => {
 				const body = await record(request)
 				const game = [first, second, outside].find((game) => game.id === body.gameId)!
@@ -387,20 +389,74 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		expect(screen.getByRole('button', { name: i18n.t('playlists.add') })).toBeDisabled()
 		expect(writes).toEqual([])
 	})
-	it('requires an explicit eligible status before adding to an automatic playlist', async () => {
-		data = fixture({ isAutomatic: true, rules: { ...blankPlaylistRules(), statusIds: [1] } })
+	const addToAutomatic = async (fit: object) => {
+		data = fixture({ isAutomatic: true, name: 'Backlog', rules: { ...blankPlaylistRules(), statusIds: [1], favorite: true } })
+		server.use(http.get(`${API}/playlists/7/fit/53`, () => HttpResponse.json(fit)))
 		const { store } = await renderPlaylist()
 		act(() => store.dispatch({ type: 'gameStatus/setActiveStatuses', payload: [{ id: 1, name: 'Eligible backlog', color: '#647b91', isActive: true }] }))
-		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
 		const sheet = within(screen.getByRole('dialog', { name: i18n.t('playlists.addPlaceholder') }))
-		await user.type(sheet.getByRole('textbox'), 'Outside')
-		await user.click(await sheet.findByRole('button', { name: /Outside game/ }))
+		await userEvent.type(sheet.getByRole('textbox'), 'Outside')
+		await userEvent.click(await sheet.findByRole('button', { name: /Outside game/ }))
+	}
+	const fitDialog = async () => within(await screen.findByRole('dialog', { name: i18n.t('gallery.fit.title') }))
+	it('says which condition a game misses and adds it by hand without changing the game', async () => {
+		await addToAutomatic({ matches: false, excluded: false, statusIds: [], unmet: [['favorite']] })
+		const dialog = await fitDialog()
+		const conditions = dialog.getAllByRole('listitem').map((item) => item.textContent)
+		expect(conditions).toEqual(['Statuses: Eligible backlog · met', 'Favorite: Yes · not met'])
+		// No status would help, so none is offered.
+		expect(dialog.queryByRole('combobox')).not.toBeInTheDocument()
 		expect(writes).toEqual([])
-		const confirm = within(screen.getByRole('dialog', { name: i18n.t('playlists.addAutomaticTitle') }))
-		await user.click(confirm.getByRole('radio', { name: 'Eligible backlog' }))
-		await user.click(confirm.getByRole('button', { name: i18n.t('playlists.confirmAdd') }))
+		await userEvent.click(dialog.getByRole('button', { name: 'Add it anyway' }))
+		await waitFor(() => expect(writes[0]).toMatchObject({ body: { gameId: 53, alwaysInclude: true } }))
+		await waitFor(() => expect(screen.queryByRole('dialog', { name: i18n.t('gallery.fit.title') })).not.toBeInTheDocument())
+	})
+	it('changes the status only when that is chosen and is enough', async () => {
+		await addToAutomatic({ matches: false, excluded: false, statusIds: [1], unmet: [['statusIds']] })
+		const dialog = await fitDialog()
+		expect(dialog.getByRole('combobox')).toHaveValue('1')
+		await userEvent.click(dialog.getByRole('button', { name: 'Change status and add' }))
 		await waitFor(() => expect(writes[0]).toMatchObject({ body: { gameId: 53, statusId: 1 } }))
+	})
+	it('adds straight away a game that already matches', async () => {
+		await addToAutomatic({ matches: true, excluded: true, statusIds: [], unmet: [] })
+		await waitFor(() => expect(writes[0]).toMatchObject({ body: { gameId: 53 } }))
+		expect(screen.queryByRole('dialog', { name: i18n.t('gallery.fit.title') })).not.toBeInTheDocument()
+	})
+	it('pins, and goes back when it cannot be saved', async () => {
+		const pins: unknown[] = []
+		server.use(
+			http.put(`${API}/playlists/7/pin`, async ({ request }) => {
+				pins.push(await request.json())
+				return new HttpResponse(null, { status: pins.length > 1 ? 500 : 204 })
+			})
+		)
+		await renderPlaylist()
+		const pin = screen.getByRole('button', { name: 'Pin to the top' })
+		await userEvent.click(pin)
+		await waitFor(() => expect(pins).toEqual([{ pinned: true }]))
+		expect(pin).toHaveAttribute('aria-pressed', 'true')
+		await userEvent.click(pin)
+		await waitFor(() => expect(pins).toHaveLength(2))
+		await waitFor(() => expect(pin).toHaveAttribute('aria-pressed', 'true'))
+	})
+	it('deletes from the sidebar the list of that row, not the open one', async () => {
+		const other = fixture({ id: 9, name: 'Another list' })
+		server.use(
+			http.get(`${API}/playlists`, () => HttpResponse.json([data, other].map((list) => ({ ...list, items: undefined })))),
+			http.delete(`${API}/playlists/:id`, async ({ request }) => {
+				await record(request)
+				return new HttpResponse(null, { status: 204 })
+			})
+		)
+		await renderPlaylist()
+		await userEvent.click((await openMenu(`${i18n.t('playlists.options')}: Another list`)).getByRole('button', { name: 'Delete' }))
+		const confirm = within(screen.getByRole('alertdialog'))
+		expect(confirm.getByText(/Another list/)).toBeInTheDocument()
+		await userEvent.click(confirm.getByRole('button', { name: 'Delete' }))
+		await waitFor(() => expect(writes).toEqual([expect.objectContaining({ method: 'DELETE', path: '/api/playlists/9' })]))
+		expect(screen.getByRole('heading', { name: 'Personal playlist' })).toBeInTheDocument()
 	})
 	it('reorders item IDs through the accessible controls and removes only playlist membership', async () => {
 		const { store } = await renderPlaylist()
@@ -527,7 +583,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		)
 		await renderPlaylist()
 		const user = userEvent.setup()
-		await user.click(screen.getByRole('button', { name: 'Duplicate playlist' }))
+		await user.click((await openMenu()).getByRole('button', { name: 'Duplicate playlist' }))
 		const dialog = within(screen.getByRole('dialog', { name: 'Duplicate playlist' }))
 		const name = dialog.getByLabelText(i18n.t('playlists.name'))
 		expect(name).toHaveValue('Personal playlist (copy)')
@@ -543,8 +599,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 	it('validates a pasted playlist import before issuing any request and imports only explicit valid JSON', async () => {
 		await renderPlaylist()
 		const user = userEvent.setup()
-		const menu = await openMenu()
-		await user.click(menu.getByRole('button', { name: i18n.t('playlists.import') }))
+		await user.click(await openImport())
 		const dialog = within(screen.getByRole('dialog', { name: i18n.t('playlists.import') }))
 		fireEvent.change(dialog.getByRole('textbox'), { target: { value: '{"version":1}' } })
 		await user.click(dialog.getByRole('button', { name: i18n.t('playlists.import') }))
@@ -559,8 +614,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await renderPlaylist()
 		server.use(http.post(`${API}/playlists/import`, () => HttpResponse.json('Ya existe', { status: 409 })))
 		const user = userEvent.setup()
-		const menu = await openMenu()
-		await user.click(menu.getByRole('button', { name: i18n.t('playlists.import') }))
+		await user.click(await openImport())
 		const dialog = within(screen.getByRole('dialog', { name: i18n.t('playlists.import') }))
 		fireEvent.change(dialog.getByRole('textbox'), { target: { value: JSON.stringify({ format: 'games-database-playlist', version: 1, name: 'Taken', games: [] }) } })
 		await user.click(dialog.getByRole('button', { name: i18n.t('playlists.import') }))
@@ -570,8 +624,8 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		const view = await renderPlaylist()
 		await openMenu()
 		await userEvent.keyboard('{Escape}')
-		expect(screen.queryByRole('dialog', { name: i18n.t('playlists.options') })).not.toBeInTheDocument()
-		expect(screen.getByRole('button', { name: i18n.t('playlists.options') })).toHaveFocus()
+		expect(screen.queryByRole('dialog', { name: i18n.t('gallery.playlist.actions') })).not.toBeInTheDocument()
+		expect(screen.getByRole('button', { name: i18n.t('gallery.playlist.actions') })).toHaveFocus()
 		view.unmount()
 		server.use(http.get(`${API}/playlists/7`, () => HttpResponse.json({ message: 'Fixture unavailable' }, { status: 404 })))
 		renderWithProviders(

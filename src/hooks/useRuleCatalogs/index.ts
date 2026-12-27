@@ -1,0 +1,1 @@
+export { useRuleCatalogs } from './useRuleCatalogs'

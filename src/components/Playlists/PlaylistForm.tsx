@@ -5,6 +5,8 @@ import { PlaylistRulesFields, type PlaylistRulesFieldsHandle } from '@/component
 import { CollectionTemplatePicker, type PlaylistTemplateId } from '@/components/Collection/CollectionTemplatePicker'
 import { CollectionGamePicker } from '@/components/Collection/CollectionGamePicker'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { CollectionSegmentedControl } from '@/components/Collection/CollectionSegmentedControl'
+import { PlaylistFolderField } from './PlaylistFolderField'
 import type { Game } from '@/models/api/Game'
 import { blankPlaylistRules } from '@/utils/playlistRules'
 import { playlistFromTemplate } from '@/utils/collectionTemplates'
@@ -53,6 +55,7 @@ export const PlaylistForm = ({
 	const [template, setTemplate] = useState<PlaylistTemplateId>()
 	const [games, setGames] = useState<Pick<Game, 'id' | 'name'>[]>([])
 	const [pickerOpen, setPickerOpen] = useState(false)
+	const [moreOpen, setMoreOpen] = useState(false)
 	const [missingTemplateInput, setMissingTemplateInput] = useState(false)
 	const rulesFields = useRef<PlaylistRulesFieldsHandle>(null)
 	const customName = useRef(false)
@@ -186,7 +189,6 @@ export const PlaylistForm = ({
 					{t('gallery.templates.change')}
 				</button>
 			)}
-			<h3>{t('gallery.playlist.yourPlaylist')}</h3>
 			<label>
 				{t('playlists.name')}
 				<input
@@ -209,46 +211,20 @@ export const PlaylistForm = ({
 					{t('playlists.nameTaken')}
 				</p>
 			)}
-			<label>
-				{t('playlists.description')}
-				<textarea value={form.description} onChange={(event) => update('description', event.target.value)} rows={3} />
-			</label>
-			<div className='gdb-form-grid'>
-				<label>
-					{t('gallery.rules.type')}
-					<select
-						aria-label={t('gallery.rules.type')}
-						value={form.isAutomatic ? 'automatic' : 'manual'}
-						disabled={saving || draftCreated}
-						onChange={(event) => setForm((current) => ({ ...current, isAutomatic: event.target.value === 'automatic' }))}>
-						<option value='manual'>{t('gallery.rules.manual')}</option>
-						<option value='automatic'>{t('gallery.rules.automatic')}</option>
-					</select>
-				</label>
-				<label>
-					{t('gallery.rules.folder')}
-					<select aria-label={t('gallery.rules.folder')} value={groupId ?? ''} onChange={(event) => setGroupId(event.target.value ? Number(event.target.value) : null)}>
-						<option value=''>{t('gallery.rules.noFolder')}</option>
-						{groups.map((group) => (
-							<option key={group.id} value={group.id}>
-								{group.name}
-							</option>
-						))}
-					</select>
-				</label>
-			</div>
-			<label>
-				{t('playlists.maxLength')}
-				<input
-					type='number'
-					min='1'
-					step='1'
-					value={form.maxLength ?? ''}
-					placeholder={t('playlists.unlimited')}
-					onChange={(event) => setForm((current) => ({ ...current, maxLength: event.target.value === '' ? null : Number(event.target.value) }))}
+			<PlaylistFolderField label={t('gallery.rules.folder')} groups={groups} value={groupId} onChange={setGroupId} disabled={saving} />
+			<div className='playlist-form__type'>
+				<CollectionSegmentedControl
+					label={t('gallery.rules.type')}
+					value={form.isAutomatic ? 'automatic' : 'manual'}
+					disabled={saving || draftCreated}
+					options={[
+						{ value: 'manual', label: t('gallery.rules.typeManual') },
+						{ value: 'automatic', label: t('gallery.rules.typeAutomatic') },
+					]}
+					onChange={(value) => setForm((current) => ({ ...current, isAutomatic: value === 'automatic' }))}
 				/>
-				<small>{t('playlists.maxLengthHint')}</small>
-			</label>
+				<p className='gdb-hint'>{t(form.isAutomatic ? 'gallery.rules.automaticHelp' : 'gallery.rules.manualHelp')}</p>
+			</div>
 			{!initial && !form.isAutomatic && (
 				<fieldset className='playlist-draft-games'>
 					<legend>{t('gallery.playlist.draftGames')}</legend>
@@ -296,12 +272,48 @@ export const PlaylistForm = ({
 					/>
 				</fieldset>
 			)}
-			<details className='gdb-rules-advanced'>
+			{form.isAutomatic && (
+				<PlaylistRulesFields
+					ref={rulesFields}
+					rules={form.rules!}
+					maxLength={form.maxLength}
+					requireNameTerm={requiresSagaTerms}
+					onChange={updateRules}
+					knownGames={initial?.items.map((item) => item.game)}
+				/>
+			)}
+			{requiresSagaTerms && missingTemplateInput && (
+				<p className='gdb-error' role='alert'>
+					{t('gallery.templates.saga.help')}
+				</p>
+			)}
+			<details
+				className='gdb-rules-advanced'
+				open={moreOpen}
+				onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+				// The browser cannot point at a field that is folded away.
+				onInvalidCapture={() => setMoreOpen(true)}>
 				<summary>
-					{t('gallery.rules.artwork')}
+					{t('gallery.rules.moreOptions')}
 					<CollectionIcon name='down' />
 				</summary>
-				<div className='playlist-form__grid'>
+				<div className='playlist-form__more'>
+					<label>
+						{t('playlists.description')}
+						<textarea value={form.description} onChange={(event) => update('description', event.target.value)} rows={3} />
+					</label>
+					<label>
+						{t('playlists.maxLength')}
+						<input
+							type='number'
+							min='1'
+							step='1'
+							value={form.maxLength ?? ''}
+							placeholder={t('playlists.unlimited')}
+							onChange={(event) => setForm((current) => ({ ...current, maxLength: event.target.value === '' ? null : Number(event.target.value) }))}
+						/>
+						<small>{t('playlists.maxLengthHint')}</small>
+					</label>
 					<label>
 						{t('playlists.heroUrl')}
 						<input type='url' value={form.heroUrl ?? ''} onChange={(event) => update('heroUrl', event.target.value)} placeholder={t('playlists.urlPlaceholder')} />
@@ -316,12 +328,6 @@ export const PlaylistForm = ({
 					</label>
 				</div>
 			</details>
-			{form.isAutomatic && <PlaylistRulesFields ref={rulesFields} rules={form.rules!} maxLength={form.maxLength} requireNameTerm={requiresSagaTerms} onChange={updateRules} />}
-			{requiresSagaTerms && missingTemplateInput && (
-				<p className='gdb-error' role='alert'>
-					{t('gallery.templates.saga.help')}
-				</p>
-			)}
 			<div className='playlist-form__actions'>
 				<button type='button' className='gdb-button' disabled={saving} onClick={onClose}>
 					{t('common.cancel')}

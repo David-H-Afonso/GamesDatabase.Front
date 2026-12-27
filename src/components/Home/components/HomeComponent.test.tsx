@@ -139,6 +139,8 @@ vi.mock('./GameFiltersChips', () => ({
 	),
 }))
 
+// It has its own test and its own requests.
+vi.mock('./LibraryPlaylists', () => ({ LibraryPlaylists: () => null }))
 vi.mock('./SelectiveExportModal', () => ({
 	default: () => null,
 }))

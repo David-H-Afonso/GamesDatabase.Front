@@ -88,6 +88,7 @@ Cypress.Commands.add('mockApiRoutes', () => {
 	cy.intercept('GET', `${API}/users/setup-status`, { defaultCredentialsAvailable: false, defaultUsername: null }).as('setupStatus')
 	cy.intercept('POST', `${API}/users/logout`, { statusCode: 200, body: {} })
 	cy.intercept('GET', `${API}/playlists*`, []).as('getPlaylists')
+	cy.intercept('POST', `${API}/playlists/*/opened`, { statusCode: 204 })
 	cy.intercept('GET', `${API}/playlist-groups*`, [])
 	cy.intercept('GET', `${API}/home/config`, { version: 1, revision: 1, rows: [] }).as('homeConfig')
 	cy.intercept('POST', `${API}/home/rows/resolve`, (request) =>

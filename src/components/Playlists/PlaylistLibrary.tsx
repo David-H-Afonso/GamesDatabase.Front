@@ -15,6 +15,9 @@ import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { matchesNameSearch } from '@/utils/nameSearch'
 import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
+import { subscribeCollection } from '@/services/CollectionService/collectionEvents'
+import { PlaylistActions, type PlaylistActionHandlers } from './PlaylistActions'
+import { PlaylistFolderField } from './PlaylistFolderField'
 
 const FolderIcon = () => (
 	<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.6' aria-hidden='true'>
@@ -27,6 +30,18 @@ const Grip = () => (
 	</svg>
 )
 
+const listSorts = ['manual', 'name', 'updated', 'opened'] as const
+type ListSort = (typeof listSorts)[number]
+/** With a handful of lists everything is in view already. */
+const enoughForRecent = 8
+const recentShown = 4
+const opened = (playlist: PlaylistSummary) => playlist.lastOpenedAt ?? ''
+const compareLists: Record<Exclude<ListSort, 'manual'>, (a: PlaylistSummary, b: PlaylistSummary) => number> = {
+	name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
+	updated: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+	opened: (a, b) => opened(b).localeCompare(opened(a)),
+}
+
 function PlaylistRow({
 	playlist,
 	selected,
@@ -35,11 +50,10 @@ function PlaylistRow({
 	selecting = false,
 	checked = false,
 	onCheck,
-	onMove,
-	onEdit,
-	onDuplicate,
-	onMoveUp,
-	onMoveDown,
+	actions,
+	order,
+	shortcut = false,
+	hint,
 }: {
 	playlist: PlaylistSummary
 	selected: boolean
@@ -48,24 +62,24 @@ function PlaylistRow({
 	selecting?: boolean
 	checked?: boolean
 	onCheck?: () => void
-	onMove?: () => void
-	onEdit?: () => void
-	onDuplicate?: () => void
-	onMoveUp?: () => void
-	onMoveDown?: () => void
+	actions?: PlaylistActionHandlers
+	order?: { onMoveUp?: () => void; onMoveDown?: () => void }
+	/** A second way to a list that keeps its own place below: it cannot be dragged. */
+	shortcut?: boolean
+	hint?: string
 }) {
 	const { t } = useTranslation()
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-		id: `playlist-${playlist.id}`,
+		id: `${shortcut ? 'shortcut' : 'playlist'}-${playlist.id}`,
 		data: { groupId: playlist.groupId ?? null },
-		disabled: overlay,
+		disabled: overlay || !order,
 	})
 	return (
 		<div
 			ref={setNodeRef}
 			className={`playlist-library__row${selected ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}${overlay ? ' is-overlay' : ''}`}
 			style={overlay ? undefined : { transform: CSS.Transform.toString(transform), transition }}>
-			{!overlay && selecting && (
+			{!overlay && selecting && order && (
 				<button type='button' className='playlist-library__grip' aria-label={t('playlists.dragPlaylist', { name: playlist.name })} {...attributes} {...listeners}>
 					<Grip />
 				</button>
@@ -74,6 +88,7 @@ function PlaylistRow({
 				<CollectionIcon name={playlist.isAutomatic ? 'auto' : 'playlists'} />
 				<span className='playlist-library__name' title={playlist.name}>
 					{playlist.name}
+					{hint && <em>{hint}</em>}
 				</span>
 				<small>
 					{playlist.gameCount}
@@ -87,61 +102,7 @@ function PlaylistRow({
 			)}
 			{!overlay && !selecting && (
 				<CollectionMenu label={`${t('playlists.options')}: ${playlist.name}`} className='playlist-library__item-actions'>
-					{(close) => (
-						<>
-							{onEdit && (
-								<button
-									type='button'
-									onClick={() => {
-										close()
-										onEdit()
-									}}>
-									<CollectionIcon name='edit' />
-									{t('gallery.playlist.edit')}
-								</button>
-							)}
-							{onDuplicate && (
-								<button
-									type='button'
-									onClick={() => {
-										close()
-										onDuplicate()
-									}}>
-									<CollectionIcon name='copy' />
-									{t('gallery.playlist.duplicate')}
-								</button>
-							)}
-							<button
-								type='button'
-								onClick={() => {
-									close()
-									onMove?.()
-								}}>
-								<CollectionIcon name='folder' />
-								{t('gallery.playlist.move')}
-							</button>
-							<button
-								type='button'
-								disabled={!onMoveUp}
-								onClick={() => {
-									close()
-									onMoveUp?.()
-								}}>
-								<CollectionIcon name='up' />
-								{t('common.moveUp')}
-							</button>
-							<button
-								type='button'
-								disabled={!onMoveDown}
-								onClick={() => {
-									close()
-									onMoveDown?.()
-								}}>
-								<CollectionIcon name='down' />
-								{t('common.moveDown')}
-							</button>
-						</>
-					)}
+					{(close) => <PlaylistActions playlist={playlist} close={close} order={order} {...actions} />}
 				</CollectionMenu>
 			)}
 		</div>
@@ -244,21 +205,23 @@ interface LibraryProps {
 	onSelect: (id: number) => void
 	onRefresh: () => Promise<unknown>
 	onReorder: (ids: number[]) => Promise<unknown>
-	onEdit?: (id: number) => void
-	onDuplicate?: (playlist: PlaylistSummary) => void
+	/** Moving is resolved here; the rest belongs to the page. */
+	actions?: Omit<PlaylistActionHandlers, 'onMove'>
 }
 export default function PlaylistLibrary(props: LibraryProps) {
 	const userId = useAppSelector((state) => state.auth.user?.id)
 	return <PlaylistLibraryContent key={userId ?? 'anonymous'} {...props} />
 }
 
-function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, onCreate, onImport, onSelect, onRefresh, onReorder, onEdit, onDuplicate }: LibraryProps) {
+const isPhone = () => window.matchMedia('(max-width: 650px)').matches
+
+function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, onCreate, onImport, onSelect, onRefresh, onReorder, actions }: LibraryProps) {
 	const { t } = useTranslation()
 	const [params, setParams] = useSearchParams(),
 		focusedFolder = Number(params.get('folder')) || null
 	const userId = useAppSelector((state) => state.auth.user?.id)
 	const [groups, setGroups] = useState<PlaylistGroup[]>([])
-	const [libraryExpanded, setLibraryExpanded] = useState(() => !window.matchMedia('(max-width: 650px)').matches)
+	const [libraryExpanded, setLibraryExpanded] = useState(() => !isPhone())
 	const [collapsed, setCollapsed] = useState<number[]>(() => {
 		try {
 			const saved: unknown = JSON.parse(localStorage.getItem(`gdb.playlist-groups.${userId}`) ?? '[]')
@@ -267,6 +230,21 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			return []
 		}
 	})
+	const [sort, setSort] = useState<ListSort>(() => {
+		try {
+			return listSorts.find((value) => value === localStorage.getItem(`gdb.playlist-sort.${userId}`)) ?? 'manual'
+		} catch {
+			return 'manual'
+		}
+	})
+	const changeSort = (value: ListSort) => {
+		setSort(value)
+		try {
+			localStorage.setItem(`gdb.playlist-sort.${userId}`, value)
+		} catch {
+			/* Storage is optional. */
+		}
+	}
 	const [activeId, setActiveId] = useState<number | null>(null)
 	const [editor, setEditor] = useState<PlaylistGroup | 'new' | null>(null)
 	const [name, setName] = useState('')
@@ -278,9 +256,9 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 	const [query, setQuery] = useState('')
 	const [selecting, setSelecting] = useState(false)
 	const [checkedIds, setCheckedIds] = useState<number[]>([])
-	const [destination, setDestination] = useState('')
+	const [destination, setDestination] = useState<number | null>(null)
 	const [directMove, setDirectMove] = useState<number | null>(null)
-	const [directDestination, setDirectDestination] = useState('')
+	const [directDestination, setDirectDestination] = useState<number | null>(null)
 	const [directError, setDirectError] = useState(false)
 	const directSelect = useRef<HTMLSelectElement>(null),
 		directBusy = useRef(false)
@@ -296,6 +274,18 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			.then(setGroups)
 			.catch(() => setError(t('playlists.groupsLoadError')))
 	}, [t])
+	// Folders can also be made from the editor of a playlist.
+	useEffect(
+		() =>
+			subscribeCollection(() => {
+				void getPlaylistGroups()
+					.then(setGroups)
+					.catch(() => {
+						/* The folders on screen stay. */
+					})
+			}),
+		[]
+	)
 	useEffect(() => {
 		try {
 			localStorage.setItem(`gdb.playlist-groups.${userId}`, JSON.stringify(collapsed))
@@ -304,15 +294,52 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 		}
 	}, [collapsed, userId])
 	const active = localPlaylists.find((playlist) => playlist.id === activeId)
-	const sections = [{ id: 0, name: t('playlists.ungrouped'), sortOrder: 0 }, ...groups].sort((a, b) => a.sortOrder - b.sortOrder)
+	const sections = [{ id: 0, name: t('playlists.ungrouped'), sortOrder: 0 }, ...groups].sort((a, b) =>
+		sort === 'name' && a.id && b.id ? a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }) : a.sortOrder - b.sortOrder
+	)
+	const groupOf = (playlist: PlaylistSummary) => groups.find((group) => group.id === playlist.groupId)?.name
+	const sorted = sort === 'manual' ? localPlaylists : [...localPlaylists].sort(compareLists[sort])
+	const found = sorted.filter((playlist) =>
+		matchesNameSearch(`${playlist.name} · ${playlist.description ?? ''} · ${groupOf(playlist) ?? t('playlists.ungrouped')}`, { includeTerms: query ? [query] : [] })
+	)
+	// The latest first, whatever their folder: folders would hide what the order is meant to show.
+	const flat = sort === 'updated' || sort === 'opened'
+	const shortcuts = !query && !selecting && !focusedFolder
+	const pinned = shortcuts ? sorted.filter((playlist) => playlist.pinned) : []
+	const recent =
+		shortcuts && sort !== 'opened' && localPlaylists.length > enoughForRecent
+			? localPlaylists
+					.filter((playlist) => playlist.lastOpenedAt && !playlist.pinned)
+					.sort(compareLists.opened)
+					.slice(0, recentShown)
+			: []
+	const askMove = (playlist: Pick<PlaylistSummary, 'id' | 'groupId'>) => {
+		setDirectMove(playlist.id)
+		setDirectDestination(playlist.groupId ?? null)
+		setDirectError(false)
+	}
+	const rowProps = (playlist: PlaylistSummary) => ({
+		playlist,
+		selected: playlist.id === selectedId,
+		selecting,
+		checked: checkedIds.includes(playlist.id),
+		onCheck: () => setCheckedIds((ids) => (ids.includes(playlist.id) ? ids.filter((id) => id !== playlist.id) : [...ids, playlist.id])),
+		onSelect: () => {
+			onSelect(playlist.id)
+			// On a phone the open list pushes the playlist below it.
+			if (isPhone()) {
+				setLibraryExpanded(false)
+				window.scrollTo({ top: 0 })
+			}
+		},
+		actions: { ...actions, onMove: askMove },
+	})
 	useEffect(() => {
 		if (focusedFolder) setLibraryExpanded(true)
 	}, [focusedFolder])
 	useEffect(() => {
 		if (moveRequest) {
-			setDirectMove(moveRequest.id)
-			setDirectDestination(String(localPlaylists.find((playlist) => playlist.id === moveRequest.id)?.groupId ?? ''))
-			setDirectError(false)
+			askMove({ id: moveRequest.id, groupId: localPlaylists.find((playlist) => playlist.id === moveRequest.id)?.groupId })
 		}
 	}, [moveRequest])
 	useEffect(() => {
@@ -343,6 +370,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			setMoving(false)
 		}
 	}
+	const addGroup = (group: PlaylistGroup) => setGroups((current) => (current.some((value) => value.id === group.id) ? current : [...current, group]))
 	const openEditor = (group: PlaylistGroup | 'new') => {
 		setEditor(group)
 		setName(group === 'new' ? '' : group.name)
@@ -435,32 +463,48 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 			</header>
 			<div id='playlist-library-content' hidden={!libraryExpanded}>
 				<div className='playlist-library__header-actions'>
-					<button type='button' onClick={() => openEditor('new')} aria-label={t('playlists.newGroup')} title={t('playlists.newGroup')}>
-						<FolderIcon />
-					</button>
 					{onCreate && (
-						<button type='button' onClick={onCreate} aria-label={t('playlists.new')} title={t('playlists.new')}>
+						<button type='button' className='gdb-button playlist-library__new' onClick={onCreate}>
 							<CollectionIcon name='plus' />
+							{t('playlists.new')}
 						</button>
 					)}
-					<button
-						type='button'
-						disabled={moving}
-						aria-pressed={selecting}
-						onClick={() => {
-							setSelecting((value) => !value)
-							setCheckedIds([])
-							setLibraryExpanded(true)
-						}}
-						aria-label={t('playlists.selectionMode')}
-						title={t('playlists.selectionMode')}>
-						<CollectionIcon name='sort' />
-					</button>
-					{onImport && (
-						<button type='button' onClick={onImport} aria-label={t('playlists.import')} title={t('playlists.import')}>
-							<CollectionIcon name='download' />
-						</button>
-					)}
+					<CollectionMenu label={t('gallery.playlist.libraryActions')} disabled={moving}>
+						{(close) => (
+							<>
+								<button
+									type='button'
+									onClick={() => {
+										close()
+										openEditor('new')
+									}}>
+									<CollectionIcon name='folder' />
+									{t('playlists.newGroup')}
+								</button>
+								<button
+									type='button'
+									onClick={() => {
+										close()
+										setSelecting(true)
+										setCheckedIds([])
+									}}>
+									<CollectionIcon name='select' />
+									{t('gallery.playlist.organizeLists')}
+								</button>
+								{onImport && (
+									<button
+										type='button'
+										onClick={() => {
+											close()
+											onImport()
+										}}>
+										<CollectionIcon name='download' />
+										{t('playlists.import')}
+									</button>
+								)}
+							</>
+						)}
+					</CollectionMenu>
 				</div>
 				{focusedFolder && (
 					<button
@@ -486,6 +530,16 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 						aria-label={t('playlists.findPlaylist')}
 					/>
 				</label>
+				<label className='playlist-library__sort'>
+					<CollectionIcon name='sort' />
+					<span className='sr-only'>{t('gallery.playlist.sortLists')}</span>
+					<select value={sort} onChange={(event) => changeSort(event.target.value as ListSort)}>
+						<option value='manual'>{t('gallery.playlist.sortManual')}</option>
+						<option value='name'>{t('gallery.playlist.sortName')}</option>
+						<option value='updated'>{t('gallery.playlist.sortUpdated')}</option>
+						<option value='opened'>{t('gallery.playlist.sortOpened')}</option>
+					</select>
+				</label>
 				{loading && !localPlaylists.length && (
 					<p className='playlist-library__save-status' role='status'>
 						{t('gallery.common.loading')}
@@ -499,17 +553,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 				{selecting && (
 					<div className='playlist-library__move'>
 						<span>{t('playlists.selectedLists', { count: checkedIds.length })}</span>
-						<label>
-							<span className='sr-only'>{t('playlists.moveToGroup')}</span>
-							<select disabled={moving} value={destination} onChange={(event) => setDestination(event.target.value)}>
-								<option value=''>{t('playlists.ungrouped')}</option>
-								{groups.map((group) => (
-									<option key={group.id} value={group.id}>
-										{group.name}
-									</option>
-								))}
-							</select>
-						</label>
+						<PlaylistFolderField label={t('playlists.moveToGroup')} groups={groups} value={destination} onChange={setDestination} onCreated={addGroup} disabled={moving} />
 						<button
 							type='button'
 							disabled={moving || checkedIds.length === 0}
@@ -517,7 +561,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 								setMoving(true)
 								setError(null)
 								try {
-									for (const id of checkedIds) await movePlaylistToGroup(id, destination ? Number(destination) : null)
+									for (const id of checkedIds) await movePlaylistToGroup(id, destination)
 									setCheckedIds([])
 									await onRefresh()
 								} catch {
@@ -528,6 +572,9 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 								}
 							}}>
 							{t('playlists.moveSelected')}
+						</button>
+						<button type='button' disabled={moving} onClick={() => setSelecting(false)}>
+							{t('gallery.playlist.doneOrganizing')}
 						</button>
 					</div>
 				)}
@@ -559,13 +606,37 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 						items={sections.filter((group) => group.id !== 0 || localPlaylists.some((playlist) => !playlist.groupId)).map((group) => `folder-${group.id}`)}
 						strategy={verticalListSortingStrategy}>
 						<div className='playlist-library__sections'>
+							{(
+								[
+									['pin', 'gallery.playlist.pinned', pinned],
+									['clock', 'gallery.playlist.recent', recent],
+								] as const
+							).map(
+								([icon, title, members]) =>
+									members.length > 0 && (
+										<section key={title} className='playlist-library__group playlist-library__shortcuts'>
+											<h3>
+												<CollectionIcon name={icon} />
+												{t(title)}
+											</h3>
+											{members.map((playlist) => (
+												<PlaylistRow key={playlist.id} {...rowProps(playlist)} shortcut />
+											))}
+										</section>
+									)
+							)}
+							{flat && !focusedFolder && (
+								<section className='playlist-library__group'>
+									{found.map((playlist) => (
+										<PlaylistRow key={playlist.id} {...rowProps(playlist)} hint={groupOf(playlist)} />
+									))}
+								</section>
+							)}
+							{query && !found.length && <p className='playlist-library__empty-group'>{t('gallery.playlist.noListsFound')}</p>}
 							{sections.map((group) => {
+								if (flat && !focusedFolder) return null
 								if (focusedFolder && !query && group.id !== focusedFolder) return null
-								const members = localPlaylists.filter(
-									(playlist) =>
-										(playlist.groupId ?? 0) === group.id &&
-										matchesNameSearch(`${playlist.name} · ${playlist.description ?? ''} · ${group.name}`, { includeTerms: query ? [query] : [] })
-								)
+								const members = found.filter((playlist) => (playlist.groupId ?? 0) === group.id)
 								if (group.id === 0 && !members.length) return null
 								if (query && !members.length) return null
 								return (
@@ -573,7 +644,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 										key={group.id}
 										group={group}
 										playlists={members}
-										selecting={selecting}
+										selecting={selecting && sort === 'manual'}
 										collapsed={!query && group.id !== focusedFolder && collapsed.includes(group.id)}
 										onToggle={() => setCollapsed((current) => (current.includes(group.id) ? current.filter((id) => id !== group.id) : [...current, group.id]))}
 										onEdit={() => openEditor(group)}
@@ -582,30 +653,12 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 											{members.map((playlist) => (
 												<PlaylistRow
 													key={playlist.id}
-													playlist={playlist}
-													selected={playlist.id === selectedId}
-													selecting={selecting}
-													checked={checkedIds.includes(playlist.id)}
-													onCheck={() => setCheckedIds((ids) => (ids.includes(playlist.id) ? ids.filter((id) => id !== playlist.id) : [...ids, playlist.id]))}
-													onSelect={() => onSelect(playlist.id)}
-													onEdit={onEdit ? () => onEdit(playlist.id) : undefined}
-													onDuplicate={onDuplicate ? () => onDuplicate(playlist) : undefined}
-													onMove={() => {
-														setDirectMove(playlist.id)
-														setDirectDestination(String(playlist.groupId ?? ''))
-														setDirectError(false)
-													}}
-													onMoveUp={
-														!query && !moving && members.indexOf(playlist) > 0
-															? () => {
-																	void moveList(playlist.id, -1)
-																}
-															: undefined
-													}
-													onMoveDown={
-														!query && !moving && members.indexOf(playlist) < members.length - 1
-															? () => {
-																	void moveList(playlist.id, 1)
+													{...rowProps(playlist)}
+													order={
+														sort === 'manual'
+															? {
+																	onMoveUp: !query && !moving && members.indexOf(playlist) > 0 ? () => void moveList(playlist.id, -1) : undefined,
+																	onMoveDown: !query && !moving && members.indexOf(playlist) < members.length - 1 ? () => void moveList(playlist.id, 1) : undefined,
 																}
 															: undefined
 													}
@@ -670,7 +723,7 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 						setMoving(true)
 						setDirectError(false)
 						try {
-							await movePlaylistToGroup(directMove, directDestination ? Number(directDestination) : null)
+							await movePlaylistToGroup(directMove, directDestination)
 							await onRefresh()
 							setDirectMove(null)
 						} catch {
@@ -680,17 +733,15 @@ function PlaylistLibraryContent({ playlists, selectedId, loading, moveRequest, o
 							setMoving(false)
 						}
 					}}>
-					<label>
-						{t('playlists.moveToGroup')}
-						<select ref={directSelect} disabled={moving} value={directDestination} onChange={(event) => setDirectDestination(event.target.value)}>
-							<option value=''>{t('playlists.ungrouped')}</option>
-							{groups.map((group) => (
-								<option key={group.id} value={group.id}>
-									{group.name}
-								</option>
-							))}
-						</select>
-					</label>
+					<PlaylistFolderField
+						label={t('playlists.moveToGroup')}
+						groups={groups}
+						value={directDestination}
+						onChange={setDirectDestination}
+						onCreated={addGroup}
+						disabled={moving}
+						selectRef={directSelect}
+					/>
 					{directError && (
 						<p className='gdb-error' role='alert'>
 							{t('playlists.groupSaveError')}

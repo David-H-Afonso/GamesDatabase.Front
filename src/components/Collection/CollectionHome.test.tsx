@@ -12,6 +12,7 @@ vi.mock('@/services/PlaylistService/PlaylistService', () => ({
 	getPlaylists: vi.fn().mockResolvedValue([]),
 	previewPlaylist: vi.fn().mockResolvedValue({ totalMatches: 0, returnedCount: 0, games: [] }),
 }))
+vi.mock('@/services/PlaylistService/PlaylistGroupService', () => ({ getPlaylistGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/services/GameViewService/GameViewService', () => ({ getGameViews: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/services/GamesService/GamesService', () => ({ getGamesSummary: vi.fn().mockResolvedValue({ totalGames: 0 }) }))
 vi.mock('./CollectionGameDetailsLazy', () => ({ CollectionGameDetails: () => null }))

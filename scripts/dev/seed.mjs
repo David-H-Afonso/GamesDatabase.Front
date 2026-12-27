@@ -12,7 +12,8 @@ export async function seed({ api, web, games, uuid }) {
 			body: body && JSON.stringify(body),
 		})
 		if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`)
-		return response.status === 204 ? null : response.json()
+		const answer = await response.text()
+		return answer ? JSON.parse(answer) : null
 	}
 	token = (await call('/users/login', { username: 'Admin', password: '' })).token
 
@@ -33,28 +34,49 @@ export async function seed({ api, web, games, uuid }) {
 		const art = ART[index % ART.length]
 		const year = 2014 + (index % 12)
 		const finished = index % 3 === 0
-		created.push(await call('/games', {
-			creationRequestId: uuid(),
-			name: `${WORDS[index % WORDS.length]} ${NOUNS[(index * 3) % NOUNS.length]}${index >= 40 ? ` ${Math.floor(index / 40) + 1}` : ''}`,
-			statusId: statuses[index % statuses.length].id,
-			platformId: platforms[index % platforms.length].id,
-			developer: `Studio ${WORDS[(index + 4) % WORDS.length]}`,
-			grade: 40 + ((index * 7) % 61),
-			critic: 55 + ((index * 11) % 41),
-			story: 4 + (index % 30),
-			completion: 10 + (index % 60),
-			released: `${year}-0${1 + (index % 9)}-15`,
-			started: finished ? `${2020 + (index % 7)}-03-02` : null,
-			finished: finished ? `${2020 + (index % 7)}-0${4 + (index % 5)}-20` : null,
-			comment: index % 4 === 0 ? 'Synthetic note used to check long text in cards and the editor.' : null,
-			playWithIds: playWith.slice(index % 4, (index % 4) + (index % 3)).map((item) => item.id),
-			logo: `${web}/sample-artwork/${art}-logo.svg`,
-			hero: `${web}/sample-artwork/${art}-hero.svg`,
-			cover: `${web}/sample-artwork/${art}-cover.svg`,
-		}))
+		created.push(
+			await call('/games', {
+				creationRequestId: uuid(),
+				name: `${WORDS[index % WORDS.length]} ${NOUNS[(index * 3) % NOUNS.length]}${index >= 40 ? ` ${Math.floor(index / 40) + 1}` : ''}`,
+				statusId: statuses[index % statuses.length].id,
+				platformId: platforms[index % platforms.length].id,
+				developer: `Studio ${WORDS[(index + 4) % WORDS.length]}`,
+				grade: 40 + ((index * 7) % 61),
+				critic: 55 + ((index * 11) % 41),
+				story: 4 + (index % 30),
+				completion: 10 + (index % 60),
+				released: `${year}-0${1 + (index % 9)}-15`,
+				started: finished ? `${2020 + (index % 7)}-03-02` : null,
+				finished: finished ? `${2020 + (index % 7)}-0${4 + (index % 5)}-20` : null,
+				comment: index % 4 === 0 ? 'Synthetic note used to check long text in cards and the editor.' : null,
+				playWithIds: playWith.slice(index % 4, (index % 4) + (index % 3)).map((item) => item.id),
+				logo: `${web}/sample-artwork/${art}-logo.svg`,
+				hero: `${web}/sample-artwork/${art}-hero.svg`,
+				cover: `${web}/sample-artwork/${art}-cover.svg`,
+			})
+		)
 	}
 
 	const playlist = await call('/playlists', { name: 'Weekend shortlist', isAutomatic: false })
 	for (const game of created.slice(0, 8)) await call(`/playlists/${playlist.id}/items`, { gameId: game.id })
+	// Enough lists and folders for the sidebar to be hard to use without its tools.
+	const folders = []
+	for (const name of ['Years', 'Sagas', 'Status and mood', 'With friends']) folders.push((await call('/playlists/groups', { name })).id)
+	const automatic = [
+		...[2026, 2025, 2024, 2023, 2022, 2021, 2020].map((year) => [`Played in ${year}`, 0, { playedYear: year, sortBy: 'Grade', sortDescending: true }]),
+		...WORDS.slice(0, 8).map((word) => [
+			`${word} saga`,
+			1,
+			{ nameSearch: { includeTerms: [word], excludeTerms: [], matchMode: 'any', matchType: 'contains' }, sortBy: 'Released' },
+		]),
+		['Backlog', 2, { statusIds: [statuses[0].id], sortBy: 'Name' }],
+		['Short or very good', 2, { maxStory: 8, sortBy: 'Score', sortDescending: true, anyOf: [{ minGrade: 90 }, { minCritic: 92, excludedStatusIds: [statuses[0].id] }] }],
+		['With a review', 2, { hasReview: true, sortBy: 'Updated', sortDescending: true }],
+		['Couch and family', 3, { playWithIds: playWith.slice(0, 3).map((item) => item.id), sortBy: 'Name' }],
+	]
+	for (const [name, folder, rules] of automatic) {
+		const list = await call('/playlists', { name, isAutomatic: true, rules })
+		await call(`/playlists/${list.id}/move`, { groupId: folders[folder] })
+	}
 	return { token, gameIds: created.map((game) => game.id), playlistId: playlist.id, statusIds: statuses.map((status) => status.id) }
 }

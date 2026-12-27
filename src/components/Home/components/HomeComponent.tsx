@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GameCard, GameCardSkeleton, ConfirmDialog, Toast } from '@/components/elements'
@@ -8,19 +8,16 @@ import { setCardStyle, setViewMode } from '@/store/features/theme/themeSlice'
 import { setFilters as setGamesFilters, clearGamesRefresh } from '@/store/features/games/gamesSlice'
 import { selectGamesFilters, selectNeedsRefresh } from '@/store/features/games/selector'
 import type { GameQueryParameters } from '@/models/api/Game'
-import type { GameView } from '@/models/api/GameView'
 import type { BulkEditData } from './BulkEditModal'
 import GameFiltersChips from './GameFiltersChips'
 import SelectiveExportModal from './SelectiveExportModal'
+import { LibraryPlaylists } from './LibraryPlaylists'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { createNameSearch } from '@/utils/nameSearch'
 import { collectionVersion, subscribeCollection } from '@/services/CollectionService/collectionEvents'
 import { getGamesSummary } from '@/services/GamesService/GamesService'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { useDisplayedGames } from '@/hooks/useDisplayedGames'
-import { recentGameViews } from '@/utils/recentGameViews'
-import { recordGameViewUse, setGameViewPinned } from '@/services/GameViewService/GameViewService'
-import { recordViewUsage, applyViewPins } from '@/store/features/gameViews/gameViewSlice'
 import { GALLERY_PAGE_SIZE } from '@/utils/constants'
 import './HomeComponent.scss'
 import './GalleryLibrary.scss'
@@ -90,78 +87,7 @@ const HomeComponent = () => {
 	const [viewError, setViewError] = useState<string | null>(null)
 	const [readRevision, setReadRevision] = useState(0)
 	const readFailed = Boolean(invalidView || viewError || error)
-	const quickViews = recentGameViews(publicGameViews)
-	const pinningSupported = publicGameViews.length > 0 && publicGameViews.every((view) => Object.hasOwn(view, 'pinnedSlot'))
-	const [pinBusy, setPinBusy] = useState<number | null>(null),
-		[pinError, setPinError] = useState<'limit' | 'request' | null>(null)
-	const pinRequest = useRef<AbortController | null>(null),
-		pinOwner = useRef(ownerId)
-	pinOwner.current = ownerId
-	useEffect(() => {
-		setPinBusy(null)
-		setPinError(null)
-		return () => {
-			pinRequest.current?.abort()
-			pinRequest.current = null
-		}
-	}, [ownerId])
-	const pinView = async (view: GameView) => {
-		if (!ownerId || pinRequest.current || !pinningSupported) return
-		const controller = new AbortController(),
-			expectedOwner = ownerId
-		pinRequest.current = controller
-		setPinBusy(view.id)
-		setPinError(null)
-		try {
-			const index = quickViews.findIndex((candidate) => candidate.id === view.id)
-			const views = await setGameViewPinned(view.id, view.pinnedSlot == null, index >= 0 ? index + 1 : undefined, controller.signal)
-			if (!controller.signal.aborted && pinOwner.current === expectedOwner) {
-				dispatch(applyViewPins(views))
-				void loadPublicGameViews().catch(() => {})
-			}
-		} catch (reason) {
-			if (!controller.signal.aborted && pinOwner.current === expectedOwner) setPinError((reason as { status?: number }).status === 409 ? 'limit' : 'request')
-		} finally {
-			if (pinRequest.current === controller) {
-				pinRequest.current = null
-				setPinBusy(null)
-			}
-		}
-	}
-	const pinControl = (view: GameView, current = false) =>
-		pinningSupported ? (
-			<button
-				type='button'
-				className={`gdb-view-pin${current && quickViews.some((candidate) => candidate.id === view.id) ? ' gdb-view-pin--current' : ''}`}
-				aria-label={t('gallery.library.pinView', { name: view.name })}
-				title={t(view.pinnedSlot == null ? 'gallery.library.pinView' : 'gallery.library.unpinView', { name: view.name })}
-				aria-pressed={view.pinnedSlot != null}
-				aria-busy={pinBusy === view.id}
-				disabled={pinBusy !== null}
-				onClick={() => {
-					void pinView(view)
-				}}>
-				<CollectionIcon name={pinBusy === view.id ? 'refresh' : 'pin'} />
-			</button>
-		) : null
-	const selectedPublicView = publicGameViews.find((view) => (routeViewId ? view.id === routeViewId : savedView && view.name === viewMode))
-	const [usageError, setUsageError] = useState(false)
-	const usedViewId = savedView && !invalidView ? publicGameViews.find((view) => (routeViewId ? view.id === routeViewId : view.name === viewMode))?.id : undefined
 	useDisplayedGames(invalidView || viewError || error ? [] : games, JSON.stringify(query), loading || !areFiltersEqual(query, lastAppliedFilters ?? null))
-	useEffect(() => {
-		if (!token || !usedViewId) return
-		const controller = new AbortController()
-		setUsageError(false)
-		void recordGameViewUse(usedViewId, controller.signal)
-			.then((views) => {
-				if (!controller.signal.aborted) dispatch(recordViewUsage(views))
-			})
-			.catch(() => {
-				if (!controller.signal.aborted) setUsageError(true)
-			})
-		return () => controller.abort()
-	}, [usedViewId, dispatch, token])
-
 	// Load public GameViews on mount
 	useEffect(() => {
 		if (!token) return
@@ -182,14 +108,13 @@ const HomeComponent = () => {
 		// Consume the refresh request through the cancellable reader above.
 		if (needsRefresh && token && !invalidView) dispatch(clearGamesRefresh())
 	}, [needsRefresh, dispatch, token, invalidView])
-	const chooseView = (name: string) => {
-		dispatch(setViewMode(name))
+	// A saved view only opens from an old link or the last visit: this is the way back to the whole library.
+	const leaveView = () => {
+		dispatch(setViewMode('default'))
 		setFilters({ ...filters, page: 1 })
 		setSelectedGames([])
-		const view = publicGameViews.find((value) => value.name === name)
 		setSearchParams((current) => {
-			if (view) current.set('viewId', String(view.id))
-			else current.delete('viewId')
+			current.delete('viewId')
 			return current
 		})
 	}
@@ -311,53 +236,8 @@ const HomeComponent = () => {
 						<CollectionIcon name='select' />
 					</button>
 				</div>
-				<div className='gdb-saved-views'>
-					<div>
-						{quickViews.map((view) => (
-							<span
-								className='gdb-quick-view'
-								key={view.id}
-								data-active={routeViewId === view.id || (!routeViewId && viewMode === view.name)}
-								data-pinned={view.pinnedSlot != null}>
-								<button
-									type='button'
-									className='gdb-quick-view__choose'
-									aria-pressed={routeViewId === view.id || (!routeViewId && viewMode === view.name)}
-									onClick={() => chooseView(view.name)}
-									title={view.name}>
-									{view.name}
-								</button>
-								{pinControl(view)}
-							</span>
-						))}
-					</div>
-					<label>
-						<span className='sr-only'>{t('home.view')}</span>
-						<select
-							value={routeViewId ? (publicGameViews.find((value) => value.id === routeViewId)?.name ?? '__unlisted') : viewMode}
-							onChange={(event) => chooseView(event.target.value)}>
-							<option value='default'>{t('gallery.library.allGames')}</option>
-							{routeViewId && !publicGameViews.some((value) => value.id === routeViewId) && <option value='__unlisted'>{t('gallery.home.view')}</option>}
-							{publicGameViews.map((view) => (
-								<option key={view.id} value={view.name}>
-									{view.name}
-								</option>
-							))}
-						</select>
-					</label>
-					{selectedPublicView && pinControl(selectedPublicView, true)}
-				</div>
+				<LibraryPlaylists />
 			</div>
-			{usageError && (
-				<p className='gdb-hint' role='status'>
-					{t('gallery.library.recentFailed')}
-				</p>
-			)}
-			{pinError && (
-				<p className='gdb-hint' role='status'>
-					{t(pinError === 'limit' ? 'gallery.library.pinLimit' : 'gallery.library.pinFailed')}
-				</p>
-			)}
 			{readFailed && (
 				<div className='gdb-error gdb-library-error' role='alert'>
 					<p>{t(invalidView ? 'gallery.library.viewUnavailable' : 'gallery.common.loadError')}</p>
@@ -407,7 +287,7 @@ const HomeComponent = () => {
 					<p className='gdb-view-explanation'>
 						<CollectionIcon name='bookmark' />
 						{t('gallery.library.savedViewHelp')}
-						<button type='button' className='gdb-text-button' onClick={() => chooseView('default')}>
+						<button type='button' className='gdb-text-button' onClick={leaveView}>
 							{t('gallery.library.backToAll')}
 						</button>
 					</p>

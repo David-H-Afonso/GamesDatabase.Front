@@ -25,8 +25,13 @@ describe('Organizing playlists with the keyboard', () => {
 		cy.intercept('POST', `${API}/playlists/reorder`, { statusCode: 204 }).as('reorderLists')
 		cy.intercept('POST', `${API}/playlists/groups/reorder`, { statusCode: 204 }).as('reorderFolders')
 		cy.visit('/#/playlists/7')
-		cy.get('.playlist-library__header-actions button[aria-pressed]').click()
+		organize()
 	})
+
+	const organize = () => {
+		cy.get('.playlist-library__header-actions .gdb-context-menu > button').click()
+		cy.contains('button', 'Move and sort several').click()
+	}
 
 	const move = (grip: string, arrow: '{upArrow}' | '{downArrow}') => {
 		cy.get(`[aria-label="${grip}"]`).focus().type(' ', { force: true })
@@ -45,7 +50,7 @@ describe('Organizing playlists with the keyboard', () => {
 	it('moves a folder above the ungrouped lists', () => {
 		cy.intercept('GET', `${API}/playlists`, [...lists, list(9, 'Loose list', null, 2)])
 		cy.reload()
-		cy.get('.playlist-library__header-actions button[aria-pressed]').click()
+		organize()
 		move('Reorder group Fixture folder', '{upArrow}')
 		cy.wait('@reorderFolders').its('request.body.orderedIds').should('deep.equal', [1, 0])
 	})

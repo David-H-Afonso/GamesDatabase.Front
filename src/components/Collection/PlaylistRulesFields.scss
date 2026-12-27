@@ -1,0 +1,138 @@
+.gdb-condition-block,
+.gdb-condition-block > div {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+.gdb-condition-block__box {
+	padding: 6px 14px 14px;
+	border: 1px solid var(--gdb-line);
+	border-radius: var(--gdb-radius-md);
+}
+.gdb-condition-block__box > header {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: var(--gdb-font-sm);
+}
+.gdb-condition-block__box > header > strong {
+	flex: 1;
+	min-width: 0;
+	font-weight: 550;
+}
+.gdb-condition-block__box > header .gdb-icon {
+	width: 17px;
+	height: 17px;
+}
+.gdb-condition-block__or {
+	align-self: center;
+	font: 550 13px/1 var(--gdb-body);
+	color: var(--gdb-accent);
+}
+.gdb-condition {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	min-width: 0;
+}
+.gdb-condition__field {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+.gdb-condition > .gdb-icon-button > .gdb-icon {
+	width: 16px;
+	height: 16px;
+}
+.gdb-form .gdb-condition__inline {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	min-height: 46px;
+}
+.gdb-condition__flag {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	min-height: 44px;
+}
+.gdb-condition__flag > strong,
+.gdb-condition__range > strong {
+	font: 550 13px/1.5 var(--gdb-body);
+}
+.gdb-condition__range {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+}
+.gdb-form .gdb-condition__range > label {
+	flex-direction: row;
+	align-items: center;
+	font-weight: 450;
+	color: var(--gdb-secondary);
+}
+.gdb-condition__range.is-dates {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.gdb-condition__range.is-dates > strong {
+	grid-column: 1 / -1;
+}
+.gdb-condition-add {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+.gdb-condition-add > .gdb-icon {
+	position: absolute;
+	left: 12px;
+	width: 17px;
+	height: 17px;
+	color: var(--gdb-accent);
+	pointer-events: none;
+}
+.gallery-app .gdb-form .gdb-condition-add > select,
+.gdb-form .gdb-rules-fields .gdb-rules-section .gdb-condition-add > select {
+	padding-left: 40px;
+	border-style: dashed;
+	background-color: transparent;
+	color: var(--gdb-accent);
+	cursor: pointer;
+}
+.gdb-condition-add :is(option, optgroup) {
+	background: var(--gdb-surface);
+	color: var(--gdb-text);
+}
+.gdb-condition-or {
+	align-self: flex-start;
+	padding: 0;
+}
+.gdb-condition-or > .gdb-icon {
+	width: 16px;
+	height: 16px;
+}
+.gdb-rule-exclusions > h4 {
+	margin: 0 0 4px;
+	font: 550 13px/1.5 var(--gdb-body);
+}
+@media (max-width: 650px) {
+	.gdb-condition__range {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+	.gdb-condition__range > strong {
+		grid-column: 1 / -1;
+	}
+	.gdb-form .gdb-condition__range.is-dates > label {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 4px;
+	}
+	.gdb-condition-block__box {
+		padding: 4px 10px 12px;
+	}
+}
