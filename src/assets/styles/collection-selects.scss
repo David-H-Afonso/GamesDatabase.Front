@@ -55,6 +55,18 @@ html[data-experience='gallery'] {
 			color: var(--gdb-text);
 			white-space: normal;
 		}
+		select:not([multiple]) option[value='']:disabled {
+			display: none;
+		}
+		select:not([multiple]) optgroup {
+			margin: 0;
+			padding: 0;
+			color: var(--gdb-secondary);
+			font: 550 13px/1.5 var(--gdb-body);
+		}
+		select:not([multiple]) optgroup::before {
+			padding: 10px 12px 2px;
+		}
 		select:not([multiple]) option:checked {
 			font-weight: 650;
 			color: var(--gdb-accent);

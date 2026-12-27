@@ -37,7 +37,8 @@ export async function seed({ api, web, games, uuid }) {
 		created.push(
 			await call('/games', {
 				creationRequestId: uuid(),
-				name: `${WORDS[index % WORDS.length]} ${NOUNS[(index * 3) % NOUNS.length]}${index >= 40 ? ` ${Math.floor(index / 40) + 1}` : ''}`,
+				// Some long ones, like the games of a saga.
+				name: `${index % 5 === 1 ? 'The Legend of ' : ''}${WORDS[index % WORDS.length]}${index % 5 === 1 ? ': Dawn of the' : ''} ${NOUNS[(index * 3) % NOUNS.length]}${index >= 40 ? ` ${Math.floor(index / 40) + 1}` : ''}`,
 				statusId: statuses[index % statuses.length].id,
 				platformId: platforms[index % platforms.length].id,
 				developer: `Studio ${WORDS[(index + 4) % WORDS.length]}`,
@@ -58,6 +59,14 @@ export async function seed({ api, web, games, uuid }) {
 	}
 
 	const playlist = await call('/playlists', { name: 'Weekend shortlist', isAutomatic: false })
+	// One with its own images.
+	await call('/playlists', {
+		name: 'Waiting for my review',
+		isAutomatic: true,
+		heroUrl: `${web}/sample-artwork/${ART[0]}-hero.svg`,
+		logoUrl: `${web}/sample-artwork/${ART[1]}-cover.svg`,
+		rules: { hasReview: false, sortBy: 'Name' },
+	})
 	for (const game of created.slice(0, 8)) await call(`/playlists/${playlist.id}/items`, { gameId: game.id })
 	// Enough lists and folders for the sidebar to be hard to use without its tools.
 	const folders = []

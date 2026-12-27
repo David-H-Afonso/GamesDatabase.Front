@@ -45,6 +45,8 @@ const click =
 const SCREENS = {
 	'home': ['/'],
 	'library': ['/library'],
+	'library-playlists': ['/library', click('.gdb-library-playlists > button')],
+	'library-playlist': ['/library?playlist=5'],
 	'library-rows': ['/library', click('.game-filters-chips__view-btn', 1)],
 	'library-covers': ['/library', click('.game-filters-chips__view-btn', 2)],
 	'library-filters': ['/library', click('.game-filters-chips__advanced-btn')],
@@ -249,7 +251,7 @@ const FLOWS = {
 		await more.click()
 		await page.getByRole('button', { name: 'Add to playlist' }).click()
 		await dialog.getByText('One I already have').click()
-		await dialog.locator('select').selectOption({ label: 'Weekend shortlist (8)' })
+		await dialog.getByRole('button', { name: /^Weekend shortlist/ }).click()
 		await dialog.getByRole('button', { name: 'Add 3 games' }).click()
 		await dialog.getByText('3 games added to').waitFor()
 		await dialog.getByRole('button', { name: 'Stay here' }).click()
@@ -260,6 +262,37 @@ const FLOWS = {
 		await page.reload()
 		await games.first().waitFor()
 		expect((await games.count()) === 7, 'the removed games came back')
+	},
+	'filter the library by a playlist, sort it and go back to everything': async (page) => {
+		const shown = (count) =>
+			page.waitForFunction(
+				(games) => document.querySelector('.gdb-library[aria-busy=false]') && document.querySelectorAll('.gdb-library-results .game-card').length === games,
+				count
+			)
+		await page.goto(`${environment.webUrl}/#/library`)
+		const names = async () => (await text(page, '.gdb-library-results .game-card h3')).join()
+		await page.locator('.gdb-library-results .game-card').first().waitFor()
+		await settled(page)
+		const everything = await names()
+		await page.locator('.gdb-library-playlists > button').click()
+		await page
+			.locator('dialog[open]')
+			.getByRole('button', { name: /^Backlog/ })
+			.first()
+			.click()
+		await shown(20)
+		const inOrder = await names()
+		await page.locator('#sort-select').selectOption('updatedat')
+		await page.waitForFunction((before) => [...document.querySelectorAll('.gdb-library-results .game-card h3')].map((name) => name.innerText).join() !== before, inOrder)
+		await shown(20)
+		expect((await names()) !== inOrder && page.url().includes('/library?playlist='), 'it was not sorted inside the playlist')
+		await page.locator('#sort-select').selectOption('playlist')
+		await page.waitForTimeout(500)
+		await shown(20)
+		expect((await names()) === inOrder, 'the order of the list was lost')
+		await page.getByRole('link', { name: 'Whole library' }).click()
+		await shown(56)
+		expect((await names()) === everything, 'the library did not come back as it was')
 	},
 	'open a game of the library and close it in the same place': async (page) => {
 		await page.goto(`${environment.webUrl}/#/library`)

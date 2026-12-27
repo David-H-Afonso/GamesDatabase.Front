@@ -184,11 +184,7 @@
 	cursor: pointer;
 }
 .gdb-home-game.is-cover .gdb-home-game__title {
-	display: block;
 	min-height: 0;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 	line-height: 1.45;
 }
 .gdb-home-game > span {

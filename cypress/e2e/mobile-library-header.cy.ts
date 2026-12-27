@@ -31,6 +31,14 @@ describe('Library header on a phone', () => {
 						)
 					)
 				)
+				for (const control of [
+					'.game-filters-chips__field--sort',
+					'.gdb-phone-sort-direction',
+					'.game-filters-chips__view-toggle',
+					'.game-filters-chips__advanced-btn',
+					'.game-filters-chips__search-control',
+				])
+					cy.get(control).first().should('have.css', 'border-bottom-width', '1px').and('have.css', 'border-bottom-style', 'solid').and('have.css', 'height', '44px')
 				cy.get('#sort-select').should(($select) => expect(parseFloat(getComputedStyle($select[0]).paddingRight)).to.be.at.least(8))
 				box('.gdb-library-results .game-card').then((card) => expect(card.top, 'first game').to.be.lessThan(260))
 				cy.document().then((page) => expect(page.documentElement.scrollWidth).to.be.at.most(width))

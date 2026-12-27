@@ -12,7 +12,7 @@ import { getPlaylistGroups, movePlaylistToGroup } from '@/services/PlaylistServi
 import { addPlaylistGames, getPlaylists, importPlaylist } from '@/services/PlaylistService/PlaylistService'
 import { PlaylistFolderField } from './PlaylistFolderField'
 import './GalleryPlaylists.scss'
-import { PlaylistOptions } from './PlaylistOptions'
+import { PlaylistPicker } from './PlaylistPicker'
 
 const NAME_LENGTH = 150
 const coversShown = 6
@@ -39,7 +39,7 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 	const lists = useCollectionResource('playlist-targets', async (signal) => ({ playlists: await getPlaylists(signal), groups: await getPlaylistGroups() }))
 	const [target, setTarget] = useState<'new' | 'existing'>('new')
 	const [name, setName] = useState(suggestedName.slice(0, NAME_LENGTH))
-	const [playlistId, setPlaylistId] = useState('')
+	const [playlistId, setPlaylistId] = useState<number | null>(null)
 	const [top, setTop] = useState('all')
 	const [saving, setSaving] = useState(false)
 	const [error, setError] = useState<string>()
@@ -74,8 +74,8 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 					message: t('gallery.playlist.createdWith', { name: created.name, count: created.items.length }),
 				})
 			} else {
-				const before = manual?.find((playlist) => playlist.id === Number(playlistId))?.gameCount ?? 0
-				const saved = await addPlaylistGames(Number(playlistId), chosen)
+				const before = manual?.find((playlist) => playlist.id === playlistId)?.gameCount ?? 0
+				const saved = await addPlaylistGames(playlistId!, chosen)
 				const added = Math.max(0, saved.items.length - before)
 				setDone({ playlist: saved, created: false, added, message: t(added ? 'gallery.playlist.addedTo' : 'gallery.playlist.addedNone', { name: saved.name, count: added }) })
 			}
@@ -182,16 +182,14 @@ export function PlaylistAddSheet({ gameIds, suggestedName = '', ranked = false, 
 								{t('gallery.common.retry')}
 							</button>
 						</p>
-					) : manual && !manual.length ? (
+					) : !manual ? (
+						<p className='gdb-hint'>{t('gallery.common.loading')}</p>
+					) : !manual.length ? (
 						<p className='gdb-hint'>{t('gallery.playlist.noManual')}</p>
 					) : (
-						<label>
-							{t('gallery.playlist.manualLists')}
-							<select value={playlistId} onChange={(event) => setPlaylistId(event.target.value)} disabled={saving || !manual} required>
-								<option value=''>{t(manual ? 'gallery.playlist.choose' : 'gallery.common.loading')}</option>
-								<PlaylistOptions playlists={manual ?? []} groups={lists.data?.groups ?? []} />
-							</select>
-						</label>
+						<div role='group' aria-label={t('gallery.playlist.manualLists')}>
+							<PlaylistPicker playlists={manual} groups={lists.data?.groups ?? []} value={playlistId} disabled={saving} onPick={(playlist) => setPlaylistId(playlist.id)} />
+						</div>
 					)}
 					{tops.length > 0 && (
 						<CollectionSegmentedControl

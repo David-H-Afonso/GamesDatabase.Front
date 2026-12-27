@@ -172,8 +172,6 @@
 	display: none;
 }
 .playlist-hero.has-custom-art {
-	align-items: flex-end;
-	min-height: 150px;
 	padding: 18px 20px;
 	border-radius: var(--gdb-radius-lg);
 	overflow: hidden;
@@ -190,23 +188,25 @@
 	display: block;
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(90deg, #141019ed, #141019a6);
+	background: linear-gradient(90deg, #141019e6 40%, #1410198c);
 }
-.playlist-hero.has-custom-art :is(h1, p, .playlist-rules-summary, .gdb-icon-button) {
+.playlist-hero.has-custom-art :is(h1, p, .playlist-rules-summary, .gdb-icon-button, .playlist-edit) {
 	color: #f5f2f6;
 }
 .playlist-hero__logo {
-	max-width: 160px;
-	height: 45px;
-	margin-top: 12px;
+	position: relative;
+	z-index: 1;
+	flex-shrink: 0;
+	height: 96px;
 }
 .playlist-hero__logo .optimized-image-container,
 .playlist-hero__logo img {
 	display: block;
-	width: 100%;
+	width: auto;
+	max-width: 160px;
 	height: 100%;
+	border-radius: var(--gdb-radius-md);
 	object-fit: contain;
-	object-position: left center;
 }
 .playlist-tools {
 	position: sticky;
@@ -687,7 +687,17 @@
 		margin-bottom: 10px;
 	}
 	.playlist-hero.has-custom-art {
-		padding: 16px;
+		padding: 14px;
+	}
+	.playlist-hero__logo {
+		height: 72px;
+	}
+	.playlist-hero__logo :is(.optimized-image-container, img) {
+		max-width: 104px;
+	}
+	// The games being chosen, not the playlist, are what matters now.
+	.playlists-page.is-selecting :is(.playlists-sidebar, .playlist-hero) {
+		display: none;
 	}
 	.playlist-hero h1 {
 		font-size: 25px;
@@ -712,8 +722,21 @@
 		min-width: 0;
 		font-size: var(--gdb-font-md);
 	}
+	.playlist-identity-actions > .playlist-edit {
+		flex: 0 0 44px;
+		width: 44px;
+		padding: 0;
+	}
+	.playlist-identity-actions > .playlist-edit > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
 	.playlist-tools {
-		gap: 4px;
+		flex-wrap: nowrap;
+		gap: 0;
 		margin-bottom: 14px;
 	}
 	.playlist-games--cover {
@@ -744,8 +767,22 @@
 		flex-direction: column;
 		gap: 0;
 	}
+	.playlist-display-order {
+		flex: 1;
+		min-width: 0;
+	}
 	.playlist-display-order > select {
+		gap: 6px;
+		padding-inline: 2px;
 		font-size: var(--gdb-font-md);
+		white-space: nowrap;
+	}
+	.playlist-view-toggle {
+		flex-shrink: 0;
+		gap: 0;
+	}
+	.playlist-tools > .playlist-select {
+		flex-shrink: 0;
 	}
 	.gdb-playlist-editor > .gdb-sheet__body {
 		padding: 22px 20px;

@@ -124,7 +124,7 @@ describe('Library list journeys', () => {
 		cy.screenshot('mobile-sort-after', { capture: 'viewport' })
 		cy.get('#search-input').type('Celeste', { delay: 0 })
 		cy.wait('@filteredGames')
-		cy.get('.gdb-count').should('contain.text', '3 / 1 games')
+		cy.get('.gdb-count').should('contain.text', '1 of 3 games')
 		cy.get('#search-input').blur()
 		cy.screenshot('mobile-filter-count-after', { capture: 'viewport' })
 	})

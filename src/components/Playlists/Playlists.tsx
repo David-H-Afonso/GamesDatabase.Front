@@ -19,6 +19,7 @@ import './Playlists.scss'
 import PlaylistLibrary from './PlaylistLibrary'
 import { PlaylistForm } from './PlaylistForm'
 import { PlaylistDuplicateDialog } from './PlaylistDuplicateDialog'
+import { libraryPlaylistPath } from '@/utils/libraryPlaylistPath'
 import { PlaylistActions, type PlaylistActionHandlers, type PlaylistTarget } from './PlaylistActions'
 import { PlaylistExportDialog } from './PlaylistExportDialog'
 import { PlaylistFitDialog } from './PlaylistFitDialog'
@@ -378,6 +379,7 @@ export default function Playlists() {
 		}
 	}
 	const actions: PlaylistActionHandlers = {
+		onLibrary: (playlist) => navigate(libraryPlaylistPath(playlist.id)),
 		onPin: (playlist) => void pinPlaylist(playlist),
 		onEdit: (playlist) => openEditor(playlist.id),
 		onDuplicate: (playlist) => {
@@ -619,7 +621,7 @@ export default function Playlists() {
 
 	const activeGame = currentPlaylist?.items.find((item) => item.id === activeGameId)?.game
 	return (
-		<section className='playlists-page gdb-page' aria-busy={loading || (!playlistError && selectedId !== null && !playlistMatchesRoute)}>
+		<section className={`playlists-page gdb-page ${selecting ? 'is-selecting' : ''}`} aria-busy={loading || (!playlistError && selectedId !== null && !playlistMatchesRoute)}>
 			<div className='playlists-layout'>
 				<div className='playlists-sidebar' ref={sidebarRef}>
 					<PlaylistLibrary
@@ -644,7 +646,12 @@ export default function Playlists() {
 							<header className={`playlist-hero ${currentPlaylist.heroUrlOverride ? 'has-custom-art' : ''}`}>
 								<PlaylistHeroImage src={currentPlaylist.heroUrlOverride || undefined} />
 								<div className='playlist-hero__shade' aria-hidden='true' />
-								{!currentPlaylist.heroUrlOverride && (currentPlaylist.coverUrlOverride || currentPlaylist.items.length > 0) && (
+								{currentPlaylist.logoUrlOverride && (
+									<div className='playlist-hero__logo'>
+										<OptimizedImage src={currentPlaylist.logoUrlOverride} alt='' width={160} height={96} />
+									</div>
+								)}
+								{!currentPlaylist.logoUrlOverride && !currentPlaylist.heroUrlOverride && (currentPlaylist.coverUrlOverride || currentPlaylist.items.length > 0) && (
 									<div className='gdb-playlist-collage' data-covers={currentPlaylist.coverUrlOverride ? 1 : Math.min(4, currentPlaylist.items.length)} aria-hidden='true'>
 										{currentPlaylist.coverUrlOverride ? (
 											<img src={currentPlaylist.coverUrlOverride} alt='' />
@@ -670,11 +677,6 @@ export default function Playlists() {
 											.filter(Boolean)
 											.join(' · ')}
 									</p>
-									{currentPlaylist.logoUrlOverride && (
-										<div className='playlist-hero__logo'>
-											<OptimizedImage src={currentPlaylist.logoUrlOverride} alt='' width={160} height={64} />
-										</div>
-									)}
 									<h1>{currentPlaylist.name}</h1>
 									{currentPlaylist.description && (
 										<p className='playlist-hero__description' title={currentPlaylist.description}>
@@ -698,9 +700,9 @@ export default function Playlists() {
 										<CollectionIcon name='plus' />
 										{t('playlists.add')}
 									</button>
-									<button type='button' className='gdb-button' onClick={() => setEditor('edit')}>
+									<button type='button' className='gdb-button playlist-edit' onClick={() => setEditor('edit')}>
 										<CollectionIcon name='edit' />
-										{t('gallery.playlist.edit')}
+										<span>{t('gallery.playlist.edit')}</span>
 									</button>
 									<button
 										type='button'
@@ -716,6 +718,7 @@ export default function Playlists() {
 											<PlaylistActions
 												playlist={target}
 												close={close}
+												onLibrary={actions.onLibrary}
 												onDuplicate={actions.onDuplicate}
 												onMove={({ id }) => setMoveRequest({ id })}
 												onExport={actions.onExport}

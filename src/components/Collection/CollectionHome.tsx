@@ -5,7 +5,7 @@ import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { getHomeConfig, resolveHomeRows, saveHomeConfig } from '@/services/CollectionService/CollectionService'
 import { getPlaylists } from '@/services/PlaylistService/PlaylistService'
 import { useRuleCatalogs } from '@/hooks/useRuleCatalogs'
-import { PlaylistOptions } from '@/components/Playlists/PlaylistOptions'
+import { PlaylistPickerField } from '@/components/Playlists/PlaylistPicker'
 import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
 import { getGameViews } from '@/services/GameViewService/GameViewService'
 import { invalidateCollection, isCollectionConflict } from '@/services/CollectionService/collectionEvents'
@@ -533,18 +533,13 @@ export default function CollectionHome() {
 							</select>
 						</label>
 						{rowDraft.source.kind === 'playlist' && (
-							<label>
-								{t('gallery.home.playlistLabel')}
-								<select
-									value={rowDraft.source.playlistId}
-									onChange={(event) => setRowDraft({ ...rowDraft, source: { kind: 'playlist', playlistId: Number(event.target.value) } })}
-									required>
-									{!lists.some((list) => rowDraft.source.kind === 'playlist' && list.id === rowDraft.source.playlistId) && (
-										<option value={rowDraft.source.playlistId}>{t('gallery.home.unavailable')}</option>
-									)}
-									<PlaylistOptions playlists={lists} groups={sources.data?.groups ?? []} />
-								</select>
-							</label>
+							<PlaylistPickerField
+								label={t('gallery.home.playlistLabel')}
+								playlists={lists}
+								groups={sources.data?.groups ?? []}
+								value={rowDraft.source.playlistId}
+								onPick={(playlist) => setRowDraft({ ...rowDraft, source: { kind: 'playlist', playlistId: playlist.id } })}
+							/>
 						)}
 						{rowDraft.source.kind === 'view' && (
 							<label>

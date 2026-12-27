@@ -159,6 +159,8 @@ export interface GameQueryParameters extends QueryParameters {
 	searchMetadata?: boolean
 	maxStory?: number
 	viewId?: number
+	/** Only the games of this playlist; the other filters still apply. */
+	playlistId?: number
 	statusId?: number
 	platformId?: number
 	playWithId?: number

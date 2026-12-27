@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
@@ -9,6 +9,7 @@ import CollectionShelves from './CollectionShelves'
 
 const mocks = vi.hoisted(() => ({ read: vi.fn(), open: vi.fn() }))
 vi.mock('@/services/CollectionService/PlaylistCollectionService', () => ({ getPlaylistShelves: mocks.read }))
+vi.mock('@/services/PlaylistService/PlaylistGroupService', () => ({ getPlaylistGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('./collectionDetailsContext', async (original) => ({
 	...(await original<typeof import('./collectionDetailsContext')>()),
 	useCollectionDetails: () => ({ open: mocks.open }),
@@ -41,6 +42,21 @@ describe('manual playlist shelves', () => {
 		expect(screen.getByRole('link', { name: 'Open Manual list playlist' })).toHaveAttribute('href', '/playlists/7')
 		await userEvent.click(screen.getByRole('button', { name: 'Real game' }))
 		expect(mocks.open).toHaveBeenCalledWith(game)
+	})
+	it('finds one shelf among many and takes the focus to it', async () => {
+		const shelves = ['Alpha', 'Beta', 'Gamma', 'Delta'].map((name, index) => {
+			const list = { ...playlist, id: index + 1, name }
+			return { playlist: list, data: list, state: 'ready' }
+		})
+		mocks.read.mockResolvedValue(shelves)
+		Element.prototype.scrollIntoView = vi.fn()
+		vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+		renderWithProviders(<CollectionShelves />, { preloadedState: { auth } })
+		await userEvent.click(await screen.findByRole('button', { name: 'Jump to a shelf' }))
+		await userEvent.type(screen.getByRole('searchbox'), 'gam')
+		await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Gamma/ }))
+		await waitFor(() => expect(screen.getByRole('link', { name: 'Gamma' })).toHaveFocus())
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 	})
 	it('retains an empty manual list with a path to add games', async () => {
 		mocks.read.mockResolvedValue([{ playlist, data: { ...playlist, items: [] }, state: 'ready' }])

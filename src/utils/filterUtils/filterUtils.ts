@@ -11,6 +11,7 @@ const FILTER_KEYS: (keyof GameQueryParameters)[] = [
 	'searchMetadata',
 	'maxStory',
 	'viewId',
+	'playlistId',
 	'favorite',
 	'sortBy',
 	'sortDescending',

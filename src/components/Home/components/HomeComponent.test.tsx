@@ -218,6 +218,23 @@ describe('HomeComponent', () => {
 		expect(screen.getByText('Celeste')).toBeInTheDocument()
 	})
 
+	it('filters by the playlist of the address on its own, leaving the filters of the library as they were', async () => {
+		const HomeComponent = await loadHomeComponent()
+		const { store } = renderWithProviders(<HomeComponent />, {
+			preloadedState: {
+				...defaultState,
+				auth: { user: { id: 1, username: 'Error fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
+			},
+			route: '/library?playlist=7',
+		})
+		const before = store.getState().games.filters
+		const asked = () => mockRefreshGames.mock.lastCall?.[0]
+		await waitFor(() => expect(asked()).toEqual(expect.objectContaining({ playlistId: 7, sortBy: 'playlist' })))
+		await userEvent.click(screen.getByTestId('sort-trigger'))
+		await waitFor(() => expect(asked()).toEqual(expect.objectContaining({ playlistId: 7, sortBy: 'name' })))
+		expect(store.getState().games.filters).toEqual(before)
+	})
+
 	it('renders "No games found." when game list is empty', async () => {
 		currentGames = []
 		currentPagination = { ...mockPagination, totalCount: 0, totalPages: 0 }

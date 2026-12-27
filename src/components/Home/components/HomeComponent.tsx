@@ -50,15 +50,26 @@ const HomeComponent = () => {
 
 	const { t } = useTranslation()
 	const [searchParams, setSearchParams] = useSearchParams()
+	const requestedPlaylist = Number(searchParams.get('playlist'))
+	const playlistId = Number.isSafeInteger(requestedPlaylist) && requestedPlaylist > 0 ? requestedPlaylist : undefined
+	// A playlist is filtered and sorted on its own, so leaving it finds the library as it was.
+	const [playlistFilters, setPlaylistFilters] = useState<GameQueryParameters>({})
 	const collectionRevision = useSyncExternalStore(subscribeCollection, collectionVersion, collectionVersion)
 	const dispatch = useAppDispatch()
 	const cardStyle = useAppSelector((s) => s.theme.cardStyle ?? 'row')
 	const token = useAppSelector((s) => s.auth.token)
 	const ownerId = useAppSelector((s) => s.auth.user?.id)
-	const filters = useAppSelector(selectGamesFilters)
+	const libraryFilters = useAppSelector(selectGamesFilters)
 	const needsRefresh = useAppSelector(selectNeedsRefresh)
 	const viewMode = useAppSelector((s) => s.theme.viewMode ?? 'default')
-	const setFilters = (next: GameQueryParameters) => dispatch(setGamesFilters(next))
+	const filters = useMemo<GameQueryParameters>(
+		() => (playlistId ? (playlistFilters.playlistId === playlistId ? playlistFilters : { playlistId, sortBy: 'playlist', sortDescending: false }) : libraryFilters),
+		[playlistId, playlistFilters, libraryFilters]
+	)
+	const setFilters = (next: GameQueryParameters) => {
+		if (playlistId) setPlaylistFilters({ ...next, playlistId })
+		else dispatch(setGamesFilters(next))
+	}
 	const [selectedGames, setSelectedGames] = useState<number[]>([])
 	const [bulkEditOpen, setBulkEditOpen] = useState(false)
 	const [exportModalOpen, setExportModalOpen] = useState(false)
@@ -75,7 +86,7 @@ const HomeComponent = () => {
 	const rawViewId = searchParams.get('viewId'),
 		routeViewId = rawViewId ? Number(rawViewId) : undefined
 	const invalidView = rawViewId !== null && (!Number.isSafeInteger(routeViewId) || Number(routeViewId) <= 0)
-	const savedView = Boolean(rawViewId !== null || viewMode !== 'default')
+	const savedView = !playlistId && Boolean(rawViewId !== null || viewMode !== 'default')
 	const summary = useCollectionResource('collection-summary', getGamesSummary)
 	const query = useMemo<GameQueryParameters>(
 		() =>
@@ -236,7 +247,7 @@ const HomeComponent = () => {
 						<CollectionIcon name='select' />
 					</button>
 				</div>
-				<LibraryPlaylists />
+				<LibraryPlaylists current={playlistId} />
 			</div>
 			{readFailed && (
 				<div className='gdb-error gdb-library-error' role='alert'>

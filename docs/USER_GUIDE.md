@@ -91,7 +91,9 @@ protected saves, cancellation and safe role-only artwork refresh.
   This presentation preference applies immediately.
   Extended Row exposes more columns. Grade and Critic use /100; calculated Score /10.
 - Your pinned playlists, or the last ones you opened, sit at the top next to
-  **Go to a playlist…**, which lists them all by folder. Saved views are no longer here:
+  **Filter by playlist**, which finds any of them. Choosing one shows its games right here,
+  where you can still search, filter and sort them; **Whole library** goes back to everything
+  as you left it. Playlists also have **See in the library**. Saved views are no longer here:
   each one was copied to an automatic playlist with the same games. They remain in
   Administration.
 

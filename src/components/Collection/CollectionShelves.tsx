@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { Game } from '@/models/api/Game'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { getPlaylistShelves } from '@/services/CollectionService/PlaylistCollectionService'
+import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
+import { PlaylistPickerSheet } from '@/components/Playlists/PlaylistPicker'
 import { invalidateCollection } from '@/services/CollectionService/collectionEvents'
 import { useCollectionDetails } from './collectionDetailsContext'
 import { CollectionGameDetails } from './CollectionGameDetailsLazy'
@@ -17,6 +19,8 @@ import './CollectionShelves.scss'
 export default function CollectionShelves() {
 	const { t } = useTranslation()
 	const resource = useCollectionResource('playlist-shelves', getPlaylistShelves)
+	const groups = useCollectionResource('playlist-shelves-groups', getPlaylistGroups)
+	const [jumping, setJumping] = useState(false)
 	const details = useCollectionDetails(),
 		[localGame, setLocalGame] = useState<Game | null>(null)
 	const open = (game: Game) => {
@@ -42,19 +46,23 @@ export default function CollectionShelves() {
 				</Link>
 			</div>
 			{resource.data && resource.data.length > 3 && (
-				<label className='gdb-shelves-index'>
+				<button type='button' className='gdb-button gdb-shelves-index' aria-haspopup='dialog' onClick={() => setJumping(true)}>
+					<CollectionIcon name='search' />
 					{t('gallery.shelves.jump')}
-					<select value='' onChange={(event) => jump(Number(event.target.value))}>
-						<option value='' disabled>
-							{t('gallery.shelves.choose')}
-						</option>
-						{resource.data.map(({ playlist }) => (
-							<option key={playlist.id} value={playlist.id}>
-								{playlist.name}
-							</option>
-						))}
-					</select>
-				</label>
+				</button>
+			)}
+			{jumping && (
+				<PlaylistPickerSheet
+					title={t('gallery.shelves.jump')}
+					playlists={resource.data?.map((shelf) => shelf.playlist) ?? []}
+					groups={groups.data ?? []}
+					onClose={() => setJumping(false)}
+					onPick={({ id }) => {
+						setJumping(false)
+						// The closing sheet gives the focus back first.
+						requestAnimationFrame(() => jump(id))
+					}}
+				/>
 			)}
 			{resource.error && (
 				<div className='gdb-error' role='alert'>

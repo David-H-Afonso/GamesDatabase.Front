@@ -75,16 +75,72 @@
 		display: none;
 	}
 }
-.gdb-library-playlists select {
-	max-width: 180px;
+.gdb-library-playlists > button {
+	display: flex;
+	align-items: center;
+	gap: 9px;
 	min-height: 44px;
 	margin: 0;
-	padding: 8px 12px;
-	border: 1px solid var(--gdb-subtle-line);
+	padding: 8px 14px;
+	border: 1px solid var(--gdb-control);
 	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
 	color: var(--gdb-text);
-	font: 450 13px var(--gdb-body);
+	font: 500 13px var(--gdb-body);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.gdb-library-playlists > button > .gdb-icon {
+	width: 18px;
+	height: 18px;
+}
+// The playlist that filters the library, on a line of its own.
+.gdb-library > .gdb-page-heading:has(> .gdb-library-playlist) {
+	flex-wrap: wrap;
+	row-gap: 0;
+}
+.gdb-library-playlists > a[aria-current] {
+	background: var(--gdb-accent-soft);
+	color: var(--gdb-text);
+}
+.gdb-library-playlist {
+	display: flex;
+	flex: 1 0 100%;
+	align-items: center;
+	gap: 0 9px;
+	min-width: 0;
+	color: var(--gdb-secondary);
+	font: 500 13px/1.5 var(--gdb-body);
+}
+.gdb-library-playlist > .gdb-icon {
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	color: var(--gdb-accent);
+}
+.gdb-library-playlist > strong {
+	overflow: hidden;
+	color: var(--gdb-text);
+	font: 550 20px/1.3 var(--gdb-display);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.gdb-library-playlist > a {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 6px;
+	color: var(--gdb-accent);
+	text-decoration: none;
+}
+.gdb-library-playlist > a:last-child {
+	margin-left: auto;
+}
+.gdb-library-playlist > a > .gdb-icon {
+	width: 15px;
+	height: 15px;
 }
 .gdb-library .gdb-view-explanation {
 	display: flex;
@@ -803,7 +859,14 @@
 	}
 }
 
-.gallery-app :is(.game-filters-chips__advanced-btn, .game-filters-chips__field--sort, .game-filters-chips__view-toggle, .gdb-filter-select, .gdb-select-mode),
+.gallery-app :is(.game-filters-chips__advanced-btn, .game-filters-chips__field--sort, .game-filters-chips__view-toggle, .gdb-filter-select, .gdb-select-mode) {
+	box-sizing: border-box;
+	height: 44px;
+	min-height: 44px;
+	border: 1px solid var(--gdb-control);
+	border-radius: var(--gdb-radius-md);
+	background: var(--gdb-input);
+}
 .gallery-app .game-filters-chips__field--sort {
 	padding-left: 12px;
 }
@@ -828,16 +891,46 @@
 	}
 }
 
-// Phone header: view and count, search and filters, order and layout. Three
+// Phone header: count and playlists, search and filters, order and layout. Three
 // rows with the same edges, so the first covers show without scrolling.
 @media (max-width: 650px) {
 	.gallery-app .home-component.gdb-library {
 		padding-top: 10px;
 	}
 	.gdb-library.gdb-library > .gdb-page-heading {
-		flex-direction: row-reverse;
 		gap: 12px;
 		margin-bottom: 4px;
+	}
+	// Plain text on both ends: the boxes below are the tools.
+	.gdb-library-playlists > button {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--gdb-secondary);
+		font-size: var(--gdb-font-md);
+	}
+	.gdb-library-playlist > strong {
+		font-size: var(--gdb-font-lg);
+	}
+	// The name is what matters here: both ways out are just their icon.
+	.gdb-library-playlist > strong {
+		flex: 1;
+	}
+	.gdb-library-playlist > a {
+		justify-content: center;
+		width: 44px;
+		padding: 0;
+	}
+	.gdb-library-playlist > a > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.gdb-library-playlist > a > .gdb-icon {
+		width: 19px;
+		height: 19px;
 	}
 	.gdb-library > .gdb-page-heading > .gdb-page-title {
 		flex: 0 0 auto;
@@ -908,7 +1001,10 @@
 	}
 	.gallery-app .game-filters-chips__top .game-filters-chips__field--sort > .game-filters-chips__select-pill {
 		max-width: none;
-		padding: 0 12px 0 4px;
+		gap: 4px;
+		padding: 0 10px 0 2px;
+		font-size: var(--gdb-font-md);
+		white-space: nowrap;
 	}
 	.gallery-app .game-filters-chips__top .game-filters-chips__view-toggle {
 		grid-area: 2 / 3 / auto / 5;
@@ -928,5 +1024,13 @@
 @media (max-width: 1119px) {
 	.gdb-card-density {
 		display: none;
+	}
+}
+
+// The narrowest phones give the order name the room the layout buttons can spare.
+@media (max-width: 380px) {
+	.gallery-app .game-filters-chips__top .game-filters-chips__view-btn {
+		width: 36px;
+		min-width: 36px;
 	}
 }

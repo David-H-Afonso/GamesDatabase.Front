@@ -9,28 +9,11 @@
 	font-weight: 500;
 	flex-shrink: 0;
 }
-.gdb-shelves-index {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 7px;
-	width: min(100%, 360px);
-	margin: -8px 0 30px;
-	color: var(--gdb-secondary);
-	font: 450 14px/1.5 var(--gdb-body);
-}
-.gdb-shelves-index > select {
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
-	max-width: 100%;
-	min-height: 44px;
-	padding: 8px 12px;
-	border: 1px solid var(--gdb-line);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-input);
-	color: var(--gdb-text);
-	font: 450 16px/1.5 var(--gdb-body);
-	cursor: pointer;
+.gdb-shelves-page > .gdb-shelves-index {
+	gap: 8px;
+	margin: -12px 0 26px;
+	font-size: var(--gdb-font-md);
+	font-weight: 500;
 }
 .gdb-personal-shelves {
 	display: flex;
@@ -147,10 +130,10 @@
 	cursor: pointer;
 }
 .gdb-shelved-title > .gdb-title-text {
-	display: block;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
 	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
 }
 .gdb-shelved-game > span {
 	margin-top: 5px;

@@ -1,7 +1,7 @@
 {
 	"name": "gamesdatabase-front",
 	"private": true,
-	"version": "3.32.0",
+	"version": "3.33.0",
 	"type": "module",
 	"author": "David H. Afonso",
 	"description": "A self-hosted game library for organizing collections, playthroughs and Steam progress",

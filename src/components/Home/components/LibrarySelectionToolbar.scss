@@ -22,10 +22,7 @@
 		box-sizing: border-box;
 		flex: 0 0 auto;
 		min-height: 44px;
-		padding: 6px 10px;
-		border: 1px solid var(--gdb-subtle-line);
-		border-radius: var(--gdb-radius-md);
-		background: var(--gdb-input);
+		padding: 0 6px;
 		font-weight: 650;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
@@ -120,13 +117,21 @@
 		opacity: 1 !important;
 	}
 	&[data-compact='true'] {
-		padding-block: 8px;
+		gap: 2px 8px;
+		padding: 4px 8px 8px;
 	}
 	&[data-compact='true'] &__autofill {
 		flex-basis: 100%;
-		padding: 6px 0 0;
+		padding: 0;
 		border-inline-start: 0;
-		border-block-start: 1px solid var(--gdb-subtle-line);
+	}
+	// The switch beside the button already says which of the two it will do.
+	&[data-compact='true'] &__hint {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	&[data-compact='true'] &__autofill-controls {
 		width: 100%;
@@ -134,7 +139,6 @@
 	&[data-compact='true'] .gdb-bulk-toolbar__button--primary {
 		flex: 1 1 0;
 		min-width: 0;
-		justify-content: flex-start;
 	}
 }
 

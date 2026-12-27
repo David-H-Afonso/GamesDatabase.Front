@@ -409,12 +409,16 @@
 		"order": "Orden",
 		"historyMaximum": "Historia estimada, como máximo",
 		"hours": "horas",
-		"filteredCount": "{{total}} / {{count}} juegos",
+		"filteredCount": "{{count}} de {{total}} juegos",
 		"rowGame": "Juego",
 		"rowStory": "Historia estimada",
 		"rowPlaytime": "Tiempo jugado",
 		"rowGrade": "Tu nota",
-		"openPlaylist": "Ir a una playlist…"
+		"openPlaylist": "Filtrar por playlist",
+		"playlistApplied": "Biblioteca filtrada por una playlist",
+		"openInPlaylists": "Abrir playlist",
+		"wholeLibrary": "Toda la biblioteca",
+		"seePlaylist": "Ver en la biblioteca"
 	},
 	"bulkToolbar": {
 		"label": "Acciones de selección",
@@ -789,7 +793,6 @@
 		"count_one": "{{count}} playlist",
 		"count_other": "{{count}} playlists",
 		"jump": "Ir a una estantería",
-		"choose": "Elige una playlist",
 		"reviewRules": "Revisar las reglas de esta lista",
 		"title": "Tus estanterías",
 		"source": "A partir de tus playlists",

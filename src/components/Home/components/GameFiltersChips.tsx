@@ -119,6 +119,7 @@ const GameFiltersChips: React.FC<Props> = ({
 	const filters = showAdvancedFilters ? draft : appliedFilters
 	const nameSearchRef = useRef<NameSearchFieldHandle>(null)
 	const appliedCountId = useId()
+	const availableSorts = appliedFilters.playlistId ? [{ value: 'playlist', labelKey: 'gallery.playlist.listOrder' }, ...sortOptions] : sortOptions
 	const appliedCount = appliedFilterCount ?? (locked ? 0 : countGameFilters(appliedFilters))
 	const extraFiltersRef = useRef<HTMLDetailsElement>(null)
 	const popoverOpenerRef = useRef<HTMLElement | null>(null)
@@ -608,7 +609,7 @@ const GameFiltersChips: React.FC<Props> = ({
 							onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
 							{locked && <option value='__view'>{t('gallery.library.savedViewOrder')}</option>}
 							{!locked &&
-								sortOptions.map((option) => (
+								availableSorts.map((option) => (
 									<option key={option.value} value={option.value}>
 										{t(option.labelKey)}
 									</option>
@@ -922,7 +923,7 @@ const GameFiltersChips: React.FC<Props> = ({
 								className='game-filters-chips__select-pill'
 								value={filters.sortBy || 'name'}
 								onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
-								{sortOptions.map((option) => (
+								{availableSorts.map((option) => (
 									<option key={option.value} value={option.value}>
 										{t(option.labelKey)}
 									</option>

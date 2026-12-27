@@ -90,8 +90,10 @@ cancelación y refresco seguro de un rol de imagen.
 - Cambia entre **Covers**, **Cards** y **Row**. Cards usa cuatro columnas por defecto
   si hay anchura y conserva una elección explícita de tres. Esta preferencia se aplica inmediatamente.
   Row ampliado añade columnas. Nota y Crítica usan /100; Score calculado /10.
-- Arriba están tus playlists fijadas o las últimas que abriste y **Ir a una playlist…**,
-  con todas por carpetas. Las vistas guardadas ya no aparecen aquí: cada una se copió a
+- Arriba están tus playlists fijadas o las últimas que abriste y **Filtrar por playlist**,
+  con un buscador para encontrar cualquiera. Al elegir una ves sus juegos aquí mismo, y puedes
+  seguir buscando, filtrando y ordenando; **Toda la biblioteca** vuelve a lo que tenías. En
+  Playlists también está **Ver en la biblioteca**. Las vistas guardadas ya no aparecen aquí: cada una se copió a
   una playlist automática con los mismos juegos. Siguen en Administración.
 
 La guía permite añadir explícitamente vistas Favoritos, Sin valorar y Juegos cortos,

@@ -5,6 +5,7 @@ import type { PlaylistSummary } from '@/models/api/Playlist'
 export type PlaylistTarget = Pick<PlaylistSummary, 'id' | 'name' | 'pinned' | 'groupId'>
 /** What can be done with a playlist, whether it is open or only listed. */
 export interface PlaylistActionHandlers {
+	onLibrary?: (playlist: PlaylistTarget) => void
 	onPin?: (playlist: PlaylistTarget) => void
 	onEdit?: (playlist: PlaylistTarget) => void
 	onDuplicate?: (playlist: PlaylistTarget) => void
@@ -19,7 +20,7 @@ interface Props extends PlaylistActionHandlers {
 	order?: { onMoveUp?: () => void; onMoveDown?: () => void }
 }
 /** The same menu on the page and in the sidebar, so nothing is available in only one of them. */
-export const PlaylistActions = ({ playlist, close, order, onPin, onEdit, onDuplicate, onMove, onExport, onDelete }: Props) => {
+export const PlaylistActions = ({ playlist, close, order, onLibrary, onPin, onEdit, onDuplicate, onMove, onExport, onDelete }: Props) => {
 	const { t } = useTranslation()
 	const action = (icon: CollectionIconName, label: string, run?: () => void, options: { disabled?: boolean; danger?: boolean } = {}) => (
 		<button
@@ -36,6 +37,7 @@ export const PlaylistActions = ({ playlist, close, order, onPin, onEdit, onDupli
 	)
 	return (
 		<>
+			{onLibrary && action('library', t('gallery.library.seePlaylist'), () => onLibrary(playlist))}
 			{onPin && action('pin', t(playlist.pinned ? 'gallery.playlist.unpin' : 'gallery.playlist.pin'), () => onPin(playlist))}
 			{onEdit && action('edit', t('gallery.playlist.edit'), () => onEdit(playlist))}
 			{onDuplicate && action('copy', t('gallery.playlist.duplicate'), () => onDuplicate(playlist))}
