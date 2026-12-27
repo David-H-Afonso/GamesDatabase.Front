@@ -346,3 +346,38 @@
 		font-size: var(--gdb-font-lg);
 	}
 }
+.gdb-steam-years {
+	margin: 18px 0;
+
+	h4 {
+		margin: 0 0 4px;
+		font: 550 14px/1.4 var(--gdb-body);
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 12px;
+		padding: 9px 0;
+		border-bottom: 1px solid var(--gdb-subtle-line);
+		font-size: var(--gdb-font-sm);
+		font-variant-numeric: tabular-nums;
+	}
+
+	span {
+		color: var(--gdb-secondary);
+		font-size: var(--gdb-font-xs);
+		line-height: 1.5;
+	}
+
+	b {
+		font-weight: 550;
+	}
+}

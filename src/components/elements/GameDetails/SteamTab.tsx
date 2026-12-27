@@ -7,6 +7,7 @@ import { fetchGameById } from '@/store/features/games'
 import { steamService, type SteamAchievementProgress } from '@/services/SteamService/SteamService'
 import { SteamDateReview } from '@/components/Collection/SteamDateReview'
 import { SteamAchievements } from './SteamAchievements'
+import { SteamGameYears } from './SteamGameYears'
 import './SteamTab.scss'
 import { steamErrorKey } from '@/utils/steamErrors'
 import { formatCollectionNumber } from '@/utils/collectionFormatting'
@@ -114,6 +115,7 @@ export const SteamTab = ({ game, gallery = false }: { game: Game; gallery?: bool
 							<dd>{cachedAt ? new Date(cachedAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</dd>
 						</div>
 					</dl>
+					{game.steamAppId && <SteamGameYears appId={game.steamAppId} />}
 					{total > 0 && (
 						<section className='gdb-steam-cache-summary'>
 							<span>{t('gallery.tabs.steamCurrent')}</span>

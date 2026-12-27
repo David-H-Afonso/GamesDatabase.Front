@@ -62,7 +62,7 @@ const SCREENS = {
 		'/statistics?tab=replay',
 		async (page) => (await click('.gdb-activity-bars button', 6)(page), await page.locator('.gdb-replay__games').scrollIntoViewIfNeeded()),
 	],
-	'statistics-replay-end': ['/statistics?tab=replay', (page) => page.locator('.gdb-replay__split').scrollIntoViewIfNeeded()],
+	'statistics-replay-end': ['/statistics?tab=replay', (page) => page.locator('.gdb-replay__side').scrollIntoViewIfNeeded()],
 	'focus': ['/focus'],
 	'shelves': ['/shelves'],
 	'settings': ['/settings'],
@@ -206,7 +206,7 @@ const FLOWS = {
 	},
 	'open a game of a Steam Replay and come back to the same place': async (page) => {
 		await page.goto(`${environment.webUrl}/#/statistics?tab=replay`)
-		const game = page.locator('.gdb-replay__games li button').first()
+		const game = page.locator('.gdb-replay__games li button.gdb-replay__game').first()
 		await game.scrollIntoViewIfNeeded()
 		const before = await page.evaluate(() => window.scrollY)
 		await game.click()

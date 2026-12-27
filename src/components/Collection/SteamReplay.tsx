@@ -3,16 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAppSelector } from '@/store/hooks'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
-import { getSteamReplays, importSteamReplays, type SteamReplayGame, type SteamReplayImportResult } from '@/services/SteamService/steamReplays'
+import { getSteamReplays, importSteamReplays, type SteamReplayImportResult } from '@/services/SteamService/steamReplays'
 import { getGameById } from '@/services/GamesService/GamesService'
 import type { Game } from '@/models/api/Game'
-import { WishlistArt } from '@/components/Admin/wishlist/WishlistArt'
 import { collectionLocale, collectionMonth, formatCollectionDate, formatCollectionNumber } from '@/utils/collectionFormatting'
-import { CollectionIcon } from './CollectionIcon'
 import { CollectionSegmentedControl } from './CollectionSegmentedControl'
+import { SteamReplayGames } from './SteamReplayGames'
 import './SteamReplay.scss'
-
-const PAGE = 15
 
 /** The yearly summaries that Steam gives, kept in GDB. */
 export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
@@ -21,15 +18,14 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 	const [params, setParams] = useSearchParams()
 	const resource = useCollectionResource('steam-replays', getSteamReplays)
 	const [importing, setImporting] = useState(false)
+	const [missingOpen, setMissingOpen] = useState(false)
 	const [results, setResults] = useState<SteamReplayImportResult[]>()
 	const [error, setError] = useState<'importError' | 'openError'>()
-	const [limit, setLimit] = useState(PAGE)
 
 	const replays = resource.data ?? []
 	const shown = replays.find((entry) => entry.year === Number(params.get('replay'))) ?? replays[0]
 	const month = shown?.replay.months.find((entry) => entry.month === Number(params.get('replayMonth')))
 	const select = (year: number, chosenMonth?: number) => {
-		setLimit(PAGE)
 		setParams((current) => {
 			current.set('replay', String(year))
 			if (chosenMonth) current.set('replayMonth', String(chosenMonth))
@@ -72,22 +68,22 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 	const missing = results?.filter((entry) => entry.status === 'notShared' && !replays.some((kept) => kept.year === entry.year)).map((entry) => entry.year) ?? []
 	const unread = results?.filter((entry) => entry.status === 'failed' || entry.status === 'blocked').map((entry) => entry.year) ?? []
 	const years = (values: number[]) => new Intl.ListFormat(collectionLocale(i18n.language), { type: 'conjunction' }).format([...values].sort((a, b) => a - b).map(String))
-	const notices = (
-		<div role='status' className='gdb-replay__notices'>
-			{missing.length > 0 && (
-				<div>
-					<p>{t('gallery.steamReplay.notShared', { count: missing.length, years: years(missing) })}</p>
-					<p className='gdb-replay__links'>
-						{missing.map((year) => (
-							<a key={year} href={`https://store.steampowered.com/yearinreview/${steamId}/${year}`} target='_blank' rel='noopener noreferrer'>
-								{t('gallery.steamReplay.openYear', { year })}
-							</a>
-						))}
-					</p>
-				</div>
-			)}
-			{unread.length > 0 && <p>{t('gallery.steamReplay.unread', { years: years(unread) })}</p>}
+	const missingYears = missing.length > 0 && (
+		<div id='gdb-replay-missing' className='gdb-replay__missing'>
+			<p>{t('gallery.steamReplay.notShared', { count: missing.length })}</p>
+			<p>
+				{missing.map((year) => (
+					<a key={year} href={`https://store.steampowered.com/yearinreview/${steamId}/${year}`} target='_blank' rel='noopener noreferrer'>
+						{t('gallery.steamReplay.openYear', { year })}
+					</a>
+				))}
+			</p>
 		</div>
+	)
+	const unreadYears = unread.length > 0 && (
+		<p role='status' className='gdb-hint'>
+			{t('gallery.steamReplay.unread', { years: years(unread) })}
+		</p>
 	)
 	const importButton = (primary: boolean) => (
 		<button type='button' className={primary ? 'gdb-button gdb-button--primary' : 'gdb-text-button'} disabled={importing} aria-busy={importing} onClick={() => void read()}>
@@ -126,7 +122,8 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 					</Link>
 				)}
 				{problem}
-				{notices}
+				{missingYears}
+				{unreadYears}
 			</div>
 		)
 
@@ -140,23 +137,24 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 				.sort((a, b) => b.seconds - a.seconds)
 		: replay.games
 	const total = month?.seconds ?? replay.seconds
-	const title = (game: SteamReplayGame) => game.name || t('gallery.steamReplay.unnamed', { id: game.appId })
 	const average = (value?: number) => (value ? t('gallery.steamReplay.average', { value: number(value) }) : undefined)
-	const figures: [string, string, string | undefined][] = [
-		['games', number(played), t('gallery.steamReplay.newGames', { count: replay.newGames })],
-		['achievements', number(replay.achievements), t('gallery.steamReplay.rare', { count: replay.rareAchievements })],
+	const figures: [string, string, ...(string | undefined)[]][] = [
+		['hours', t('gallery.common.hours', { value: number(replay.seconds / 3600) }), t('gallery.steamReplay.sessionCount', { count: replay.sessions })],
+		['games', number(played), t('gallery.steamReplay.newGames', { count: replay.newGames }), average(replay.average?.games)],
+		['achievements', number(replay.achievements), t('gallery.steamReplay.rare', { count: replay.rareAchievements }), average(replay.average?.achievements)],
 		[
 			'streak',
 			t('gallery.steamReplay.days', { count: replay.longestStreakDays }),
 			replay.streakStart ? t('gallery.steamReplay.since', { date: formatCollectionDate(replay.streakStart, i18n.language) }) : undefined,
+			average(replay.average?.streakDays),
 		],
-		['sessions', number(replay.sessions), undefined],
 	]
 	const playedOn = (['windows', 'linux', 'deck', 'mac', 'vr', 'controller'] as const).filter((key) => replay.shares[key] > 0)
 
 	return (
 		<div className='gdb-replay'>
 			<div className='gdb-replay__bar'>
+				<h2>{t('gallery.steamReplay.heading', { year: shown.year })}</h2>
 				{replays.length > 1 && (
 					<CollectionSegmentedControl
 						label={t('gallery.statistics.yearLabel')}
@@ -167,129 +165,89 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 				)}
 				<p>
 					<span className='gdb-hint'>{t('gallery.steamReplay.readOn', { date: formatCollectionDate(shown.fetchedAt, i18n.language) })}</span>
+					{missing.length > 0 && (
+						<button
+							type='button'
+							className='gdb-replay__missing-toggle'
+							aria-expanded={missingOpen}
+							aria-controls='gdb-replay-missing'
+							title={t('gallery.steamReplay.missing', { count: missing.length, years: years(missing) })}
+							onClick={() => setMissingOpen((open) => !open)}>
+							{t('gallery.steamReplay.missingCount', { count: missing.length })}
+						</button>
+					)}
 					{steamId && importButton(false)}
 				</p>
 			</div>
 			{problem}
-			{notices}
-			<header className='gdb-replay__total'>
-				<p>{t('gallery.steamReplay.heading', { year: shown.year })}</p>
-				<strong>{t('gallery.common.hours', { value: number(replay.seconds / 3600) })}</strong>
-			</header>
+			{missingOpen && missingYears}
+			{unreadYears}
 			<dl className='gdb-replay__figures'>
-				{figures.map(([key, value, note]) => (
+				{figures.map(([key, value, ...notes]) => (
 					<div key={key}>
 						<dt>{t(`gallery.steamReplay.${key}`)}</dt>
 						<dd>{value}</dd>
-						{note && <dd className='gdb-hint'>{note}</dd>}
-						{replay.average && key !== 'sessions' && (
-							<dd className='gdb-hint'>{average({ games: replay.average.games, achievements: replay.average.achievements, streak: replay.average.streakDays }[key])}</dd>
-						)}
+						<dd className='gdb-hint'>{notes.filter(Boolean).join(' · ')}</dd>
 					</div>
 				))}
 			</dl>
-			<section className='gdb-statistics-panel'>
-				<h2>{t('gallery.steamReplay.byMonth')}</h2>
-				<div className='gdb-activity-bars' role='group' aria-label={t('gallery.steamReplay.byMonth')}>
-					{replay.months.map((entry) => (
-						<button
-							type='button'
-							key={entry.month}
-							aria-pressed={month === entry}
-							aria-label={`${collectionMonth(entry.month, i18n.language)}: ${hours(entry.seconds)}`}
-							onClick={() => select(shown.year, month === entry ? undefined : entry.month)}>
-							<span className='gdb-activity-bars__value'>{number(entry.seconds / 3600)}</span>
-							<span className='gdb-activity-bars__track'>
-								<i style={{ '--bar-height': `${entry.seconds ? Math.max(3, (entry.seconds / highest) * 100) : 0}%` } as CSSProperties} />
-							</span>
-							<span>{collectionMonth(entry.month, i18n.language, true)}</span>
-						</button>
-					))}
-				</div>
-			</section>
-			<section className='gdb-replay__games'>
-				<div className='gdb-section-heading'>
-					<h2>{month ? t('gallery.steamReplay.monthGames', { month: collectionMonth(month.month, i18n.language) }) : t('gallery.steamReplay.yearGames')}</h2>
-					{month ? (
-						<button type='button' className='gdb-text-button' onClick={() => select(shown.year)}>
-							{t('gallery.statistics.allYear')}
-						</button>
-					) : (
-						<span className='gdb-hint'>{t('gallery.common.games', { count: games.length })}</span>
-					)}
-				</div>
-				<ol>
-					{games.slice(0, limit).map((game) => {
-						const id = shown.gameIds[game.appId]
-						const content = (
-							<>
-								<WishlistArt item={{ appId: game.appId, name: title(game), headerImageUrl: game.headerImageUrl }} />
-								<span className='gdb-replay__name'>
-									<strong>{title(game)}</strong>
-									<small>
-										{[
-											!month && t('gallery.steamReplay.sessionCount', { count: game.sessions }),
-											game.isDemo && t('gallery.steamReplay.demo'),
-											game.isNew && t('gallery.steamReplay.new'),
-										]
-											.filter(Boolean)
-											.join(' · ')}
-									</small>
+			<div className='gdb-replay__body'>
+				<section className='gdb-replay__months'>
+					<h2>{t('gallery.steamReplay.byMonth')}</h2>
+					<div className='gdb-activity-bars' role='group' aria-label={t('gallery.steamReplay.byMonth')}>
+						{replay.months.map((entry) => (
+							<button
+								type='button'
+								key={entry.month}
+								aria-pressed={month === entry}
+								aria-label={`${collectionMonth(entry.month, i18n.language)}: ${hours(entry.seconds)}`}
+								onClick={() => select(shown.year, month === entry ? undefined : entry.month)}>
+								<span className='gdb-activity-bars__value'>{number(entry.seconds / 3600)}</span>
+								<span className='gdb-activity-bars__track'>
+									<i style={{ '--bar-height': `${entry.seconds ? Math.max(3, (entry.seconds / highest) * 100) : 0}%` } as CSSProperties} />
 								</span>
-								<span className='gdb-replay__time'>
-									<strong>{hours(game.seconds)}</strong>
-									<small>{total ? share((game.seconds / total) * 10000) : ''}</small>
-								</span>
-								{!id && <CollectionIcon name='external' />}
-							</>
-						)
-						return (
-							<li key={game.appId}>
-								{id ? (
-									<button type='button' onClick={() => void open(id)}>
-										{content}
-									</button>
-								) : (
-									<a href={`https://store.steampowered.com/app/${game.appId}/`} target='_blank' rel='noopener noreferrer'>
-										{content}
-									</a>
-								)}
-							</li>
-						)
-					})}
-				</ol>
-				{games.length > limit && (
-					<button type='button' className='gdb-button gdb-stats-more' onClick={() => setLimit((current) => current + PAGE)}>
-						{t('gallery.labels.loadMore')}
-					</button>
-				)}
-			</section>
-			<div className='gdb-replay__split'>
-				<section>
-					<h2>{t('gallery.steamReplay.howTitle')}</h2>
-					<dl>
-						{playedOn.map((key) => (
-							<div key={key}>
-								<dt>{t(`gallery.steamReplay.on.${key}`)}</dt>
-								<dd>{share(replay.shares[key])}</dd>
-							</div>
+								<span>{collectionMonth(entry.month, i18n.language, true)}</span>
+							</button>
 						))}
-					</dl>
-					<p className='gdb-hint'>{t('gallery.steamReplay.howHelp')}</p>
+					</div>
 				</section>
-				{replay.releases && (
+				<SteamReplayGames
+					key={shown.year}
+					games={games}
+					gameIds={shown.gameIds}
+					title={month ? t('gallery.steamReplay.monthGames', { month: collectionMonth(month.month, i18n.language) }) : t('gallery.steamReplay.yearGames')}
+					onWholeYear={month && (() => select(shown.year))}
+					onOpen={(id) => void open(id)}
+					hours={hours}
+					share={(seconds) => (total ? share((seconds / total) * 10000) : '')}
+				/>
+				<div className='gdb-replay__side'>
 					<section>
-						<h2>{t('gallery.steamReplay.releasesTitle')}</h2>
+						<h2>{t('gallery.steamReplay.howTitle')}</h2>
 						<dl>
-							{(['new', 'recent', 'classic'] as const).map((key) => (
+							{playedOn.map((key) => (
 								<div key={key}>
-									<dt>{t(`gallery.steamReplay.releases.${key}`, { year: shown.year, count: replay.releases!.recentYears })}</dt>
-									<dd>{share(replay.releases![key] * 100)}</dd>
+									<dt>{t(`gallery.steamReplay.on.${key}`)}</dt>
+									<dd>{share(replay.shares[key])}</dd>
 								</div>
 							))}
 						</dl>
+						<p className='gdb-hint'>{t('gallery.steamReplay.howHelp')}</p>
 					</section>
-				)}
+					{replay.releases && (
+						<section>
+							<h2>{t('gallery.steamReplay.releasesTitle')}</h2>
+							<dl>
+								{(['new', 'recent', 'classic'] as const).map((key) => (
+									<div key={key}>
+										<dt>{t(`gallery.steamReplay.releases.${key}`, { year: shown.year, count: replay.releases!.recentYears })}</dt>
+										<dd>{share(replay.releases![key] * 100)}</dd>
+									</div>
+								))}
+							</dl>
+						</section>
+					)}
+				</div>
 			</div>
 		</div>
 	)

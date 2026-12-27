@@ -168,7 +168,9 @@ no-Steam se conserva la declaración manual. Una duración no establece completa
 **Steam Replay**, en Estadísticas, guarda el resumen que Steam publica cada diciembre: horas
 por mes y por juego, logros, racha y dónde jugaste. Pulsa **Traer mis Replays**. Steam solo da
 los años que compartes como públicos; los que faltan llevan un enlace para abrirlos y
-compartirlos. Un año guardado se conserva aunque Steam deje de darlo.
+compartirlos. Un año guardado se conserva aunque Steam deje de darlo. En la lista puedes abrir los
+juegos que tienes, ver solo los que no están en GDB y añadirlos. La pestaña Steam de cada juego
+enseña sus horas, sesiones y meses de cada año guardado.
 
 ## Steam y herramientas de datos
 

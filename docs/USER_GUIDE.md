@@ -170,7 +170,9 @@ non-Steam completion retains its declaration. A duration is never completion.
 **Steam Replay**, in Statistics, keeps the summary that Steam publishes every December: hours
 by month and by game, achievements, streak and where you played. Press **Get my Replays**. Steam
 only gives the years that you share as public; the missing ones have a link to open and share
-them. A saved year stays even if Steam stops giving it.
+them. A saved year stays even if Steam stops giving it. In the list you can open the games you have,
+show only the ones that are not in GDB and add them. The Steam tab of each game shows its hours,
+sessions and months of every saved year.
 
 ## Steam and data tools
 

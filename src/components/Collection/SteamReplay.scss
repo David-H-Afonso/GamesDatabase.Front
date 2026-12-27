@@ -1,12 +1,13 @@
 .gdb-replay {
 	display: grid;
-	gap: 32px;
+	gap: 22px;
 	min-width: 0;
+	font-size: var(--gdb-font-sm);
 
 	h2 {
 		margin: 0;
-		font-size: 24px;
-		letter-spacing: -0.45px;
+		font: 550 17px/1.3 var(--gdb-display);
+		letter-spacing: -0.2px;
 	}
 
 	dl,
@@ -19,26 +20,13 @@
 	ol {
 		list-style: none;
 	}
-}
-.gdb-replay__bar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px 20px;
-
-	> p {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 16px;
-		margin: 0;
-	}
 
 	.gdb-hint {
 		margin: 0;
+		font-size: var(--gdb-font-xs);
 	}
 
-	// The years speak for themselves; the name stays for screen readers.
+	// The options speak for themselves; the name stays for screen readers.
 	legend {
 		position: absolute;
 		width: 1px;
@@ -47,15 +35,42 @@
 		clip-path: inset(50%);
 	}
 }
-.gdb-replay__notices {
-	&:empty {
-		display: none;
+.gdb-replay__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+
+	> p {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 14px;
+		margin: 0 0 0 auto;
 	}
+}
+.gdb-replay__missing-toggle {
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--gdb-secondary);
+	font: 450 var(--gdb-font-xs) var(--gdb-body);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+
+	&:hover {
+		color: var(--gdb-text);
+	}
+}
+.gdb-replay__missing {
+	color: var(--gdb-secondary);
+	font-size: var(--gdb-font-xs);
 
 	p {
-		margin: 0 0 8px;
+		margin: 0;
 		max-width: 70ch;
-		color: var(--gdb-secondary);
 		line-height: 1.55;
 	}
 
@@ -63,64 +78,92 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		margin-right: 20px;
+		margin-right: 18px;
 		color: var(--gdb-accent);
-	}
-}
-.gdb-replay__total {
-	p {
-		margin: 0 0 4px;
-		color: var(--gdb-secondary);
-	}
-
-	strong {
-		font: 500 clamp(56px, 11vw, 104px) / 1 var(--gdb-display);
-		letter-spacing: -0.04em;
-		font-variant-numeric: tabular-nums;
 	}
 }
 .gdb-replay__figures {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 24px;
+	border: 1px solid var(--gdb-subtle-line);
+	border-radius: var(--gdb-radius-lg);
+	background: var(--gdb-surface);
+
+	> div {
+		padding: 15px 20px;
+		min-width: 0;
+
+		+ div {
+			border-left: 1px solid var(--gdb-subtle-line);
+		}
+	}
 
 	dt {
-		font-size: var(--gdb-font-sm);
 		color: var(--gdb-secondary);
 	}
 
 	dd:not(.gdb-hint) {
-		margin: 6px 0;
-		font: 500 28px/1.2 var(--gdb-display);
-		letter-spacing: -0.8px;
+		margin: 3px 0;
+		font: 500 24px/1.25 var(--gdb-display);
+		letter-spacing: -0.6px;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.gdb-hint {
-		margin: 0;
 		line-height: 1.5;
 	}
 }
-.gdb-replay__games {
-	li + li {
-		border-top: 1px solid var(--gdb-subtle-line);
+.gdb-replay__body {
+	display: grid;
+	grid-template: 'months side' auto 'games games' auto / minmax(0, 1.7fr) minmax(0, 1fr);
+	gap: 28px 40px;
+	min-width: 0;
+}
+.gdb-replay__months {
+	grid-area: months;
+	min-width: 0;
+
+	.gdb-activity-bars {
+		margin-top: 12px;
+	}
+}
+.gdb-replay__side {
+	grid-area: side;
+	display: grid;
+	align-content: start;
+	gap: 20px;
+
+	dl {
+		margin: 6px 0;
 	}
 
-	li > a,
-	li > button {
-		display: grid;
-		grid-template-columns: 120px minmax(0, 1fr) auto 18px;
+	dl > div {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 5px 0;
+	}
+
+	dt {
+		color: var(--gdb-secondary);
+	}
+
+	dd {
+		font-variant-numeric: tabular-nums;
+	}
+}
+.gdb-replay__games {
+	grid-area: games;
+	min-width: 0;
+
+	li {
+		display: flex;
 		align-items: center;
-		gap: 14px;
-		width: 100%;
-		padding: 10px 0;
-		border: 0;
-		background: transparent;
-		color: var(--gdb-text);
-		font: inherit;
-		text-align: left;
-		text-decoration: none;
-		cursor: pointer;
+		gap: 12px;
+
+		+ li {
+			border-top: 1px solid var(--gdb-subtle-line);
+		}
 
 		&:hover {
 			background: var(--gdb-surface);
@@ -133,7 +176,7 @@
 
 	small {
 		display: block;
-		margin-top: 4px;
+		margin-top: 2px;
 		font-size: var(--gdb-font-xs);
 		color: var(--gdb-secondary);
 	}
@@ -158,12 +201,46 @@
 	.gdb-icon {
 		width: 16px;
 		height: 16px;
-		color: var(--gdb-secondary);
 	}
 
 	.gdb-stats-more {
 		margin-top: 16px;
 	}
+}
+.gdb-replay__games-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	margin-bottom: 8px;
+
+	> fieldset {
+		margin-left: auto;
+		white-space: nowrap;
+	}
+}
+.gdb-replay__added p {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 12px;
+	margin: 0 0 8px;
+}
+.gdb-replay__game {
+	flex: 1;
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+	padding: 7px 0;
+	border: 0;
+	background: transparent;
+	color: var(--gdb-text);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
 }
 .gdb-replay__name {
 	min-width: 0;
@@ -174,54 +251,95 @@
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
-.gdb-replay__split {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 40px;
+// Both take the same room, so the hours stay in one column.
+.gdb-replay__add,
+.gdb-replay__store {
+	flex: 0 0 132px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 44px;
+	color: var(--gdb-secondary);
+}
+.gdb-replay__store {
+	justify-content: flex-end;
+	padding-right: 14px;
 
-	dl {
-		margin: 12px 0;
-	}
-
-	dl > div {
-		display: flex;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 11px 0;
-		border-bottom: 1px solid var(--gdb-subtle-line);
-	}
-
-	dd {
-		font-variant-numeric: tabular-nums;
+	&:hover {
+		color: var(--gdb-text);
 	}
 }
-.gdb-replay__empty {
-	p {
-		max-width: 56ch;
-		margin-inline: auto;
+.gdb-replay__add {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--gdb-accent);
+	font: 500 var(--gdb-font-sm) var(--gdb-body);
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		text-decoration: underline;
 	}
+
+	&:disabled {
+		color: var(--gdb-secondary);
+		cursor: progress;
+	}
+}
+.gdb-replay__empty p {
+	max-width: 56ch;
+	margin-inline: auto;
 }
 
 @media (max-width: 800px) {
 	.gdb-replay {
-		gap: 26px;
+		gap: 16px;
+	}
+	.gdb-replay__bar > p {
+		margin-left: 0;
 	}
 	.gdb-replay__figures {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 22px 18px;
-	}
-	.gdb-replay__games li > a,
-	.gdb-replay__games li > button {
-		grid-template-columns: 92px minmax(0, 1fr) auto;
-		gap: 12px;
 
-		// The row itself already says where it goes.
-		> .gdb-icon {
-			display: none;
+		> div {
+			padding: 12px 14px;
+
+			&:nth-child(odd) {
+				border-left: 0;
+			}
+
+			&:nth-child(n + 3) {
+				border-top: 1px solid var(--gdb-subtle-line);
+			}
+		}
+
+		dd:not(.gdb-hint) {
+			font-size: 21px;
 		}
 	}
-	.gdb-replay__split {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 26px;
+	.gdb-replay__body {
+		grid-template: 'months' auto 'games' auto 'side' auto / minmax(0, 1fr);
+		gap: 24px;
+	}
+	.gdb-replay__games li {
+		gap: 4px;
+	}
+	.gdb-replay__games-heading > fieldset {
+		margin-left: 0;
+	}
+	.gdb-replay__game {
+		grid-template-columns: 76px minmax(0, 1fr) auto;
+		gap: 10px;
+	}
+	.gdb-replay__add,
+	.gdb-replay__store {
+		flex-basis: 44px;
+		padding: 0;
+		justify-content: center;
+
+		> span {
+			display: none;
+		}
 	}
 }
