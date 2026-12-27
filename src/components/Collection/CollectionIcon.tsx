@@ -5,6 +5,7 @@ const paths = {
 	library: 'M4 5h4v15H4z M10 5h4v15h-4z M16 5l4-1 3 14-4 1z',
 	focus: 'M12 2v3 M12 19v3 M2 12h3 M19 12h3 M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 	playlists: 'M5 4h11v16H3V4z M20 7v12 M7 8h5 M7 12h5 M7 16h3',
+	wishlist: 'M12 20.5 4.6 13.2a4.7 4.7 0 0 1 6.6-6.6l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.6Z',
 	statistics: 'M4 20V10h4v10 M10 20V4h4v16 M16 20V7h4v13 M2 21h20',
 	search: 'M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0 M16 16l4 4',
 	plus: 'M12 5v14 M5 12h14',

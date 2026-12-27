@@ -197,6 +197,8 @@ export const apiRoutes = {
 		unlink: '/steam/link',
 		manualLink: '/steam/link/manual',
 		library: '/steam/library',
+		replays: '/steam/replays',
+		importReplays: '/steam/replays/import',
 		wishlist: '/steam/wishlist',
 		importWishlist: '/steam/wishlist/import',
 		importWishlistFromSteam: '/steam/wishlist/import-from-steam',

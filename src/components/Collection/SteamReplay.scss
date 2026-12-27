@@ -1,0 +1,227 @@
+.gdb-replay {
+	display: grid;
+	gap: 32px;
+	min-width: 0;
+
+	h2 {
+		margin: 0;
+		font-size: 24px;
+		letter-spacing: -0.45px;
+	}
+
+	dl,
+	dd,
+	ol {
+		margin: 0;
+		padding: 0;
+	}
+
+	ol {
+		list-style: none;
+	}
+}
+.gdb-replay__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+
+	> p {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 16px;
+		margin: 0;
+	}
+
+	.gdb-hint {
+		margin: 0;
+	}
+
+	// The years speak for themselves; the name stays for screen readers.
+	legend {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+.gdb-replay__notices {
+	&:empty {
+		display: none;
+	}
+
+	p {
+		margin: 0 0 8px;
+		max-width: 70ch;
+		color: var(--gdb-secondary);
+		line-height: 1.55;
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		margin-right: 20px;
+		color: var(--gdb-accent);
+	}
+}
+.gdb-replay__total {
+	p {
+		margin: 0 0 4px;
+		color: var(--gdb-secondary);
+	}
+
+	strong {
+		font: 500 clamp(56px, 11vw, 104px) / 1 var(--gdb-display);
+		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
+	}
+}
+.gdb-replay__figures {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 24px;
+
+	dt {
+		font-size: var(--gdb-font-sm);
+		color: var(--gdb-secondary);
+	}
+
+	dd:not(.gdb-hint) {
+		margin: 6px 0;
+		font: 500 28px/1.2 var(--gdb-display);
+		letter-spacing: -0.8px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.gdb-hint {
+		margin: 0;
+		line-height: 1.5;
+	}
+}
+.gdb-replay__games {
+	li + li {
+		border-top: 1px solid var(--gdb-subtle-line);
+	}
+
+	li > a,
+	li > button {
+		display: grid;
+		grid-template-columns: 120px minmax(0, 1fr) auto 18px;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		padding: 10px 0;
+		border: 0;
+		background: transparent;
+		color: var(--gdb-text);
+		font: inherit;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--gdb-surface);
+		}
+	}
+
+	strong {
+		font-weight: 550;
+	}
+
+	small {
+		display: block;
+		margin-top: 4px;
+		font-size: var(--gdb-font-xs);
+		color: var(--gdb-secondary);
+	}
+
+	.wl-art {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		aspect-ratio: 460 / 215;
+		overflow: hidden;
+		border-radius: var(--gdb-radius-sm);
+		background: var(--gdb-surface);
+		color: var(--gdb-secondary);
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.gdb-icon {
+		width: 16px;
+		height: 16px;
+		color: var(--gdb-secondary);
+	}
+
+	.gdb-stats-more {
+		margin-top: 16px;
+	}
+}
+.gdb-replay__name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.gdb-replay__time {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.gdb-replay__split {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 40px;
+
+	dl {
+		margin: 12px 0;
+	}
+
+	dl > div {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 11px 0;
+		border-bottom: 1px solid var(--gdb-subtle-line);
+	}
+
+	dd {
+		font-variant-numeric: tabular-nums;
+	}
+}
+.gdb-replay__empty {
+	p {
+		max-width: 56ch;
+		margin-inline: auto;
+	}
+}
+
+@media (max-width: 800px) {
+	.gdb-replay {
+		gap: 26px;
+	}
+	.gdb-replay__figures {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 22px 18px;
+	}
+	.gdb-replay__games li > a,
+	.gdb-replay__games li > button {
+		grid-template-columns: 92px minmax(0, 1fr) auto;
+		gap: 12px;
+
+		// The row itself already says where it goes.
+		> .gdb-icon {
+			display: none;
+		}
+	}
+	.gdb-replay__split {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 26px;
+	}
+}

@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { steamService, type SteamWishlistAnalysisJob, type SteamWishlistAnalysisItem, type SteamWishlistItem, type SteamWishlistPrice } from '@/services/SteamService/SteamService'
+import { decisionBasis, decisionHolds } from './decision'
 import { ACTIVE, mergeAnalysis } from './mergeAnalysis'
 
 /** Saved list, prices and analysis of one market, and the job that updates them. */
 export function useWishlistData() {
 	const { t } = useTranslation()
-	const [items, setItems] = useState<SteamWishlistItem[]>([])
+	const [allItems, setItems] = useState<SteamWishlistItem[]>([])
+	const [showOwned, setShowOwned] = useState(false)
+	const artworkAsked = useRef(false)
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState('')
 	const [prices, setPrices] = useState<Record<number, SteamWishlistPrice>>({})
@@ -15,7 +18,11 @@ export function useWishlistData() {
 	const [startingAnalysis, setStartingAnalysis] = useState(false)
 	const [country, setCountry] = useState('ES')
 	const [browserSources, setBrowserSources] = useState(true)
+	const ownedCount = allItems.filter((item) => item.ownedAt).length
+	const items = allItems.filter((item) => !!item.ownedAt === (showOwned && ownedCount > 0))
 	const analysis = mergeAnalysis(observations, job, country)
+	for (const { appId, name, decision } of allItems)
+		if (decision?.country === country) analysis[appId] = { ...(analysis[appId] ?? { appId, name, status: 'pending', attempts: 0 }), decision }
 	const active = !!job && ACTIVE.includes(job.state)
 	const combined = !!job?.items.some((item) => item.sources)
 	const changeCountry = (next: string) => {
@@ -44,6 +51,20 @@ export function useWishlistData() {
 		}
 	}
 
+	const update = (appId: number, change: Partial<SteamWishlistItem>) => setItems((current) => current.map((item) => (item.appId === appId ? { ...item, ...change } : item)))
+
+	/** Hides a game that is already owned, or brings it back. */
+	const setOwned = async (appId: number, owned: boolean) => {
+		const saved = await steamService.setWishlistOwned(appId, owned)
+		update(appId, { ownedAt: saved.ownedAt })
+	}
+
+	/** Saves the recommendation chosen by hand with today's prices; null goes back to the calculated one. */
+	const mark = async (appId: number, action: string | null) => {
+		const saved = await steamService.setWishlistDecision(appId, action ? { action, country, ...decisionBasis(prices[appId], analysis[appId]) } : null)
+		update(appId, { decision: saved.decision })
+	}
+
 	const startAnalysis = async (appId?: number | number[]) => {
 		if (startingAnalysis || active || !items.length) return
 		setStartingAnalysis(true)
@@ -70,6 +91,26 @@ export function useWishlistData() {
 	useEffect(() => {
 		void refresh()
 	}, [country])
+
+	// Steam moved the art of newer games to addresses that only it knows: asked once, then saved.
+	useEffect(() => {
+		if (artworkAsked.current || !allItems.some((item) => item.headerImageUrl == null)) return
+		artworkAsked.current = true
+		steamService.findWishlistArtwork().then(
+			(found) => setItems((current) => current.map((item) => (found[item.appId] === undefined ? item : { ...item, headerImageUrl: found[item.appId] }))),
+			() => undefined
+		)
+	}, [allItems])
+
+	// A price dropped or the archive changed: that choice is over, and it must not come back if the price goes up again.
+	useEffect(() => {
+		if (active || loading) return
+		for (const { appId, decision } of allItems) {
+			if (decision?.country !== country || decisionHolds(decision, prices[appId], analysis[appId])) continue
+			update(appId, { decision: null })
+			void steamService.setWishlistDecision(appId, null).catch(() => undefined)
+		}
+	}, [active, loading, allItems, prices, observations, job])
 
 	useEffect(() => {
 		if (!job || !ACTIVE.includes(job.state)) return
@@ -101,6 +142,12 @@ export function useWishlistData() {
 
 	return {
 		items,
+		allItems,
+		ownedCount,
+		showOwned: showOwned && ownedCount > 0,
+		setShowOwned,
+		setOwned,
+		mark,
 		setItems,
 		loading,
 		error,

@@ -1485,7 +1485,8 @@
 					"pending": "Pendiente",
 					"skipped": "Omitido",
 					"cancelled": "Cancelado",
-					"dlc": "Solo juego base"
+					"dlc": "Solo juego base",
+					"noKeys": "Sin claves a la venta"
 				},
 				"allStates": "Todos los estados",
 				"catalogSource": "Catálogo diario de ArchivedCatalog",
@@ -1612,7 +1613,21 @@
 				"lastAnalysis_other": "analizado el {{date}} ({{count}} juegos)",
 				"lastAnalysis_one": "analizado el {{date}} ({{count}} juego)",
 				"bestFirst": "Mejores primero",
-				"bestLast": "Mejores al final"
+				"bestLast": "Mejores al final",
+				"markAs": "Marcar como…",
+				"markAuto": "Automático",
+				"markHelp": "Se mantiene hasta que baje el precio en Steam o el de la clave, o cambie la disponibilidad en ArchivedCatalog. Entonces se vuelve a calcular.",
+				"markChange": "Cambiar",
+				"markedByYou": "Marcado por ti",
+				"markOwned": "Ya lo tengo",
+				"notOwned": "Devolver a la lista",
+				"showOwned": "Ver los que ya tengo ({{count}})",
+				"hiddenOwned": "{{name}} ya no está en la lista.",
+				"undo": "Deshacer",
+				"saveError": "No se guardó el cambio. Inténtalo otra vez.",
+				"openError": "No se pudo abrir el juego. Inténtalo otra vez.",
+				"importedOwned": "{{count}} ya están en tu biblioteca y salen de la lista.",
+				"importedOwned_one": "{{count}} ya está en tu biblioteca y sale de la lista."
 			},
 			"unlinkConfirmTitle": "Desconectar Steam",
 			"unlinkConfirmMessage": "¿Desconectar cuenta de Steam?",

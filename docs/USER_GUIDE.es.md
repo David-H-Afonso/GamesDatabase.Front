@@ -165,7 +165,22 @@ Completado incluye marca manual, conservado o conjuntos. 100% estricto exige tod
 los logros públicos actuales de juego/DLC, excluyendo contenido archivado. En
 no-Steam se conserva la declaración manual. Una duración no establece completado.
 
+**Steam Replay**, en Estadísticas, guarda el resumen que Steam publica cada diciembre: horas
+por mes y por juego, logros, racha y dónde jugaste. Pulsa **Traer mis Replays**. Steam solo da
+los años que compartes como públicos; los que faltan llevan un enlace para abrirlos y
+compartirlos. Un año guardado se conserva aunque Steam deje de darlo.
+
 ## Steam y herramientas de datos
+
+**Deseados** está en la barra principal cuando la cuenta tiene Steam vinculado. En los tres
+puntos de cada juego:
+
+- **Marcar como…** cambia la recomendación a mano. Se mantiene hasta que baja el precio en
+  Steam, la clave baja un 5 % o más, o cambia la disponibilidad en ArchivedCatalog. **Automático** la
+  devuelve al cálculo.
+- **Ya lo tengo** lo quita de la lista aunque Steam lo siga dando como deseado. Los juegos de
+  tu biblioteca de Steam se quitan solos al actualizar. El menú de la lista permite verlos.
+
 
 Vincula Steam y sincroniza jugadores solo cuando quieras. El lote inicia un job
 explícito; recuperar progreso no lo repite. Reiniciar API pierde estado temporal,

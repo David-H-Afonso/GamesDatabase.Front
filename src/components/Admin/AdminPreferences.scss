@@ -121,3 +121,26 @@
 .admin-preferences__info-label {
 	margin-right: 6px;
 }
+
+@media (max-width: 650px) {
+	.admin-preferences__section {
+		padding: 18px 16px;
+	}
+	.admin-preferences__option {
+		gap: 12px;
+	}
+	.admin-preferences__option:has(select) {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.admin-preferences .admin-preferences__option select {
+		width: 100%;
+	}
+	.admin-preferences__option input[type='checkbox'] {
+		flex: 0 0 auto;
+		width: 22px;
+		height: 22px;
+		margin: 2px 0 0;
+		accent-color: var(--gdb-button);
+	}
+}

@@ -5,7 +5,14 @@ const isSteam = (source: SteamWishlistBrowserObservation) => /^steam$/i.test(sou
 
 /** The cheapest key known: gg.deals or AllKeyShop. One covers for the other, and a price from an earlier check is only a last price. */
 export function bestKey(akp?: SteamWishlistBrowserObservation, prices?: SteamWishlistKeyPrices, checkedAt?: string): SteamWishlistBrowserObservation | undefined {
-	if (akp?.correctionSource === 'manual' || !prices?.keyshopMinor || !prices.currency) return akp
+	if (akp?.correctionSource === 'manual' || !prices) return akp
+	if (!prices.keyshopMinor || !prices.currency) {
+		const recent = !checkedAt || Date.parse(checkedAt) - Date.parse(prices.checkedAt) <= DAY
+		if (akp?.status === 'ok' || !recent) return akp
+		// gg.deals did answer: nobody sells a key now. That is a result, not a shop that could not be reached.
+		const unread = !!akp && ['blocked', 'unavailable', 'skipped'].includes(akp.status)
+		return { status: 'unknown', reason: 'noKeys', checkedAt: prices.checkedAt, previous: unread ? akp.previous : undefined, unverifiedGift: akp?.unverifiedGift }
+	}
 	const gg: SteamWishlistBrowserObservation = {
 		status: 'ok',
 		finalMinor: prices.keyshopMinor,

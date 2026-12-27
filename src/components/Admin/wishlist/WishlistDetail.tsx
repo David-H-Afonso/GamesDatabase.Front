@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
 import { KeyPrices } from './KeyPrices'
@@ -13,10 +12,12 @@ interface Props {
 	data: WishlistData
 	onClose: () => void
 	onAdd: () => void
+	onOpen: () => void
+	onMark: () => void
 }
 
 /** One game in full: the recommendation, every source and the manual review. */
-export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
+export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: Props) {
 	const { t, i18n } = useTranslation()
 	const { prices, analysis, country, active, startingAnalysis, startAnalysis, refresh, error } = data
 	const price = prices[item.appId]
@@ -45,9 +46,9 @@ export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
 						{startingAnalysis ? t('admin.steam.wishlist.analysisStarting') : t('admin.steam.wishlist.analyzeOne')}
 					</button>
 					{item.gdbGameId ? (
-						<Link className='gdb-button gdb-button--primary' to={`/games/${item.gdbGameId}`}>
+						<button type='button' className='gdb-button gdb-button--primary' onClick={onOpen}>
 							{t('admin.steam.wishlist.openInGdbShort')}
-						</Link>
+						</button>
 					) : (
 						<button type='button' className='gdb-button gdb-button--primary' onClick={onAdd}>
 							{t('admin.steam.wishlist.addToGdb')}
@@ -57,7 +58,8 @@ export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
 			}>
 			<img
 				className='wl-sheet__art'
-				src={steamHeaderUrl(item.appId)}
+				key={item.headerImageUrl}
+				src={item.headerImageUrl || steamHeaderUrl(item.appId)}
 				alt=''
 				width='460'
 				height='215'
@@ -66,9 +68,15 @@ export function WishlistDetail({ item, data, onClose, onAdd }: Props) {
 					event.currentTarget.hidden = true
 				}}
 			/>
-			<p className='wl-sheet__verdict' data-tone={row.tone}>
-				{row.unchecked ? t('admin.steam.wishlist.notChecked') : t(`admin.steam.wishlist.${adviceLabelKey(row.action)}`)}
-			</p>
+			<div className='wl-sheet__advice'>
+				<p className='wl-sheet__verdict' data-tone={row.tone}>
+					{row.unchecked ? t('admin.steam.wishlist.notChecked') : t(`admin.steam.wishlist.${adviceLabelKey(row.action)}`)}
+				</p>
+				<button type='button' className='gdb-text-button' aria-haspopup='dialog' onClick={onMark}>
+					{t('admin.steam.wishlist.markChange')}
+				</button>
+			</div>
+			{row.manual && <p>{t('admin.steam.wishlist.markedByYou')}</p>}
 			{row.provisional && <p>{t('admin.steam.wishlist.provisionalDeal')}</p>}
 			{row.onlineAlternative && <p>{t('admin.steam.wishlist.onlineAlternative')}</p>}
 			{error && (

@@ -1,5 +1,6 @@
 import type { SteamWishlistAnalysisItem, SteamWishlistBrowserObservation, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
 import { bestKey } from './wishlist/bestKey'
+import { DECISION_SCORES, decisionHolds } from './wishlist/decision'
 
 export type WishlistSort = 'original' | 'name' | 'discount' | 'price' | 'low' | 'steamState' | 'score' | 'action' | 'akp' | 'akpState' | 'archivedcatalog' | 'size' | 'appId'
 
@@ -39,7 +40,7 @@ function basePrice(steam: SteamWishlistPrice): number {
  * a super deal by itself and the key saves less than 20%. How good the deal is depends on Steam's usual price.
  * With a standard archive only a Steam super deal is worth paying for, unless the game is played online.
  */
-export function wishlistAdvice(
+export function automaticAdvice(
 	steam?: SteamWishlistPrice,
 	sources?: SteamWishlistAnalysisItem['sources'],
 	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy' | 'keyPrices'>,
@@ -74,7 +75,7 @@ export function wishlistAdvice(
 	const cheaper = key != null && !suspicious && beatsSteam(key)
 	const gift = akp?.unverifiedGift
 	const cheaperGift = !cheaper && gift != null && gift.currency === steam.currency && beatsSteam(gift.finalMinor)
-	const isResolved = (source?: SteamWishlistBrowserObservation) => source?.status === 'ok' || source?.reason === 'noExactMatch' || source?.reason === 'dlc'
+	const isResolved = (source?: SteamWishlistBrowserObservation) => source?.status === 'ok' || ['noExactMatch', 'dlc', 'noKeys'].includes(source?.reason ?? '')
 	const provisional = !isResolved(akp) || !isResolved(fg)
 
 	if (discount >= GOOD_DISCOUNT && !cheaper && !cheaperGift && (superDeal || !archiveEnough)) {
@@ -103,6 +104,19 @@ export function wishlistAdvice(
 	if (recent && !beenCheaper && smallBuy(price)) return { action: 'smallBuy', score: 86 }
 	if (!meta?.isDlc && fg?.status === 'ok' && fg.variant === 'with') return { action: 'waitVariant', score: 42 }
 	return discount >= NORMAL_DISCOUNT ? { action: 'offer', score: 50 } : { action: 'wait', score: 30 }
+}
+
+/** The recommendation shown: the one chosen by hand while it holds, otherwise the calculated one. */
+export function wishlistAdvice(
+	steam?: SteamWishlistPrice,
+	sources?: SteamWishlistAnalysisItem['sources'],
+	meta?: Pick<SteamWishlistAnalysisItem, 'isDlc' | 'onlineHeavy' | 'keyPrices' | 'decision'>,
+	now = Date.now()
+): ReturnType<typeof automaticAdvice> & { manual?: boolean } {
+	const decision = meta?.decision
+	if (decision && decision.action in DECISION_SCORES && decisionHolds(decision, steam, { ...meta, sources }))
+		return { action: decision.action, score: DECISION_SCORES[decision.action], manual: true }
+	return automaticAdvice(steam, sources, meta, now)
 }
 
 const UNITS: Record<string, number> = { kb: 1 / 1024, mb: 1, gb: 1024, tb: 1024 * 1024 }

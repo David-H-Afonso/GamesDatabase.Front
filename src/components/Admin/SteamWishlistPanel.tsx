@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { useCollectionDetails } from '@/components/Collection/collectionDetailsContext'
+import { getGameById } from '@/services/GamesService/GamesService'
 import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
 import { useAddToGdb } from './wishlist/useAddToGdb'
 import { useDealForge } from './wishlist/useDealForge'
 import { useWishlistData } from './wishlist/useWishlistData'
 import { useWishlistImport } from './wishlist/useWishlistImport'
 import { useWishlistView } from './wishlist/useWishlistView'
+import { MarkSheet } from './wishlist/MarkSheet'
+import { useKeptScroll } from './wishlist/useKeptScroll'
 import { WishlistDetail } from './wishlist/WishlistDetail'
 import { WishlistList, WishlistPagination } from './wishlist/WishlistList'
 import { AddSheet, DealForgeSheet, ImportChoices, ImportSheet } from './wishlist/WishlistSheets'
@@ -16,7 +22,7 @@ import './wishlist/Wishlist.scss'
 export function SteamWishlistPanel() {
 	const { t } = useTranslation()
 	const data = useWishlistData()
-	const { items, loading, error, setError, setItems, refresh, prices, analysis, active, startingAnalysis, startAnalysis } = data
+	const { items, allItems, loading, error, setError, setItems, refresh, prices, analysis, active, startingAnalysis, startAnalysis } = data
 	const view = useWishlistView(items, prices, analysis)
 	const imports = useWishlistImport(setError, refresh)
 	const dealForge = useDealForge(setError)
@@ -24,10 +30,16 @@ export function SteamWishlistPanel() {
 	const [selecting, setSelecting] = useState(false)
 	const [sheet, setSheet] = useState<'import' | 'dealForge'>()
 	const [detailId, setDetailId] = useState<number>()
-	const detail = items.find((item) => item.appId === detailId)
+	const [markId, setMarkId] = useState<number>()
+	const [hidden, setHidden] = useState<SteamWishlistItem>()
+	const gameDetails = useCollectionDetails()
+	const navigate = useNavigate()
+	const detail = allItems.find((item) => item.appId === detailId)
+	const marking = allItems.find((item) => item.appId === markId)
 	const { result } = imports
-	const sheetOpen = !!sheet || !!detail || !!gdb.addItem
-	const empty = !loading && !items.length
+	const sheetOpen = !!sheet || !!detail || !!marking || !!gdb.addItem
+	const empty = !loading && !allItems.length
+	useKeptScroll(items.length > 0)
 
 	const open = (next: () => void) => {
 		setError('')
@@ -36,6 +48,27 @@ export function SteamWishlistPanel() {
 	const add = (item: SteamWishlistItem) => {
 		setDetailId(undefined)
 		void gdb.prepareAdd(item)
+	}
+	/** The game opens over the list, so closing it comes back to the same place. */
+	const openGame = async (item: SteamWishlistItem) => {
+		setError('')
+		try {
+			const game = await getGameById(item.gdbGameId!)
+			setDetailId(undefined)
+			if (gameDetails) gameDetails.open(game)
+			else navigate(`/games/${game.id}`)
+		} catch {
+			setError(t('admin.steam.wishlist.openError'))
+		}
+	}
+	const setOwned = async (item: SteamWishlistItem, owned: boolean) => {
+		setError('')
+		try {
+			await data.setOwned(item.appId, owned)
+			setHidden(owned ? item : undefined)
+		} catch {
+			setError(t('admin.steam.wishlist.saveError'))
+		}
 	}
 	const changeSelecting = (next: boolean) => {
 		setSelecting(next)
@@ -50,7 +83,7 @@ export function SteamWishlistPanel() {
 		<section className='wl' aria-labelledby='steam-wishlist-title'>
 			<header className='wl-head'>
 				<h1 id='steam-wishlist-title'>{t('admin.steam.wishlist.resultsTitle')}</h1>
-				{items.length > 0 && (
+				{allItems.length > 0 && (
 					<>
 						<WishlistStatus
 							data={data}
@@ -74,11 +107,12 @@ export function SteamWishlistPanel() {
 			{result && (
 				<p role='status' className='wl-result'>
 					{t('admin.steam.wishlist.imported', { total: result.total, added: result.added, updated: result.updated, removed: result.removed })}{' '}
+					{!!result.owned && `${t('admin.steam.wishlist.importedOwned', { count: result.owned })} `}
 					{result.readStatus && t(`admin.steam.wishlist.readStatus.${result.readStatus}`)}{' '}
 					{result.pagesRead != null && t('admin.steam.wishlist.pagesRead', { count: result.pagesRead })}
 				</p>
 			)}
-			{loading && !items.length && (
+			{loading && !allItems.length && (
 				<div className='wl-loading' role='status'>
 					<span className='sr-only'>{t('admin.steam.wishlist.loading')}</span>
 					{Array.from({ length: 6 }, (_, index) => (
@@ -97,7 +131,16 @@ export function SteamWishlistPanel() {
 				<>
 					<WishlistToolbar data={data} view={view} selecting={selecting} onSelecting={changeSelecting} />
 					{view.visibleItems.length > 0 ? (
-						<WishlistList data={data} view={view} selecting={selecting} onDetail={(item) => open(() => setDetailId(item.appId))} onAdd={add} />
+						<WishlistList
+							data={data}
+							view={view}
+							selecting={selecting}
+							onDetail={(item) => open(() => setDetailId(item.appId))}
+							onAdd={add}
+							onOpen={(item) => void openGame(item)}
+							onMark={(item) => open(() => setMarkId(item.appId))}
+							onOwned={(item, owned) => void setOwned(item, owned)}
+						/>
 					) : (
 						<div className='wl-empty' role='status'>
 							<p>{t(view.onlyBuys && !view.query && !view.activeFilterCount ? 'admin.steam.wishlist.noBuys' : 'admin.steam.wishlist.noMatches')}</p>
@@ -130,7 +173,28 @@ export function SteamWishlistPanel() {
 			)}
 			{sheet === 'import' && <ImportSheet imports={imports} loading={loading} error={error} onClose={() => setSheet(undefined)} />}
 			{sheet === 'dealForge' && <DealForgeSheet dealForge={dealForge} error={error} onClose={() => setSheet(undefined)} />}
-			{detail && <WishlistDetail item={detail} data={data} onClose={() => setDetailId(undefined)} onAdd={() => add(detail)} />}
+			{detail && (
+				<WishlistDetail
+					item={detail}
+					data={data}
+					onClose={() => setDetailId(undefined)}
+					onAdd={() => add(detail)}
+					onOpen={() => void openGame(detail)}
+					onMark={() => open(() => setMarkId(detail.appId))}
+				/>
+			)}
+			{marking && <MarkSheet item={marking} data={data} onClose={() => setMarkId(undefined)} />}
+			{hidden && (
+				<div className='wl-toast' role='status'>
+					<span>{t('admin.steam.wishlist.hiddenOwned', { name: hidden.name })}</span>
+					<button type='button' className='gdb-text-button' onClick={() => void setOwned(hidden, false)}>
+						{t('admin.steam.wishlist.undo')}
+					</button>
+					<button type='button' className='gdb-icon-button' aria-label={t('common.close')} onClick={() => setHidden(undefined)}>
+						<CollectionIcon name='close' />
+					</button>
+				</div>
+			)}
 			<AddSheet gdb={gdb} error={error} />
 		</section>
 	)

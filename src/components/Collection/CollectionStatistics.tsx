@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAppSelector } from '@/store/hooks'
@@ -14,11 +14,12 @@ import { CollectionSheet } from './CollectionSheet'
 import { CollectionSegmentedControl } from './CollectionSegmentedControl'
 import { CollectionGamePicker, type CollectionPickerQuery } from './CollectionGamePicker'
 import { GameArtwork } from './GameArtwork'
+import { SteamReplay } from './SteamReplay'
 import { collectionMonth, effectivePlaytime, formatCollectionDate, formatCollectionNumber, playtimeSourceKey } from '@/utils/collectionFormatting'
 import './CollectionStatistics.scss'
 import { useCollectionDetails } from './collectionDetailsContext'
 
-const tabs = ['overview', 'year', 'achievements', 'completion', 'time', 'ranking', 'developers'] as const
+const tabs = ['overview', 'year', 'replay', 'achievements', 'completion', 'time', 'ranking', 'developers'] as const
 type Tab = (typeof tabs)[number]
 interface Picker {
 	title: string
@@ -49,6 +50,13 @@ export default function CollectionStatistics() {
 		[saveError, setSaveError] = useState(false),
 		[completionPage, setCompletionPage] = useState(1)
 	const studioForm = useRef<HTMLFormElement>(null)
+	const navigation = useRef<HTMLElement>(null)
+	// On a phone the row of tabs is wider than the screen: show the open one.
+	useEffect(() => {
+		const row = navigation.current,
+			current = row?.querySelector<HTMLElement>('[aria-current]')
+		if (row && current) row.scrollLeft = current.offsetLeft - row.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
+	}, [tab])
 	const details = useCollectionDetails()
 	const setGame = (value: Game | null) => {
 		if (value && details) details.open(value)
@@ -913,7 +921,7 @@ export default function CollectionStatistics() {
 						{data ? ` · ${t('gallery.common.games', { count: data.totals.totalGames })}` : ''}
 					</span>
 				</div>
-				{dated ? (
+				{tab === 'replay' ? null : dated ? (
 					<label className='gdb-year-select'>
 						<span>{t('gallery.statistics.yearLabel')}</span>
 						<select value={year} onChange={(event) => setQuery({ year: event.target.value, month: undefined })}>
@@ -930,7 +938,7 @@ export default function CollectionStatistics() {
 					<span className='gdb-all-years'>{t('gallery.statistics.allYears')}</span>
 				)}
 			</div>
-			<nav className='gdb-statistics-navigation' aria-label={t('gallery.statistics.title')}>
+			<nav ref={navigation} className='gdb-statistics-navigation' aria-label={t('gallery.statistics.title')}>
 				{tabs.map((value) => (
 					<button type='button' key={value} aria-current={tab === value ? 'page' : undefined} onClick={() => changeTab(value)}>
 						{t(`gallery.statistics.${value}`)}
@@ -947,7 +955,7 @@ export default function CollectionStatistics() {
 					)}
 				</div>
 			)}
-			{resource.error && data && (
+			{tab !== 'replay' && resource.error && data && (
 				<p className='gdb-error' role='alert'>
 					{t('gallery.common.loadError')}{' '}
 					<button type='button' className='gdb-text-button' onClick={invalidateCollection}>
@@ -955,7 +963,9 @@ export default function CollectionStatistics() {
 					</button>
 				</p>
 			)}
-			{resource.error && !data ? (
+			{tab === 'replay' ? (
+				<SteamReplay onOpen={setGame} />
+			) : resource.error && !data ? (
 				<div className='gdb-empty'>
 					<h2>{t('gallery.common.loadError')}</h2>
 					<button type='button' className='gdb-button' onClick={invalidateCollection}>

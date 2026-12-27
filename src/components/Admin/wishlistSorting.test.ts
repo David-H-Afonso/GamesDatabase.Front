@@ -148,6 +148,8 @@ describe('wishlist sorting', () => {
 		const missing = { status: 'unknown', reason: 'noExactMatch' } as const
 		const key = { status: 'ok', finalMinor: 300, currency: 'EUR', merchant: 'Shop' } as const
 		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { archivedcatalog: missing }).action).toBe('smallBuy')
+		// A archive that may be the same game is not "no archive".
+		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { archivedcatalog: { status: 'unknown', catalogCoverage: 'catalogNeedsReview' } }).action).not.toBe('smallBuy')
 		expect(wishlistAdvice(price(1, 399, 'EUR', 20), { akp: key, archivedcatalog: missing }).action).toBe('keyDeal')
 		expect(wishlistAdvice(price(1, 399, 'EUR', 10), { archivedcatalog: missing }).action).toBe('wait')
 		expect(wishlistAdvice(price(1, 599, 'EUR', 20), { archivedcatalog: missing }).action).toBe('wait')

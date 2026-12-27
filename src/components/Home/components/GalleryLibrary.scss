@@ -26,6 +26,9 @@
 	text-align: left;
 	cursor: pointer;
 }
+.gdb-count-select > .gdb-icon {
+	display: none;
+}
 .gdb-count-select::before {
 	content: '';
 	position: absolute;
@@ -39,7 +42,6 @@
 	align-items: center;
 	gap: 4px;
 	min-width: 0;
-	margin-right: -10px;
 }
 .gdb-saved-views > div {
 	display: flex;
@@ -266,7 +268,7 @@
 	min-height: 44px;
 	height: 44px;
 	margin: 0;
-	padding: 0 4px;
+	padding: 0 12px 0 4px;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -343,7 +345,7 @@
 	box-shadow: none;
 }
 .gallery-app .game-filters-chips__view-btn.is-active {
-	background: var(--gdb-raised);
+	background: var(--gdb-accent-soft);
 	color: var(--gdb-text);
 }
 .gallery-app .game-filters-chips__view-btn > .gdb-icon {
@@ -917,4 +919,126 @@
 
 .gdb-saved-views > label select {
 	min-width: 11.5rem;
+}
+
+// Phone header: view and count, search and filters, order and layout. Three
+// rows with the same edges, so the first covers show without scrolling.
+@media (max-width: 650px) {
+	.gallery-app .home-component.gdb-library {
+		padding-top: 10px;
+	}
+	.gdb-library.gdb-library > .gdb-page-heading {
+		flex-direction: row-reverse;
+		gap: 12px;
+		margin-bottom: 4px;
+	}
+	.gdb-library > .gdb-page-heading > .gdb-page-title {
+		flex: 0 0 auto;
+	}
+	.gdb-library > .gdb-page-heading .gdb-count-select {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		min-height: 44px;
+	}
+	.gdb-library > .gdb-page-heading .gdb-count-select > .gdb-icon {
+		display: block;
+		width: 19px;
+		height: 19px;
+	}
+	.gdb-library > .gdb-page-heading > .gdb-saved-views {
+		flex: 1 1 auto;
+	}
+	.gdb-saved-views.gdb-saved-views > label {
+		min-width: 0;
+	}
+	.gdb-saved-views.gdb-saved-views > label > select {
+		field-sizing: content;
+		width: auto;
+		min-width: 0;
+		max-width: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: 500 22px/1.3 var(--gdb-display);
+		letter-spacing: -0.4px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	.gallery-app .game-filters-chips__top.game-filters-chips__top {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr) auto auto;
+		gap: 8px 0;
+		width: 100%;
+	}
+	.gallery-app .game-filters-chips__top > :is(.game-filters-chips__top-left, .game-filters-chips__top-right) {
+		display: contents;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__field--inline:first-child {
+		grid-area: 1 / 1 / auto / 4;
+		width: auto;
+		margin: 0;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__search-control {
+		box-sizing: border-box;
+		width: 100%;
+		height: 44px;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__advanced-btn {
+		grid-area: 1 / 4;
+		justify-content: center;
+		width: 44px;
+		min-width: 44px;
+		margin: 0 0 0 8px;
+		padding: 0;
+		border-color: var(--gdb-control);
+		background: var(--gdb-input);
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__advanced-btn > .gdb-icon {
+		width: 19px;
+		height: 19px;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__advanced-btn > span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.gallery-app .game-filters-chips__top .gdb-applied-filter-count {
+		right: -5px;
+		top: -7px;
+	}
+	.gallery-app .game-filters-chips__top .gdb-phone-sort-direction {
+		grid-area: 2 / 1;
+		margin: 0;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__field--sort {
+		grid-area: 2 / 2;
+		width: 100%;
+		max-width: none;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__field--sort > .game-filters-chips__select-pill {
+		max-width: none;
+		padding: 0 12px 0 4px;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__view-toggle {
+		grid-area: 2 / 3 / auto / 5;
+		box-sizing: border-box;
+		width: auto;
+		min-height: 44px;
+		margin: 0 0 0 8px;
+	}
+	.gallery-app .game-filters-chips__top .game-filters-chips__view-btn {
+		width: 42px;
+		min-width: 42px;
+		padding: 0;
+	}
+}
+
+// Cards per row only changes the grid from 1120px.
+@media (max-width: 1119px) {
+	.gdb-card-density {
+		display: none;
+	}
 }

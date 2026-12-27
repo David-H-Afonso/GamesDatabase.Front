@@ -121,6 +121,8 @@ export const Header: React.FC = () => {
 	const isFocus = location.pathname.startsWith('/focus')
 	const isPlaylists = location.pathname.startsWith('/playlists') || location.pathname === '/shelves'
 	const isStatistics = location.pathname.startsWith('/statistics')
+	const isWishlist = location.pathname.startsWith('/wishlist')
+	const steamLinked = !!currentUser?.steamId
 
 	const navItems = useMemo(
 		() => [
@@ -128,9 +130,10 @@ export const Header: React.FC = () => {
 			{ key: 'library', to: '/library', label: t('gallery.nav.library'), active: isLibrary },
 			{ key: 'focus', to: '/focus', label: t('gallery.nav.focus'), active: isFocus },
 			{ key: 'playlists', to: '/playlists', label: t('gallery.nav.playlists'), active: isPlaylists },
+			...(steamLinked ? [{ key: 'wishlist', to: '/wishlist', label: t('gallery.nav.wishlist'), active: isWishlist }] : []),
 			{ key: 'statistics', to: '/statistics', label: t('gallery.nav.statistics'), active: isStatistics },
 		],
-		[t, isHome, isLibrary, isFocus, isPlaylists, isStatistics]
+		[t, isHome, isLibrary, isFocus, isPlaylists, isWishlist, isStatistics, steamLinked]
 	)
 	const renderSplit = () => (
 		<button

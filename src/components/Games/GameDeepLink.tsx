@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GameDetails } from '@/components/elements'
 import { useGames } from '@/hooks'
@@ -15,6 +15,9 @@ const GameDeepLink = () => {
 	const { t } = useTranslation()
 	const { id } = useParams<{ id: string }>()
 	const navigate = useNavigate()
+	const { key } = useLocation()
+	/** Back to the page it was opened from; a link opened from outside has none. */
+	const leave = () => void (key === 'default' ? navigate('/') : navigate(-1))
 	const { fetchGameDetails, deleteGameById } = useGames()
 	const [game, setGame] = useState<Game | null>(null)
 	const [loading, setLoading] = useState(true)
@@ -49,9 +52,9 @@ const GameDeepLink = () => {
 	return (
 		<GameDetails
 			game={game}
-			closeDetails={() => navigate('/')}
+			closeDetails={leave}
 			onDelete={(deletedGame) => {
-				void deleteGameById(deletedGame.id).finally(() => navigate('/'))
+				void deleteGameById(deletedGame.id).finally(leave)
 			}}
 		/>
 	)

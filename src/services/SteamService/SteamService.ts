@@ -66,6 +66,22 @@ export interface SteamWishlistItem {
 	position: number
 	firstImportedAt: string
 	lastSeenAt: string
+	/** Steam's header art: empty when it has none, missing until it is asked for. */
+	headerImageUrl?: string | null
+	/** Already in the library; Steam may still list it as wished. */
+	ownedAt?: string | null
+	decision?: SteamWishlistDecision | null
+}
+
+/** A recommendation chosen by hand, with the prices it was chosen at. */
+export interface SteamWishlistDecision {
+	action: string
+	country: string
+	steamMinor?: number
+	keyMinor?: number
+	currency?: string
+	archive: 'available' | 'missing' | 'unknown'
+	decidedAt: string
 }
 
 export interface SteamWishlistImportResult {
@@ -73,6 +89,7 @@ export interface SteamWishlistImportResult {
 	added: number
 	updated: number
 	removed: number
+	owned?: number
 	complete: boolean
 	readStatus?: 'complete' | 'partial' | 'blocked' | 'failed'
 	pagesRead?: number
@@ -110,6 +127,8 @@ export interface SteamWishlistAnalysisItem {
 	onlineHeavy?: boolean
 	sources?: Partial<Record<'akp' | 'archivedcatalog', SteamWishlistBrowserObservation>>
 	keyPrices?: SteamWishlistKeyPrices
+	/** Added here from the saved list, never sent by an analysis. */
+	decision?: SteamWishlistDecision | null
 }
 
 /** gg.deals: cheapest key shop and cheapest official store of one game. Shown only next to a link to gg.deals, as its terms ask. */
@@ -417,6 +436,19 @@ class SteamService {
 
 	async importWishlistFromSteam(): Promise<SteamWishlistImportResult> {
 		return customFetch<SteamWishlistImportResult>(base.importWishlistFromSteam, { method: 'POST', timeout: 120000 })
+	}
+
+	/** Header art of the games that had none saved, by AppID. */
+	async findWishlistArtwork(): Promise<Record<number, string>> {
+		return customFetch<Record<number, string>>(`${base.wishlist}/artwork`, { method: 'POST', timeout: 120000 })
+	}
+
+	async setWishlistOwned(appId: number, owned: boolean): Promise<{ ownedAt: string | null }> {
+		return customFetch(`${base.wishlist}/${appId}/owned`, { method: 'PUT', body: { owned } })
+	}
+
+	async setWishlistDecision(appId: number, decision: Omit<SteamWishlistDecision, 'decidedAt'> | null): Promise<{ decision: SteamWishlistDecision | null }> {
+		return customFetch(`${base.wishlist}/${appId}/decision`, { method: 'PUT', body: decision ?? { action: null } })
 	}
 
 	async overrideWishlistSource(appId: number, country: string, provider: string, decision: string, sourceUrl?: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { SteamWishlistAnalysisItem, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
 import { providerState, sortWishlist, wishlistAdvice, type WishlistSort } from '../wishlistSorting'
 import { BUY_ACTIONS } from './rowSummary'
@@ -8,16 +8,35 @@ export const PAGE_SIZES = [25, 50, 100, 200]
 const HIGH_FIRST: WishlistSort[] = ['discount', 'score', 'action']
 export const FILTERS = ['steam', 'akp', 'archivedcatalog', 'action'] as const
 
-/** Order, filters, pages and selection of the list; none of it is saved. */
+type Filters = Partial<Record<(typeof FILTERS)[number], string>>
+type Kept = { sort: WishlistSort; descending: boolean; filters: Filters; onlyBuys: boolean; page: number; pageSize: number; search: string }
+export const VIEW_KEY = 'gdb.wishlist.view'
+const kept = (): Partial<Kept> => {
+	try {
+		return JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? '{}') as Partial<Kept>
+	} catch {
+		return {}
+	}
+}
+
+/** Order, filters, pages and selection of the list. All but the selection last while the tab is open, to come back to the same place. */
 export function useWishlistView(items: SteamWishlistItem[], prices: Record<number, SteamWishlistPrice>, analysis: Record<number, SteamWishlistAnalysisItem>) {
-	const [sort, setSort] = useState<WishlistSort>('score')
-	const [descending, setDescending] = useState(false)
-	const [filters, setFilters] = useState<Partial<Record<(typeof FILTERS)[number], string>>>({})
-	const [onlyBuys, setOnlyBuys] = useState(false)
+	const [saved] = useState(kept)
+	const [sort, setSort] = useState<WishlistSort>(saved.sort ?? 'score')
+	const [descending, setDescending] = useState(saved.descending ?? false)
+	const [filters, setFilters] = useState<Filters>(saved.filters ?? {})
+	const [onlyBuys, setOnlyBuys] = useState(saved.onlyBuys ?? false)
 	const [selected, setSelected] = useState<Set<number>>(new Set())
-	const [page, setPage] = useState(0)
-	const [pageSize, setPageSize] = useState(50)
-	const [search, setSearch] = useState('')
+	const [page, setPage] = useState(saved.page ?? 0)
+	const [pageSize, setPageSize] = useState(saved.pageSize ?? 50)
+	const [search, setSearch] = useState(saved.search ?? '')
+	useEffect(() => {
+		try {
+			sessionStorage.setItem(VIEW_KEY, JSON.stringify({ sort, descending, filters, onlyBuys, page, pageSize, search } satisfies Kept))
+		} catch {
+			/* Without storage the list just starts afresh. */
+		}
+	}, [sort, descending, filters, onlyBuys, page, pageSize, search])
 	const sortedItems = sortWishlist(items, prices, sort, analysis, descending)
 	const adviceFor = (id: number) => wishlistAdvice(prices[id], analysis[id]?.sources, analysis[id])
 	const filterValue = (column: (typeof FILTERS)[number], id: number) => {

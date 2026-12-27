@@ -209,3 +209,14 @@
 		transform: none;
 	}
 }
+
+// The selection frame needs air between its edge and the cover text.
+.gallery-app .game-card.is-selecting .game-cover-view__meta {
+	padding-inline: 10px;
+	padding-bottom: 8px;
+
+	h3,
+	.game-cover-view__meta-line {
+		padding-right: 0;
+	}
+}

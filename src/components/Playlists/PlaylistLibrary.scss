@@ -461,3 +461,35 @@
 		font-size: var(--gdb-font-lg);
 	}
 }
+
+// Closed folders share one row with the shelves link; open ones need the width.
+@media (max-width: 650px) {
+	.playlist-library:has(> .playlist-library__header > .playlist-library__collapse[aria-expanded='false']) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: 10px;
+
+		> * {
+			grid-column: 1 / -1;
+		}
+		> .playlist-library__header {
+			grid-area: 1 / 1;
+			min-width: 0;
+
+			h2 {
+				min-width: 0;
+				overflow: hidden;
+				font-size: var(--gdb-font-md);
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+		> .gdb-playlist-shelves-link {
+			grid-area: 1 / 2;
+			min-height: 44px;
+			margin: 0;
+			font-size: var(--gdb-font-md);
+		}
+	}
+}

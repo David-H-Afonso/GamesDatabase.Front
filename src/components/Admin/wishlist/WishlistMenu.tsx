@@ -1,13 +1,61 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { CollectionSheet } from '@/components/Collection/CollectionSheet'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { PHONE } from './wishlistFormat'
 
 export type MenuEntry =
 	| { label: string; onSelect: () => void; disabled?: boolean; checked?: boolean }
 	/** An external page, or a archivelink link that opens in the torrent client. */
 	| { label: string; href: string }
 
-/** The "···" menu of the list and of each game: arrows move, Escape and outside clicks close. */
-export function WishlistMenu({ label, entries, footer }: { label: string; entries: MenuEntry[]; footer?: ReactNode }) {
+type Props = { label: string; entries: MenuEntry[]; footer?: ReactNode; title?: string }
+
+/** The "···" menu of the list and of each game. On a phone it is a sheet, which the Back button closes. */
+export function WishlistMenu(props: Props) {
+	return useMediaQuery(PHONE) ? <SheetMenu {...props} /> : <PopupMenu {...props} />
+}
+
+function SheetMenu({ label, entries, footer, title }: Props) {
+	const [open, setOpen] = useState(false)
+	const close = () => setOpen(false)
+	return (
+		<>
+			<button type='button' className='gdb-icon-button' aria-label={label} aria-haspopup='dialog' onClick={() => setOpen(true)}>
+				<CollectionIcon name='more' />
+			</button>
+			<CollectionSheet open={open} onClose={close} title={title ?? label} className='wl-sheet wl-choices-sheet'>
+				<div className='wl-choices'>
+					{entries.map((entry) =>
+						'href' in entry ? (
+							<a key={entry.label} href={entry.href} {...(entry.href.startsWith('archivelink:') ? {} : { target: '_blank', rel: 'noreferrer' })} onClick={close}>
+								{entry.label}
+								<CollectionIcon name={entry.href.startsWith('archivelink:') ? 'archivelink' : 'external'} />
+							</a>
+						) : (
+							<button
+								key={entry.label}
+								type='button'
+								aria-pressed={entry.checked}
+								disabled={entry.disabled}
+								onClick={() => {
+									close()
+									entry.onSelect()
+								}}>
+								{entry.label}
+								{entry.checked && <CollectionIcon name='check' />}
+							</button>
+						)
+					)}
+				</div>
+				{footer}
+			</CollectionSheet>
+		</>
+	)
+}
+
+/** Arrows move, Escape and outside clicks close. */
+function PopupMenu({ label, entries, footer }: Props) {
 	const [open, setOpen] = useState(false)
 	const [place, setPlace] = useState<{ top?: number; bottom?: number; right: number }>()
 	const root = useRef<HTMLDivElement>(null),

@@ -238,6 +238,10 @@ body.has-app-bg .admin-layout {
 		width: 100%;
 		min-width: 0;
 	}
+	// An odd main action takes the whole row instead of leaving a gap.
+	.admin-layout .admin-content .admin-header .header-actions > button:last-child:nth-child(odd):not(:only-child) {
+		grid-column: 1 / -1;
+	}
 	.admin-layout .admin-content .controls {
 		flex-wrap: wrap;
 		min-width: 0;

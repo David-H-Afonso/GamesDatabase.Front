@@ -37,11 +37,31 @@ interface Props {
 export function WishlistActions({ data, view, onImport, onDealForge }: { data: WishlistData; view: WishlistView; onImport: () => void; onDealForge: () => void }) {
 	const { t } = useTranslation()
 	const navigate = useNavigate()
-	const { items, prices, analysis, country, active, loading, startingAnalysis, startAnalysis, job, combined, browserSources, setBrowserSources } = data
+	const {
+		items,
+		ownedCount,
+		showOwned,
+		setShowOwned,
+		prices,
+		analysis,
+		country,
+		active,
+		loading,
+		startingAnalysis,
+		startAnalysis,
+		job,
+		combined,
+		browserSources,
+		setBrowserSources,
+	} = data
 	const download = (format: 'json' | 'csv') => exportWishlist(format, country, view.sortedItems, prices, analysis)
 	return (
 		<div className='wl-actions'>
-			<button type='button' className='gdb-button gdb-button--primary' disabled={loading || !items.length || startingAnalysis || active} onClick={() => void startAnalysis()}>
+			<button
+				type='button'
+				className='gdb-button gdb-button--primary'
+				disabled={loading || !items.length || showOwned || startingAnalysis || active}
+				onClick={() => void startAnalysis()}>
 				{startingAnalysis ? t('admin.steam.wishlist.analysisStarting') : t('admin.steam.wishlist.analyzeAll')}
 			</button>
 			<WishlistMenu
@@ -50,6 +70,9 @@ export function WishlistActions({ data, view, onImport, onDealForge }: { data: W
 					{ label: t('admin.steam.wishlist.importTitle'), onSelect: onImport },
 					...(browserSources || combined || job ? [{ label: t('admin.steam.wishlist.pairTitle'), onSelect: onDealForge }] : []),
 					{ label: t('admin.steam.wishlist.browserSources'), checked: browserSources, disabled: active, onSelect: () => setBrowserSources(!browserSources) },
+					...(ownedCount
+						? [{ label: t('admin.steam.wishlist.showOwned', { count: ownedCount }), checked: showOwned, onSelect: () => (setShowOwned(!showOwned), view.setPage(0)) }]
+						: []),
 					{ label: t('admin.steam.wishlist.exportJson'), onSelect: () => download('json') },
 					{ label: t('admin.steam.wishlist.exportCsv'), onSelect: () => download('csv') },
 					{ label: t('admin.steam.wishlist.steamAccount'), onSelect: () => navigate('/admin/steam') },

@@ -167,7 +167,20 @@ Completed includes manual/preserved/set completion. Strict100% requires every
 current public base-game/DLC achievement; archived content is excluded. Manual
 non-Steam completion retains its declaration. A duration is never completion.
 
+**Steam Replay**, in Statistics, keeps the summary that Steam publishes every December: hours
+by month and by game, achievements, streak and where you played. Press **Get my Replays**. Steam
+only gives the years that you share as public; the missing ones have a link to open and share
+them. A saved year stays even if Steam stops giving it.
+
 ## Steam and data tools
+
+**Wishlist** is in the main bar when the account has Steam linked. In the three dots of each game:
+
+- **Mark as…** changes the recommendation by hand. It stays until Steam's price drops, the key
+  drops 5% or more, or the ArchivedCatalog availability changes. **Automatic** goes back to the calculated one.
+- **I already have it** takes it off the list even if Steam keeps it there. The games of your Steam
+  library go away on their own when the list is updated. The list menu can show them.
+
 
 Link Steam and run player synchronization only when desired. Bulk sync starts an
 explicit server job; progress/recovery does not resubmit it. Restarting the API

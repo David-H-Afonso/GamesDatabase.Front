@@ -1485,7 +1485,8 @@
 					"pending": "Pending",
 					"skipped": "Skipped",
 					"cancelled": "Cancelled",
-					"dlc": "Base game only"
+					"dlc": "Base game only",
+					"noKeys": "No keys on sale"
 				},
 				"allStates": "All states",
 				"catalogSource": "Daily ArchivedCatalog catalog",
@@ -1612,7 +1613,21 @@
 				"lastAnalysis_other": "analyzed on {{date}} ({{count}} games)",
 				"lastAnalysis_one": "analyzed on {{date}} ({{count}} game)",
 				"bestFirst": "Best first",
-				"bestLast": "Best last"
+				"bestLast": "Best last",
+				"markAs": "Mark as…",
+				"markAuto": "Automatic",
+				"markHelp": "It stays until the Steam or key price drops, or ArchivedCatalog availability changes. Then it is calculated again.",
+				"markChange": "Change",
+				"markedByYou": "Marked by you",
+				"markOwned": "I already have it",
+				"notOwned": "Put back on the list",
+				"showOwned": "Show the ones I have ({{count}})",
+				"hiddenOwned": "{{name}} is off the list.",
+				"undo": "Undo",
+				"saveError": "The change was not saved. Try again.",
+				"openError": "The game could not be opened. Try again.",
+				"importedOwned": "{{count}} are already in your library and are off the list.",
+				"importedOwned_one": "{{count}} is already in your library and is off the list."
 			},
 			"unlinkConfirmTitle": "Disconnect Steam",
 			"unlinkConfirmMessage": "Disconnect your Steam account?",

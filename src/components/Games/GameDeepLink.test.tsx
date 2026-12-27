@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
 import i18n from '@/i18n'
 import { server } from '@/test/mocks/server'
@@ -35,7 +35,7 @@ vi.mock('@/components/elements', () => ({
 }))
 
 const BASE = 'https://localhost:7245/api'
-const renderLink = (id = '42') => {
+const startStore = () => {
 	const store = createTestStore({
 		auth: {
 			isAuthenticated: true,
@@ -47,14 +47,16 @@ const renderLink = (id = '42') => {
 		},
 	} as any)
 	initCustomFetch(store, { purge: vi.fn().mockResolvedValue(undefined) }, forceLogout, setRefreshedTokens)
-	return renderWithProviders(
+	return store
+}
+const renderLink = (id = '42') =>
+	renderWithProviders(
 		<Routes>
 			<Route path='/games/:id' element={<GameDeepLink />} />
 			<Route path='/' element={<output data-testid='deep-link-home'>Fixture home</output>} />
 		</Routes>,
-		{ store, route: `/games/${id}` }
+		{ store: startStore(), route: `/games/${id}` }
 	)
-}
 
 describe.each(['en', 'es'] as const)('GameDeepLink (%s)', (language) => {
 	beforeEach(async () => {
@@ -114,6 +116,20 @@ describe.each(['en', 'es'] as const)('GameDeepLink (%s)', (language) => {
 		renderLink()
 		expect(await screen.findByText('404')).toBeInTheDocument()
 		expect(screen.queryByTestId('deep-link-details')).not.toBeInTheDocument()
+	})
+
+	it('goes back to the page it was opened from', async () => {
+		server.use(http.get(`${BASE}/games/42`, () => HttpResponse.json(mockGame)))
+		renderWithProviders(
+			<Routes>
+				<Route path='/games/:id' element={<GameDeepLink />} />
+				<Route path='/wishlist' element={<Link to='/games/42'>Fixture wishlist</Link>} />
+			</Routes>,
+			{ store: startStore(), route: '/wishlist' }
+		)
+		await userEvent.click(screen.getByText('Fixture wishlist'))
+		await userEvent.click(await screen.findByRole('button', { name: 'Close fixture details' }))
+		expect(await screen.findByText('Fixture wishlist')).toBeInTheDocument()
 	})
 
 	it('closes to the existing home destination without mutating a game', async () => {

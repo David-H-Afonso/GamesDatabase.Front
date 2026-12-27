@@ -1,3 +1,6 @@
+/** Below this width the list is made of cards and scrolls with the page. */
+export const PHONE = '(max-width: 800px)'
+
 export const providerLabelKey = (state: string) => (state.startsWith('catalog') || ['differentRelease', 'manualFound', 'manualMissing'].includes(state) ? state : `states.${state}`)
 export const adviceLabelKey = (action: string) => (['reviewGift', 'superDeal'].includes(action) ? action : `advice.${action}`)
 
@@ -16,5 +19,5 @@ export const shortSize = (size?: string, language?: string) =>
 		.replace(/\s*\[?selective download\]?\s*$/i, '')
 		.replace(/\d+[.,]\d+/g, (value) => Number(value.replace(',', '.')).toLocaleString(language, { maximumFractionDigits: 1 }))
 
-/** Steam's wide header art; newer games may not have one at this address. */
+/** Where older games keep their header art; newer ones need the address that Steam gives. */
 export const steamHeaderUrl = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`

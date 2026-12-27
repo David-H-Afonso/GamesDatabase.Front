@@ -262,7 +262,7 @@
 	cursor: pointer;
 }
 .playlist-view-toggle > button.is-active {
-	background: var(--gdb-raised);
+	background: var(--gdb-accent-soft);
 	color: var(--gdb-text);
 }
 .playlist-view-toggle .gdb-icon {
@@ -979,5 +979,22 @@
 		height: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
+	}
+}
+
+// Two covers per row: the order controls leave the favorite star uncovered.
+@media (max-width: 650px) {
+	.playlist-game--cover > .playlist-game__toolbar {
+		top: 6px;
+		left: 6px;
+		gap: 0;
+		padding: 0;
+	}
+	.playlist-game--cover > .playlist-game__toolbar :is(.playlist-drag-handle, button) {
+		min-width: 36px;
+		width: 36px;
+	}
+	.playlist-game--cover > .playlist-game__toolbar > .playlist-game__position {
+		min-width: 18px;
 	}
 }

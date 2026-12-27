@@ -39,6 +39,14 @@ describe('bestKey', () => {
 		expect(bestKey(manual, gg())).toBe(manual)
 	})
 
+	it('tells apart no key on sale from a shop that was not reached', () => {
+		const none = gg({ keyshopMinor: undefined })
+		for (const source of [undefined, akp({ status: 'unavailable', reason: 'unreachable' }), akp({ status: 'pending' })])
+			expect(bestKey(source, none, today)).toMatchObject({ status: 'unknown', reason: 'noKeys' })
+		expect(bestKey(akp({ status: 'blocked', previous: akp() }), none, today)).toMatchObject({ reason: 'noKeys', previous: { finalMinor: 700 } })
+		expect(bestKey(akp({ status: 'blocked' }), { ...none, checkedAt: lastWeek }, today)).toMatchObject({ status: 'blocked' })
+	})
+
 	it('shows a price gg.deals gave in an earlier check only as the last price', () => {
 		const old = gg({ checkedAt: lastWeek })
 		expect(bestKey(akp({ status: 'blocked' }), old, today)).toMatchObject({ status: 'blocked', previous: { finalMinor: 500 } })

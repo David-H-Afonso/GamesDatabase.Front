@@ -14,6 +14,9 @@ const service = vi.hoisted(() => ({
 	importWishlist: vi.fn(),
 	importWishlistFromSteam: vi.fn(),
 	overrideWishlistSource: vi.fn(),
+	findWishlistArtwork: vi.fn(),
+	setWishlistOwned: vi.fn(),
+	setWishlistDecision: vi.fn(),
 	pairWishlistBrowser: vi.fn(),
 	startDealForgeSession: vi.fn(),
 	addStoreGame: vi.fn(),
@@ -84,6 +87,8 @@ const job = (state: SteamWishlistAnalysisJob['state'], extra: Partial<SteamWishl
 
 beforeEach(() => {
 	vi.clearAllMocks()
+	sessionStorage.clear()
+	service.findWishlistArtwork.mockResolvedValue({})
 	service.getWishlist.mockResolvedValue(ITEMS)
 	service.getWishlistPrices.mockResolvedValue([price(10, 1599, 20), price(20, 399, 90)])
 	service.getCurrentWishlistAnalysisJob.mockResolvedValue(null)
@@ -352,9 +357,19 @@ describe('SteamWishlistPanel: sources', () => {
 		const { user } = await ui.open()
 		await user.click(screen.getByRole('button', { name: 'Más opciones de Amber Signal' }))
 		const hrefs = screen.getAllByRole('menuitem').map((entry) => entry.getAttribute('href'))
-		expect(hrefs).toEqual([null, null, 'https://store.steampowered.com/app/10/', 'https://www.allkeyshop.com/blog/amber', 'https://archived-source.invalid/amber/', archivelink])
+		expect(hrefs).toEqual([
+			null,
+			null,
+			null,
+			null,
+			null,
+			'https://store.steampowered.com/app/10/',
+			'https://www.allkeyshop.com/blog/amber',
+			'https://archived-source.invalid/amber/',
+			archivelink,
+		])
 		await user.keyboard('{ArrowDown}')
-		expect(screen.getByRole('menuitem', { name: 'Analizar juego' })).toHaveFocus()
+		expect(screen.getByRole('menuitem', { name: 'Ver detalle' })).toHaveFocus()
 		await user.keyboard('{Escape}')
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Más opciones de Amber Signal' })).toHaveFocus()
@@ -380,7 +395,7 @@ describe('SteamWishlistPanel: sources', () => {
 		expect(within(sheet).getByRole('combobox', { name: 'Estado en la colección' })).toHaveValue('9')
 		await user.click(within(sheet).getByRole('button', { name: 'Añadir a GDB' }))
 		expect(service.addStoreGame).toHaveBeenCalledWith(30, { wishlistStatusId: 9 })
-		expect(await screen.findByRole('link', { name: 'Abrir Orbit Garden en GDB' })).toHaveAttribute('href', '/games/55')
+		expect(await screen.findByRole('button', { name: 'Abrir Orbit Garden en GDB' })).toBeVisible()
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		expect(screen.queryByRole('button', { name: 'Añadir Harbor Tides a GDB' })).not.toBeInTheDocument()
 	})
@@ -486,6 +501,92 @@ describe('SteamWishlistPanel: import and export', () => {
 		expect(csv[2]).toContain('"10","Amber Signal","0","ES","ok","1599","EUR","20"')
 		expect(click).toHaveBeenCalledTimes(2)
 		click.mockRestore()
+	})
+})
+
+describe('SteamWishlistPanel: decisions', () => {
+	it('marks a game by hand with the prices it was chosen at, and undoes it', async () => {
+		service.setWishlistDecision.mockImplementation(async (_: number, decision: object | null) => ({ decision: decision && { ...decision, decidedAt: CHECKED } }))
+		const { user } = await ui.open()
+		await ui.menu(user, 'Más opciones de Amber Signal', 'Marcar como…')
+		const sheet = screen.getByRole('dialog', { name: 'Marcar como…' })
+		expect(within(sheet).getByRole('button', { name: /^Automático/ })).toHaveTextContent('ArchivedCatalog disponible')
+		await user.click(within(sheet).getByRole('button', { name: 'Superoferta' }))
+		expect(service.setWishlistDecision).toHaveBeenCalledWith(10, { action: 'superDeal', country: 'ES', steamMinor: 1599, keyMinor: 250, currency: 'EUR', archive: 'available' })
+		expect(ui.row('Amber Signal')).toHaveTextContent('SuperofertaMarcado por ti')
+		expect(ui.names()[0]).toBe('Amber Signal')
+		await ui.menu(user, 'Más opciones de Amber Signal', 'Marcar como…')
+		await user.click(screen.getByRole('button', { name: /^Automático/ }))
+		expect(service.setWishlistDecision).toHaveBeenLastCalledWith(10, null)
+		expect(ui.row('Amber Signal')).toHaveTextContent('ArchivedCatalog disponible')
+	})
+
+	it('forgets a choice once the price drops, so it does not come back later', async () => {
+		service.setWishlistDecision.mockResolvedValue({ decision: null })
+		const decision = { action: 'wait', country: 'ES', steamMinor: 1700, currency: 'EUR', archive: 'available' as const, decidedAt: CHECKED }
+		service.getWishlist.mockResolvedValue([
+			{ ...ITEMS[0], decision },
+			{ ...ITEMS[1], decision: { ...decision, steamMinor: 399, archive: 'unknown' } },
+		])
+		await ui.open()
+		await waitFor(() => expect(service.setWishlistDecision).toHaveBeenCalledWith(10, null))
+		expect(service.setWishlistDecision).toHaveBeenCalledTimes(1)
+		expect(ui.row('Harbor Tides')).toHaveTextContent('Esperar rebaja')
+	})
+
+	it('takes an owned game off the list, with a way back', async () => {
+		service.setWishlistOwned.mockImplementation(async (_: number, owned: boolean) => ({ ownedAt: owned ? CHECKED : null }))
+		const { user } = await ui.open()
+		await ui.menu(user, 'Más opciones de Amber Signal', 'Ya lo tengo')
+		expect(ui.names()).not.toContain('Amber Signal')
+		await user.click(screen.getByRole('button', { name: 'Deshacer' }))
+		expect(ui.names()).toContain('Amber Signal')
+		await ui.menu(user, 'Más opciones de Amber Signal', 'Ya lo tengo')
+		await user.click(screen.getByRole('button', { name: 'Más opciones de la lista' }))
+		await user.click(screen.getByRole('menuitemcheckbox', { name: 'Ver los que ya tengo (1)' }))
+		expect(ui.names()).toEqual(['Amber Signal'])
+	})
+
+	it('keeps the search and the order when coming back to the list', async () => {
+		const { user, unmount } = await ui.open()
+		await user.selectOptions(ui.sort(), 'price')
+		await user.type(ui.search(), 'Orbit')
+		unmount()
+		await ui.open()
+		expect(ui.search()).toHaveValue('Orbit')
+		expect(ui.sort()).toHaveValue('price')
+	})
+
+	it('asks once for missing art and says when nobody sells a key', async () => {
+		service.findWishlistArtwork.mockResolvedValue({ 30: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/30/abc/header.jpg' })
+		service.getWishlistObservations.mockResolvedValue([
+			{
+				appId: 30,
+				name: 'Orbit Garden',
+				sources: { akp: { status: 'unavailable', reason: 'unreachable', checkedAt: CHECKED } },
+				keyPrices: { storeMinor: 399, currency: 'EUR', checkedAt: CHECKED },
+			},
+		])
+		await ui.open()
+		await waitFor(() => expect(ui.row('Orbit Garden').querySelector('img')).toHaveAttribute('src', expect.stringContaining('/30/abc/header.jpg')))
+		expect(service.findWishlistArtwork).toHaveBeenCalledTimes(1)
+		expect(ui.row('Orbit Garden')).toHaveTextContent('Sin claves a la venta')
+	})
+
+	it('shows cards instead of a table on a phone', async () => {
+		const original = window.matchMedia
+		window.matchMedia = ((query: string) => ({ matches: query.includes('800px'), addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never
+		try {
+			const { user } = await ui.open()
+			expect(screen.queryByRole('table')).not.toBeInTheDocument()
+			await user.click(screen.getByRole('button', { name: 'Más opciones de Harbor Tides' }))
+			const menu = screen.getByRole('dialog', { name: 'Harbor Tides' })
+			expect(within(menu).getByRole('button', { name: 'Abrir en GDB' })).toBeVisible()
+			await user.click(within(menu).getByRole('button', { name: 'Ver detalle' }))
+			expect(screen.getByRole('dialog', { name: 'Harbor Tides' })).toHaveTextContent('Puesto 2 en Steam')
+		} finally {
+			window.matchMedia = original
+		}
 	})
 })
 

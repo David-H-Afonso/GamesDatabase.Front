@@ -9,7 +9,15 @@ const day = 86_400_000
 const stamp = (ageDays = 0) => new Date(Date.now() - ageDays * day).toISOString()
 const sql = (ageDays) => stamp(ageDays).replace('T', ' ').replace('Z', '')
 
-const akp = (finalMinor, extra = {}) => ({ status: 'ok', finalMinor, currency: 'EUR', merchant: 'Keyhouse', region: 'EUROPE', sourceUrl: 'https://www.allkeyshop.com/blog/sample/', ...extra })
+const akp = (finalMinor, extra = {}) => ({
+	status: 'ok',
+	finalMinor,
+	currency: 'EUR',
+	merchant: 'Keyhouse',
+	region: 'EUROPE',
+	sourceUrl: 'https://www.allkeyshop.com/blog/sample/',
+	...extra,
+})
 const archivedcatalog = (variant = 'standard', extra = {}) => ({ status: 'ok', variant, sourceUrl: 'https://archived-source.invalid/sample/', ...extra })
 const none = (reason = 'noExactMatch') => ({ status: 'unknown', reason })
 const archive = {
@@ -36,7 +44,14 @@ const CASES = [
 	{ name: 'Harbor Garden', price: [899, 70], akp: { ...akp(1200), unverifiedGift: { finalMinor: 525, currency: 'EUR', merchant: 'Giftmart' } }, archivedcatalog: none() },
 	{ name: 'Orbit Foundry: Deep Field Expansion', price: [1499, 0], akp: akp(600), dlc: true },
 	{ name: 'Willow Tides', price: [2499, 10], akp: akp(2600), archivedcatalog: sized('from 41.3 GB'), gdb: true },
-	{ name: 'Quartz Crossing', price: [1599, 20], failed: true, gg: 1190, akp: { status: 'blocked', reason: 'blocked', previous: akp(1290, { checkedAt: stamp(9) }) }, archivedcatalog: { status: 'unavailable', reason: 'timeout' } },
+	{
+		name: 'Quartz Crossing',
+		price: [1599, 20],
+		failed: true,
+		gg: 1190,
+		akp: { status: 'blocked', reason: 'blocked', previous: akp(1290, { checkedAt: stamp(9) }) },
+		archivedcatalog: { status: 'unavailable', reason: 'timeout' },
+	},
 	{ name: 'Lantern Protocol: A Name That Is Also Far Too Long For Any Narrow Column Or Phone Screen', price: [699, 65], akp: akp(540), archivedcatalog: archivedcatalog('unknown') },
 	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), archivedcatalog: sized('3.2 GB'), online: true },
 	{ name: 'Cinder Garden', price: [399, 20], before: 1.2, archivedcatalog: none() },
@@ -45,6 +60,8 @@ const CASES = [
 	{ name: 'Tundra Foundry', price: [2499, 35], akp: akp(1710), archivedcatalog: archivedcatalog('without', archive) },
 	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), archivedcatalog: archivedcatalog('with', archive) },
 	{ name: 'Lantern Odyssey', price: [3499, 30], akp: akp(2400), archivedcatalog: archivedcatalog('with', archive) },
+	// gg.deals answered: nobody sells a key.
+	{ name: 'Velvet Crossing', price: [167, 90], before: 1, gg: null, akp: { status: 'unavailable', reason: 'unreachable' }, archivedcatalog: none() },
 	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), archivedcatalog: sized('from 18.2 GB') },
 ]
 const WORDS = ['Amber', 'Harbor', 'Orbit', 'Cinder', 'Willow', 'Quartz', 'Lantern', 'Meridian', 'Tundra', 'Velvet']
@@ -55,7 +72,13 @@ function filler(index) {
 	// Most of a real list has never been analyzed.
 	if (index % 3) return { name }
 	const value = 499 + ((index * 137) % 5500)
-	return { name, price: [value, (index * 5) % 80], akp: index % 2 ? akp(Math.round(value * 0.9)) : none(), archivedcatalog: index % 4 ? sized(`${2 + (index % 37)}.5 GB`) : none(), age: 1 + (index % 5) }
+	return {
+		name,
+		price: [value, (index * 5) % 80],
+		akp: index % 2 ? akp(Math.round(value * 0.9)) : none(),
+		archivedcatalog: index % 4 ? sized(`${2 + (index % 37)}.5 GB`) : none(),
+		age: 1 + (index % 5),
+	}
 }
 
 export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) {
@@ -64,7 +87,9 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 		db.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE')
 		const user = db.prepare('SELECT id FROM user WHERE username = ?').get(username).id
 		db.prepare('UPDATE user SET steam_id = ? WHERE id = ?').run('76561190000000000', user)
-		const item = db.prepare('INSERT INTO steam_wishlist_item (user_id, steam_app_id, name, position, first_imported_at, last_seen_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+		const item = db.prepare(
+			'INSERT INTO steam_wishlist_item (user_id, steam_app_id, name, position, first_imported_at, last_seen_at, updated_at, header_image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+		)
 		const price = db.prepare(
 			'INSERT INTO steam_wishlist_price_snapshot (user_id, steam_app_id, provider, country, status, final_minor, initial_minor, currency, discount_percent, is_free, source_url, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 		)
@@ -74,12 +99,26 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 			const row = CASES[index] ?? filler(index)
 			const appId = FIRST_APP_ID + index
 			const age = row.age ?? 0
-			item.run(user, appId, row.name, index, sql(30), sql(0), sql(0))
+			item.run(user, appId, row.name, index, sql(30), sql(0), sql(0), `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/0a1b/header.jpg`)
 			if (row.gdb && owned.length) db.prepare('UPDATE game SET steam_app_id = ? WHERE id = ?').run(appId, owned.shift().id)
 			if (row.price || row.status) {
 				const [final, discount] = row.price ?? [null, null]
 				// The newest row wins by id: the older observation, usually lower, goes in first.
-				if (final > 0 && index % 2 === 0) price.run(user, appId, 'steam', 'ES', 'ok', Math.round(final * (row.before ?? 0.8)), Math.round(final * 1.5), 'EUR', 20, 0, `https://store.steampowered.com/app/${appId}/`, sql(age + 90))
+				if (final > 0 && index % 2 === 0)
+					price.run(
+						user,
+						appId,
+						'steam',
+						'ES',
+						'ok',
+						Math.round(final * (row.before ?? 0.8)),
+						Math.round(final * 1.5),
+						'EUR',
+						20,
+						0,
+						`https://store.steampowered.com/app/${appId}/`,
+						sql(age + 90)
+					)
 				price.run(
 					user,
 					appId,
@@ -96,10 +135,26 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 				)
 				if (row.failed) price.run(user, appId, 'steam', 'ES', 'unknown', null, null, null, null, null, null, sql(0))
 			}
-			const sources = Object.fromEntries(
-				['akp', 'archivedcatalog'].filter((provider) => row[provider]).map((provider) => [provider, { checkedAt: stamp(age), ...row[provider] }])
-			)
-			if (Object.keys(sources).length || row.dlc) observations.push({ appId, name: row.name, status: 'ok', isDlc: !!row.dlc, onlineHeavy: !!row.online, sources, ...(row.gg && { keyPrices: { keyshopMinor: row.gg, storeMinor: row.gg + 90, lowestKeyshopMinor: row.gg - 60, currency: 'EUR', sourceUrl: 'https://gg.deals/', checkedAt: stamp(row.failed ? 9 : age) } }) })
+			const sources = Object.fromEntries(['akp', 'archivedcatalog'].filter((provider) => row[provider]).map((provider) => [provider, { checkedAt: stamp(age), ...row[provider] }]))
+			if (Object.keys(sources).length || row.dlc)
+				observations.push({
+					appId,
+					name: row.name,
+					status: 'ok',
+					isDlc: !!row.dlc,
+					onlineHeavy: !!row.online,
+					sources,
+					...(row.gg !== undefined && {
+						keyPrices: {
+							...(row.gg && { keyshopMinor: row.gg }),
+							storeMinor: (row.gg ?? 200) + 90,
+							lowestKeyshopMinor: (row.gg ?? 1500) - 60,
+							currency: 'EUR',
+							sourceUrl: 'https://gg.deals/',
+							checkedAt: stamp(row.failed ? 9 : age),
+						},
+					}),
+				})
 		}
 		if (observations.length)
 			db.prepare(

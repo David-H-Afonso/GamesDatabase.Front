@@ -197,7 +197,9 @@
 	width: max-content;
 	min-width: 210px;
 	max-width: min(300px, 84vw);
+	max-height: calc(100dvh - 24px);
 	padding: 6px;
+	overflow: auto;
 	border: 1px solid var(--gdb-line);
 	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
@@ -597,6 +599,250 @@ tr[data-tone='caution'] .wl-verdict {
 	font-weight: 700;
 }
 
+// Cards
+
+.wl-cards {
+	scroll-margin-top: 80px;
+	border-top: 1px solid var(--gdb-line);
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}
+
+.wl-cards__all {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	border-bottom: 1px solid var(--gdb-subtle-line);
+	color: var(--gdb-secondary);
+	font-size: var(--gdb-font-sm);
+}
+
+.wl-card {
+	display: grid;
+	gap: 10px;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--gdb-subtle-line);
+
+	&[data-selected] {
+		margin-inline: calc(var(--gdb-gutter) * -1);
+		padding-inline: var(--gdb-gutter);
+		background: var(--gdb-accent-soft);
+	}
+
+	&[data-tone='buy'] :is(.wl-verdict, .wl-discount) {
+		color: var(--gdb-green);
+		font-weight: 650;
+	}
+
+	&[data-tone='caution'] .wl-verdict {
+		color: var(--gdb-favorite);
+	}
+
+	&[data-selected] :is(small, dt, .wl-quiet, .wl-reason, .wl-verdict) {
+		color: var(--gdb-text);
+	}
+
+	.wl-art {
+		width: 120px;
+		height: 56px;
+	}
+
+	.wl-name {
+		font-size: var(--gdb-font-lg);
+	}
+
+	.wl-verdict {
+		font-size: var(--gdb-font-md);
+	}
+
+	small {
+		color: var(--gdb-quiet);
+		font-size: var(--gdb-font-xs);
+	}
+}
+
+.wl-card__head {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+
+	> div:not(.wl-menu) {
+		display: grid;
+		flex: 1;
+		gap: 3px;
+		min-width: 0;
+		justify-items: start;
+	}
+
+	> .gdb-icon-button {
+		flex: none;
+		margin: -8px -10px 0 0;
+	}
+
+	.wl-check {
+		min-height: 56px;
+	}
+}
+
+.wl-card__prices {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1.15fr;
+	gap: 10px;
+	margin: 0;
+
+	> div {
+		min-width: 0;
+	}
+
+	dt {
+		color: var(--gdb-quiet);
+		font-size: var(--gdb-font-xs);
+	}
+
+	dd {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		margin: 0;
+	}
+
+	.wl-reason {
+		max-width: none;
+		white-space: normal;
+	}
+
+	.wl-last {
+		justify-items: start;
+	}
+
+	.wl-archive {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 4px;
+		font-size: var(--gdb-font-md);
+
+		> [aria-hidden]:empty {
+			display: none;
+		}
+
+		.wl-archivelink {
+			margin: 0 -8px;
+		}
+	}
+
+	[data-best] dd :is(strong, .wl-price) {
+		color: var(--gdb-green);
+		font: 650 var(--gdb-font-xl) / 1 var(--gdb-display);
+	}
+}
+
+// Menus and choices as a sheet
+
+.gdb-sheet.wl-choices-sheet {
+	@media (max-width: 650px) {
+		height: fit-content;
+	}
+
+	.gdb-sheet__head h2 {
+		font-size: 20px;
+	}
+
+	.gdb-sheet__body {
+		padding-block: 8px calc(16px + env(safe-area-inset-bottom, 0px));
+	}
+}
+
+.wl-choices {
+	display: grid;
+
+	> :is(a, button) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 48px;
+		padding: 8px 0;
+		border: 0;
+		border-bottom: 1px solid var(--gdb-subtle-line);
+		background: transparent;
+		color: var(--gdb-text);
+		font: 450 var(--gdb-font-lg) / 1.35 var(--gdb-body);
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			color: var(--gdb-accent);
+		}
+
+		&[aria-pressed='true'] {
+			font-weight: 650;
+		}
+
+		&:disabled {
+			opacity: 0.5;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	small {
+		display: block;
+		color: var(--gdb-quiet);
+		font-size: var(--gdb-font-sm);
+		font-weight: 450;
+	}
+
+	.gdb-icon {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		color: var(--gdb-quiet);
+	}
+}
+
+.wl-sheet__advice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.wl-toast {
+	position: fixed;
+	z-index: 30;
+	right: 24px;
+	bottom: 24px;
+	display: flex;
+	align-items: center;
+	gap: 4px 12px;
+	max-width: min(440px, calc(100vw - 2 * var(--gdb-gutter)));
+	padding: 6px 6px 6px 16px;
+	border: 1px solid var(--gdb-line);
+	border-radius: var(--gdb-radius-lg);
+	background: var(--gdb-surface-raised);
+	box-shadow: 0 14px 36px #0006;
+
+	> span {
+		flex: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 800px) {
+		inset: auto var(--gdb-gutter) calc(82px + env(safe-area-inset-bottom, 0px));
+		max-width: none;
+	}
+}
+
 // Empty, loading, pages and selection
 
 .wl-empty {
@@ -853,11 +1099,11 @@ tr[data-tone='caution'] .wl-verdict {
 	}
 }
 
+// Phones and small tablets: cards, and only the page scrolls.
 @media (max-width: 800px) {
-	// Above the navigation fixed at the bottom.
 	.wl {
-		height: calc(100dvh - 160px);
-		min-height: 480px;
+		height: auto;
+		min-height: 0;
 	}
 }
 
@@ -890,36 +1136,40 @@ tr[data-tone='caution'] .wl-verdict {
 	.wl-toolbar {
 		gap: 6px;
 
-		.wl-search {
-			order: 4;
-			flex: 1 1 100%;
-			max-width: none;
-		}
-
 		// Wide enough to leave the search for the next line.
 		.wl-segment {
-			flex: 1 1 236px;
+			flex: 1 1 calc(100% - 120px);
 
 			button {
-				flex: 1;
+				flex: 1 1 auto;
 				justify-content: center;
-				padding: 0 6px;
+				padding: 0 8px;
 			}
+		}
+
+		// Search and order share the second line.
+		.wl-search {
+			order: 4;
+			flex: 1 1 100px;
+			text-overflow: ellipsis;
+			max-width: none;
 		}
 
 		.wl-sort {
 			order: 5;
-
-			flex: 1;
+			flex: 1 1 206px;
+			min-width: 0;
 
 			select {
 				flex: 1;
+				padding-right: 12px;
 				overflow: hidden;
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
 
 			.gdb-button {
+				flex: none;
 				width: 44px;
 				padding: 0;
 			}
@@ -938,65 +1188,17 @@ tr[data-tone='caution'] .wl-verdict {
 		clip-path: inset(50%);
 	}
 
+	// The number of games is already in the filter below.
 	.wl-status {
 		gap: 0 8px;
-	}
 
-	// The controls take half a phone, so the page scrolls past them and the table keeps a readable height.
-	.wl {
-		height: auto;
-		min-height: 0;
-	}
-
-	// Edge to edge.
-	.wl-scroll {
-		flex: none;
-		max-height: max(360px, calc(100dvh - 240px));
-		margin-inline: calc(var(--gdb-gutter) * -1);
-	}
-
-	.wl-table {
-		th,
-		td {
-			padding-inline: 7px;
-		}
-
-		td {
-			height: 60px;
-		}
-
-		.wl-col-game {
-			padding-left: var(--gdb-gutter);
-			border-right: 1px solid var(--gdb-subtle-line);
-
-			> div {
-				gap: 8px;
-				width: 142px;
-			}
-		}
-	}
-
-	.wl-table [data-best] :is(strong, .wl-price) {
-		font-size: var(--gdb-font-lg);
-	}
-
-	.wl-art {
-		width: 48px;
-		height: 38px;
-	}
-
-	.wl-check {
-		width: 24px;
-
-		~ .wl-art {
+		> span:first-child {
 			display: none;
 		}
-	}
 
-	.wl-name {
-		-webkit-line-clamp: 3;
-		font-size: var(--gdb-font-sm);
-		line-height: 1.25;
+		label {
+			margin-left: -8px;
+		}
 	}
 
 	.wl-pagination {
@@ -1014,5 +1216,20 @@ tr[data-tone='caution'] .wl-verdict {
 			padding-inline: 12px;
 			white-space: nowrap;
 		}
+	}
+}
+
+// Narrow phones: the title and the filters keep to one row each.
+@media (max-width: 385px) {
+	.wl-head h1 {
+		padding-right: 162px;
+		font-size: 20px;
+	}
+	.wl-actions .gdb-button {
+		padding-inline: 10px;
+	}
+	.wl-toolbar .wl-segment button {
+		padding: 0 6px;
+		gap: 5px;
 	}
 }

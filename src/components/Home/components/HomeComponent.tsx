@@ -341,6 +341,7 @@ const HomeComponent = () => {
 							setSelectedGames([])
 						}}>
 						{libraryCountLabel}
+						<CollectionIcon name='select' />
 					</button>
 				</div>
 				<div className='gdb-saved-views'>

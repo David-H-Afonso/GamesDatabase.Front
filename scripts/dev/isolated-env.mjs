@@ -10,6 +10,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { FRONT, freePort, run, start, stop, waitFor } from '../test/processes.mjs'
 import { seed } from './seed.mjs'
+import { seedReplays } from './replays.mjs'
 import { seedWishlist } from './wishlist.mjs'
 
 export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true } = {}) {
@@ -64,6 +65,7 @@ export async function startEnvironment({ games = 60, wishlist = 24, journal = 'W
 
 		const data = await seed({ api: `${apiUrl}/api`, web: webUrl, games, uuid: randomUUID })
 		seedWishlist(join(root, 'synthetic.db'), { count: wishlist })
+		seedReplays(join(root, 'synthetic.db'))
 		return { root, apiUrl, webUrl, data, close }
 	} catch (error) {
 		await close()

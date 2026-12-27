@@ -536,3 +536,13 @@
 	gap: 10px;
 	min-height: 44px;
 }
+
+@media (max-width: 650px) {
+	.admin-users .users-table.users-table table tbody tr {
+		gap: 8px 18px;
+		padding: 16px;
+	}
+	.admin-users .users-table.users-table table tbody tr td {
+		padding: 0;
+	}
+}

@@ -16,6 +16,8 @@ export type RowSummary = {
 	tone: 'buy' | 'caution' | 'quiet'
 	/** Nothing has been looked up for this game yet. */
 	unchecked: boolean
+	/** The recommendation was chosen by hand. */
+	manual: boolean
 	free: boolean
 	steam?: Money
 	discount: number
@@ -57,13 +59,15 @@ export function rowSummary(price: SteamWishlistPrice | undefined, analysis: Stea
 	const official = /^steam$/i.test(akp?.merchant?.trim() ?? '')
 	const key = akp?.status === 'ok' && !official ? money(akp.finalMinor, akp.currency) : undefined
 	// The shop was not read this time, which is not the same as it having no key.
-	const unread = !!akp && ['blocked', 'unavailable', 'skipped'].includes(akp.status) && !/^steam$/i.test(akp.previous?.merchant?.trim() ?? '')
+	const unread =
+		!!akp && (akp.reason === 'noKeys' ? !!akp.previous : ['blocked', 'unavailable', 'skipped'].includes(akp.status)) && !/^steam$/i.test(akp.previous?.merchant?.trim() ?? '')
 	const buy = BUY_ACTIONS.includes(advice.action)
 	const links = !analysis?.isDlc && archivedcatalog?.status === 'ok' ? sourceLinks('', 'archivedcatalog', archivedcatalog) : undefined
 	return {
 		action: advice.action,
 		tone: buy ? 'buy' : CAUTION.includes(advice.action) ? 'caution' : 'quiet',
-		unchecked: !price && !akp && !archivedcatalog,
+		unchecked: !price && !akp && !archivedcatalog && !advice.manual,
+		manual: !!advice.manual,
 		free,
 		steam,
 		discount: known?.discountPercent ?? 0,
