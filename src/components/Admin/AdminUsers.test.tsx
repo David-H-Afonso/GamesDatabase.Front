@@ -68,7 +68,7 @@ describe('AdminUsers', () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: adminState as any })
 		await screen.findByText('Player1')
-		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre o rol...')
+		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre, correo o rol...')
 		expect(searchInput).toBeInTheDocument()
 	})
 
@@ -77,7 +77,7 @@ describe('AdminUsers', () => {
 		const user = userEvent.setup()
 		renderWithProviders(<C />, { preloadedState: adminState as any })
 		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre o rol...')
+		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre, correo o rol...')
 		await user.type(searchInput, 'Player')
 		expect(screen.getByText('Player1')).toBeInTheDocument()
 	})
@@ -105,13 +105,11 @@ describe('AdminUsers', () => {
 		const user = userEvent.setup()
 		renderWithProviders(<C />, { preloadedState: adminState as any })
 		await user.click(screen.getByText('+ Crear Nuevo Usuario'))
-		// Labels lack htmlFor, so query by role
-		const inputs = screen.getAllByRole('textbox')
-		const usernameInput = inputs[inputs.length - 1] // last textbox in modal
-		await user.type(usernameInput, 'NewUser')
+		await user.type(screen.getByLabelText('Usuario'), 'NewUser')
+		await user.type(screen.getByLabelText('Correo (opcional)'), 'new@fixture.test')
 		await user.click(screen.getByText('Crear'))
 		await waitFor(() => {
-			expect(mockService.createUser).toHaveBeenCalled()
+			expect(mockService.createUser).toHaveBeenCalledWith(expect.objectContaining({ username: 'NewUser', email: 'new@fixture.test' }))
 		})
 	})
 

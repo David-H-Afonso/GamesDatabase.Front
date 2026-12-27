@@ -10,6 +10,7 @@ export type UserLanguage = 'en' | 'es'
 export interface User {
 	id: number
 	username: string
+	email?: string | null
 	role: UserRole
 	isDefault: boolean
 	hasPassword: boolean
@@ -43,8 +44,18 @@ export interface LoginResponse {
 	steamAvatarUrl?: string
 }
 
+export interface UserSession {
+	id: string
+	device?: string | null
+	startedAt: string
+	lastUsedAt: string
+	expiresAt: string
+	isCurrent: boolean
+}
+
 export interface UserCreateDto {
 	username: string
+	email?: string
 	password?: string
 	role: UserRole
 	tutorialEnabled?: boolean
@@ -53,6 +64,8 @@ export interface UserCreateDto {
 
 export interface UserUpdateDto {
 	username?: string
+	/** An empty value removes the email; leave it out to keep it. */
+	email?: string
 	role?: UserRole
 	useScoreColors?: boolean
 	scoreProvider?: string

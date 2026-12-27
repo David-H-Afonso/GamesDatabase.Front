@@ -118,6 +118,64 @@
 	color: var(--gdb-text);
 }
 
+.admin-preferences__access-form {
+	margin-bottom: $space-lg;
+
+	label {
+		display: block;
+		margin-bottom: $space-xs;
+		font-weight: $font-weight-medium;
+	}
+	small {
+		display: block;
+		margin-top: $space-xs;
+		color: var(--text-secondary);
+	}
+	input {
+		flex: 1 1 220px;
+		min-width: 0;
+		min-height: 44px;
+		padding: 8px 12px;
+		border: 1px solid var(--gdb-control);
+		border-radius: var(--gdb-radius-md);
+		background: var(--gdb-input);
+		color: var(--gdb-text);
+	}
+}
+.admin-preferences__access-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $space-sm;
+	max-width: 560px;
+}
+.admin-preferences__sessions-title {
+	margin: $space-lg 0 $space-sm;
+	font-size: $font-size-base;
+}
+.admin-preferences__sessions {
+	margin: 0 0 $space-md;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: $space-md;
+		padding: $space-sm 0;
+		border-bottom: 1px solid var(--border);
+	}
+	li > div {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	li > div > span {
+		font-size: $font-size-sm;
+		color: var(--text-secondary);
+	}
+}
+
 .admin-preferences__info-label {
 	margin-right: 6px;
 }

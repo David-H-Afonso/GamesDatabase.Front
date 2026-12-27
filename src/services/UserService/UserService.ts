@@ -1,6 +1,6 @@
 import { customFetch } from '@/utils/customFetch'
 import { environment } from '@/environments'
-import type { User, UserCreateDto, UserUpdateDto, ChangePasswordDto } from '@/models/api/User'
+import type { User, UserCreateDto, UserSession, UserUpdateDto, ChangePasswordDto } from '@/models/api/User'
 
 /** Anonymous initial-setup state returned by the API. */
 export interface SetupStatus {
@@ -79,6 +79,20 @@ class UserService {
 			method: 'POST',
 			body: data,
 		})
+	}
+
+	/** Open sessions of the signed-in user. */
+	async getSessions(): Promise<UserSession[]> {
+		return customFetch<UserSession[]>(environment.apiRoutes.users.sessions)
+	}
+
+	async closeSession(id: string): Promise<void> {
+		await customFetch<void>(environment.apiRoutes.users.session(id), { method: 'DELETE' })
+	}
+
+	/** Closes every session of the signed-in user except this one. */
+	async closeOtherSessions(): Promise<void> {
+		await customFetch<void>(environment.apiRoutes.users.sessions, { method: 'DELETE' })
 	}
 }
 

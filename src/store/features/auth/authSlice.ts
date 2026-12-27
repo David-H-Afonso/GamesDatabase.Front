@@ -41,7 +41,8 @@ export const loginUser = createAsyncThunk('auth/login', async (credentials: Logi
 
 		dispatch(
 			addRecentUser({
-				username: credentials.username,
+				// The account name, also when the person typed their email.
+				username: response.username,
 				hasPassword: credentials.password.length > 0,
 			})
 		)

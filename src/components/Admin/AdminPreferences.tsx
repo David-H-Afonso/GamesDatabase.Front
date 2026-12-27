@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { updateUserPreferences, fetchUserPreferences } from '@/store/features/auth/authSlice'
+import { AccountAccess } from './AccountAccess'
 import './AdminPreferences.scss'
 
 const SCORE_PROVIDER_OPTIONS = ['Metacritic', 'OpenCritic', 'SteamDB'] as const
@@ -234,6 +235,8 @@ export const AdminPreferences = () => {
 						</div>
 					</div>
 				</div>
+
+				<AccountAccess userId={user.id} />
 			</div>
 		</div>
 	)

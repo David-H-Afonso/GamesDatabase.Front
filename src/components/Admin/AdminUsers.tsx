@@ -59,7 +59,7 @@ export const AdminUsers = () => {
 		if (!searchTerm.trim()) return users
 
 		const search = searchTerm.toLowerCase()
-		return users.filter((user) => user.username.toLowerCase().includes(search) || user.role.toLowerCase().includes(search))
+		return users.filter((user) => user.username.toLowerCase().includes(search) || user.email?.toLowerCase().includes(search) || user.role.toLowerCase().includes(search))
 	}, [users, searchTerm])
 
 	useEffect(() => {
@@ -72,6 +72,7 @@ export const AdminUsers = () => {
 			setEditingUser(user)
 			setFormData({
 				username: user.username,
+				email: user.email ?? '',
 				role: user.role,
 				tutorialEnabled: user.tutorialEnabled ?? false,
 				preferredLanguage: user.preferredLanguage ?? null,
@@ -80,6 +81,7 @@ export const AdminUsers = () => {
 			setEditingUser(null)
 			setFormData({
 				username: '',
+				email: '',
 				password: '',
 				role: 'Standard',
 				tutorialEnabled: true,
@@ -102,6 +104,7 @@ export const AdminUsers = () => {
 			if (editingUser) {
 				await userService.updateUser(editingUser.id, {
 					username: formData.username,
+					email: formData.email?.trim() ?? '',
 					role: formData.role,
 					tutorialEnabled: formData.tutorialEnabled,
 					...(languageTouched ? { preferredLanguage: formData.preferredLanguage } : {}),
@@ -287,6 +290,12 @@ export const AdminUsers = () => {
 					<div className='form-group'>
 						<label htmlFor='gdb-user-name'>{t('admin.users.usernameLabel')}</label>
 						<input id='gdb-user-name' type='text' value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} required />
+					</div>
+
+					<div className='form-group'>
+						<label htmlFor='gdb-user-email'>{t('admin.users.emailLabel')}</label>
+						<input id='gdb-user-email' type='email' maxLength={254} value={formData.email ?? ''} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+						<small>{t('accountAccess.emailHint')}</small>
 					</div>
 
 					{!editingUser && (

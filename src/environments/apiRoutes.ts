@@ -173,6 +173,8 @@ export const apiRoutes = {
 		update: (id: number) => `/users/${id}`,
 		delete: (id: number) => `/users/${id}`,
 		changePassword: (id: number) => `/users/${id}/password`,
+		sessions: '/users/me/sessions',
+		session: (id: string) => `/users/me/sessions/${encodeURIComponent(id)}`,
 	},
 
 	householdIntegration: {
