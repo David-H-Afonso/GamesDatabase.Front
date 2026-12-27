@@ -102,11 +102,12 @@ export const AdminUsers = () => {
 		try {
 			setActionLoading(true)
 			if (editingUser) {
+				const email = formData.email?.trim() ?? ''
 				await userService.updateUser(editingUser.id, {
 					username: formData.username,
-					email: formData.email?.trim() ?? '',
 					role: formData.role,
 					tutorialEnabled: formData.tutorialEnabled,
+					...(email !== (editingUser.email ?? '') ? { email } : {}),
 					...(languageTouched ? { preferredLanguage: formData.preferredLanguage } : {}),
 				})
 				if (editingUser.id === currentUser?.id && languageTouched) await accountLanguage?.refresh()
