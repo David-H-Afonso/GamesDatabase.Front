@@ -274,19 +274,77 @@
 	}
 	.de-review__list {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-		gap: 0 12px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+		gap: 0 24px;
 
 		.de-review__item {
 			display: flex;
 			flex-direction: column;
+			gap: 10px;
 			min-width: 0;
+
+			h4 {
+				margin-bottom: 0;
+			}
+			> p {
+				color: var(--gdb-secondary);
+				font-size: var(--gdb-font-sm);
+			}
 		}
-		.is-wide {
-			grid-column: 1 / -1;
+		.de-folder__actions {
+			align-items: center;
+
+			.gdb-button {
+				flex: 0 1 auto;
+			}
+			small {
+				flex: 1 1 100%;
+				color: var(--gdb-secondary);
+				font-size: var(--gdb-font-sm);
+				overflow-wrap: anywhere;
+			}
 		}
-		.de-folders {
-			flex: 1;
+	}
+	.de-compare {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+	.de-compare__side {
+		min-width: 0;
+
+		h5 {
+			margin: 0 0 6px;
+			color: var(--gdb-secondary);
+			font-size: var(--gdb-font-sm);
+			font-weight: 500;
+		}
+	}
+	.de-repeated {
+		columns: 260px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--gdb-font-sm);
+
+		li {
+			padding: 4px 0;
+			break-inside: avoid;
+			overflow-wrap: anywhere;
+		}
+		small {
+			display: block;
+			color: var(--gdb-secondary);
+			font-size: inherit;
+		}
+	}
+	.de-review .de-folder__notice {
+		padding-left: 10px;
+		border-left: 2px solid var(--success);
+		color: var(--gdb-text);
+
+		&.is-failed {
+			border-color: var(--error);
 		}
 	}
 	.de-review__missing {
@@ -324,8 +382,7 @@
 			color: var(--gdb-secondary);
 			font-size: var(--gdb-font-sm);
 		}
-		&.is-current .de-folder__use,
-		&.is-shown .de-folder__use {
+		.de-folder__use {
 			color: var(--gdb-text);
 		}
 	}
@@ -336,10 +393,13 @@
 		overflow: hidden;
 		border-radius: var(--gdb-radius-sm);
 
-		> span {
+		span:only-child {
 			display: grid;
 			flex: 1;
+			height: 100%;
+			padding: 6px;
 			place-items: center;
+			text-align: center;
 			background: var(--gdb-raised);
 			color: var(--gdb-secondary);
 			font-size: var(--gdb-font-sm);

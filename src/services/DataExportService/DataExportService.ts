@@ -257,24 +257,33 @@ export const getCurrentNetworkBackup = async (): Promise<{ job: NetworkBackupJob
 export const cancelNetworkBackup = async (id: string): Promise<{ job: NetworkBackupJob }> =>
 	await customFetch(environment.apiRoutes.dataExport.cancelNetworkJob(id), { method: 'POST', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
 
+export interface ReviewedImage {
+	type: 'cover' | 'hero' | 'logo'
+	url: string
+	/** Identical to the current one of the same type. */
+	same: boolean
+}
+
 export interface ReviewedFolder {
 	folderName: string
-	/** The next copy of the game or playlist is written here. */
-	savesHere: boolean
-	/** A stored image address points inside this folder. */
-	showsImages: boolean
-	images: Array<{ type: 'cover' | 'hero' | 'logo'; url: string; sizeBytes: number }>
+	/** Everything inside is also in the folder in use: deleting this one loses nothing. */
+	repeated: boolean
+	/** Its images can replace the current ones, which are saved and would not be lost. */
+	canUse: boolean
+	images: ReviewedImage[]
 	sizeBytes: number
 	fileCount: number
 	modifiedAt?: string | null
 	savedName?: string | null
 }
 
+/** The left over folders of one game or playlist, next to what it shows now. */
 export interface FolderReview {
 	entityType: 'Game' | 'Playlist'
 	name: string
 	/** Absent when it belongs to nothing in the library. */
 	ownerId?: number | null
+	current: ReviewedImage[]
 	folders: ReviewedFolder[]
 }
 

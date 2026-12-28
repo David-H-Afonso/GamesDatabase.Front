@@ -233,13 +233,14 @@ describe('AdminDataExport', () => {
 		folderReviews: [],
 		...changes,
 	})
+	const picture = (url: string, same = false) => ({ type: 'cover' as const, url, same })
 	const folder = (folderName: string, changes: object = {}) => ({
 		folderName,
-		savesHere: false,
-		showsImages: false,
-		images: [{ type: 'cover' as const, url: `/game-images/1/Games/${folderName}/cover.png?v=1`, sizeBytes: 2048 }],
+		repeated: false,
+		canUse: true,
+		images: [picture(`/game-images/1/Games/${folderName}/cover.png?v=1`)],
 		sizeBytes: 10_485_760,
-		fileCount: 12,
+		fileCount: 2,
 		modifiedAt: '2025-02-01T00:00:00Z',
 		savedName: null,
 		...changes,
@@ -249,9 +250,11 @@ describe('AdminDataExport', () => {
 			entityType: 'Game' as const,
 			name: 'Hades',
 			ownerId: 7,
-			folders: [folder('Hades', { savesHere: true, showsImages: true }), folder('Hades_old', { savedName: 'Hades (viejo)' })],
+			current: [picture('/game-images/1/Games/Hades/cover.png?v=2', true)],
+			folders: [folder('Hades_old', { savedName: 'Hades (viejo)' }), folder('Hades__gdb_7', { repeated: true })],
 		},
-		{ entityType: 'Playlist' as const, name: 'Antigua', folders: [folder('Antigua', { images: [], fileCount: 1 })] },
+		{ entityType: 'Playlist' as const, name: 'Antigua', current: [], folders: [folder('Antigua')] },
+		{ entityType: 'Playlist' as const, name: 'Vacía', current: [], folders: [folder('Vacia', { repeated: true, images: [] })] },
 	]
 	const openReview = async (result: object) => {
 		const service = await import('@/services/DataExportService')
@@ -263,49 +266,59 @@ describe('AdminDataExport', () => {
 	}
 	const confirm = async (user: ReturnType<typeof userEvent.setup>, name = 'Confirmar') => user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }))
 
-	it('puts the folders of a game side by side and never offers to delete the one in use', async () => {
+	const refused = (code: string) => Object.assign(new Error('Server wording'), { code })
+
+	it('puts the pictures of now next to the ones of the old folder', async () => {
 		await openReview({ folderReviews: folderReviews() })
-		const used = within(await screen.findByRole('article', { name: 'Hades' }))
-		expect(used.getByText('En uso')).toBeInTheDocument()
-		expect(used.queryByRole('button')).not.toBeInTheDocument()
-		expect(used.queryByRole('checkbox')).not.toBeInTheDocument()
-		const spare = within(screen.getByRole('article', { name: 'Hades_old' }))
-		expect(spare.getByText('No se usa')).toBeInTheDocument()
-		expect(spare.getByText(/12 archivos, 10 MB/)).toBeInTheDocument()
-		expect(spare.getByText('Se guardó como "Hades (viejo)".')).toBeInTheDocument()
-		expect(screen.getByRole('link', { name: 'Hades' })).toHaveAttribute('href', '/games/7')
+		const old = within(await screen.findByRole('article', { name: 'Hades_old' }))
+		expect(old.getByText('Antes se llamaba «Hades (viejo)» y quedan imágenes de entonces.')).toBeInTheDocument()
+		expect(old.getByText('Ahora')).toBeInTheDocument()
+		expect(old.getByText('En la carpeta antigua')).toBeInTheDocument()
+		expect(old.getAllByRole('img', { name: 'Carátula' })).toHaveLength(2)
+		expect(old.getByRole('link', { name: 'Hades' })).toHaveAttribute('href', '/games/7')
+		const gone = within(screen.getByRole('article', { name: 'Antigua' }))
+		expect(gone.getByText(/Esta playlist ya no existe/)).toBeInTheDocument()
+		expect(gone.queryByRole('button', { name: 'Usar las antiguas' })).not.toBeInTheDocument()
 	})
 
-	it('warns about the only copy of a game and leaves it out of the general selection', async () => {
-		const { user } = await openReview({ folderReviews: [...folderReviews(), { entityType: 'Game' as const, name: 'Celeste', ownerId: 9, folders: [folder('Celeste_old')] }] })
-		expect(within(await screen.findByRole('article', { name: 'Celeste_old' })).getByText(/única copia/)).toBeInTheDocument()
-		expect(screen.getByText('No es de ninguna playlist')).toBeInTheDocument()
-		await user.click(screen.getByRole('button', { name: 'Seleccionar las que no se usan' }))
-		expect(screen.getByRole('button', { name: 'Borrar seleccionadas (2)' })).toBeEnabled()
-		expect(screen.getByRole('checkbox', { name: 'Celeste_old' })).not.toBeChecked()
+	it('does not offer the old pictures while the current ones have no copy', async () => {
+		await openReview({ folderReviews: [{ ...folderReviews()[0], folders: [folder('Hades_old', { canUse: false })] }] })
+		const old = within(await screen.findByRole('article', { name: 'Hades_old' }))
+		expect(old.getByText(/haz antes una copia al servidor/)).toBeInTheDocument()
+		expect(old.queryByRole('button', { name: 'Usar las antiguas' })).not.toBeInTheDocument()
 	})
 
-	it('gives a game the images of its spare folder and reviews again', async () => {
+	it('gives a game its old pictures and says so in the same place', async () => {
 		const { service, user } = await openReview({ folderReviews: folderReviews() })
-		await user.click(within(await screen.findByRole('article', { name: 'Hades_old' })).getByRole('button', { name: 'Usar estas imágenes' }))
+		vi.mocked(service.analyzeFolders).mockResolvedValueOnce(review({ folderReviews: folderReviews() }))
+		await user.click(within(await screen.findByRole('article', { name: 'Hades_old' })).getByRole('button', { name: 'Usar las antiguas' }))
 		expect(service.takeFolderImages).toHaveBeenCalledWith('Hades_old', 'Game')
-		expect(await screen.findByText(/Hades usa ahora esas imágenes/)).toBeInTheDocument()
-		expect(service.analyzeFolders).toHaveBeenCalledTimes(2)
+		expect(await within(screen.getByRole('article', { name: 'Hades_old' })).findByText(/^Cambiadas/)).toBeInTheDocument()
 	})
 
-	it('deletes all the unused folders after one confirmation and names the one that failed', async () => {
+	it('deletes together only the folders that repeat what is in use', async () => {
 		const { service, user } = await openReview({ folderReviews: folderReviews() })
-		vi.mocked(service.deleteOrphanFolder).mockResolvedValueOnce({ folderName: 'Hades_old' }).mockRejectedValueOnce(new Error('HTTP 500: {"message":"Server wording"}'))
-		await user.click(await screen.findByRole('button', { name: 'Seleccionar las que no se usan' }))
-		await user.click(screen.getByRole('button', { name: 'Borrar seleccionadas (2)' }))
+		await user.click(await screen.findByRole('button', { name: 'Borrar las 2 repetidas' }))
 		await confirm(user)
-		expect(await screen.findByText('No se ha podido borrar: Antigua.')).toBeInTheDocument()
+		expect(await screen.findByText('2 carpetas borradas.')).toBeInTheDocument()
 		expect(vi.mocked(service.deleteOrphanFolder).mock.calls).toEqual([
-			['Hades_old', 'Game'],
-			['Antigua', 'Playlist'],
+			['Hades__gdb_7', 'Game'],
+			['Vacia', 'Playlist'],
 		])
-		expect(screen.queryByRole('article', { name: 'Hades' })).not.toBeInTheDocument()
-		expect(screen.getByRole('article', { name: 'Antigua' })).toBeInTheDocument()
+		expect(screen.getByRole('article', { name: 'Hades_old' })).toBeInTheDocument()
+	})
+
+	it('says next to the folder that a copy is running when it cannot be deleted', async () => {
+		const { service, user } = await openReview({ folderReviews: folderReviews() })
+		vi.mocked(service.deleteOrphanFolder).mockRejectedValueOnce(refused('syncAlreadyRunning'))
+		const old = within(await screen.findByRole('article', { name: 'Hades_old' }))
+		await user.click(old.getByRole('button', { name: 'Quedarme con las de ahora' }))
+		await confirm(user)
+		expect(await old.findByText(/Hay una copia al servidor en marcha/)).toBeInTheDocument()
+		vi.mocked(service.deleteOrphanFolder).mockRejectedValueOnce(new Error('HTTP 500'))
+		await user.click(old.getByRole('button', { name: 'Quedarme con las de ahora' }))
+		await confirm(user)
+		expect(await old.findByText('No se ha podido borrar: Hades_old.')).toBeInTheDocument()
 	})
 
 	it('shows only what differs between repeated games and marks the one with more of your data', async () => {

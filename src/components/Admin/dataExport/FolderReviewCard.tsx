@@ -1,74 +1,118 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import OptimizedImage from '@/components/elements/OptimizedImage/OptimizedImage'
-import type { FolderReview, ReviewedFolder } from '@/services/DataExportService'
-import { folderKey, isOnlyCopy, type DataAnalysis } from './useDataAnalysis'
+import type { FolderReview, ReviewedFolder, ReviewedImage } from '@/services/DataExportService'
+import { folderKey, REPEATED, type DataAnalysis } from './useDataAnalysis'
 import { useDataFormat } from './useDataFormat'
 
-const Folder = ({ review, folder, analysis }: { review: FolderReview; folder: ReviewedFolder; analysis: DataAnalysis }) => {
-	const { t } = useTranslation()
-	const { formatOptionalDate, formatBytes } = useDataFormat()
-	const key = folderKey(review.entityType, folder.folderName)
-	const busy = analysis.busyFolders.includes(key)
-	const use = folder.savesHere ? 'current' : folder.showsImages ? 'shown' : 'unused'
+const pathOf = ({ entityType, ownerId }: FolderReview) => `/${entityType === 'Playlist' ? 'playlists' : 'games'}/${ownerId}`
 
+const Pictures = ({ title, types, images }: { title?: string; types: ReviewedImage['type'][]; images: ReviewedImage[] }) => {
+	const { t } = useTranslation()
 	return (
-		<article className={`de-folder is-${use}`} aria-label={folder.folderName}>
+		<section className='de-compare__side'>
+			{title && <h5>{title}</h5>}
 			<div className='de-folder__images'>
-				{folder.images.length === 0 && <span>{t('admin.dataExport.review.noImages')}</span>}
-				{folder.images.map((image) => (
-					<figure key={image.type} className={`is-${image.type}`}>
-						<OptimizedImage src={image.url} alt={t(`admin.dataExport.field.${image.type}`)} width={image.type === 'cover' ? 120 : 240} imageUnavailableText='' />
-					</figure>
-				))}
+				{types.map((type) => {
+					const image = images.find((item) => item.type === type)
+					const name = t(`admin.dataExport.field.${type}`)
+					return (
+						<figure key={type} className={`is-${type}`}>
+							{image ? (
+								<OptimizedImage src={image.url} alt={name} width={type === 'cover' ? 120 : 240} imageUnavailableText='' />
+							) : (
+								<span>{t('admin.dataExport.review.noImages')}</span>
+							)}
+						</figure>
+					)
+				})}
 			</div>
-			<div className='de-folder__text'>
-				{use === 'unused' ? (
-					<label className='de-folder__name'>
-						<input type='checkbox' checked={analysis.selectedFolders.includes(key)} onChange={() => analysis.toggleFolder(key)} />
-						<strong>{folder.folderName}</strong>
-					</label>
-				) : (
-					<strong className='de-folder__name'>{folder.folderName}</strong>
-				)}
-				<p className='de-folder__use'>{t(`admin.dataExport.review.use.${use === 'unused' && isOnlyCopy(review) ? 'only' : use}`)}</p>
-				<p>
-					{t('admin.dataExport.filesCount', { count: folder.fileCount })}, {formatBytes(folder.sizeBytes)}
-					{folder.modifiedAt && `, ${t('admin.dataExport.review.saved', { date: formatOptionalDate(folder.modifiedAt) })}`}
-				</p>
-				{folder.savedName && folder.savedName !== review.name && <p>{t('admin.dataExport.review.savedAs', { name: folder.savedName })}</p>}
-			</div>
-			{use === 'unused' && (
-				<div className='de-folder__actions'>
-					{review.ownerId != null && folder.images.length > 0 && (
-						<button type='button' className='gdb-button' onClick={() => void analysis.useFolderImages(review, folder.folderName)} disabled={busy}>
-							{t('admin.dataExport.review.useImages')}
-						</button>
-					)}
-					<button type='button' className='gdb-button de-danger' onClick={() => void analysis.deleteFolder(review.entityType, folder.folderName)} disabled={busy}>
-						{t(busy ? 'admin.dataExport.review.working' : 'admin.dataExport.deleteFolder')}
-					</button>
-				</div>
-			)}
-		</article>
+		</section>
 	)
 }
 
-/** The folders of one game or playlist next to each other, saying which one is in use. */
-export const FolderReviewCard = ({ review, analysis }: { review: FolderReview; analysis: DataAnalysis }) => {
+const Notice = ({ analysis, name }: { analysis: DataAnalysis; name: string }) => {
+	const notice = analysis.folderNotices[name]
+	return notice ? (
+		<p role='status' className={`de-folder__notice ${notice.failed ? 'is-failed' : ''}`}>
+			{notice.text}
+		</p>
+	) : null
+}
+
+/** Folders with nothing of their own: one button deletes them all. */
+export const RepeatedFolders = ({ analysis }: { analysis: DataAnalysis }) => {
 	const { t } = useTranslation()
-	const owner = review.entityType === 'Playlist' ? 'playlist' : 'game'
+	const repeated = analysis.folderReviews.flatMap((review) => review.folders.filter((folder) => folder.repeated).map((folder) => ({ review, folder })))
+	if (repeated.length === 0) return <Notice analysis={analysis} name={REPEATED} />
 	return (
-		<div className={`de-review__item ${review.folders.length > 1 ? 'is-wide' : ''}`}>
-			<h4>
-				{review.ownerId == null ? review.name : <Link to={`/${owner}s/${review.ownerId}`}>{review.name}</Link>}
-				<small>{review.ownerId == null ? t(`admin.dataExport.review.noOwner.${owner}`) : t(`admin.dataExport.review.owner.${owner}`, { count: review.folders.length })}</small>
-			</h4>
-			<div className='de-folders'>
-				{review.folders.map((folder) => (
-					<Folder key={folder.folderName} review={review} folder={folder} analysis={analysis} />
-				))}
+		<div className='de-review__item'>
+			<div className='de-review__head'>
+				<h4>
+					{t('admin.dataExport.review.repeatedTitle', { count: repeated.length })}
+					<small>{t('admin.dataExport.review.repeatedText')}</small>
+				</h4>
+				<button type='button' className='gdb-button de-danger' onClick={() => void analysis.deleteRepeated()} disabled={analysis.busyFolders.length > 0}>
+					{t(analysis.busyFolders.length > 0 ? 'admin.dataExport.review.working' : 'admin.dataExport.review.deleteRepeated', { count: repeated.length })}
+				</button>
 			</div>
+			<Notice analysis={analysis} name={REPEATED} />
+			<ul className='de-repeated'>
+				{repeated.map(({ review, folder }) => (
+					<li key={folderKey(review.entityType, folder.folderName)}>
+						{review.ownerId == null ? review.name : <Link to={pathOf(review)}>{review.name}</Link>}
+						<small>{folder.folderName}</small>
+					</li>
+				))}
+			</ul>
 		</div>
+	)
+}
+
+/** One folder that has something different: the pictures of now next to the ones it keeps. */
+export const FolderReviewCard = ({ review, folder, analysis }: { review: FolderReview; folder: ReviewedFolder; analysis: DataAnalysis }) => {
+	const { t } = useTranslation()
+	const { formatOptionalDate, formatBytes } = useDataFormat()
+	const key = folderKey(review.entityType, folder.folderName)
+	const busy = analysis.busyFolders.length > 0
+	const owned = review.ownerId != null
+	const different = folder.images.filter((image) => !image.same).map((image) => image.type)
+	const earlierName = folder.savedName && folder.savedName !== review.name ? folder.savedName : null
+
+	return (
+		<article className='de-review__item' aria-label={folder.folderName}>
+			<h4>
+				{owned ? <Link to={pathOf(review)}>{review.name}</Link> : review.name}
+				<small>
+					{owned
+						? t(earlierName ? 'admin.dataExport.review.renamed' : 'admin.dataExport.review.earlier', { name: earlierName })
+						: t(`admin.dataExport.review.gone.${review.entityType === 'Playlist' ? 'playlist' : 'game'}`)}
+				</small>
+			</h4>
+			{!owned && folder.images.length > 0 && <Pictures types={folder.images.map((image) => image.type)} images={folder.images} />}
+			{owned && different.length > 0 && (
+				<div className='de-compare'>
+					<Pictures title={t('admin.dataExport.review.now')} types={different} images={review.current} />
+					<Pictures title={t('admin.dataExport.review.before')} types={different} images={folder.images} />
+				</div>
+			)}
+			{owned && different.length === 0 && <p>{t('admin.dataExport.review.otherFiles')}</p>}
+			{owned && different.length > 0 && !folder.canUse && <p>{t('admin.dataExport.review.copyFirst')}</p>}
+			<Notice analysis={analysis} name={key} />
+			<div className='de-folder__actions'>
+				<button type='button' className={`gdb-button ${owned ? '' : 'de-danger'}`} onClick={() => void analysis.deleteFolder(review, folder)} disabled={busy}>
+					{t(analysis.busyFolders.includes(key) ? 'admin.dataExport.review.working' : owned ? 'admin.dataExport.review.keepNow' : 'admin.dataExport.deleteFolder')}
+				</button>
+				{owned && different.length > 0 && folder.canUse && (
+					<button type='button' className='gdb-button' onClick={() => void analysis.useFolderImages(review, folder.folderName)} disabled={busy}>
+						{t('admin.dataExport.review.useBefore')}
+					</button>
+				)}
+				<small>
+					{folder.folderName}, {formatBytes(folder.sizeBytes)}
+					{folder.modifiedAt && `, ${formatOptionalDate(folder.modifiedAt)}`}
+				</small>
+			</div>
+		</article>
 	)
 }

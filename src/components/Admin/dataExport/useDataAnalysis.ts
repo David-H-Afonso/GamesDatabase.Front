@@ -8,15 +8,15 @@ import {
 	takeFolderImages,
 	type DatabaseDuplicateGameDetails,
 	type FolderReview,
+	type ReviewedFolder,
 } from '@/services/DataExportService'
 import { useGames } from '@/hooks/useGames'
 import type { AskConfirm, ShowMessage, FolderAnalysisResult, DatabaseDuplicateGroup } from './types'
 
 export const folderKey = (entityType: FolderReview['entityType'], folderName: string) => `${entityType}:${folderName}`
 
-/** The game or playlist exists and has no folder of its own yet: this may be its only copy. */
-export const isOnlyCopy = (review: FolderReview) =>
-	review.ownerId != null && !review.folders.some((folder) => folder.savesHere) && review.folders.some((folder) => folder.images.length > 0)
+/** Name of the notice about the repeated folders, which are deleted together. */
+export const REPEATED = 'repeated'
 
 /** The review of repeated games and spare folders, with the changes it offers. */
 export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage) => {
@@ -24,25 +24,24 @@ export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage
 	const { refreshGames, filters } = useGames()
 	const [result, setResult] = useState<FolderAnalysisResult | null>(null)
 	const [reviewing, setReviewing] = useState(false)
-	const [selectedFolders, setSelectedFolders] = useState<string[]>([])
+	const [folderNotices, setFolderNotices] = useState<Record<string, { text: string; failed: boolean }>>({})
 	const [busyFolders, setBusyFolders] = useState<string[]>([])
 	const [deletingGameIds, setDeletingGameIds] = useState<number[]>([])
 	const [dismissingDuplicateGroups, setDismissingDuplicateGroups] = useState<string[]>([])
 
-	const unusedFolders = (result?.folderReviews ?? []).flatMap((review) =>
-		review.folders.filter((folder) => !folder.savesHere && !folder.showsImages).map((folder) => folderKey(review.entityType, folder.folderName))
-	)
-
-	// Selecting them all never includes what may be the only copy of something.
-	const safeFolders = unusedFolders.filter(
-		(key) => !result?.folderReviews?.some((item) => isOnlyCopy(item) && item.folders.some((folder) => folderKey(item.entityType, folder.folderName) === key))
-	)
+	const folderReviews = result?.folderReviews ?? []
+	const notify = (key: string, text: string, failed = false) => setFolderNotices({ [key]: { text, failed } })
+	const reasonOf = (error: unknown, fallback: string) => {
+		const code = error instanceof Error && 'code' in error ? error.code : undefined
+		if (code === 'syncAlreadyRunning') return t('admin.dataExport.review.copyRunning')
+		return code === 'folderInUse' ? t('admin.dataExport.review.nowInUse') : fallback
+	}
 
 	const review = async () => {
 		try {
 			setReviewing(true)
 			setResult(await analyzeFolders())
-			setSelectedFolders([])
+			setFolderNotices({})
 		} catch (error) {
 			console.error('Review error:', error)
 			showMessage(t('admin.dataExport.review.failed'), 'error')
@@ -65,17 +64,19 @@ export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage
 				: current
 		)
 
-	const toggleFolder = (key: string) => setSelectedFolders((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]))
-
-	/** Deletes them one by one and says which ones could not be deleted. */
-	const deleteFolders = async (keys: string[]) => {
-		setBusyFolders(keys)
-		const failed: string[] = []
-		for (const key of keys) {
-			const entityType = key.startsWith('Playlist:') ? 'Playlist' : 'Game'
-			const folderName = key.slice(entityType.length + 1)
-			try {
-				await deleteOrphanFolder(folderName, entityType)
+	/** Deletes them one by one, stops at the first that cannot be deleted and says why next to the button. */
+	const deleteFolders = async (items: Array<{ entityType: FolderReview['entityType']; folderName: string }>, notice: string) => {
+		setBusyFolders(items.map((item) => folderKey(item.entityType, item.folderName)))
+		let deleted = 0
+		try {
+			for (const { entityType, folderName } of items) {
+				try {
+					await deleteOrphanFolder(folderName, entityType)
+				} catch (error) {
+					console.error('Delete folder error:', error)
+					return notify(notice, reasonOf(error, t('admin.dataExport.folderDeleteFailed', { folder: folderName })), true)
+				}
+				deleted++
 				setResult(
 					(current) =>
 						current && {
@@ -83,30 +84,27 @@ export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage
 							totalFoldersInFilesystem: Math.max(0, current.totalFoldersInFilesystem - (entityType === 'Game' ? 1 : 0)),
 							folderReviews: current.folderReviews
 								?.map((item) => (item.entityType === entityType ? { ...item, folders: item.folders.filter((folder) => folder.folderName !== folderName) } : item))
-								// With only the one in use left there is nothing to decide.
-								.filter((item) => item.folders.some((folder) => !folder.savesHere)),
+								.filter((item) => item.folders.length > 0),
 						}
 				)
-			} catch (error) {
-				console.error('Delete folder error:', error)
-				failed.push(folderName)
 			}
+			notify(notice, t('admin.dataExport.review.foldersDeleted', { count: deleted }))
+		} finally {
+			setBusyFolders([])
 		}
-		setBusyFolders([])
-		setSelectedFolders((current) => current.filter((key) => !keys.includes(key)))
-		if (failed.length > 0) showMessage(t('admin.dataExport.folderDeleteFailed', { folder: failed.join(', ') }), 'error')
-		else showMessage(t('admin.dataExport.review.foldersDeleted', { count: keys.length }), 'success')
 	}
 
-	const deleteFolder = async (entityType: FolderReview['entityType'], folderName: string) => {
-		if (await askConfirm(t('admin.dataExport.confirmDeleteTitle'), t('admin.dataExport.confirmDeleteOrphanFolder', { folder: folderName })))
-			await deleteFolders([folderKey(entityType, folderName)])
+	const deleteFolder = async (item: FolderReview, folder: ReviewedFolder) => {
+		const message = t(`admin.dataExport.review.${item.ownerId == null ? 'confirmGone' : 'confirmKeepNow'}`, { name: item.name })
+		if (await askConfirm(t('admin.dataExport.confirmDeleteTitle'), message))
+			await deleteFolders([{ entityType: item.entityType, folderName: folder.folderName }], folderKey(item.entityType, folder.folderName))
 	}
 
-	const deleteSelectedFolders = async () => {
-		if (selectedFolders.length === 0) return
-		if (await askConfirm(t('admin.dataExport.confirmDeleteTitle'), t('admin.dataExport.confirmDeleteSelectedOrphanFolders', { count: selectedFolders.length })))
-			await deleteFolders(selectedFolders)
+	const deleteRepeated = async () => {
+		const items = folderReviews.flatMap((item) =>
+			item.folders.filter((folder) => folder.repeated).map((folder) => ({ entityType: item.entityType, folderName: folder.folderName }))
+		)
+		if (await askConfirm(t('admin.dataExport.confirmDeleteTitle'), t('admin.dataExport.review.confirmRepeated', { count: items.length }))) await deleteFolders(items, REPEATED)
 	}
 
 	const useFolderImages = async (item: FolderReview, folderName: string) => {
@@ -116,10 +114,10 @@ export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage
 			await takeFolderImages(folderName, item.entityType)
 			setResult(await analyzeFolders())
 			await refreshGames(filters)
-			showMessage(t('admin.dataExport.review.imagesUsed', { name: item.name }), 'success')
+			notify(key, t('admin.dataExport.review.imagesUsed'))
 		} catch (error) {
 			console.error('Use folder images error:', error)
-			showMessage(t('admin.dataExport.review.imagesFailed', { name: item.name }), 'error')
+			notify(key, reasonOf(error, t('admin.dataExport.review.imagesFailed', { name: item.name })), true)
 		} finally {
 			setBusyFolders([])
 		}
@@ -164,18 +162,15 @@ export const useDataAnalysis = (askConfirm: AskConfirm, showMessage: ShowMessage
 	return {
 		result,
 		reviewing,
-		unusedFolders,
-		safeFolders,
-		selectedFolders,
+		folderReviews,
+		folderNotices,
 		busyFolders,
 		deletingGameIds,
 		dismissingDuplicateGroups,
 		getDuplicateGroupKey,
 		review,
-		toggleFolder,
-		selectFolders: setSelectedFolders,
 		deleteFolder,
-		deleteSelectedFolders,
+		deleteRepeated,
 		useFolderImages,
 		deleteDuplicateGame,
 		dismissDuplicateGroup,

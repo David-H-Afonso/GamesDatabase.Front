@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { DataAnalysis } from './useDataAnalysis'
 import { ActionRow } from './ActionRow'
 import { DuplicateGroupCard } from './DuplicateGroupCard'
-import { FolderReviewCard } from './FolderReviewCard'
+import { FolderReviewCard, RepeatedFolders } from './FolderReviewCard'
 
 // A library that was never synced lists every game; the count above still says how many.
 const MISSING_FOLDERS_SHOWN = 100
@@ -10,11 +10,10 @@ const MISSING_FOLDERS_SHOWN = 100
 /** One review for everything that may be left over: games entered twice and image folders nobody uses. */
 export const ReviewSection = ({ analysis }: { analysis: DataAnalysis }) => {
 	const { t } = useTranslation()
-	const { result, reviewing, unusedFolders, safeFolders, selectedFolders, busyFolders, review, selectFolders, deleteSelectedFolders } = analysis
+	const { result, reviewing, review, folderReviews } = analysis
 	const groups = result?.databaseDuplicates?.duplicateGroups ?? []
-	const folders = result?.folderReviews ?? []
+	const left = folderReviews.reduce((total, item) => total + item.folders.length, 0)
 	const missing = result?.missingGameFolders ?? []
-	const allSelected = safeFolders.length > 0 && safeFolders.every((key) => selectedFolders.includes(key))
 
 	return (
 		<section className='de-section'>
@@ -43,34 +42,17 @@ export const ReviewSection = ({ analysis }: { analysis: DataAnalysis }) => {
 
 					{result.storageAvailable !== false && (
 						<section aria-labelledby='de-review-folders'>
-							<div className='de-review__head'>
-								<div>
-									<h3 id='de-review-folders'>{t('admin.dataExport.review.foldersTitle')}</h3>
-									<p className='de-review__note' role='status'>
-										{unusedFolders.length > 0
-											? t('admin.dataExport.review.foldersFound', { count: unusedFolders.length })
-											: t('admin.dataExport.review.foldersNone', { count: result.totalFoldersInFilesystem })}
-									</p>
-								</div>
-								{unusedFolders.length > 1 && (
-									<div className='de-review__tools'>
-										<button type='button' className='gdb-text-button' onClick={() => selectFolders(allSelected ? [] : safeFolders)}>
-											{t(allSelected ? 'admin.dataExport.review.selectNone' : 'admin.dataExport.review.selectAll')}
-										</button>
-										<button
-											type='button'
-											className='gdb-button de-danger'
-											onClick={() => void deleteSelectedFolders()}
-											disabled={selectedFolders.length === 0 || busyFolders.length > 0}>
-											{t('admin.dataExport.deleteSelectedFolders', { count: selectedFolders.length })}
-										</button>
-									</div>
-								)}
-							</div>
+							<h3 id='de-review-folders'>{t('admin.dataExport.review.foldersTitle')}</h3>
+							<p className='de-review__note' role='status'>
+								{left > 0 ? t('admin.dataExport.review.foldersFound', { count: left }) : t('admin.dataExport.review.foldersNone', { count: result.totalFoldersInFilesystem })}
+							</p>
+							<RepeatedFolders analysis={analysis} />
 							<div className='de-review__list'>
-								{folders.map((item) => (
-									<FolderReviewCard key={`${item.entityType}:${item.ownerId ?? item.folders[0].folderName}`} review={item} analysis={analysis} />
-								))}
+								{folderReviews.flatMap((item) =>
+									item.folders
+										.filter((folder) => !folder.repeated)
+										.map((folder) => <FolderReviewCard key={`${item.entityType}:${folder.folderName}`} review={item} folder={folder} analysis={analysis} />)
+								)}
 							</div>
 							{missing.length > 0 && (
 								<details className='de-review__missing'>

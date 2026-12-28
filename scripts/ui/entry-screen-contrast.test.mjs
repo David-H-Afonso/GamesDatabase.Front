@@ -160,7 +160,7 @@ describe('Scoped entry and legacy control styles retain normal-text AA without c
 
 	for (const theme of themes) it(`${theme} keeps the state of a reviewed folder readable, in use or not`, () => {
 		const values = variables(theme), folder = block(dataExport, '.de-folder {'), surface = declarations(folder).background
-		for (const selector of ['p {', '&.is-current .de-folder__use'])
+		for (const selector of ['p {', '.de-folder__use'])
 			normalTextAA(color(declarations(block(folder, selector)).color, values), color(surface, values), `${theme} folder ${selector}`)
 	})
 
