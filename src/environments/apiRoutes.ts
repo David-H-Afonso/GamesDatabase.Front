@@ -13,7 +13,7 @@ export const apiRoutes = {
 		recommendations: '/collection/recommendations/preview',
 	},
 	artworkImages: { proxy: '/artwork-images/proxy' },
-	onboarding: { base: '/onboarding', start: '/onboarding/start', samples: '/onboarding/samples', keep: '/onboarding/samples/keep', views: '/onboarding/views' },
+	onboarding: { base: '/onboarding', start: '/onboarding/start', samples: '/onboarding/samples', keep: '/onboarding/samples/keep' },
 	metadataJobs: {
 		base: '/metadata-autofill/jobs',
 		current: '/metadata-autofill/jobs/current',
@@ -100,22 +100,12 @@ export const apiRoutes = {
 		currentNetworkJob: '/Export/network-jobs/current',
 		cancelNetworkJob: (id: string) => `/Export/network-jobs/${id}/cancel`,
 		analyzeFolders: '/DataExport/analyze-folders',
-		analyzeDuplicateGames: '/DataExport/analyze-duplicate-games',
 		deleteOrphanFolder: '/DataExport/orphan-folder',
+		useFolderImages: '/DataExport/folders/use-images',
 		deleteDuplicateGame: (id: number) => `/DataExport/duplicate-games/${id}`,
 		dismissDuplicateGames: '/DataExport/duplicate-games/dismiss',
 		updateImageUrls: '/DataExport/update-image-urls',
 		clearImageCache: '/DataExport/clear-image-cache',
-	},
-
-	/** Game Views endpoints */
-	gameViews: {
-		base: '/gameviews',
-		byId: (id: number) => `/gameviews/${id}`,
-		pin: (id: number) => `/gameviews/${id}/pin`,
-		create: '/gameviews',
-		update: (id: number) => `/gameviews/${id}`,
-		delete: (id: number) => `/gameviews/${id}`,
 	},
 
 	/** Playlist endpoints */

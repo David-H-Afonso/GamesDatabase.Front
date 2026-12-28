@@ -1,18 +1,15 @@
 // Doubled class: it wins over the styles of whichever panel hosts the menu.
 .gdb-game-menu.gdb-game-menu {
-	--gdb-field-height: 40px;
-	--gdb-field-padding: 6px 10px;
-	--gdb-field-size: 14px;
-
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	padding: 7px;
+	gap: 6px;
+	padding: 3px 0;
 	font: 450 14px/1.5 var(--gdb-body);
 	text-align: left;
 
 	.gdb-game-menu__name {
 		margin: 0;
+		padding: 4px 10px 0;
 		overflow: hidden;
 		font-weight: 650;
 		text-overflow: ellipsis;
@@ -21,52 +18,55 @@
 	.gdb-game-menu__fields {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
 	}
-	.gdb-game-menu__fields > label,
-	.gdb-game-menu__fields > .gdb-picker {
+	// Who it is played with keeps its own list, dressed as one more row.
+	.gdb-picker {
 		display: grid;
-		grid-template-columns: 76px minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
-		gap: 4px 10px;
 		margin: 0;
 		font: inherit;
 	}
 	.gdb-picker__label {
+		padding-left: 10px;
 		font: inherit;
+		color: inherit;
+	}
+	.gdb-picker__trigger {
+		justify-content: flex-end;
+		min-height: 40px;
+		font-size: inherit;
+		padding: 8px 10px;
+		border-color: transparent;
+		background: transparent;
 		color: var(--gdb-secondary);
+		text-align: right;
 	}
 	.gdb-picker > :not(.gdb-picker__label, .gdb-picker__trigger) {
 		grid-column: 1 / -1;
 	}
-	.gdb-game-menu__fields > label {
-		color: var(--gdb-secondary);
-	}
-	select {
-		box-sizing: border-box;
-		width: 100%;
-		min-width: 0;
-		min-height: var(--gdb-field-height);
-		padding: var(--gdb-field-padding);
-		border: 1px solid var(--gdb-control);
-		border-radius: var(--gdb-radius-md);
-		background: var(--gdb-input);
-		color: var(--gdb-text);
-		font: 450 var(--gdb-field-size) / 1.5 var(--gdb-body);
+	// Choosing a value takes the whole menu: the rest comes back with it.
+	&:has(.gdb-menu-page) > :not(.gdb-game-menu__name, .gdb-game-menu__fields),
+	&:has(.gdb-menu-page) .gdb-picker {
+		display: none;
 	}
 	.gdb-game-menu__facts {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px 12px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 14px;
 		margin: 0;
-		padding-top: 12px;
-		border-top: 1px solid var(--gdb-line);
+		padding: 0 10px;
+		font-size: var(--gdb-font-sm);
 
+		> div {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
 		dt {
 			display: flex;
 			align-items: center;
 			gap: 5px;
-			font-size: var(--gdb-font-xs);
 			color: var(--gdb-secondary);
 		}
 		dt .gdb-icon {
@@ -75,7 +75,6 @@
 		}
 		dd {
 			margin: 0;
-			min-height: 21px;
 		}
 		button {
 			padding: 0;
@@ -94,6 +93,8 @@
 		flex-wrap: wrap;
 		gap: 8px;
 		margin: 0;
+		padding: 0 10px;
+		font-size: var(--gdb-font-sm);
 		color: var(--gdb-secondary);
 	}
 	.gdb-game-menu__actions {
@@ -106,9 +107,9 @@
 			display: flex;
 			align-items: center;
 			gap: 10px;
-			min-height: 44px;
+			min-height: 40px;
 			width: 100%;
-			padding: 8px;
+			padding: 8px 10px;
 			border: 0;
 			border-radius: var(--gdb-radius-md);
 			background: transparent;
@@ -134,8 +135,6 @@
 }
 @media (max-width: 650px) {
 	.gdb-game-menu.gdb-game-menu {
-		--gdb-field-size: 16px;
-		--gdb-field-height: 44px;
 		font-size: var(--gdb-font-lg);
 	}
 }

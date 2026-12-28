@@ -166,8 +166,6 @@ Cypress.Commands.add('mockApiRoutes', () => {
 	cy.intercept('GET', `${API}/gamereplaytypes/active`, []).as('getReplayTypes')
 
 	// Game views — must return an array, NOT a paged object
-	cy.intercept('GET', `${API}/gameviews*`, []).as('getGameViews')
-	cy.intercept('POST', `${API}/gameviews/*/use`, []).as('recordViewUse')
 
 	// Replays & History
 	cy.intercept('GET', `${API}/games/*/replays`, []).as('getReplays')

@@ -84,15 +84,23 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 			{ label: t('admin.steam.wishlist.markAs'), onSelect: () => onMark(item) },
 			{ label: t(`admin.steam.wishlist.${item.ownedAt ? 'notOwned' : 'markOwned'}`), onSelect: () => onOwned(item, !item.ownedAt) },
 			{ label: t('admin.steam.wishlist.analyzeOne'), onSelect: () => void startAnalysis(item.appId), disabled: active || startingAnalysis },
-			{ label: t('admin.steam.wishlist.openPage', { provider: 'Steam' }), href: prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/` },
-			...(keyPage ? [{ label: t('admin.steam.wishlist.openPage', { provider: 'GG.deals' }), href: keyPage }] : []),
-			{ label: t(akp.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'AllKeyShop' }), href: akp.pageUrl ?? akp.searchUrl },
-			...(isDlc
-				? []
-				: [
-						{ label: t(archivedcatalog.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'ArchivedCatalog' }), href: archivedcatalog.pageUrl ?? archivedcatalog.searchUrl },
-						...archivedcatalog.archivelinks.map((href, index) => ({ label: `${t('admin.steam.wishlist.downloadArchive')}${archivedcatalog.archivelinks.length > 1 ? ` ${index + 1}` : ''}`, href })),
-					]),
+			{
+				label: t('admin.steam.wishlist.stores'),
+				entries: [
+					{ label: t('admin.steam.wishlist.openPage', { provider: 'Steam' }), href: prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/` },
+					...(keyPage ? [{ label: t('admin.steam.wishlist.openPage', { provider: 'GG.deals' }), href: keyPage }] : []),
+					{ label: t(akp.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'AllKeyShop' }), href: akp.pageUrl ?? akp.searchUrl },
+					...(isDlc
+						? []
+						: [
+								{
+									label: t(archivedcatalog.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'ArchivedCatalog' }),
+									href: archivedcatalog.pageUrl ?? archivedcatalog.searchUrl,
+								},
+								...archivedcatalog.archivelinks.map((href, index) => ({ label: `${t('admin.steam.wishlist.downloadArchive')}${archivedcatalog.archivelinks.length > 1 ? ` ${index + 1}` : ''}`, href })),
+							]),
+				],
+			},
 		]
 	}
 

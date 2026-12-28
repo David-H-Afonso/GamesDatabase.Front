@@ -211,7 +211,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
-		min-height: 44px;
+		min-height: 40px;
 		padding: 8px 10px;
 		border: 0;
 		border-radius: var(--gdb-radius-sm);
@@ -221,6 +221,21 @@
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
+
+		> .gdb-icon {
+			flex: none;
+			width: 15px;
+			height: 15px;
+			color: var(--gdb-quiet);
+		}
+
+		&.wl-menu__back {
+			justify-content: flex-start;
+			margin-bottom: 4px;
+			border-bottom: 1px solid var(--gdb-line);
+			border-radius: var(--gdb-radius-sm) var(--gdb-radius-sm) 0 0;
+			font-weight: 600;
+		}
 
 		&:hover:not(:disabled),
 		&:focus-visible {
@@ -775,6 +790,11 @@ tr[data-tone='caution'] .wl-verdict {
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
+
+		&.wl-choices__back {
+			justify-content: flex-start;
+			font-weight: 600;
+		}
 
 		&:hover:not(:disabled) {
 			color: var(--gdb-accent);

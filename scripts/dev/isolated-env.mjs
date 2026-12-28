@@ -13,7 +13,7 @@ import { seed } from './seed.mjs'
 import { seedReplays } from './replays.mjs'
 import { seedWishlist } from './wishlist.mjs'
 
-export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true } = {}) {
+export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true, storage = false } = {}) {
 	const root = mkdtempSync(join(tmpdir(), 'gdb-isolated-'))
 	const processes = []
 	const close = async () => {
@@ -42,7 +42,9 @@ export async function startEnvironment({ games = 60, wishlist = 24, journal = 'W
 				GAMESDATABASE_DB_PATH: join(root, 'synthetic.db'),
 				DatabaseSettings__JournalMode: journal,
 				DataExportOptions__ExportPath: join(root, 'exports'),
-				NetworkSync__Enabled: 'false',
+				// With storage, copies and their review work against a temporary folder.
+				NetworkSync__Enabled: String(storage),
+				...(storage ? { NetworkSync__NetworkPath: join(root, 'storage') } : {}),
 				Wishlist__ArchivedCatalog__Enabled: 'false',
 				JWT_SECRET_KEY: randomBytes(48).toString('base64'),
 				HOUSEHOLD_REDIRECT_URIS: 'https://household.invalid/callback',

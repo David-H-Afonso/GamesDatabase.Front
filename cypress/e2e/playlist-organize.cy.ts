@@ -24,7 +24,7 @@ describe('Organizing playlists with the keyboard', () => {
 		cy.intercept('GET', `${API}/playlists/groups`, [{ id: 1, name: 'Fixture folder', sortOrder: 1 }])
 		cy.intercept('POST', `${API}/playlists/reorder`, { statusCode: 204 }).as('reorderLists')
 		cy.intercept('POST', `${API}/playlists/groups/reorder`, { statusCode: 204 }).as('reorderFolders')
-		cy.visit('/#/playlists/7')
+		cy.visit('/playlists/7')
 		organize()
 	})
 

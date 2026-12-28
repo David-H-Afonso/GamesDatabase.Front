@@ -61,7 +61,6 @@ const mockDeleteGameById = vi.fn().mockResolvedValue(undefined)
 const mockBulkUpdateGamesById = vi.fn().mockResolvedValue({ updatedCount: 2, totalRequested: 2 })
 const mockUpdateGameById = vi.fn().mockResolvedValue(undefined)
 const mockFetchGameDetails = vi.fn()
-const mockLoadPublicGameViews = vi.fn().mockResolvedValue(undefined)
 const mockMetadata = vi.hoisted(() => ({ start: vi.fn(), artwork: vi.fn() }))
 let metadataBatch: { busy: boolean; artworkField?: 'cover' } | null = null
 vi.mock('@/components/Collection/gameMetadataContext', () => ({
@@ -86,10 +85,6 @@ vi.mock('@/hooks', () => ({
 		deleteGameById: mockDeleteGameById,
 		bulkUpdateGamesById: mockBulkUpdateGamesById,
 		updateGameById: mockUpdateGameById,
-	}),
-	useGameViews: () => ({
-		publicGameViews: [],
-		loadPublicGameViews: mockLoadPublicGameViews,
 	}),
 	useGameStatus: () => ({ fetchActiveStatusList: vi.fn() }),
 	useGamePlatform: () => ({ fetchList: vi.fn(), fetchActiveList: vi.fn() }),
@@ -175,7 +170,6 @@ const defaultState: Partial<RootState> = {
 	theme: {
 		currentTheme: 'dark',
 		cardStyle: 'row',
-		viewMode: 'default',
 		availableThemes: [],
 	},
 	games: {
@@ -373,13 +367,12 @@ describe('HomeComponent', () => {
 		expect(store.getState().theme.cardStyle).toBe('card')
 	})
 
-	it('refreshes the active game view when a replay mutation requests refresh', async () => {
+	it('refreshes the Library when a replay mutation requests refresh', async () => {
 		const HomeComponent = await loadHomeComponent()
 		renderWithProviders(<HomeComponent />, {
 			preloadedState: {
 				...defaultState,
 				auth: { user: { id: 1, username: 'Refresh fixture', role: 'Standard' }, token: 'fixture', refreshToken: null, isAuthenticated: true, loading: false, error: null },
-				theme: { ...defaultState.theme!, viewMode: 'goty2025' },
 				games: {
 					...defaultState.games!,
 					needsRefresh: true,
@@ -389,7 +382,7 @@ describe('HomeComponent', () => {
 		})
 
 		await waitFor(() => {
-			expect(mockRefreshGames).toHaveBeenCalledExactlyOnceWith({ page: 1, pageSize: 50, viewName: 'goty2025' }, expect.any(AbortSignal))
+			expect(mockRefreshGames).toHaveBeenCalledExactlyOnceWith({ page: 1, pageSize: 50, sortBy: 'name', sortDescending: false, releasedYear: 2026 }, expect.any(AbortSignal))
 		})
 	})
 

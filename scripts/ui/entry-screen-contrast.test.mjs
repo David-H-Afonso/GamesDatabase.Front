@@ -158,12 +158,10 @@ describe('Scoped entry and legacy control styles retain normal-text AA without c
 		for (const state of [rule, hover]) normalTextAA(color(state.color, values), color(state.background, values), `${theme} enabled Login`)
 	})
 
-	for (const theme of themes) it(`${theme} keeps all three export summary states readable at the actual nested declaration`, () => {
-		const values = variables(theme), summary = block(dataExport, '.summary-value')
-		for (const selector of ['&.success', '&.warning', '&.error']) {
-			const rule = declarations(block(summary, selector))
-			normalTextAA(color(rule.color, values), color(values['--surface'], values), `${theme} export ${selector}`)
-		}
+	for (const theme of themes) it(`${theme} keeps the state of a reviewed folder readable, in use or not`, () => {
+		const values = variables(theme), folder = block(dataExport, '.de-folder {'), surface = declarations(folder).background
+		for (const selector of ['p {', '&.is-current .de-folder__use'])
+			normalTextAA(color(declarations(block(folder, selector)).color, values), color(surface, values), `${theme} folder ${selector}`)
 	})
 
 	for (const theme of themes) it(`${theme} keeps the active per-game export override badge readable`, () => {

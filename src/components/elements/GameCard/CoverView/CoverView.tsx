@@ -46,13 +46,25 @@ const CoverView = ({ game, openDetails, onAutoFill, isSelected = false, onSelect
 	useLayoutEffect(() => {
 		const menu = panel.current
 		if (!editor || !menu || getComputedStyle(menu).position === 'fixed') return
-		menu.classList.remove('is-above')
-		menu.style.translate = ''
-		const below = menu.getBoundingClientRect()
-		const top = cover.current?.getBoundingClientRect().bottom ?? 0
-		menu.classList.toggle('is-above', below.bottom > window.innerHeight - 12 && top - 62 >= below.height)
-		const overflow = below.right - (document.documentElement.clientWidth - 12)
-		if (overflow > 0) menu.style.translate = `${-overflow}px 0`
+		const fit = () => {
+			menu.classList.remove('is-above')
+			menu.style.translate = ''
+			const below = menu.getBoundingClientRect()
+			const top = cover.current?.getBoundingClientRect().bottom ?? 0
+			const hidden = below.bottom - (window.innerHeight - 12)
+			const above = hidden > 0 && top - 62 >= below.height
+			menu.classList.toggle('is-above', above)
+			const overflow = Math.max(0, below.right - (document.documentElement.clientWidth - 12))
+			// With no room on either side it climbs over the cover instead of leaving the screen.
+			const climb = above ? 0 : Math.max(0, Math.min(hidden, below.top - 12))
+			if (overflow > 0 || climb > 0) menu.style.translate = `${-overflow}px ${-climb}px`
+		}
+		fit()
+		// Opening one part of the menu changes its height.
+		if (typeof ResizeObserver === 'undefined') return
+		const observer = new ResizeObserver(fit)
+		observer.observe(menu)
+		return () => observer.disconnect()
 	}, [editor])
 	useEffect(() => {
 		if (!editor) return

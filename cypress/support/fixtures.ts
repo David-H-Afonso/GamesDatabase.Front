@@ -1,7 +1,7 @@
 import fixture from '../fixtures/games.json'
 
 export const API = '**/api'
-export const LIBRARY = '/#/library'
+export const LIBRARY = '/library'
 export const games = fixture.data
 export const firstGame = games[0]
 export const paged = (data: unknown[], overrides: Record<string, unknown> = {}) => ({ ...fixture, data, totalCount: data.length, totalPages: data.length ? 1 : 0, ...overrides })

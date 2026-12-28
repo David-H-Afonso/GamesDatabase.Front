@@ -3,7 +3,7 @@ import type { SVGProps } from 'react'
 const paths = {
 	home: 'M3 11 12 3 21 11 M5 10v11h14V10 M9 21v-7h6v7',
 	library: 'M4 5h4v15H4z M10 5h4v15h-4z M16 5l4-1 3 14-4 1z',
-	focus: 'M12 2v3 M12 19v3 M2 12h3 M19 12h3 M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+	focus: 'M7.4 6.5h9.2a5 5 0 0 1 4.9 4.1l.9 4.7a2.7 2.7 0 0 1-4.7 2.3L15.4 15H8.6l-2.3 2.6a2.7 2.7 0 0 1-4.7-2.3l.9-4.7a5 5 0 0 1 4.9-4.1Z M8 9v3.4 M6.3 10.7h3.4',
 	playlists: 'M5 4h11v16H3V4z M20 7v12 M7 8h5 M7 12h5 M7 16h3',
 	wishlist: 'M12 20.5 4.6 13.2a4.7 4.7 0 0 1 6.6-6.6l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.6Z',
 	statistics: 'M4 20V10h4v10 M10 20V4h4v16 M16 20V7h4v13 M2 21h20',
@@ -23,6 +23,8 @@ const paths = {
 	back: 'M19 12H5 m5-5-5 5 5 5',
 	up: 'm7 14 5-5 5 5',
 	down: 'm7 10 5 5 5-5',
+	next: 'm9 6 6 6-6 6',
+	previous: 'm15 6-6 6 6 6',
 	edit: 'm15 4 5 5 M4 20l5-1L21 7l-4-4L5 15l-1 5Z',
 	copy: 'M8 8h13v13H8z M16 8V3H3v13h5',
 	more: 'M5 12h.01 M12 12h.01 M19 12h.01',
@@ -52,6 +54,7 @@ const paths = {
 /** Marks inside a shape, heavier than its outline so they read at 18 pixels. */
 const dots: Partial<Record<CollectionIconName, string>> = {
 	palette: 'M7.6 12.2h.01 M9.4 8h.01 M13.9 7h.01 M17.1 10.4h.01',
+	focus: 'M14.6 11.9h.01 M17.2 9.6h.01',
 	dice: 'M6.2 12.7h.01 M10.8 12.7h.01 M8.5 15h.01 M6.2 17.3h.01 M10.8 17.3h.01 M14.6 7.6h.01 M17 10h.01',
 }
 

@@ -158,7 +158,6 @@ export interface GameQueryParameters extends QueryParameters {
 	nameSearch?: NameSearch
 	searchMetadata?: boolean
 	maxStory?: number
-	viewId?: number
 	/** Only the games of this playlist; the other filters still apply. */
 	playlistId?: number
 	statusId?: number
@@ -186,7 +185,6 @@ export interface GameQueryParameters extends QueryParameters {
 	// Filter by critic provider
 	criticProvider?: string
 	// View name for custom views
-	viewName?: string
 	replayStartedFrom?: string
 	replayStartedTo?: string
 	replayFinishedFrom?: string

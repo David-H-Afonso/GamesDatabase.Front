@@ -7,7 +7,6 @@ import { getPlaylists } from '@/services/PlaylistService/PlaylistService'
 import { useRuleCatalogs } from '@/hooks/useRuleCatalogs'
 import { PlaylistPickerField } from '@/components/Playlists/PlaylistPicker'
 import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
-import { getGameViews } from '@/services/GameViewService/GameViewService'
 import { invalidateCollection, isCollectionConflict } from '@/services/CollectionService/collectionEvents'
 import type { CollectionTotals, HomeConfig, HomeRow, HomeRowResult, HomeSource } from '@/models/api/Collection'
 import type { Game } from '@/models/api/Game'
@@ -74,7 +73,7 @@ export default function CollectionHome() {
 		filterForm = useRef<HTMLFormElement>(null)
 	const sources = useCollectionResource(
 		'home-sources',
-		(signal) => Promise.all([getPlaylists(signal), getPlaylistGroups(), getGameViews(undefined, signal)]).then(([lists, groups, views]) => ({ lists, groups, views })),
+		(signal) => Promise.all([getPlaylists(signal), getPlaylistGroups()]).then(([lists, groups]) => ({ lists, groups })),
 		Boolean(draft)
 	)
 	const previewKey = JSON.stringify(draft?.rows ?? [])
@@ -88,23 +87,19 @@ export default function CollectionHome() {
 		Boolean(draft)
 	)
 	const draftResults = new Map((draftResolved.data ?? []).map((result) => [result.rowId, result]))
-	const lists = sources.data?.lists ?? [],
-		views = sources.data?.views ?? []
+	const lists = sources.data?.lists ?? []
 	const sourceName = (row: HomeRow, result?: HomeRowResult) => {
 		const source = row.source
 		return (
 			result?.sourceName ||
 			(source.kind === 'playlist'
 				? lists.find((list) => list.id === source.playlistId)?.name
-				: source.kind === 'view'
-					? views.find((view) => view.id === source.viewId)?.name
-					: undefined) ||
+				: undefined) ||
 			t(
 				(
 					{
 						playingNow: 'gallery.home.playingNow',
 						playlist: 'gallery.home.playlist',
-						view: 'gallery.home.view',
 						filter: 'gallery.home.filtered',
 						summary: 'gallery.home.statistics',
 						recommendations: 'gallery.discovery.recommendations',
@@ -136,7 +131,6 @@ export default function CollectionHome() {
 	}, [requestedCustomization, config.data, setParams])
 	const viewAll = (row: HomeRow) => {
 		if (row.source.kind === 'playlist') navigate(`/playlists/${row.source.playlistId}`)
-		else if (row.source.kind === 'view') navigate(`/library?viewId=${row.source.viewId}`)
 		else if (row.source.kind === 'summary') navigate('/statistics')
 		else navigate(`/library/rows/${encodeURIComponent(row.id)}`)
 	}
@@ -180,13 +174,11 @@ export default function CollectionHome() {
 		const source: HomeSource =
 			kind === 'playlist'
 				? { kind, playlistId: lists[0]?.id ?? 0 }
-				: kind === 'view'
-					? { kind, viewId: views[0]?.id ?? 0 }
-					: kind === 'filter'
-						? { kind, rules: blankPlaylistRules() }
-						: kind === 'recommendations'
-							? { kind, recommendations: { includedStatusIds: [], excludedStatusIds: [] } }
-							: { kind }
+				: kind === 'filter'
+					? { kind, rules: blankPlaylistRules() }
+					: kind === 'recommendations'
+						? { kind, recommendations: { includedStatusIds: [], excludedStatusIds: [] } }
+						: { kind }
 		setRowDraft({ ...rowDraft, source, previewCount: kind === 'recommendations' ? Math.min(rowDraft.previewCount, dailyPickLimit) : rowDraft.previewCount })
 	}
 	const saveRow = (event: FormEvent) => {
@@ -540,8 +532,6 @@ export default function CollectionHome() {
 									{t('gallery.home.sourcePlaylist')}
 								</option>
 								<option value='filter'>{t('gallery.home.sourceFilter')}</option>
-								{/* Views are becoming playlists: only a row that still has one can keep it. */}
-								{rowDraft.source.kind === 'view' && <option value='view'>{t('gallery.home.sourceView')}</option>}
 								<option value='playingNow'>{t('gallery.home.sourcePlaying')}</option>
 								<option value='recommendations'>{t('gallery.discovery.recommendations')}</option>
 								<option value='summary'>{t('gallery.home.sourceSummary')}</option>
@@ -555,21 +545,6 @@ export default function CollectionHome() {
 								value={rowDraft.source.playlistId}
 								onPick={(playlist) => setRowDraft({ ...rowDraft, source: { kind: 'playlist', playlistId: playlist.id } })}
 							/>
-						)}
-						{rowDraft.source.kind === 'view' && (
-							<label>
-								{t('gallery.home.viewLabel')}
-								<select value={rowDraft.source.viewId} onChange={(event) => setRowDraft({ ...rowDraft, source: { kind: 'view', viewId: Number(event.target.value) } })} required>
-									{!views.some((view) => rowDraft.source.kind === 'view' && view.id === rowDraft.source.viewId) && (
-										<option value={rowDraft.source.viewId}>{t('gallery.home.unavailable')}</option>
-									)}
-									{views.map((view) => (
-										<option key={view.id} value={view.id}>
-											{view.name}
-										</option>
-									))}
-								</select>
-							</label>
 						)}
 						{rowDraft.source.kind === 'filter' && (
 							<div className='gdb-home-filter-summary'>

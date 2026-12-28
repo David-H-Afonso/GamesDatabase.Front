@@ -193,6 +193,7 @@ describe('owned playlist folders, selection and explicit order', () => {
 		const user = userEvent.setup(),
 			options = `${i18n.t('playlists.options')}: Second list`
 		await user.click(screen.getByRole('button', { name: options }))
+		await user.click(within(screen.getByRole('dialog', { name: options })).getByRole('button', { name: i18n.t('gallery.playlist.place') }))
 		await user.click(within(screen.getByRole('dialog', { name: options })).getByRole('button', { name: 'Move up' }))
 		await waitFor(() => expect(actions.onReorder).toHaveBeenCalledWith([8, 7, 9]))
 		expect(await screen.findByRole('alert')).toBeInTheDocument()
@@ -229,13 +230,14 @@ describe('owned playlist folders, selection and explicit order', () => {
 		const pinned = within(screen.getByRole('heading', { name: 'Pinned' }).closest('section')!)
 		expect(pinned.getByRole('button', { name: /^Second list/ })).toBeInTheDocument()
 		const name = `${i18n.t('playlists.options')}: Ungrouped list`
-		for (const [label, action] of [
+		for (const [label, action, group] of [
 			['Pin to the top', actions.onPin],
 			['Edit playlist', actions.onEdit],
-			['Export JSON', actions.onExport],
+			['Export JSON', actions.onExport, i18n.t('gallery.playlist.copyOrExport')],
 			['Delete', actions.onDelete],
-		] as const) {
+		] as Array<[string, unknown, string?]>) {
 			await userEvent.click(screen.getByRole('button', { name }))
+			if (group) await userEvent.click(within(screen.getByRole('dialog', { name })).getByRole('button', { name: group }))
 			await userEvent.click(within(screen.getByRole('dialog', { name })).getByRole('button', { name: label }))
 			expect(action).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 9, name: 'Ungrouped list' }))
 		}

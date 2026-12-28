@@ -76,13 +76,6 @@ const importExportIcon = (
 	</svg>
 )
 
-const gameViewsIcon = (
-	<svg {...iconProps}>
-		<rect x='3' y='4' width='18' height='16' rx='2' />
-		<path d='M3 9h18M9 9v11' />
-	</svg>
-)
-
 const auditIcon = (
 	<svg {...iconProps}>
 		<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' />
@@ -120,7 +113,6 @@ export const ADMIN_TABS: AdminTab[] = [
 	{ path: 'played-status', to: '/admin/played-status', labelKey: 'admin.nav.playedStatus', icon: playedStatusIcon },
 	{ path: 'replay-types', to: '/admin/replay-types', labelKey: 'admin.nav.replayTypes', icon: replayTypesIcon },
 	{ path: 'data-export', to: '/admin/data-export', labelKey: 'admin.nav.importExport', icon: importExportIcon },
-	{ path: 'game-views', to: '/admin/game-views', labelKey: 'admin.nav.gameViews', icon: gameViewsIcon },
 	{ path: 'audit-log', to: '/admin/audit-log', labelKey: 'admin.nav.audit', icon: auditIcon },
 	{ path: 'backup-schedule-users', to: '/admin/backup-schedule-users', labelKey: 'admin.nav.backupScheduleUsers', icon: backupIcon, adminOnly: true },
 	{ path: 'preferences', to: '/admin/preferences', labelKey: 'admin.nav.preferences', icon: preferencesIcon },

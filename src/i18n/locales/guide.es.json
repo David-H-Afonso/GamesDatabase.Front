@@ -33,11 +33,7 @@
 	"examplesAdded": "Los ejemplos ya están en tu biblioteca.",
 	"useCollection": "Usar mi biblioteca",
 	"tryExamples": "Probar seis juegos de ejemplo",
-	"examplesHelpLegacy": "Añade seis juegos ficticios y una playlist manual. Se identifican como ejemplos y no están vinculados a Steam.",
-	"examplesHelp": "Añade seis juegos ficticios, una playlist manual y tres vistas guardadas de ejemplo. Los juegos se identifican como ejemplos y no están vinculados a Steam.",
-	"createViews": "Añadir tres vistas de ejemplo",
-	"viewsRetained": "Son vistas guardadas normales. Siguen disponibles al terminar la guía, incluso si borras los juegos ficticios. Tus vistas existentes no se sustituyen.",
-	"viewHidden": "Esta vista se ha ocultado. Puedes volver a mostrarla desde la gestión de vistas.",
+	"examplesHelp": "Añade seis juegos ficticios, una playlist manual y tres automáticas de ejemplo. Los juegos se identifican como ejemplos y no están vinculados a Steam.",
 	"ownHelp": "Sigue la guía con tus juegos. No se añaden juegos ni playlists por ti.",
 	"openLibrary": "Abrir Biblioteca",
 	"addGame": "Añadir un juego",
@@ -66,14 +62,7 @@
 			"intro": "Biblioteca contiene toda tu colección. Busca por nombre, elige un layout y abre un juego para editarlo.",
 			"one": "Empieza por el título. El icono Steam activa la búsqueda; despliega las opciones para elegir estado o plataforma.",
 			"two": "Usa Editar juego para fechas, notas, valoraciones e imágenes. Guardar aplica solo los campos que has cambiado.",
-			"three": "La estrella marca un favorito. Los filtros y las vistas guardadas te ayudan a encontrarlo después."
-		},
-		"views": {
-			"title": "Ten tus vistas a mano",
-			"intro": "Una vista recuerda filtros y orden, no una copia separada de tus juegos. Se actualiza a medida que cambia tu biblioteca.",
-			"one": "Favoritos, Sin valorar y Juegos cortos te dan tres puntos de partida útiles. Abre una de abajo para ver cómo funcionan sus criterios.",
-			"two": "Las vistas siguen en Biblioteca después del recorrido. Puedes renombrarlas o cambiar sus filtros sin modificar los juegos.",
-			"three": "Los atajos usan tus elecciones recientes. Fija hasta dos favoritas con la chincheta para tenerlas siempre a mano."
+			"three": "La estrella marca un favorito. Los filtros te ayudan a encontrarlo después."
 		},
 		"organize": {
 			"title": "Pon orden en tu colección",
@@ -91,7 +80,7 @@
 		},
 		"home": {
 			"title": "Haz que Inicio te resulte útil",
-			"intro": "Elige las playlists, vistas, filtros y resúmenes que quieres ver al abrir la app.",
+			"intro": "Elige las playlists, filtros y resúmenes que quieres ver al abrir la app.",
 			"one": "Personaliza Inicio para añadir, ocultar u ordenar filas. Quitar una fila no elimina sus juegos.",
 			"two": "Guardar fila actualiza el borrador de Inicio. Guardar inicio es el paso final que conserva tu composición.",
 			"three": "Jugando ahora cambia cada 20 segundos; su pausa discreta permite parar o reanudar. Destacar un juego no cambia su estado."

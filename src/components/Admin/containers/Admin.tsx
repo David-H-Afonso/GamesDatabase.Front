@@ -9,7 +9,6 @@ import AdminStatus from '../AdminStatus'
 import AdminPlayWith from '../AdminPlayWith'
 import AdminPlayedStatus from '../AdminPlayedStatus'
 import AdminDataExport from '../AdminDataExport'
-import AdminGameViews from '../AdminGameViews'
 import AdminUsers from '../AdminUsers'
 import { AdminPreferences } from '../AdminPreferences'
 import AdminReplayTypes from '../AdminReplayTypes'
@@ -25,7 +24,6 @@ const TAB_ELEMENTS: Record<string, ReactElement> = {
 	'played-status': <AdminPlayedStatus />,
 	'replay-types': <AdminReplayTypes />,
 	'data-export': <AdminDataExport />,
-	'game-views': <AdminGameViews />,
 	'audit-log': <AdminAuditLog />,
 	'backup-schedule-users': <AdminBackupScheduleUsers />,
 	'preferences': <AdminPreferences />,

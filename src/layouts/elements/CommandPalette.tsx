@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { setTheme, setViewMode } from '@/store/features/theme/themeSlice'
+import { setTheme } from '@/store/features/theme/themeSlice'
 import { setFilters } from '@/store/features/games/gamesSlice'
 import { logoutUser } from '@/store/features/auth/authSlice'
 import { selectIsAdmin } from '@/store/features/auth/selector'
@@ -131,8 +131,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 	}
 
 	const applySearch = () => {
-		dispatch(setViewMode('default'))
-		dispatch(setFilters({ ...filters, search: undefined, nameSearch: search, searchMetadata: true, viewName: undefined, viewId: undefined, page: 1 }))
+		dispatch(setFilters({ ...filters, search: undefined, nameSearch: search, searchMetadata: true, page: 1 }))
 		go('/library')
 	}
 
@@ -277,7 +276,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 						{ p: 'play-with', label: t('admin.nav.playWith') },
 						{ p: 'played-status', label: t('admin.nav.playedStatus') },
 						{ p: 'replay-types', label: t('admin.nav.replayTypes') },
-						{ p: 'game-views', label: t('admin.nav.gameViews') },
 						{ p: 'data-export', label: t('admin.nav.importExport') },
 						{ p: 'audit-log', label: t('admin.nav.audit') },
 						{ p: 'preferences', label: t('admin.nav.preferences') },

@@ -57,7 +57,6 @@ describe('AdminLayout', () => {
 		expect(screen.getByText('Jugado')).toBeInTheDocument()
 		expect(screen.getByText('Tipos de rejugada')).toBeInTheDocument()
 		expect(screen.getByText('Importar y exportar')).toBeInTheDocument()
-		expect(screen.getByText('Vistas')).toBeInTheDocument()
 		expect(screen.getByText('Auditoría')).toBeInTheDocument()
 		expect(screen.getByText('Preferencias')).toBeInTheDocument()
 	})
@@ -111,12 +110,6 @@ describe('AdminLayout', () => {
 	it('marks Importar/Exportar link active when on data-export route', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/data-export' })
 		const link = screen.getByText('Importar y exportar')
-		expect(link.className).toContain('active')
-	})
-
-	it('marks Vistas de Juego link active when on game-views route', () => {
-		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/game-views' })
-		const link = screen.getByText('Vistas')
 		expect(link.className).toContain('active')
 	})
 

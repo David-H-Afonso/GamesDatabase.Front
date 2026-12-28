@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CollectionIcon } from './CollectionIcon'
+import { MenuPages } from './MenuGroup'
 import './CollectionMenu.scss'
 
 const focusable = 'button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])'
@@ -29,6 +30,7 @@ export const CollectionMenu = ({
 		[position, setPosition] = useState<CSSProperties>({ visibility: 'hidden' })
 	const trigger = useRef<HTMLButtonElement>(null),
 		panel = useRef<HTMLDivElement>(null),
+		focused = useRef(false),
 		id = useId()
 	const close = () => {
 		setOpen(false)
@@ -55,10 +57,20 @@ export const CollectionMenu = ({
 		})
 	}
 	useLayoutEffect(() => {
-		if (open) place()
+		if (!open) return
+		place()
+		// Opening one part of the menu changes its height.
+		if (typeof ResizeObserver === 'undefined' || !panel.current) return
+		const observer = new ResizeObserver(place)
+		observer.observe(panel.current)
+		return () => observer.disconnect()
 	}, [open])
 	useLayoutEffect(() => {
-		if (open && position.visibility !== 'hidden') panel.current?.querySelector<HTMLElement>(focusable)?.focus({ preventScroll: true })
+		if (!open) focused.current = false
+		else if (position.visibility !== 'hidden' && !focused.current) {
+			focused.current = true
+			panel.current?.querySelector<HTMLElement>(focusable)?.focus({ preventScroll: true })
+		}
 	}, [open, position])
 	useEffect(() => {
 		if (!open) return
@@ -131,7 +143,7 @@ export const CollectionMenu = ({
 			{open &&
 				createPortal(
 					<div ref={panel} id={id} role='dialog' aria-label={label} className={`gdb-context-menu__panel ${panelClassName}`} style={position}>
-						{children(close)}
+						<MenuPages>{children(close)}</MenuPages>
 					</div>,
 					trigger.current?.closest('dialog[open]')?.querySelector('[data-gdb-modal-layer]') ?? document.body
 				)}

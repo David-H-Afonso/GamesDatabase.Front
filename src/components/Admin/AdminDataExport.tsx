@@ -6,7 +6,7 @@ import { useDataAnalysis } from './dataExport/useDataAnalysis'
 import { DatabaseSection } from './dataExport/DatabaseSection'
 import { NetworkSection } from './dataExport/NetworkSection'
 import { StorageSection } from './dataExport/StorageSection'
-import { DuplicatesSection } from './dataExport/DuplicatesSection'
+import { ReviewSection } from './dataExport/ReviewSection'
 import '@/components/Collection/CollectionControls.scss'
 import './AdminDataExport.scss'
 
@@ -56,8 +56,8 @@ export const AdminDataExport: React.FC = () => {
 			<div className='export-import-sections'>
 				<DatabaseSection askConfirm={askConfirm} showMessage={showMessage} onBusy={setDatabaseBusy} />
 				<NetworkSection disabled={databaseBusy} />
-				<StorageSection analysis={analysis} showMessage={showMessage} />
-				<DuplicatesSection analysis={analysis} />
+				<StorageSection showMessage={showMessage} />
+				<ReviewSection analysis={analysis} />
 			</div>
 
 			<ConfirmDialog

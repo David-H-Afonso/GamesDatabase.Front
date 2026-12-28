@@ -103,7 +103,7 @@ describe('Explicit random scope and daily Home source', () => {
 			},
 		]).as('dailyRows')
 		cy.intercept('GET', `${API}/home/rows/daily/games*`, paged(picks, { pageSize: 28 })).as('fullDaily')
-		cy.visit('/#/')
+		cy.visit('/')
 		cy.wait('@dailyRows')
 		cy.get('.gdb-home-shelf').should('contain.text', 'Up to six picks, fixed until 00:00 UTC')
 		cy.get('.gdb-home-shelf .gdb-home-game')

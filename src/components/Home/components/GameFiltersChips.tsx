@@ -24,9 +24,6 @@ interface Props {
 	onSortChange: (sortBy: string, sortDescending: boolean) => void
 	viewMode?: 'card' | 'row' | 'cover'
 	onViewModeChange?: (mode: 'card' | 'row' | 'cover') => void
-	publicGameViews?: Array<{ id: number; name: string }>
-	currentView?: string
-	onViewChange?: (viewName: string) => void
 	selectedCount?: number
 	totalCount?: number
 	onSelectAll?: () => void
@@ -41,8 +38,6 @@ interface Props {
 	bulkImagesDisabled?: boolean
 	/** Open the Export modal for the currently selected games */
 	onBulkExport?: () => void
-	locked?: boolean
-	appliedFilterCount?: number
 	selecting?: boolean
 	onToggleSelection?: () => void
 	onToggleColumns?: () => void
@@ -91,9 +86,6 @@ const GameFiltersChips: React.FC<Props> = ({
 	onSortChange,
 	viewMode,
 	onViewModeChange,
-	publicGameViews = [],
-	currentView = 'default',
-	onViewChange,
 	selectedCount = 0,
 	totalCount = 0,
 	onSelectAll,
@@ -107,8 +99,6 @@ const GameFiltersChips: React.FC<Props> = ({
 	onBulkRefreshImages,
 	bulkImagesDisabled = false,
 	onBulkExport,
-	locked = false,
-	appliedFilterCount,
 	selecting = false,
 	onToggleSelection,
 }) => {
@@ -120,7 +110,7 @@ const GameFiltersChips: React.FC<Props> = ({
 	const nameSearchRef = useRef<NameSearchFieldHandle>(null)
 	const appliedCountId = useId()
 	const availableSorts = appliedFilters.playlistId ? [{ value: 'playlist', labelKey: 'gallery.playlist.listOrder' }, ...sortOptions] : sortOptions
-	const appliedCount = appliedFilterCount ?? (locked ? 0 : countGameFilters(appliedFilters))
+	const appliedCount = countGameFilters(appliedFilters)
 	const extraFiltersRef = useRef<HTMLDetailsElement>(null)
 	const popoverOpenerRef = useRef<HTMLElement | null>(null)
 	const { t } = useTranslation()
@@ -128,14 +118,14 @@ const GameFiltersChips: React.FC<Props> = ({
 	const chipsContainerRef = useRef<HTMLDivElement | null>(null)
 	useEffect(() => {
 		const focusSearch = (event: KeyboardEvent) => {
-			if (locked || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
+			if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
 			if (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]')) return
 			event.preventDefault()
 			document.getElementById('search-input')?.focus()
 		}
 		window.addEventListener('keydown', focusSearch)
 		return () => window.removeEventListener('keydown', focusSearch)
-	}, [locked])
+	}, [])
 
 	const dispatch = useAppDispatch()
 	const cardColumns = useAppSelector((state) => (state.theme.cardColumns === 3 ? 3 : 4))
@@ -519,7 +509,7 @@ const GameFiltersChips: React.FC<Props> = ({
 			{(selectedCount > 0 || selecting) && (
 				<LibrarySelectionToolbar
 					selectedCount={selectedCount}
-					selectionKey={JSON.stringify([currentUser?.id, selectionKey, appliedFilters, currentView])}
+					selectionKey={JSON.stringify([currentUser?.id, selectionKey, appliedFilters])}
 					onSelectAll={onToggleSelection ? onSelectAll : undefined}
 					onDeselectAll={onDeselectAll}
 					onBulkEdit={onBulkEdit}
@@ -561,11 +551,10 @@ const GameFiltersChips: React.FC<Props> = ({
 								type='search'
 								autoComplete='off'
 								className='game-filters-chips__input-search'
-								placeholder={t(locked ? 'gallery.home.view' : 'gallery.library.search')}
+								placeholder={t('gallery.library.search')}
 								value={localSearch}
-								disabled={locked}
 								maxLength={250}
-								aria-keyshortcuts={locked ? undefined : '/'}
+								aria-keyshortcuts='/'
 								onChange={(e) => handleLocalSearchChange(e.target.value)}
 							/>
 							<kbd aria-hidden='true'>/</kbd>
@@ -573,47 +562,31 @@ const GameFiltersChips: React.FC<Props> = ({
 					</div>
 
 					<div className='gdb-phone-sort-direction'>
-						{locked ? (
-							<span className='gdb-sort-marker' aria-hidden='true'>
-								<CollectionIcon name='sort' />
-							</span>
-						) : (
-							<SortDirectionButton
-								descending={!!filters.sortDescending}
-								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-							/>
-						)}
+						<SortDirectionButton
+							descending={!!filters.sortDescending}
+							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+						/>
 					</div>
 					<div className='game-filters-chips__field game-filters-chips__field--inline game-filters-chips__field--sort'>
 						<label className='sr-only' htmlFor='sort-select'>
 							{t('home.filters.sortBy')}
 						</label>
-						{locked ? (
-							<span className='gdb-sort-marker' aria-hidden='true'>
-								<CollectionIcon name='sort' />
-							</span>
-						) : (
-							<SortDirectionButton
-								disabled={locked}
-								descending={!!filters.sortDescending}
-								title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
-								onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
-							/>
-						)}
+						<SortDirectionButton
+							descending={!!filters.sortDescending}
+							title={filters.sortDescending ? t('home.sorting.descending') : t('home.sorting.ascending')}
+							onToggle={() => onSortChange(filters.sortBy || 'name', !filters.sortDescending)}
+						/>
 						<select
 							id='sort-select'
-							disabled={locked}
 							className='game-filters-chips__select-pill'
-							value={locked ? '__view' : filters.sortBy || 'name'}
+							value={filters.sortBy || 'name'}
 							onChange={(e) => onSortChange(e.target.value, filters.sortDescending || false)}>
-							{locked && <option value='__view'>{t('gallery.library.savedViewOrder')}</option>}
-							{!locked &&
-								availableSorts.map((option) => (
-									<option key={option.value} value={option.value}>
-										{t(option.labelKey)}
-									</option>
-								))}
+							{availableSorts.map((option) => (
+								<option key={option.value} value={option.value}>
+									{t(option.labelKey)}
+								</option>
+							))}
 						</select>
 					</div>
 
@@ -640,35 +613,6 @@ const GameFiltersChips: React.FC<Props> = ({
 				</div>
 
 				<div className='game-filters-chips__top-right'>
-					{onViewChange && (
-						<div className='game-filters-chips__field game-filters-chips__field--inline game-filters-chips__field--view'>
-							<label className='sr-only' htmlFor='view-select'>
-								{t('home.view')}
-							</label>
-							<span className='game-filters-chips__control-icon game-filters-chips__control-icon--view' title={t('home.view')} aria-hidden='true'>
-								<svg viewBox='0 0 24 24' fill='currentColor'>
-									<path
-										fillRule='evenodd'
-										d='M9 6C9 4.34315 7.65685 3 6 3H4C2.34315 3 1 4.34315 1 6V8C1 9.65685 2.34315 11 4 11H6C7.65685 11 9 9.65685 9 8V6ZM7 6C7 5.44772 6.55228 5 6 5H4C3.44772 5 3 5.44772 3 6V8C3 8.55228 3.44772 9 4 9H6C6.55228 9 7 8.55228 7 8V6Z'
-									/>
-									<path
-										fillRule='evenodd'
-										d='M9 16C9 14.3431 7.65685 13 6 13H4C2.34315 13 1 14.3431 1 16V18C1 19.6569 2.34315 21 4 21H6C7.65685 21 9 19.6569 9 18V16ZM7 16C7 15.4477 6.55228 15 6 15H4C3.44772 15 3 15.4477 3 16V18C3 18.5523 3.44772 19 4 19H6C6.55228 19 7 18.5523 7 18V16Z'
-									/>
-									<path d='M11 7C11 6.44772 11.4477 6 12 6H22C22.5523 6 23 6.44772 23 7C23 7.55228 22.5523 8 22 8H12C11.4477 8 11 7.55228 11 7ZM11 17C11 16.4477 11.4477 16 12 16H22C22.5523 16 23 16.4477 23 17C23 17.5523 22.5523 18 22 18H12C11.4477 18 11 17.5523 11 17Z' />
-								</svg>
-							</span>
-							<select id='view-select' className='game-filters-chips__select-view' value={currentView} onChange={(e) => onViewChange(e.target.value)}>
-								<option value='default'>{t('home.viewDefault')}</option>
-								{publicGameViews.map((view) => (
-									<option key={view.id} value={view.name}>
-										{view.name}
-									</option>
-								))}
-							</select>
-						</div>
-					)}
-
 					{onViewModeChange && viewMode && (
 						<div className='game-filters-chips__mobile-controls-viewtoggle game-filters-chips__view-toggle'>
 							<button
@@ -706,7 +650,6 @@ const GameFiltersChips: React.FC<Props> = ({
 
 					<button
 						type='button'
-						disabled={locked}
 						aria-expanded={showAdvancedFilters}
 						aria-label={t('gallery.library.filters')}
 						aria-describedby={appliedCount ? appliedCountId : undefined}
@@ -944,20 +887,6 @@ const GameFiltersChips: React.FC<Props> = ({
 								{/* MOVED CONTROLS (hidden controls from top row) */}
 								{!onToggleSelection && (
 									<div className='game-filters-chips__moved-controls'>
-										{onViewChange && (
-											<div className='game-filters-chips__moved-controls-view game-filters-chips__field game-filters-chips__field--inline'>
-												<label htmlFor='view-select-mobile'>{t('home.view')}</label>
-												<select id='view-select-mobile' className='game-filters-chips__select-view' value={currentView} onChange={(e) => onViewChange(e.target.value)}>
-													<option value='default'>{t('home.viewDefault')}</option>
-													{publicGameViews.map((view) => (
-														<option key={view.id} value={view.name}>
-															{view.name}
-														</option>
-													))}
-												</select>
-											</div>
-										)}
-
 										{onSelectAll && (
 											<button
 												type='button'

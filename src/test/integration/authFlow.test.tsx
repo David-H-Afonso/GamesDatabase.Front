@@ -71,15 +71,6 @@ vi.mock('@/environments', () => ({
 				delete: (id: number) => `/gameplayedstatus/${id}`,
 				reorder: '/gameplayedstatus/reorder',
 			},
-			gameViews: {
-				base: '/gameviews',
-				public: '/gameviews/public',
-				byId: (id: number) => `/gameviews/${id}`,
-				create: '/gameviews',
-				update: (id: number) => `/gameviews/${id}`,
-				delete: (id: number) => `/gameviews/${id}`,
-				configuration: (id: number) => `/gameviews/${id}/configuration`,
-			},
 			gameReplayTypes: {
 				base: '/gamereplaytypes',
 				active: '/gamereplaytypes/active',

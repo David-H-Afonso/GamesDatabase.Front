@@ -56,15 +56,6 @@ vi.mock('@/environments', () => ({
 				delete: (id: number) => `/gameplayedstatus/${id}`,
 				reorder: '/gameplayedstatus/reorder',
 			},
-			gameViews: {
-				base: '/gameviews',
-				public: '/gameviews/public',
-				byId: (id: number) => `/gameviews/${id}`,
-				create: '/gameviews',
-				update: (id: number) => `/gameviews/${id}`,
-				delete: (id: number) => `/gameviews/${id}`,
-				configuration: (id: number) => `/gameviews/${id}/configuration`,
-			},
 			users: {
 				base: '/users',
 				byId: (id: number) => `/users/${id}`,
@@ -157,20 +148,6 @@ describe('games thunks — fetchGames', () => {
 		const pg = store.getState().games.pagination
 		expect(pg.page).toBe(2)
 		expect(pg.totalCount).toBe(100)
-	})
-
-	it('does not send default as a custom view name', async () => {
-		let requestedUrl = ''
-		server.use(
-			http.get(`${BASE}/games`, ({ request }) => {
-				requestedUrl = request.url
-				return HttpResponse.json(makePagedResult())
-			})
-		)
-
-		await store.dispatch(fetchGames({ viewName: 'default', page: 1 }))
-
-		expect(new URL(requestedUrl).searchParams.has('viewName')).toBe(false)
 	})
 })
 

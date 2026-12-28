@@ -10,7 +10,7 @@ import {
 	getCurrentNetworkBackup,
 	cancelNetworkBackup,
 	analyzeFolders,
-	analyzeDatabaseDuplicates,
+	takeFolderImages,
 	deleteOrphanFolder,
 	deleteDuplicateGame,
 	dismissDuplicateGames,
@@ -165,16 +165,19 @@ describe('DataExportService', () => {
 			expect(result.totalGamesInDatabase).toBe(100)
 		})
 
-		it('analyzeDatabaseDuplicates calls GET', async () => {
-			mockFetch.mockResolvedValue({ totalGamesInDatabase: 50, duplicateGroups: [] })
-			const result = await analyzeDatabaseDuplicates()
-			expect(result.duplicateGroups).toEqual([])
+		it('takeFolderImages calls POST with the folder', async () => {
+			mockFetch.mockResolvedValue({ folderName: 'Spare' })
+			await takeFolderImages('Spare', 'Playlist')
+			expect(mockFetch).toHaveBeenCalledWith(
+				expect.stringContaining('/folders/use-images'),
+				expect.objectContaining({ method: 'POST', body: { folderName: 'Spare', entityType: 'Playlist' } })
+			)
 		})
 
 		it('deleteOrphanFolder calls DELETE with folder name', async () => {
-			mockFetch.mockResolvedValue({ folderName: 'Old Game', deleted: true, message: 'Deleted' })
+			mockFetch.mockResolvedValue({ folderName: 'Old Game' })
 			const result = await deleteOrphanFolder('Old Game')
-			expect(result.deleted).toBe(true)
+			expect(result.folderName).toBe('Old Game')
 			expect(mockFetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'DELETE', body: { folderName: 'Old Game', entityType: 'Game' } }))
 		})
 

@@ -5,7 +5,6 @@ import type { RecommendationFilters } from './Discovery'
 export type HomeSource =
 	| { kind: 'playingNow' }
 	| { kind: 'playlist'; playlistId: number }
-	| { kind: 'view'; viewId: number }
 	| { kind: 'filter'; rules: PlaylistRules }
 	| { kind: 'summary' }
 	| { kind: 'recommendations'; recommendations: RecommendationFilters }

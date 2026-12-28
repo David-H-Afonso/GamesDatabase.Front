@@ -138,7 +138,8 @@ const ui = {
 		await user.selectOptions(screen.getByRole('combobox', { name: source }), value)
 	},
 	async exportAs(user: User, format: 'JSON' | 'CSV') {
-		await ui.list(user, `Exportar ${format}`)
+		await ui.list(user, 'Exportar la lista')
+		await user.click(screen.getByRole('menuitem', { name: `Exportar ${format}` }))
 	},
 	async importSheet(user: User) {
 		await ui.list(user, 'Actualizar la lista')
@@ -356,19 +357,21 @@ describe('SteamWishlistPanel: sources', () => {
 	it('offers the same pages from the menu of each game', async () => {
 		const { user } = await ui.open()
 		await user.click(screen.getByRole('button', { name: 'Más opciones de Amber Signal' }))
+		expect(screen.getAllByRole('menuitem')).toHaveLength(6)
+		await user.click(screen.getByRole('menuitem', { name: 'Ver en tiendas y descargas' }))
 		const hrefs = screen.getAllByRole('menuitem').map((entry) => entry.getAttribute('href'))
 		expect(hrefs).toEqual([
-			null,
-			null,
-			null,
-			null,
 			null,
 			'https://store.steampowered.com/app/10/',
 			'https://www.allkeyshop.com/blog/amber',
 			'https://archived-source.invalid/amber/',
 			archivelink,
 		])
-		await user.keyboard('{ArrowDown}')
+		expect(screen.getAllByRole('menuitem')[1]).toHaveFocus()
+		// Escape leaves the group first, back on the entry that opened it.
+		await user.keyboard('{Escape}')
+		expect(screen.getByRole('menuitem', { name: 'Ver en tiendas y descargas' })).toHaveFocus()
+		await user.keyboard('{Home}{ArrowDown}')
 		expect(screen.getByRole('menuitem', { name: 'Ver detalle' })).toHaveFocus()
 		await user.keyboard('{Escape}')
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument()

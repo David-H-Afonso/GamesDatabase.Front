@@ -168,12 +168,13 @@ const postForm = <T>(endpoint: string, fields: Record<string, string | File>): P
 }
 
 /** Says what importing this file would change. Nothing is written. */
-export const previewImport = async (csvFile: File): Promise<ImportSummary> =>
-	await postForm(environment.apiRoutes.dataExport.fullImportPreview, { csvFile })
+export const previewImport = async (csvFile: File): Promise<ImportSummary> => await postForm(environment.apiRoutes.dataExport.fullImportPreview, { csvFile })
 
 /** Merges a previewed copy into the library; the server saves a copy of the current one first. */
 export const importFullDatabase = async (csvFile: File, confirmation: string): Promise<{ safetyCopyId: string; summary: ImportSummary; result: FullImportResult }> =>
-	await postForm<{ safetyCopyId: string; summary: ImportSummary; result: FullImportResult }>(environment.apiRoutes.dataExport.fullImport, { csvFile, confirmation }).then(collectionChanged)
+	await postForm<{ safetyCopyId: string; summary: ImportSummary; result: FullImportResult }>(environment.apiRoutes.dataExport.fullImport, { csvFile, confirmation }).then(
+		collectionChanged
+	)
 
 export const listSafetyCopies = async (): Promise<SafetyCopy[]> =>
 	await customFetch(environment.apiRoutes.dataExport.safetyCopies, { method: 'GET', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
@@ -223,7 +224,7 @@ export interface NetworkBackupReport {
 		playlistsSynced: number
 		playlistImagesSynced: number
 	}
-	failedImages: Array<{ gameName: string; imageTypes: string[] }>
+	failedImages: Array<{ gameName: string; imageTypes: string[]; kind?: 'game' | 'playlist'; id?: number | null; reason?: 'missing' | 'download' }>
 	omittedRows?: string[] | null
 }
 
@@ -256,67 +257,54 @@ export const getCurrentNetworkBackup = async (): Promise<{ job: NetworkBackupJob
 export const cancelNetworkBackup = async (id: string): Promise<{ job: NetworkBackupJob }> =>
 	await customFetch(environment.apiRoutes.dataExport.cancelNetworkJob(id), { method: 'POST', baseURL: environment.baseUrl, timeout: environment.api?.timeout })
 
-/**
- * Analyzes folders to detect duplicates and orphan folders
- * @returns Analysis result with statistics and issues found
- */
+export interface ReviewedFolder {
+	folderName: string
+	/** The next copy of the game or playlist is written here. */
+	savesHere: boolean
+	/** A stored image address points inside this folder. */
+	showsImages: boolean
+	images: Array<{ type: 'cover' | 'hero' | 'logo'; url: string; sizeBytes: number }>
+	sizeBytes: number
+	fileCount: number
+	modifiedAt?: string | null
+	savedName?: string | null
+}
+
+export interface FolderReview {
+	entityType: 'Game' | 'Playlist'
+	name: string
+	/** Absent when it belongs to nothing in the library. */
+	ownerId?: number | null
+	folders: ReviewedFolder[]
+}
+
+/** Repeated games and the image folders that need a decision. */
 export const analyzeFolders = async (): Promise<{
 	totalGamesInDatabase: number
 	totalFoldersInFilesystem: number
-	difference: number
-	potentialDuplicates: Array<{
-		gameName: string
-		folderNames: string[]
-		reason: string
-	}>
-	orphanFolders: Array<{
-		folderName: string
-		fullPath: string
-		reason?: string
-		createdAt?: string
-		modifiedAt?: string
-		sizeBytes?: number
-		fileCount?: number
-	}>
-	missingGameFolders: Array<{
-		gameId: number
-		gameName: string
-		expectedFolderName: string
-		expectedFullPath: string
-	}>
-	databaseDuplicates?: {
-		totalGamesInDatabase: number
-		duplicateGroups: DatabaseDuplicateGroup[]
-	}
-}> => {
-	const endpoint = environment.apiRoutes.dataExport.analyzeFolders
-
-	return await customFetch(endpoint, {
+	missingGameFolders: Array<{ gameId: number; gameName: string }>
+	databaseDuplicates?: DatabaseDuplicatesResult
+	folderReviews?: FolderReview[]
+	/** False when the server has no image storage. */
+	storageAvailable?: boolean
+}> =>
+	await customFetch(environment.apiRoutes.dataExport.analyzeFolders, {
 		method: 'GET',
 		baseURL: environment.baseUrl,
 		timeout: environment.api?.timeout,
 	})
-}
 
-/**
- * Analyzes the database to find games with duplicate or near-duplicate names.
- * Accessible to all authenticated users.
- * @returns Result with groups of duplicate games
- */
-export const analyzeDatabaseDuplicates = async (): Promise<{
-	totalGamesInDatabase: number
-	duplicateGroups: DatabaseDuplicateGroup[]
-}> => {
-	const endpoint = environment.apiRoutes.dataExport.analyzeDuplicateGames
-
-	return await customFetch(endpoint, {
-		method: 'GET',
+/** The game or playlist takes the images of that folder, which keeps the ones it had. */
+export const takeFolderImages = async (folderName: string, entityType: 'Game' | 'Playlist'): Promise<{ folderName: string }> =>
+	await customFetch(environment.apiRoutes.dataExport.useFolderImages, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: { folderName, entityType },
 		baseURL: environment.baseUrl,
 		timeout: environment.api?.timeout,
-	})
-}
+	}).then(collectionChanged)
 
-export const deleteOrphanFolder = async (folderName: string, entityType: 'Game' | 'Playlist' = 'Game'): Promise<{ folderName: string; deleted: boolean; message: string }> => {
+export const deleteOrphanFolder = async (folderName: string, entityType: 'Game' | 'Playlist' = 'Game'): Promise<{ folderName: string }> => {
 	const endpoint = environment.apiRoutes.dataExport.deleteOrphanFolder
 
 	return await customFetch(endpoint, {

@@ -35,20 +35,5 @@ describe('Favorites journeys', () => {
 		cy.wait('@favoritesOnly')
 		cy.get('.gdb-library-results .game-card').should('have.length', 1).and('contain.text', 'Hollow Knight')
 	})
-	it('creates a favorites GameView using its mature template and secondary ordering', () => {
-		cy.intercept('GET', `${API}/gameviews*`, []).as('getViews')
-		cy.intercept('POST', `${API}/gameviews`, (request) => {
-			expect(request.body.configuration.filterGroups[0].filters[0]).to.deep.include({ field: 'Favorite', operator: 'Equals', value: true })
-			expect(request.body.configuration.sorting[0]).to.deep.include({ field: 'Favorite', direction: 'Descending', order: 1 })
-			expect(request.body.configuration.sorting[1]).to.deep.include({ field: 'Grade', direction: 'Descending', order: 2 })
-			request.reply({ statusCode: 201, body: { id: 10, ...request.body } })
-		}).as('createView')
-		cy.visit('/#/admin/game-views')
-		cy.wait('@getViews')
-		cy.contains('button', 'Templates').click()
-		cy.contains('.template-card', 'Favorites').click()
-		cy.get('select').select('grade')
-		cy.contains('button', 'Create view').click()
-		cy.wait('@createView')
-	})
+
 })

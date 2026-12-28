@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createHashRouter } from 'react-router-dom'
+import { createBrowserRouter, createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout, EmptyLayout } from '@/layouts'
 import Home from '@/components/Home/containers/Home'
 import { Login, ProtectedRoute, PublicRoute, SteamCallback } from '@/components/Auth'
@@ -10,6 +10,7 @@ import HouseholdConsent from '@/components/Integrations/HouseholdConsent'
 import CollectionHome from '@/components/Collection/CollectionHome'
 import HomeRowLibrary from '@/components/Collection/HomeRowLibrary'
 import CollectionFallback from './CollectionFallback'
+import { adoptLegacyAddress, pathFromLegacyHash, usesHashAddresses } from './legacyHash'
 
 const Admin = lazy(() => import('@/components/Admin/containers/Admin'))
 const WishlistPage = lazy(() => import('@/components/Admin/WishlistPage'))
@@ -18,7 +19,7 @@ const FocusMode = lazy(() => import('@/components/Focus/FocusMode'))
 const CollectionStatistics = lazy(() => import('@/components/Collection/CollectionStatistics'))
 const CollectionShelves = lazy(() => import('@/components/Collection/CollectionShelves'))
 
-export const router = createHashRouter([
+const routes: RouteObject[] = [
 	{
 		path: '/login',
 		element: (
@@ -148,6 +149,8 @@ export const router = createHashRouter([
 		),
 		errorElement: <RouteError />,
 	},
+	// Saved views became automatic playlists.
+	{ path: '/admin/game-views', element: <Navigate to='/playlists' replace /> },
 	{
 		path: '/admin/*',
 		element: (
@@ -201,4 +204,16 @@ export const router = createHashRouter([
 			</EmptyLayout>
 		),
 	},
-])
+]
+
+const withHash = usesHashAddresses()
+if (!withHash) adoptLegacyAddress()
+
+export const router = withHash ? createHashRouter(routes) : createBrowserRouter(routes)
+
+// An old link pasted while the app is open only changes the hash, without loading the page again.
+if (!withHash)
+	window.addEventListener('hashchange', () => {
+		const path = pathFromLegacyHash(window.location.hash)
+		if (path) void router.navigate(path, { replace: true })
+	})

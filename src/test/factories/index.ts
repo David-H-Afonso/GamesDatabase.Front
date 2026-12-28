@@ -3,7 +3,6 @@ import type { GameStatus } from '@/models/api/GameStatus'
 import type { GamePlatform } from '@/models/api/GamePlatform'
 import type { GamePlayWith } from '@/models/api/GamePlayWith'
 import type { GamePlayedStatus } from '@/models/api/GamePlayedStatus'
-import type { GameView, ViewConfiguration } from '@/models/api/GameView'
 import type { GameReplay } from '@/models/api/GameReplay'
 import type { GameReplayType } from '@/models/api/GameReplayType'
 import type { GameHistoryEntry } from '@/models/api/GameHistoryEntry'
@@ -93,22 +92,6 @@ export function createGamePlayedStatus(overrides: Partial<GamePlayedStatus> = {}
 		isActive: true,
 		color: '#9C27B0',
 		sortOrder: id,
-		...overrides,
-	}
-}
-
-// ─── Game View ───────────────────────────────────────────────
-export function createGameView(overrides: Partial<GameView> = {}): GameView {
-	const id = overrides.id ?? nextId()
-	return {
-		id,
-		name: `View ${id}`,
-		isPublic: true,
-		createdAt: '2025-01-01T00:00:00Z',
-		updatedAt: '2025-01-01T00:00:00Z',
-		configuration: {
-			sorting: [],
-		} satisfies ViewConfiguration,
 		...overrides,
 	}
 }

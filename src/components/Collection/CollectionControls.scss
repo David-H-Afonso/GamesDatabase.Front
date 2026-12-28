@@ -50,8 +50,13 @@
 	color: var(--gdb-accent);
 	font-size: var(--gdb-font-sm);
 }
+// Icon buttons sit against each other: a ring outside them would run into their neighbours.
+.gdb-icon-button:focus-visible {
+	outline: 1.5px solid color-mix(in srgb, var(--gdb-text) 62%, transparent);
+	outline-offset: -5px;
+	background: transparent;
+}
 .gdb-button:focus-visible,
-.gdb-icon-button:focus-visible,
 .gdb-text-button:focus-visible,
 .gdb-form :is(input, textarea, select):focus-visible,
 .gdb-name-search :is(input, select, button, summary):focus-visible,

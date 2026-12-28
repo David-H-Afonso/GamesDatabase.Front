@@ -1,6 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { ThemeState } from '@/models/store/ThemeState'
-import type { ViewMode } from '@/models/ViewMode'
 import { AVAILABLE_THEMES, DEFAULT_THEME, normalizeThemeKey } from '@/assets/styles/themes/AVAILABLE_THEMES'
 import { NO_BACKGROUND, resolveBackgroundValue } from '@/assets/styles/themes/themeBackgrounds'
 
@@ -35,7 +34,6 @@ const initialState: ThemeState = {
 	availableThemes: [...AVAILABLE_THEMES],
 	cardStyle: 'cover',
 	cardColumns: 4,
-	viewMode: 'default',
 	backgroundByTheme: {},
 }
 
@@ -109,13 +107,10 @@ const themeSlice = createSlice({
 		setCardColumns: (state, action: PayloadAction<3 | 4>) => {
 			if (action.payload === 3 || action.payload === 4) state.cardColumns = action.payload
 		},
-		setViewMode: (state, action: PayloadAction<ViewMode>) => {
-			state.viewMode = action.payload
-		},
 		reset: () => initialState,
 	},
 })
 
-export const { setTheme, setThemeBackground, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, setViewMode, reset } = themeSlice.actions
+export const { setTheme, setThemeBackground, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, reset } = themeSlice.actions
 
 export default themeSlice.reducer

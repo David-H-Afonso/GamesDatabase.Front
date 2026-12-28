@@ -24,11 +24,11 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 			],
 			games: [firstGame],
 		})
-		cy.visit('/#/shelves')
+		cy.visit('/shelves')
 		cy.contains('h1', 'Shelves').should('be.visible')
 		cy.get('.gdb-shelf').should('have.length', 2)
 		cy.get('.gdb-shelf').each((shelf) => cy.wrap(shelf).find('.gdb-shelved-cover').should('have.length', 1).and('have.attr', 'aria-label').and('contain', 'Dark Souls'))
-		cy.contains('.gdb-shelf h3 a', 'Automatic list').should('have.attr', 'href', '#/playlists/8')
+		cy.contains('.gdb-shelf h3 a', 'Automatic list').should('have.attr', 'href', '/playlists/8')
 	})
 	it('Focus management opens without adding anything or syncing Steam', () => {
 		cy.intercept('GET', `${API}/playlists`, [focus])

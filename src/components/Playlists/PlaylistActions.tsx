@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { MenuGroup } from '@/components/Collection/MenuGroup'
 import { CollectionIcon, type CollectionIconName } from '@/components/Collection/CollectionIcon'
 import type { PlaylistSummary } from '@/models/api/Playlist'
 
@@ -35,16 +36,34 @@ export const PlaylistActions = ({ playlist, close, order, onLibrary, onPin, onEd
 			{label}
 		</button>
 	)
+	const duplicate = onDuplicate && action('copy', t('gallery.playlist.duplicate'), () => onDuplicate(playlist)),
+		exportFile = onExport && action('download', t('playlists.export'), () => onExport(playlist))
 	return (
 		<>
 			{onLibrary && action('library', t('gallery.library.seePlaylist'), () => onLibrary(playlist))}
 			{onPin && action('pin', t(playlist.pinned ? 'gallery.playlist.unpin' : 'gallery.playlist.pin'), () => onPin(playlist))}
 			{onEdit && action('edit', t('gallery.playlist.edit'), () => onEdit(playlist))}
-			{onDuplicate && action('copy', t('gallery.playlist.duplicate'), () => onDuplicate(playlist))}
-			{onMove && action('folder', t('gallery.playlist.move'), () => onMove(playlist))}
-			{onExport && action('download', t('playlists.export'), () => onExport(playlist))}
-			{order && action('up', t('common.moveUp'), order.onMoveUp, { disabled: !order.onMoveUp })}
-			{order && action('down', t('common.moveDown'), order.onMoveDown, { disabled: !order.onMoveDown })}
+			{order ? (
+				<>
+					<MenuGroup id='place' icon='folder' label={t('gallery.playlist.place')}>
+						{onMove && action('folder', t('gallery.playlist.move'), () => onMove(playlist))}
+						{action('up', t('common.moveUp'), order.onMoveUp, { disabled: !order.onMoveUp })}
+						{action('down', t('common.moveDown'), order.onMoveDown, { disabled: !order.onMoveDown })}
+					</MenuGroup>
+					{(onDuplicate || onExport) && (
+						<MenuGroup id='copy' icon='copy' label={t('gallery.playlist.copyOrExport')}>
+							{duplicate}
+							{exportFile}
+						</MenuGroup>
+					)}
+				</>
+			) : (
+				<>
+					{duplicate}
+					{onMove && action('folder', t('gallery.playlist.move'), () => onMove(playlist))}
+					{exportFile}
+				</>
+			)}
 			{onDelete && action('trash', t('common.delete'), () => onDelete(playlist), { danger: true })}
 		</>
 	)

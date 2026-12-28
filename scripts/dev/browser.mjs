@@ -42,6 +42,6 @@ export async function openBrowser({ webUrl, apiUrl }, { width = 1440, height = 9
 	// Default Admin has no password: selecting it signs in.
 	await page.locator('#username').fill('Admin')
 	await page.locator('form button[type="submit"]').click()
-	await page.waitForURL((url) => !url.hash.includes('login'))
+	await page.waitForURL((url) => url.pathname !== '/login')
 	return { browser, context, page, blocked }
 }

@@ -7,7 +7,7 @@ import type { Game } from '@/models/api/Game'
 import { NotFound } from '@/components/errors'
 
 /**
- * Deep-link entry point for `#/games/:id`.
+ * Deep-link entry point for `/games/:id`.
  * It deliberately reuses the existing details surface and never accepts or
  * persists service credentials in the browser.
  */

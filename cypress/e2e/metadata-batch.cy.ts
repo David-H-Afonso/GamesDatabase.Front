@@ -194,7 +194,7 @@ describe('Durable exact-scope metadata jobs (isolated UI contracts)', () => {
 			cy.wait('@manualJobLookup')
 			cy.findByRole('button', { name: 'Save 1 field', exact: true }).click()
 			cy.wait('@manualJobSave')
-			cy.hash().should('eq', '#/library')
+			cy.location('pathname').should('eq', '/library')
 		}
 		cy.get('dialog.gdb-metadata-job-sheet').should('be.visible')
 		cy.get('.gdb-metadata-job-results > li[data-state="review"]').should('not.exist')

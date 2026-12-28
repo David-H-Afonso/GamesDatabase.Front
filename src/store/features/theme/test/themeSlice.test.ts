@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
-import themeReducer, { setTheme, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, setViewMode, reset } from '../themeSlice'
+import themeReducer, { setTheme, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, reset } from '../themeSlice'
 import type { ThemeState } from '@/models/store/ThemeState'
 
 // jsdom does not implement globalThis.matchMedia; provide a minimal stub
@@ -40,10 +40,6 @@ describe('themeSlice — initial state', () => {
 		const chosen = themeReducer(initialState, setCardColumns(3))
 		expect(themeReducer(chosen, initializeTheme()).cardColumns).toBe(3)
 		expect(themeReducer({ ...initialState, cardColumns: undefined }, initializeTheme()).cardColumns).toBe(4)
-	})
-
-	it('viewMode defaults to default', () => {
-		expect(initialState.viewMode).toBe('default')
 	})
 })
 
@@ -162,7 +158,7 @@ describe('themeSlice — initializeTheme', () => {
 	})
 })
 
-describe('themeSlice — setCardStyle / setViewMode / reset', () => {
+describe('themeSlice — setCardStyle / reset', () => {
 	it('setCardStyle updates cardStyle', () => {
 		const next = themeReducer(initialState, setCardStyle('row'))
 		expect(next.cardStyle).toBe('row')
@@ -173,16 +169,9 @@ describe('themeSlice — setCardStyle / setViewMode / reset', () => {
 		expect(next.cardStyle).toBe('cover')
 	})
 
-	it('setViewMode updates viewMode', () => {
-		const next = themeReducer(initialState, setViewMode('goty2025'))
-		expect(next.viewMode).toBe('goty2025')
-	})
-
 	it('reset returns to initial state', () => {
-		let s = themeReducer(initialState, setCardStyle('row'))
-		s = themeReducer(s, setViewMode('goty2025'))
+		const s = themeReducer(initialState, setCardStyle('row'))
 		const next = themeReducer(s, reset())
 		expect(next.cardStyle).toBe('cover')
-		expect(next.viewMode).toBe('default')
 	})
 })

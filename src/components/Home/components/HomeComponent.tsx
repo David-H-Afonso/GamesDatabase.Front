@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState, useSyncExternalStore, lazy, Suspense } fr
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GameCard, GameCardSkeleton, ConfirmDialog, Toast } from '@/components/elements'
-import { useGames, useGameViews } from '@/hooks'
+import { useGames } from '@/hooks'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { setCardStyle, setViewMode } from '@/store/features/theme/themeSlice'
+import { setCardStyle } from '@/store/features/theme/themeSlice'
 import { setFilters as setGamesFilters, clearGamesRefresh } from '@/store/features/games/gamesSlice'
 import { selectGamesFilters, selectNeedsRefresh } from '@/store/features/games/selector'
 import type { GameQueryParameters } from '@/models/api/Game'
@@ -46,10 +46,9 @@ const rowHeaderColumns = [
 
 const HomeComponent = () => {
 	const { games, error, loading, lastAppliedFilters, pagination, refreshGames, deleteGameById } = useGames()
-	const { publicGameViews, loadPublicGameViews } = useGameViews()
 
 	const { t } = useTranslation()
-	const [searchParams, setSearchParams] = useSearchParams()
+	const [searchParams] = useSearchParams()
 	const requestedPlaylist = Number(searchParams.get('playlist'))
 	const playlistId = Number.isSafeInteger(requestedPlaylist) && requestedPlaylist > 0 ? requestedPlaylist : undefined
 	// A playlist is filtered and sorted on its own, so leaving it finds the library as it was.
@@ -61,7 +60,6 @@ const HomeComponent = () => {
 	const ownerId = useAppSelector((s) => s.auth.user?.id)
 	const libraryFilters = useAppSelector(selectGamesFilters)
 	const needsRefresh = useAppSelector(selectNeedsRefresh)
-	const viewMode = useAppSelector((s) => s.theme.viewMode ?? 'default')
 	const filters = useMemo<GameQueryParameters>(
 		() => (playlistId ? (playlistFilters.playlistId === playlistId ? playlistFilters : { playlistId, sortBy: 'playlist', sortDescending: false }) : libraryFilters),
 		[playlistId, playlistFilters, libraryFilters]
@@ -83,53 +81,25 @@ const HomeComponent = () => {
 	)
 	const [selecting, setSelecting] = useState(false),
 		[advancedColumns, setAdvancedColumns] = useState(false)
-	const rawViewId = searchParams.get('viewId'),
-		routeViewId = rawViewId ? Number(rawViewId) : undefined
-	const invalidView = rawViewId !== null && (!Number.isSafeInteger(routeViewId) || Number(routeViewId) <= 0)
-	const savedView = !playlistId && Boolean(rawViewId !== null || viewMode !== 'default')
 	const summary = useCollectionResource('collection-summary', getGamesSummary)
-	const query = useMemo<GameQueryParameters>(
-		() =>
-			savedView
-				? { page: filters.page ?? 1, pageSize: filters.pageSize ?? GALLERY_PAGE_SIZE, ...(routeViewId ? { viewId: routeViewId } : { viewName: viewMode }) }
-				: { ...filters, pageSize: filters.pageSize ?? GALLERY_PAGE_SIZE, viewId: undefined, viewName: undefined },
-		[filters, savedView, routeViewId, viewMode]
-	)
+	const query = useMemo<GameQueryParameters>(() => ({ ...filters, pageSize: filters.pageSize ?? GALLERY_PAGE_SIZE }), [filters])
 	const [viewError, setViewError] = useState<string | null>(null)
 	const [readRevision, setReadRevision] = useState(0)
-	const readFailed = Boolean(invalidView || viewError || error)
-	useDisplayedGames(invalidView || viewError || error ? [] : games, JSON.stringify(query), loading || !areFiltersEqual(query, lastAppliedFilters ?? null))
-	// Load public GameViews on mount
+	const readFailed = Boolean(viewError || error)
+	useDisplayedGames(viewError || error ? [] : games, JSON.stringify(query), loading || !areFiltersEqual(query, lastAppliedFilters ?? null))
 	useEffect(() => {
-		if (!token) return
-		loadPublicGameViews()
-	}, [loadPublicGameViews, token])
-
-	// An unavailable saved view stays unavailable; never silently show the whole library.
-	useEffect(() => {
-		if (!token || invalidView || needsRefresh) return
+		if (!token || needsRefresh) return
 		const controller = new AbortController()
 		setViewError(null)
 		void refreshGames(query, controller.signal).catch(() => {
 			if (!controller.signal.aborted) setViewError(t('gallery.common.loadError'))
 		})
 		return () => controller.abort()
-	}, [query, refreshGames, token, invalidView, t, collectionRevision, readRevision, needsRefresh])
+	}, [query, refreshGames, token, t, collectionRevision, readRevision, needsRefresh])
 	useEffect(() => {
 		// Consume the refresh request through the cancellable reader above.
-		if (needsRefresh && token && !invalidView) dispatch(clearGamesRefresh())
-	}, [needsRefresh, dispatch, token, invalidView])
-	// A saved view only opens from an old link or the last visit: this is the way back to the whole library.
-	const leaveView = () => {
-		dispatch(setViewMode('default'))
-		setFilters({ ...filters, page: 1 })
-		setSelectedGames([])
-		setSearchParams((current) => {
-			current.delete('viewId')
-			return current
-		})
-	}
-
+		if (needsRefresh && token) dispatch(clearGamesRefresh())
+	}, [needsRefresh, dispatch, token])
 	const toggleGameSelection = (gameId: number, isSelected: boolean) => {
 		setSelecting(true)
 		setSelectedGames((prev) => (isSelected ? [...new Set([...prev, gameId])] : prev.filter((id) => id !== gameId)))
@@ -251,12 +221,10 @@ const HomeComponent = () => {
 			</div>
 			{readFailed && (
 				<div className='gdb-error gdb-library-error' role='alert'>
-					<p>{t(invalidView ? 'gallery.library.viewUnavailable' : 'gallery.common.loadError')}</p>
-					{!invalidView && (
-						<button type='button' className='gdb-button' disabled={loading} onClick={() => setReadRevision((value) => value + 1)}>
-							{t('gallery.common.retry')}
-						</button>
-					)}
+					<p>{t('gallery.common.loadError')}</p>
+					<button type='button' className='gdb-button' disabled={loading} onClick={() => setReadRevision((value) => value + 1)}>
+						{t('gallery.common.retry')}
+					</button>
 				</div>
 			)}
 
@@ -267,8 +235,6 @@ const HomeComponent = () => {
 					onSearchChange={handleSearchChange}
 					onSortChange={handleSortChange}
 					viewMode={cardStyle}
-					locked={savedView}
-					appliedFilterCount={savedView ? (publicGameViews.find((view) => view.id === routeViewId || view.name === viewMode)?.filterCount ?? 0) : undefined}
 					selecting={selecting || selectedGames.length > 0}
 					onToggleSelection={() => {
 						setSelecting((value) => !value)
@@ -294,16 +260,6 @@ const HomeComponent = () => {
 						setExportModalOpen(true)
 					}}
 				/>
-				{savedView && (
-					<p className='gdb-view-explanation'>
-						<CollectionIcon name='bookmark' />
-						{t('gallery.library.savedViewHelp')}
-						<button type='button' className='gdb-text-button' onClick={leaveView}>
-							{t('gallery.library.backToAll')}
-						</button>
-					</p>
-				)}
-
 				{cardStyle === 'row' && advancedColumns && (
 					<button type='button' className='gdb-text-button gdb-columns-toggle' aria-pressed onClick={() => setAdvancedColumns(false)}>
 						<CollectionIcon name='filter' />

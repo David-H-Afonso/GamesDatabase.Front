@@ -33,11 +33,7 @@
 	"examplesAdded": "Examples are already in your library.",
 	"useCollection": "Use my library",
 	"tryExamples": "Try six example games",
-	"examplesHelpLegacy": "Adds six fictional games and one manual playlist. They are labelled as examples and are not linked to Steam.",
-	"examplesHelp": "Adds six fictional games, one manual playlist and three saved example views. The games are labelled as examples and are not linked to Steam.",
-	"createViews": "Add three example views",
-	"viewsRetained": "These are normal saved views. They remain available after the guide, even if you remove the fictional games. Your existing views are not replaced.",
-	"viewHidden": "This view has been hidden. You can make it visible again in view management.",
+	"examplesHelp": "Adds six fictional games, one manual playlist and three automatic ones. The games are labelled as examples and are not linked to Steam.",
 	"ownHelp": "Follow the guide with your games. No games or playlists are added for you.",
 	"openLibrary": "Open Library",
 	"addGame": "Add a game",
@@ -66,14 +62,7 @@
 			"intro": "Library is your full collection. Search by name, choose a layout and open a game to edit it.",
 			"one": "Start with a title. The Steam icon enables search; expand the options to choose a status or platform.",
 			"two": "Use Edit game for dates, notes, ratings and artwork. Save applies only the fields you changed.",
-			"three": "The star marks a favourite. Filters and saved views help you find it again."
-		},
-		"views": {
-			"title": "Keep useful views ready",
-			"intro": "A view remembers filters and sorting, not a separate copy of your games. It updates as your library changes.",
-			"one": "Favorites, Not rated and Short games give you three useful starting points. Open one below to see how its criteria work.",
-			"two": "The views remain in Library after this tour. You can rename them or change their filters without changing the games.",
-			"three": "Quick views use your recent choices. Pin up to two favorites with the pin control so they stay within reach."
+			"three": "The star marks a favourite. Filters help you find it again."
 		},
 		"organize": {
 			"title": "Give your collection some order",
@@ -91,7 +80,7 @@
 		},
 		"home": {
 			"title": "Make Home useful to you",
-			"intro": "Choose which playlists, views, filters and summaries you want to see when you open the app.",
+			"intro": "Choose which playlists, filters and summaries you want to see when you open the app.",
 			"one": "Customize Home to add, hide or reorder rows. Removing a row doesn't remove its games.",
 			"two": "Save row updates the Home draft. Save home is the final step that keeps your layout.",
 			"three": "Playing now rotates every 20 seconds; use its quiet pause control to stop or resume. Featuring a game does not change its status."

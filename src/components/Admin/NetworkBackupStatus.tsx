@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { useNetworkBackup } from './useNetworkBackup'
 
 export const NetworkBackupStatus = ({ backup }: { backup: ReturnType<typeof useNetworkBackup> }) => {
@@ -45,10 +46,12 @@ export const NetworkBackupStatus = ({ backup }: { backup: ReturnType<typeof useN
 				{failedImages.length > 0 && (
 					<details>
 						<summary>{t('admin.dataExport.netFailedImages', { count: failedImages.length })}</summary>
-						<ul>
+						<ul className='de-failed'>
 							{failedImages.map((item, index) => (
 								<li key={index}>
-									{item.gameName}: {item.imageTypes.join(', ')}
+									{item.id ? <Link to={`/${item.kind === 'playlist' ? 'playlists' : 'games'}/${item.id}`}>{item.gameName}</Link> : item.gameName}
+									<span>{item.imageTypes.map((type) => t(`admin.dataExport.field.${type}`)).join(', ')}</span>
+									{item.reason && <small>{t(`admin.dataExport.failedReason.${item.reason}`)}</small>}
 								</li>
 							))}
 						</ul>

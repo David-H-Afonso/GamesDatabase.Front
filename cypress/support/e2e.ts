@@ -11,6 +11,6 @@ beforeEach(() => {
 Cypress.on('window:before:load', (win) => {
 	win.localStorage.setItem('i18nextLng', 'en')
 	win.localStorage.setItem('theme-default', 'gta-iv')
-	const visualTheme = new URLSearchParams(win.location.hash.split('?')[1] ?? '').get('visualTheme')
+	const visualTheme = new URLSearchParams(win.location.search).get('visualTheme')
 	win.localStorage.setItem('theme', visualTheme === 'light' ? 'light' : 'gallery')
 })

@@ -10,17 +10,17 @@ import { openBrowser } from './browser.mjs'
 import { startEnvironment } from './isolated-env.mjs'
 
 export const SCREENS = {
-	home: '/#/',
-	library: '/#/library',
-	statistics: '/#/statistics',
-	playlists: '/#/playlists',
-	playlist: '/#/playlists/1',
-	focus: '/#/focus',
-	shelves: '/#/shelves',
-	settings: '/#/settings',
-	game: '/#/games/1',
-	wishlist: '/#/wishlist',
-	...Object.fromEntries(['users', 'platforms', 'status', 'play-with', 'data-export', 'game-views', 'audit-log', 'preferences', 'steam'].map((tab) => [`admin-${tab}`, `/#/admin/${tab}`])),
+	home: '/',
+	library: '/library',
+	statistics: '/statistics',
+	playlists: '/playlists',
+	playlist: '/playlists/1',
+	focus: '/focus',
+	shelves: '/shelves',
+	settings: '/settings',
+	game: '/games/1',
+	wishlist: '/wishlist',
+	...Object.fromEntries(['users', 'platforms', 'status', 'play-with', 'data-export', 'audit-log', 'preferences', 'steam'].map((tab) => [`admin-${tab}`, `/admin/${tab}`])),
 }
 
 const { values } = parseArgs({ options: { out: { type: 'string' }, only: { type: 'string' }, widths: { type: 'string' }, theme: { type: 'string' }, lang: { type: 'string' }, wishlist: { type: 'string' }, 'no-build': { type: 'boolean' } } })

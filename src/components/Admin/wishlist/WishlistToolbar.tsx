@@ -73,8 +73,13 @@ export function WishlistActions({ data, view, onImport, onDealForge }: { data: W
 					...(ownedCount
 						? [{ label: t('admin.steam.wishlist.showOwned', { count: ownedCount }), checked: showOwned, onSelect: () => (setShowOwned(!showOwned), view.setPage(0)) }]
 						: []),
-					{ label: t('admin.steam.wishlist.exportJson'), onSelect: () => download('json') },
-					{ label: t('admin.steam.wishlist.exportCsv'), onSelect: () => download('csv') },
+					{
+						label: t('admin.steam.wishlist.exportList'),
+						entries: [
+							{ label: t('admin.steam.wishlist.exportJson'), onSelect: () => download('json') },
+							{ label: t('admin.steam.wishlist.exportCsv'), onSelect: () => download('csv') },
+						],
+					},
 					{ label: t('admin.steam.wishlist.steamAccount'), onSelect: () => navigate('/admin/steam') },
 				]}
 			/>

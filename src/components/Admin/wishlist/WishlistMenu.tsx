@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -8,8 +9,20 @@ export type MenuEntry =
 	| { label: string; onSelect: () => void; disabled?: boolean; checked?: boolean }
 	/** An external page, or a archivelink link that opens in the torrent client. */
 	| { label: string; href: string }
+	/** More entries, which take the place of the menu while they are open. */
+	| { label: string; entries: MenuEntry[] }
 
 type Props = { label: string; entries: MenuEntry[]; footer?: ReactNode; title?: string }
+
+const isLink = (entry: MenuEntry): entry is { label: string; href: string } => 'href' in entry
+
+/** The group that is open, if any, and the entries to show. */
+function useGroup(entries: MenuEntry[], open: boolean) {
+	const [group, setGroup] = useState<string | null>(null)
+	if (!open && group) setGroup(null)
+	const inside = entries.find((entry) => entry.label === group && 'entries' in entry)
+	return { group, setGroup, shown: inside && 'entries' in inside ? inside.entries : entries }
+}
 
 /** The "···" menu of the list and of each game. On a phone it is a sheet, which the Back button closes. */
 export function WishlistMenu(props: Props) {
@@ -17,8 +30,10 @@ export function WishlistMenu(props: Props) {
 }
 
 function SheetMenu({ label, entries, footer, title }: Props) {
+	const { t } = useTranslation()
 	const [open, setOpen] = useState(false)
 	const close = () => setOpen(false)
+	const { group, setGroup, shown } = useGroup(entries, open)
 	return (
 		<>
 			<button type='button' className='gdb-icon-button' aria-label={label} aria-haspopup='dialog' onClick={() => setOpen(true)}>
@@ -26,8 +41,19 @@ function SheetMenu({ label, entries, footer, title }: Props) {
 			</button>
 			<CollectionSheet open={open} onClose={close} title={title ?? label} className='wl-sheet wl-choices-sheet'>
 				<div className='wl-choices'>
-					{entries.map((entry) =>
-						'href' in entry ? (
+					{group && (
+						<button type='button' className='wl-choices__back' aria-label={`${t('gallery.common.back')}: ${group}`} onClick={() => setGroup(null)}>
+							<CollectionIcon name='previous' />
+							{group}
+						</button>
+					)}
+					{shown.map((entry) =>
+						'entries' in entry ? (
+							<button key={entry.label} type='button' aria-expanded={false} onClick={() => setGroup(entry.label)}>
+								{entry.label}
+								<CollectionIcon name='next' />
+							</button>
+						) : isLink(entry) ? (
 							<a key={entry.label} href={entry.href} {...(entry.href.startsWith('archivelink:') ? {} : { target: '_blank', rel: 'noreferrer' })} onClick={close}>
 								{entry.label}
 								<CollectionIcon name={entry.href.startsWith('archivelink:') ? 'archivelink' : 'external'} />
@@ -48,7 +74,7 @@ function SheetMenu({ label, entries, footer, title }: Props) {
 						)
 					)}
 				</div>
-				{footer}
+				{!group && footer}
 			</CollectionSheet>
 		</>
 	)
@@ -56,12 +82,15 @@ function SheetMenu({ label, entries, footer, title }: Props) {
 
 /** Arrows move, Escape and outside clicks close. */
 function PopupMenu({ label, entries, footer }: Props) {
+	const { t } = useTranslation()
 	const [open, setOpen] = useState(false)
 	const [place, setPlace] = useState<{ top?: number; bottom?: number; right: number }>()
 	const root = useRef<HTMLDivElement>(null),
 		trigger = useRef<HTMLButtonElement>(null),
 		list = useRef<HTMLDivElement>(null),
 		id = useId()
+	const { group, setGroup, shown } = useGroup(entries, open)
+	const from = useRef<string | null>(null)
 	const items = () => Array.from(list.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])
 	const close = (restore: boolean) => {
 		setOpen(false)
@@ -75,8 +104,12 @@ function PopupMenu({ label, entries, footer }: Props) {
 		const right = Math.max(8, document.documentElement.clientWidth - rect.right)
 		const above = window.innerHeight - rect.bottom < needed && rect.top > needed
 		setPlace(above ? { bottom: window.innerHeight - rect.top + 4, right } : { top: rect.bottom + 4, right })
-		items()[0]?.focus({ preventScroll: true })
-	}, [open])
+		// Into a group: its first entry. Back out: the entry that opened it.
+		const all = items()
+		const origin = all.find((item) => from.current && item.dataset.group === from.current)
+		;(origin ?? all[group ? 1 : 0])?.focus({ preventScroll: true })
+		from.current = group
+	}, [open, group])
 	useEffect(() => {
 		if (!open) return
 		const outside = (event: Event) => {
@@ -102,7 +135,19 @@ function PopupMenu({ label, entries, footer }: Props) {
 		if (event.key === 'Escape') {
 			event.preventDefault()
 			event.stopPropagation()
-			close(true)
+			if (group) setGroup(null)
+			else close(true)
+			return
+		}
+		if (event.key === 'ArrowLeft' && group) {
+			event.preventDefault()
+			setGroup(null)
+			return
+		}
+		const inner = (document.activeElement as HTMLElement | null)?.dataset.group
+		if (event.key === 'ArrowRight' && inner) {
+			event.preventDefault()
+			setGroup(inner)
 			return
 		}
 		if (event.key === 'Tab') {
@@ -130,9 +175,28 @@ function PopupMenu({ label, entries, footer }: Props) {
 				<CollectionIcon name='more' />
 			</button>
 			{open && (
-				<div id={id} ref={list} className='wl-menu__list' style={place} role='menu' aria-label={label}>
-					{entries.map((entry) =>
-						'href' in entry ? (
+				<div id={id} ref={list} className='wl-menu__list' style={place} role='menu' aria-label={group ?? label}>
+					{group && (
+						<button type='button' role='menuitem' tabIndex={-1} className='wl-menu__back' aria-label={`${t('gallery.common.back')}: ${group}`} onClick={() => setGroup(null)}>
+							<CollectionIcon name='previous' />
+							{group}
+						</button>
+					)}
+					{shown.map((entry) =>
+						'entries' in entry ? (
+							<button
+								key={entry.label}
+								type='button'
+								role='menuitem'
+								tabIndex={-1}
+								aria-haspopup='menu'
+								aria-expanded={false}
+								data-group={entry.label}
+								onClick={() => setGroup(entry.label)}>
+								{entry.label}
+								<CollectionIcon name='next' />
+							</button>
+						) : isLink(entry) ? (
 							<a
 								key={entry.label}
 								role='menuitem'
@@ -141,6 +205,7 @@ function PopupMenu({ label, entries, footer }: Props) {
 								{...(entry.href.startsWith('archivelink:') ? {} : { target: '_blank', rel: 'noreferrer' })}
 								onClick={() => close(false)}>
 								{entry.label}
+								<CollectionIcon name={entry.href.startsWith('archivelink:') ? 'archivelink' : 'external'} />
 							</a>
 						) : (
 							<button
@@ -160,7 +225,7 @@ function PopupMenu({ label, entries, footer }: Props) {
 							</button>
 						)
 					)}
-					{footer}
+					{!group && footer}
 				</div>
 			)}
 		</div>

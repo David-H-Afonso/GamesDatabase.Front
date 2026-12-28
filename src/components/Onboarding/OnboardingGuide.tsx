@@ -32,9 +32,8 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 		[passwordMessage, setPasswordMessage] = useState<string | null>(null)
 	const activeOwner = useRef(userId)
 	activeOwner.current = userId
-	const steps = ONBOARDING_STEPS.filter((chapter) => chapter !== 'views' || guide?.data?.exampleViews !== undefined)
 	const step = guide?.data?.step ?? 'welcome',
-		index = steps.indexOf(step)
+		index = ONBOARDING_STEPS.indexOf(step)
 	useEffect(() => {
 		if (guide?.open) {
 			heading.current?.focus({ preventScroll: true })
@@ -61,7 +60,7 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 		else navigate('/library')
 	}
 	const next = async () => {
-		const saved = await guide.saveStep(steps[Math.min(index + 1, steps.length - 1)], step === 'finish')
+		const saved = await guide.saveStep(ONBOARDING_STEPS[Math.min(index + 1, ONBOARDING_STEPS.length - 1)], step === 'finish')
 		if (saved && step === 'finish') guide.hide()
 	}
 	const reviewSamples = (remove: boolean) => {
@@ -119,7 +118,7 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 					}
 				}}
 				title={t('guide.title')}
-				subtitle={t('guide.stepCount', { current: index + 1, total: steps.length })}
+				subtitle={t('guide.stepCount', { current: index + 1, total: ONBOARDING_STEPS.length })}
 				wide
 				className='gdb-onboarding'
 				footer={
@@ -140,7 +139,7 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 									className='gdb-button'
 									disabled={busy}
 									onClick={() => {
-										void guide.saveStep(steps[index - 1])
+										void guide.saveStep(ONBOARDING_STEPS[index - 1])
 									}}>
 									{t('guide.back')}
 								</button>
@@ -193,7 +192,7 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 				) : (
 					<>
 						<ol className='gdb-guide-progress' aria-label={t('guide.chapters')}>
-							{steps.map((chapter, position) => (
+							{ONBOARDING_STEPS.map((chapter, position) => (
 								<li key={chapter} aria-current={chapter === step ? 'step' : undefined}>
 									<span>{position + 1}</span>
 									<b>{t(`guide.steps.${chapter}.title`)}</b>
@@ -265,7 +264,7 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 										<div>
 											<CollectionIcon name='cards' />
 											<h4>{t('guide.tryExamples')}</h4>
-											<p>{hasSamples ? t('guide.examplesAdded') : t(data.exampleViews === undefined ? 'guide.examplesHelpLegacy' : 'guide.examplesHelp')}</p>
+											<p>{hasSamples ? t('guide.examplesAdded') : t('guide.examplesHelp')}</p>
 											<button
 												type='button'
 												className='gdb-button'
@@ -304,7 +303,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 											{message}
 										</p>
 									)}
-									{Boolean(data.exampleViews?.length) && <p className='gdb-hint'>{t('guide.viewsRetained')}</p>}
 									<button
 										type='button'
 										className='gdb-text-button'
@@ -322,35 +320,6 @@ export const OnboardingGuide = ({ onAddGame, onOpenGame, onRandomGame }: Props) 
 											<li key={key}>{t(`guide.steps.${step}.${key}`)}</li>
 										))}
 									</ol>
-									{step === 'views' && (
-										<>
-											<p className='gdb-hint'>{t('guide.viewsRetained')}</p>
-											{data.exampleViews?.length ? (
-												<div className='gdb-guide-view-preview'>
-													{data.exampleViews.map((view) => (
-														<button type='button' className='gdb-button' key={view.id} disabled={busy || !view.isPublic} onClick={() => visit(`/library?viewId=${view.id}`)}>
-															<CollectionIcon name='filter' />
-															<span>
-																<b>{view.name}</b>
-																<small>{view.isPublic ? view.description : t('guide.viewHidden')}</small>
-															</span>
-														</button>
-													))}
-												</div>
-											) : (
-												<button
-													type='button'
-													className='gdb-button'
-													disabled={busy}
-													onClick={() => {
-														void guide.createViews()
-													}}>
-													<CollectionIcon name='plus' />
-													{t('guide.createViews')}
-												</button>
-											)}
-										</>
-									)}
 									{data.sampleGames.length > 0 && (step === 'library' || step === 'progress') && (
 										<div className='gdb-guide-game-preview'>
 											{data.sampleGames.slice(0, 3).map((game) => (

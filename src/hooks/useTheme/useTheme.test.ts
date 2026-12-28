@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { createElement, StrictMode, type ReactNode } from 'react'
 import { createTestStore } from '@/test/utils/createTestStore'
 import { createWrapperWithStore } from '@/test/utils/createWrapperWithStore'
@@ -43,8 +43,6 @@ describe('useTheme', () => {
 		expect(result.current.availableThemes).toBeInstanceOf(Array)
 		expect(result.current.availableThemes.length).toBeGreaterThan(0)
 		expect(result.current.cardStyle).toBeDefined()
-		expect(result.current.viewMode).toBeDefined()
-		expect(typeof result.current.setViewMode).toBe('function')
 	})
 
 	it('availableThemes includes light and dark', () => {
@@ -54,35 +52,6 @@ describe('useTheme', () => {
 
 		expect(result.current.availableThemes).toContain('light')
 		expect(result.current.availableThemes).toContain('dark')
-	})
-
-	// ── setViewMode ────────────────────────────────────────────────────────────
-
-	it('setViewMode() dispatches action and updates viewMode in store', () => {
-		const { result } = renderHook(() => useTheme(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		act(() => {
-			result.current.setViewMode('goty2025')
-		})
-
-		expect(store.getState().theme.viewMode).toBe('goty2025')
-		expect(result.current.viewMode).toBe('goty2025')
-	})
-
-	it('setViewMode() accepts all valid ViewMode values', () => {
-		const { result } = renderHook(() => useTheme(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		const validModes = ['default', 'goty2025', 'goal2025', 'noStartedByScore'] as const
-		for (const mode of validModes) {
-			act(() => {
-				result.current.setViewMode(mode)
-			})
-			expect(result.current.viewMode).toBe(mode)
-		}
 	})
 
 	// ── localStorage persistence ───────────────────────────────────────────────
@@ -119,16 +88,6 @@ describe('useTheme', () => {
 		expect(result.current.cardStyle).toBe('row')
 	})
 
-	it('reads saved viewMode from localStorage on mount', () => {
-		localStorage.setItem('viewMode', 'goty2025')
-
-		const { result } = renderHook(() => useTheme(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		expect(result.current.viewMode).toBe('goty2025')
-	})
-
 	it('ignores invalid cardStyle value from localStorage', () => {
 		localStorage.setItem('cardStyle', 'invalid-style')
 
@@ -138,16 +97,6 @@ describe('useTheme', () => {
 
 		// cardStyle should remain at default, not 'invalid-style'
 		expect(['card', 'row', 'cover']).toContain(result.current.cardStyle)
-	})
-
-	it('reads custom viewMode values from localStorage', () => {
-		localStorage.setItem('viewMode', 'Favoritos')
-
-		const { result } = renderHook(() => useTheme(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		expect(result.current.viewMode).toBe('Favoritos')
 	})
 
 	// ── System preference fallback ─────────────────────────────────────────────

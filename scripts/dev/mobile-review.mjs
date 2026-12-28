@@ -31,7 +31,6 @@ const ADMIN = [
 	'played-status',
 	'replay-types',
 	'data-export',
-	'game-views',
 	'audit-log',
 	'backup-schedule-users',
 	'preferences',
@@ -147,7 +146,7 @@ const expect = (condition, message) => {
 const text = (page, selector) => page.locator(selector).allTextContents()
 const wishlist = async (page, search) => {
 	await page.goto('about:blank')
-	await page.goto(`${environment.webUrl}/#/wishlist`)
+	await page.goto(`${environment.webUrl}/wishlist`)
 	await page.locator('.wl-search').fill(search)
 }
 const choose = async (page, entry) => {
@@ -159,8 +158,8 @@ const settled = (page) => page.waitForFunction(() => !document.querySelector('di
 /** Tasks from start to end, in English. */
 const FLOWS = {
 	'reach the wishlist from any page': async (page) => {
-		await page.goto(`${environment.webUrl}/#/statistics`)
-		await page.locator('.gdb-mobile-nav a[href="#/wishlist"]').click()
+		await page.goto(`${environment.webUrl}/statistics`)
+		await page.locator('.gdb-mobile-nav a[href="/wishlist"]').click()
 		await page.locator('.wl-card').first().waitFor()
 	},
 	'open a wished game and come back to the same place': async (page) => {
@@ -169,14 +168,14 @@ const FLOWS = {
 		await page.locator('dialog.gdb-game-sheet[open]').waitFor()
 		await page.keyboard.press('Escape')
 		await settled(page)
-		expect(page.url().endsWith('#/wishlist'), `it ended at ${page.url()}`)
+		expect(page.url().endsWith('/wishlist'), `it ended at ${page.url()}`)
 		expect((await page.locator('.wl-search').inputValue()) === 'Willow', 'the search was lost')
 	},
 	'leave the wishlist and go back': async (page) => {
 		await wishlist(page, '')
 		await page.locator('.wl-card').nth(30).scrollIntoViewIfNeeded()
 		const before = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(window.scrollY))))
-		await page.locator('.gdb-mobile-nav a[href="#/library"]').click()
+		await page.locator('.gdb-mobile-nav a[href="/library"]').click()
 		await page.locator('.gdb-library-results .game-card').first().waitFor()
 		await page.goBack()
 		await page.locator('.wl-card').nth(30).waitFor()
@@ -224,7 +223,7 @@ const FLOWS = {
 		expect((await page.locator('.wl-card').count()) === before - 1, 'it came back after loading the list again')
 	},
 	'open a game of a Steam Replay and come back to the same place': async (page) => {
-		await page.goto(`${environment.webUrl}/#/statistics?tab=replay`)
+		await page.goto(`${environment.webUrl}/statistics?tab=replay`)
 		const game = page.locator('.gdb-replay__games li button.gdb-replay__game').first()
 		await game.scrollIntoViewIfNeeded()
 		const before = await page.evaluate(() => window.scrollY)
@@ -236,7 +235,7 @@ const FLOWS = {
 		expect(page.url().includes('tab=replay') && Math.abs(after - before) < 5, `it ended at ${page.url()}, from ${before}px to ${after}px`)
 	},
 	'make a playlist from a Steam Replay, add its games to another and take some off': async (page) => {
-		await page.goto(`${environment.webUrl}/#/statistics?tab=replay`)
+		await page.goto(`${environment.webUrl}/statistics?tab=replay`)
 		await page.getByRole('button', { name: 'Create playlist' }).click()
 		const dialog = page.locator('dialog[open]')
 		await dialog.getByText('Top 10', { exact: true }).click()
@@ -269,7 +268,7 @@ const FLOWS = {
 				(games) => document.querySelector('.gdb-library[aria-busy=false]') && document.querySelectorAll('.gdb-library-results .game-card').length === games,
 				count
 			)
-		await page.goto(`${environment.webUrl}/#/library`)
+		await page.goto(`${environment.webUrl}/library`)
 		const names = async () => (await text(page, '.gdb-library-results .game-card h3')).join()
 		await page.locator('.gdb-library-results .game-card').first().waitFor()
 		await settled(page)
@@ -295,7 +294,7 @@ const FLOWS = {
 		expect((await names()) === everything, 'the library did not come back as it was')
 	},
 	'open a game of the library and close it in the same place': async (page) => {
-		await page.goto(`${environment.webUrl}/#/library`)
+		await page.goto(`${environment.webUrl}/library`)
 		const card = page.locator('.gdb-library-results .game-card').nth(12)
 		await card.scrollIntoViewIfNeeded()
 		const before = await page.evaluate(() => window.scrollY)

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
-import { changeTutorialSamples, createTutorialSamples, createTutorialViews, getOnboarding, saveOnboarding, startOnboarding } from './OnboardingService'
+import { changeTutorialSamples, createTutorialSamples, getOnboarding, saveOnboarding, startOnboarding } from './OnboardingService'
 import { applyGameMetadata, previewGameMetadata } from '@/services/GamesService/GameMetadataService'
 
 const API = 'https://localhost:7245/api'
@@ -81,16 +81,6 @@ describe('guided workflow transport contracts (not backend authorization proof)'
 			})
 		)
 		expect(await previewGameMetadata(51, { overwrite: false, includeArtwork: true })).toEqual(preview)
-	})
-	it('creates retained example views with explicit confirmation and normalized Spanish locale', async () => {
-		const answer = { ...state, step: 'views', exampleViews: [] }
-		server.use(
-			http.post(`${API}/onboarding/views`, async ({ request }) => {
-				expect(await request.json()).toEqual({ revision: 7, confirm: true, locale: 'es' })
-				return HttpResponse.json(answer)
-			})
-		)
-		expect(await createTutorialViews(7, undefined, 'es-ES')).toEqual(answer)
 	})
 	it.each([
 		{ ...preview, overwrite: 'yes' },

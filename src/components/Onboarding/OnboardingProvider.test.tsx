@@ -9,13 +9,12 @@ import { OnboardingProvider } from './OnboardingProvider'
 import { OnboardingGuide } from './OnboardingGuide'
 import { useOnboarding, type OnboardingContextValue } from './onboardingContext'
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), start: vi.fn(), save: vi.fn(), create: vi.fn(), views: vi.fn(), change: vi.fn() }))
+const mocks = vi.hoisted(() => ({ get: vi.fn(), start: vi.fn(), save: vi.fn(), create: vi.fn(), change: vi.fn() }))
 vi.mock('@/services/CollectionService/OnboardingService', () => ({
 	getOnboarding: mocks.get,
 	startOnboarding: mocks.start,
 	saveOnboarding: mocks.save,
 	createTutorialSamples: mocks.create,
-	createTutorialViews: mocks.views,
 	changeTutorialSamples: mocks.change,
 }))
 vi.mock('@/components/Collection/GameArtwork', () => ({ GameArtwork: () => <span>Artwork</span> }))
@@ -67,18 +66,6 @@ describe('owned onboarding and explicit sample choices', () => {
 		})
 		mocks.create.mockImplementation(async (revision: number) => {
 			state = { ...state, revision: revision + 1, step: 'library', sampleGames: [createGame({ id: 77, isSample: true })], samplePlaylists: 1 }
-			return structuredClone(state)
-		})
-		mocks.views.mockImplementation(async (revision: number) => {
-			state = {
-				...state,
-				revision: revision + 1,
-				exampleViews: [
-					{ id: 201, name: 'Example, Favorites', description: 'Keeps favorites ready.', isPublic: true },
-					{ id: 202, name: 'Example, Not rated', isPublic: true },
-					{ id: 203, name: 'Example, Short games', isPublic: true },
-				],
-			}
 			return structuredClone(state)
 		})
 	})
@@ -270,31 +257,10 @@ describe('owned onboarding and explicit sample choices', () => {
 		expect(context.data?.sampleGames).toEqual([])
 		expect(context.open).toBe(true)
 	})
-	it('explains retained views and creates them only from the explicit views action', async () => {
-		state = { ...state, enabled: true, step: 'views', exampleViews: [] }
-		renderGuide()
-		await screen.findByRole('heading', { name: 'Keep useful views ready' })
-		expect(mocks.views).not.toHaveBeenCalled()
-		expect(screen.getByText(/remain available after the guide/)).toBeInTheDocument()
-		await userEvent.click(screen.getByRole('button', { name: 'Add three example views' }))
-		await screen.findByRole('button', { name: /Example, Favorites/ })
-		expect(mocks.views).toHaveBeenCalledExactlyOnceWith(0, expect.any(AbortSignal), 'en')
-		expect(mocks.create).not.toHaveBeenCalled()
-		expect(state.sampleGames).toEqual([])
-	})
-	it('advances from Library to Views when the API supports them, without auto-creating anything', async () => {
-		state = { ...state, enabled: true, step: 'library', exampleViews: [] }
+	it('returns the actual scrollable dialog to its top when changing a long chapter', async () => {
+		state = { ...state, enabled: true, step: 'library' }
 		renderGuide()
 		await screen.findByRole('heading', { name: 'Add and edit games' })
-		await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-		await screen.findByRole('heading', { name: 'Keep useful views ready' })
-		expect(mocks.save).toHaveBeenCalledWith(0, 'views', true, false, expect.any(AbortSignal))
-		expect(mocks.views).not.toHaveBeenCalled()
-	})
-	it('returns the actual scrollable dialog to its top when changing a long chapter', async () => {
-		state = { ...state, enabled: true, step: 'views', exampleViews: [] }
-		renderGuide()
-		await screen.findByRole('heading', { name: 'Keep useful views ready' })
 		const dialog = screen.getByRole('dialog')
 		dialog.scrollTop = 240
 		await userEvent.click(screen.getByRole('button', { name: 'Continue' }))

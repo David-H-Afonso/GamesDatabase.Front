@@ -141,26 +141,6 @@
 	width: 15px;
 	height: 15px;
 }
-.gdb-library .gdb-view-explanation {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-	margin: 0;
-	padding: 0 0 22px;
-	color: var(--gdb-secondary);
-	font: 450 13px/1.5 var(--gdb-body);
-}
-.gdb-view-explanation > .gdb-icon {
-	height: 16px;
-	width: 16px;
-	color: var(--gdb-secondary);
-}
-.gdb-view-explanation > .gdb-text-button {
-	min-height: 44px;
-	padding: 0 5px;
-	font: 550 13px var(--gdb-body);
-}
 .gallery-app .game-filters-chips {
 	min-width: 0;
 	margin: 0 0 18px;
@@ -841,16 +821,6 @@
 	}
 	.gallery-app .game-filters-chips__search-control > kbd {
 		display: none;
-	}
-	.gdb-library .gdb-view-explanation {
-		gap: 0 8px;
-		padding-bottom: 18px;
-		font-size: var(--gdb-font-sm);
-		line-height: 1.5;
-	}
-	.gdb-view-explanation > .gdb-text-button {
-		font-size: var(--gdb-font-sm);
-		padding: 0;
 	}
 	.gallery-app .game-filters-chips__search-control > .game-filters-chips__input-search {
 		font-size: var(--gdb-font-lg);

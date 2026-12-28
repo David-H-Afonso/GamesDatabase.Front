@@ -205,23 +205,6 @@ export const handlers = [
 		return new HttpResponse(null, { status: 204 })
 	}),
 
-	// ─── Game Views ──────────────────────────────────────────
-	http.get(`${API_BASE}/gameviews`, () => HttpResponse.json([])),
-
-	http.post(`${API_BASE}/gameviews`, async ({ request }) => {
-		const body = (await request.json()) as Record<string, unknown>
-		return HttpResponse.json({ id: 1, ...body }, { status: 201 })
-	}),
-
-	http.put(`${API_BASE}/gameviews/:id`, async ({ request, params }) => {
-		const body = (await request.json()) as Record<string, unknown>
-		return HttpResponse.json({ id: Number(params.id), ...body })
-	}),
-
-	http.delete(`${API_BASE}/gameviews/:id`, () => {
-		return new HttpResponse(null, { status: 204 })
-	}),
-
 	// ─── Game Replay Types ───────────────────────────────────
 	http.get(`${API_BASE}/gamereplaytypes`, () => {
 		return HttpResponse.json({

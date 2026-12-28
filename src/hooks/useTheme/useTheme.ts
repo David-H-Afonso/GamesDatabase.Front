@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
-import { initializeTheme, setTheme, setCardStyle, setViewMode } from '@/store/features/theme/themeSlice'
-import type { ViewMode } from '@/models/ViewMode'
+import { initializeTheme, setTheme, setCardStyle } from '@/store/features/theme/themeSlice'
 
 /**
  * Custom hook for managing theme application
  * Uses CSS Custom Properties with data-theme attribute
  */
 export const useTheme = () => {
-	const { currentTheme, availableThemes, cardStyle, viewMode } = useAppSelector((state) => state.theme)
+	const { currentTheme, availableThemes, cardStyle } = useAppSelector((state) => state.theme)
 	const dispatch = useAppDispatch()
 	const initialized = useRef(false)
 
@@ -24,11 +23,6 @@ export const useTheme = () => {
 			const savedCardStyle = localStorage.getItem('cardStyle')
 			if (savedCardStyle === 'card' || savedCardStyle === 'row' || savedCardStyle === 'cover') {
 				dispatch(setCardStyle(savedCardStyle))
-			}
-
-			const savedView = localStorage.getItem('viewMode')
-			if (savedView) {
-				dispatch(setViewMode(savedView))
 			}
 		}
 	}, [dispatch])
@@ -56,16 +50,9 @@ export const useTheme = () => {
 		if (cardStyle) localStorage.setItem('cardStyle', cardStyle)
 	}, [cardStyle])
 
-	useEffect(() => {
-		if (typeof window === 'undefined') return
-		if (viewMode) localStorage.setItem('viewMode', viewMode)
-	}, [viewMode])
-
 	return {
 		currentTheme,
 		availableThemes,
 		cardStyle,
-		viewMode,
-		setViewMode: (v: ViewMode) => dispatch(setViewMode(v)),
 	}
 }

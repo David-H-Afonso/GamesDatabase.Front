@@ -20,7 +20,7 @@ describe('Guide choice belongs to the newly created account', () => {
 			account = { ...account, ...request.body }
 			request.reply(account)
 		}).as('enableGuide')
-		cy.visit('/#/admin/users')
+		cy.visit('/admin/users')
 		cy.wait('@users')
 		cy.findByRole('button', { name: 'Edit Existing player' }).click()
 		cy.findByLabelText('Show the getting-started guide').should('not.be.checked').check()
@@ -51,7 +51,7 @@ describe('Guide choice belongs to the newly created account', () => {
 			expect(request.body).to.deep.include({ username: 'New guide-free user', role: 'Standard', tutorialEnabled: false })
 			request.reply({ id: 9, ...request.body })
 		}).as('createUser')
-		cy.visit('/#/admin/users')
+		cy.visit('/admin/users')
 		cy.wait('@users')
 		cy.contains('button', 'Create user').click()
 		cy.findByLabelText('Username').type('New guide-free user')

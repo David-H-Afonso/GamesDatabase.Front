@@ -1,4 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { render as renderElement, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('@/services/DataExportService', () => ({
@@ -17,14 +19,12 @@ vi.mock('@/services/DataExportService', () => ({
 	analyzeFolders: vi.fn().mockResolvedValue({
 		totalGamesInDatabase: 5,
 		totalFoldersInFilesystem: 5,
-		difference: 0,
-		potentialDuplicates: [],
-		orphanFolders: [],
 		missingGameFolders: [],
 		databaseDuplicates: { totalGamesInDatabase: 5, duplicateGroups: [] },
+		folderReviews: [],
 	}),
-	analyzeDatabaseDuplicates: vi.fn().mockResolvedValue({ totalGamesInDatabase: 5, duplicateGroups: [] }),
-	deleteOrphanFolder: vi.fn().mockResolvedValue({ folderName: 'Old Game', deleted: true, message: 'Deleted' }),
+	takeFolderImages: vi.fn().mockResolvedValue({ folderName: 'Hades_old' }),
+	deleteOrphanFolder: vi.fn().mockResolvedValue({ folderName: 'Old Game' }),
 	deleteDuplicateGame: vi.fn().mockResolvedValue({ gameId: 1, deleted: true, message: 'Deleted' }),
 	dismissDuplicateGames: vi.fn().mockResolvedValue({ dismissed: 1, message: 'Dismissed' }),
 	updateImageUrls: vi.fn().mockResolvedValue({ updated: 3 }),
@@ -43,6 +43,8 @@ vi.mock('./AdminDataExport.scss', () => ({}))
 // Static import so the first test does not pay the ESM transform cost against testTimeout.
 import { artworkImageUrl } from '@/utils/artworkImage'
 import { AdminDataExport } from './AdminDataExport'
+
+const render = (element: ReactElement) => renderElement(<MemoryRouter>{element}</MemoryRouter>)
 
 describe('AdminDataExport', () => {
 	beforeEach(() => vi.clearAllMocks())
@@ -63,10 +65,14 @@ describe('AdminDataExport', () => {
 		expect(screen.getByText('Recuperar una copia')).toBeInTheDocument()
 	})
 
-	it('renders duplicates section', () => {
+	it('looks for repeated games and spare folders with one button', async () => {
+		const { analyzeFolders } = await import('@/services/DataExportService')
+		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		expect(screen.getByText('Juegos repetidos')).toBeInTheDocument()
-		expect(screen.getByText('Buscar repetidos')).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Revisar' }))
+		expect(analyzeFolders).toHaveBeenCalledOnce()
+		expect(await screen.findByText('Ninguno, en 5 juegos revisados.')).toBeInTheDocument()
+		expect(screen.getByText('Ninguna sobra, en 5 carpetas revisadas.')).toBeInTheDocument()
 	})
 
 	it('keeps the explanations folded next to what they explain', () => {
@@ -82,14 +88,6 @@ describe('AdminDataExport', () => {
 		await user.click(screen.getByText('Descargar CSV'))
 		expect(exportFullDatabase).toHaveBeenCalled()
 		await vi.waitFor(() => expect(downloadBlob).toHaveBeenCalled())
-	})
-
-	it('searches for duplicates when clicking button', async () => {
-		const { analyzeDatabaseDuplicates } = await import('@/services/DataExportService')
-		const user = userEvent.setup()
-		render(<AdminDataExport />)
-		await user.click(screen.getByText('Buscar repetidos'))
-		expect(analyzeDatabaseDuplicates).toHaveBeenCalled()
 	})
 
 	it('shows network sync section on localhost', () => {
@@ -144,6 +142,41 @@ describe('AdminDataExport', () => {
 		expect(service.startNetworkBackup).not.toHaveBeenCalled()
 	})
 
+	it('says which images failed, why, and links to what they belong to', async () => {
+		const service = await import('@/services/DataExportService')
+		const stats = {
+			elapsedSeconds: 1,
+			totalGames: 2,
+			gamesSynced: 2,
+			gamesSkipped: 0,
+			imagesSynced: 4,
+			imagesFailed: 2,
+			imagesRetried: 0,
+			filesWritten: 6,
+			totalPlaylists: 1,
+			playlistsSynced: 1,
+			playlistImagesSynced: 0,
+		}
+		vi.mocked(service.getCurrentNetworkBackup).mockResolvedValueOnce({
+			job: backupJob({
+				state: 'completed',
+				finishedAt: '2026-12-24T10:01:00Z',
+				result: {
+					stats,
+					failedImages: [
+						{ gameName: 'Hades', imageTypes: ['cover'], kind: 'game', id: 7, reason: 'missing' },
+						{ gameName: 'Pendientes', imageTypes: ['hero'], kind: 'playlist', id: 3, reason: 'download' },
+					],
+				},
+			}),
+		})
+		render(<AdminDataExport />)
+		await userEvent.setup().click(await screen.findByText('Ver qué imágenes han fallado'))
+		expect(screen.getByRole('link', { name: 'Hades' })).toHaveAttribute('href', '/games/7')
+		expect(screen.getByRole('link', { name: 'Pendientes' })).toHaveAttribute('href', '/playlists/3')
+		expect(screen.getByText(/ya no está en el servidor/)).toBeInTheDocument()
+	})
+
 	it('lists why a file was rejected and says nothing was imported', async () => {
 		const service = await import('@/services/DataExportService')
 		vi.mocked(service.previewImport).mockRejectedValueOnce(Object.assign(new Error('Request failed'), { status: 400, details: ['The copy is cut.'] }))
@@ -192,116 +225,117 @@ describe('AdminDataExport', () => {
 		],
 	})
 
-	it('lists orphan folders with reason, size and delete action', async () => {
-		const { analyzeFolders } = await import('@/services/DataExportService')
-		vi.mocked(analyzeFolders).mockResolvedValueOnce({
-			totalGamesInDatabase: 3,
-			totalFoldersInFilesystem: 4,
-			difference: 1,
-			potentialDuplicates: [],
-			orphanFolders: [
-				{
-					folderName: 'Old_Game',
-					fullPath: '/share/1/Games/Old_Game',
-					reason: 'La carpeta existe en el almacenamiento pero su nombre no coincide con ningún juego de la base de datos.',
-					createdAt: '2025-01-01T00:00:00Z',
-					modifiedAt: '2025-02-01T00:00:00Z',
-					sizeBytes: 10_485_760,
-					fileCount: 12,
-				},
-			],
-			missingGameFolders: [],
-			databaseDuplicates: { totalGamesInDatabase: 3, duplicateGroups: [] },
-		})
-
-		const user = userEvent.setup()
-		render(<AdminDataExport />)
-		await user.click(screen.getByText('Revisar carpetas'))
-
-		expect(await screen.findByText('Old_Game')).toBeInTheDocument()
-		expect(screen.getByText(/no coincide con ningún juego/)).toBeInTheDocument()
-		expect(screen.getByText(/10 MB/)).toBeInTheDocument()
-		expect(screen.getByText(/12 archivo/)).toBeInTheDocument()
-		expect(screen.getByText('Borrar')).toBeInTheDocument()
+	const review = (changes: object) => ({
+		totalGamesInDatabase: 2,
+		totalFoldersInFilesystem: 3,
+		missingGameFolders: [],
+		databaseDuplicates: { totalGamesInDatabase: 2, duplicateGroups: [] },
+		folderReviews: [],
+		...changes,
 	})
-
-	it('shows duplicate comparison with folder and export status', async () => {
-		const { analyzeDatabaseDuplicates } = await import('@/services/DataExportService')
-		vi.mocked(analyzeDatabaseDuplicates).mockResolvedValueOnce(makeDuplicateGroupResult())
-
-		const user = userEvent.setup()
-		render(<AdminDataExport />)
-		await user.click(screen.getByText('Buscar repetidos'))
-
-		expect(await screen.findByText('God of War')).toBeInTheDocument()
-		expect(screen.getByText('GOD OF WAR')).toBeInTheDocument()
-		// Folder association is shown per duplicate record
-		expect(screen.getByText(/God_of_War/)).toBeInTheDocument()
-		// Export status labels rendered
-		expect(screen.getAllByText('Exportado').length).toBeGreaterThan(0)
-		expect(screen.getByText('No exportado')).toBeInTheDocument()
-		// One delete button per record + dismiss action
-		expect(screen.getAllByText('Borrar este')).toHaveLength(2)
-		expect(screen.getByText('No están repetidos')).toBeInTheDocument()
-		expect(document.querySelector('.duplicate-game-card__media img')).toHaveAttribute('src', artworkImageUrl('https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png'))
+	const folder = (folderName: string, changes: object = {}) => ({
+		folderName,
+		savesHere: false,
+		showsImages: false,
+		images: [{ type: 'cover' as const, url: `/game-images/1/Games/${folderName}/cover.png?v=1`, sizeBytes: 2048 }],
+		sizeBytes: 10_485_760,
+		fileCount: 12,
+		modifiedAt: '2025-02-01T00:00:00Z',
+		savedName: null,
+		...changes,
 	})
-
-	it('deletes a duplicate game only after confirmation', async () => {
-		const { analyzeDatabaseDuplicates, deleteDuplicateGame } = await import('@/services/DataExportService')
-		vi.mocked(analyzeDatabaseDuplicates).mockResolvedValueOnce(makeDuplicateGroupResult())
-
-		const user = userEvent.setup()
-		render(<AdminDataExport />)
-		await user.click(screen.getByText('Buscar repetidos'))
-		await screen.findByText('God of War')
-
-		await user.click(screen.getAllByText('Borrar este')[0])
-
-		const dialog = await screen.findByRole('alertdialog')
-		await user.click(within(dialog).getByRole('button', { name: 'Confirmar' }))
-
-		expect(deleteDuplicateGame).toHaveBeenCalledWith(1)
-	})
-
-	it('does not delete a duplicate game when confirmation is cancelled', async () => {
-		const { analyzeDatabaseDuplicates, deleteDuplicateGame } = await import('@/services/DataExportService')
-		vi.mocked(analyzeDatabaseDuplicates).mockResolvedValueOnce(makeDuplicateGroupResult())
-
-		const user = userEvent.setup()
-		render(<AdminDataExport />)
-		await user.click(screen.getByText('Buscar repetidos'))
-		await screen.findByText('God of War')
-
-		await user.click(screen.getAllByText('Borrar este')[0])
-
-		const dialog = await screen.findByRole('alertdialog')
-		await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
-
-		expect(deleteDuplicateGame).not.toHaveBeenCalled()
-	})
-
-	it('words the analysis reasons itself and keeps a failed folder deletion on screen', async () => {
+	const folderReviews = () => [
+		{
+			entityType: 'Game' as const,
+			name: 'Hades',
+			ownerId: 7,
+			folders: [folder('Hades', { savesHere: true, showsImages: true }), folder('Hades_old', { savedName: 'Hades (viejo)' })],
+		},
+		{ entityType: 'Playlist' as const, name: 'Antigua', folders: [folder('Antigua', { images: [], fileCount: 1 })] },
+	]
+	const openReview = async (result: object) => {
 		const service = await import('@/services/DataExportService')
-		vi.mocked(service.analyzeFolders).mockResolvedValueOnce({
-			totalGamesInDatabase: 1,
-			totalFoldersInFilesystem: 2,
-			difference: 1,
-			potentialDuplicates: [{ gameName: 'Same', folderNames: ['Same', 'SAME'], reason: 'Server wording' }],
-			orphanFolders: [{ folderName: 'Old', fullPath: '/share/Old', reason: 'Server wording' }],
-			missingGameFolders: [],
-		})
-		vi.mocked(service.deleteOrphanFolder).mockRejectedValueOnce(new Error('HTTP 500: {"message":"Server wording"}'))
+		vi.mocked(service.analyzeFolders).mockResolvedValueOnce(review(result))
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByRole('button', { name: 'Revisar carpetas' }))
-		expect(await screen.findByText(/su nombre no coincide con ningún juego/)).toBeInTheDocument()
-		expect(screen.getByText(/las mismas palabras/)).toBeInTheDocument()
-		expect(screen.queryByText('Server wording')).not.toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Revisar' }))
+		return { service, user }
+	}
+	const confirm = async (user: ReturnType<typeof userEvent.setup>, name = 'Confirmar') => user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }))
 
-		await user.click(screen.getByRole('checkbox', { name: /Old/ }))
-		await user.click(screen.getByRole('button', { name: /Borrar seleccionadas/ }))
-		await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Confirmar' }))
-		expect(await screen.findByText('No se ha podido eliminar la carpeta Old.')).toBeInTheDocument()
+	it('puts the folders of a game side by side and never offers to delete the one in use', async () => {
+		await openReview({ folderReviews: folderReviews() })
+		const used = within(await screen.findByRole('article', { name: 'Hades' }))
+		expect(used.getByText('En uso')).toBeInTheDocument()
+		expect(used.queryByRole('button')).not.toBeInTheDocument()
+		expect(used.queryByRole('checkbox')).not.toBeInTheDocument()
+		const spare = within(screen.getByRole('article', { name: 'Hades_old' }))
+		expect(spare.getByText('No se usa')).toBeInTheDocument()
+		expect(spare.getByText(/12 archivos, 10 MB/)).toBeInTheDocument()
+		expect(spare.getByText('Se guardó como "Hades (viejo)".')).toBeInTheDocument()
+		expect(screen.getByRole('link', { name: 'Hades' })).toHaveAttribute('href', '/games/7')
+	})
+
+	it('warns about the only copy of a game and leaves it out of the general selection', async () => {
+		const { user } = await openReview({ folderReviews: [...folderReviews(), { entityType: 'Game' as const, name: 'Celeste', ownerId: 9, folders: [folder('Celeste_old')] }] })
+		expect(within(await screen.findByRole('article', { name: 'Celeste_old' })).getByText(/única copia/)).toBeInTheDocument()
+		expect(screen.getByText('No es de ninguna playlist')).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Seleccionar las que no se usan' }))
+		expect(screen.getByRole('button', { name: 'Borrar seleccionadas (2)' })).toBeEnabled()
+		expect(screen.getByRole('checkbox', { name: 'Celeste_old' })).not.toBeChecked()
+	})
+
+	it('gives a game the images of its spare folder and reviews again', async () => {
+		const { service, user } = await openReview({ folderReviews: folderReviews() })
+		await user.click(within(await screen.findByRole('article', { name: 'Hades_old' })).getByRole('button', { name: 'Usar estas imágenes' }))
+		expect(service.takeFolderImages).toHaveBeenCalledWith('Hades_old', 'Game')
+		expect(await screen.findByText(/Hades usa ahora esas imágenes/)).toBeInTheDocument()
+		expect(service.analyzeFolders).toHaveBeenCalledTimes(2)
+	})
+
+	it('deletes all the unused folders after one confirmation and names the one that failed', async () => {
+		const { service, user } = await openReview({ folderReviews: folderReviews() })
+		vi.mocked(service.deleteOrphanFolder).mockResolvedValueOnce({ folderName: 'Hades_old' }).mockRejectedValueOnce(new Error('HTTP 500: {"message":"Server wording"}'))
+		await user.click(await screen.findByRole('button', { name: 'Seleccionar las que no se usan' }))
+		await user.click(screen.getByRole('button', { name: 'Borrar seleccionadas (2)' }))
+		await confirm(user)
+		expect(await screen.findByText('No se ha podido borrar: Antigua.')).toBeInTheDocument()
+		expect(vi.mocked(service.deleteOrphanFolder).mock.calls).toEqual([
+			['Hades_old', 'Game'],
+			['Antigua', 'Playlist'],
+		])
+		expect(screen.queryByRole('article', { name: 'Hades' })).not.toBeInTheDocument()
+		expect(screen.getByRole('article', { name: 'Antigua' })).toBeInTheDocument()
+	})
+
+	it('shows only what differs between repeated games and marks the one with more of your data', async () => {
+		const result = makeDuplicateGroupResult()
+		Object.assign(result.duplicateGroups[0].games[0], { grade: 90, finished: '2025-03-01' })
+		await openReview({ databaseDuplicates: result })
+		const kept = within(await screen.findByRole('article', { name: 'God of War #1' }))
+		expect(kept.getByText('Tiene más datos tuyos')).toBeInTheDocument()
+		expect(kept.getByText('90')).toBeInTheDocument()
+		expect(kept.queryByText('Plataforma')).not.toBeInTheDocument()
+		expect(within(screen.getByRole('article', { name: 'GOD OF WAR #2' })).queryByText('Tiene más datos tuyos')).not.toBeInTheDocument()
+		expect(screen.getByText('Datos iguales en todos').closest('details')).toHaveTextContent('PlataformaPC')
+		expect(document.querySelector('.de-folder__images img')).toHaveAttribute('src', artworkImageUrl('https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png'))
+	})
+
+	it('deletes a repeated game only after confirmation', async () => {
+		const { service, user } = await openReview({ databaseDuplicates: makeDuplicateGroupResult() })
+		const remove = (await screen.findAllByRole('button', { name: 'Borrar este' }))[0]
+		await user.click(remove)
+		await confirm(user, 'Cancelar')
+		expect(service.deleteDuplicateGame).not.toHaveBeenCalled()
+		await user.click(remove)
+		await confirm(user)
+		expect(service.deleteDuplicateGame).toHaveBeenCalledWith(1)
+	})
+
+	it('reviews only the games when the server has no image storage', async () => {
+		await openReview({ storageAvailable: false })
+		expect(await screen.findByText('Ninguno, en 2 juegos revisados.')).toBeInTheDocument()
+		expect(screen.queryByText('Carpetas de imágenes')).not.toBeInTheDocument()
 	})
 
 	it('changes the picture address to this site or to another one', async () => {
@@ -317,25 +351,11 @@ describe('AdminDataExport', () => {
 		await vi.waitFor(() => expect(service.updateImageUrls).toHaveBeenCalledWith('https://fotos.fixture.test'))
 	})
 
-	it('lists the first hundred games without a folder and counts the rest', async () => {
-		const service = await import('@/services/DataExportService')
-		vi.mocked(service.analyzeFolders).mockResolvedValueOnce({
-			totalGamesInDatabase: 103,
-			totalFoldersInFilesystem: 0,
-			difference: 103,
-			potentialDuplicates: [],
-			orphanFolders: [],
-			missingGameFolders: Array.from({ length: 103 }, (_, index) => ({
-				gameId: index + 1,
-				gameName: `Game ${index + 1}`,
-				expectedFolderName: `Game ${index + 1}`,
-				expectedFullPath: `/share/Game ${index + 1}`,
-			})),
-		})
-		render(<AdminDataExport />)
-		await userEvent.setup().click(screen.getByRole('button', { name: 'Revisar carpetas' }))
-		expect(await screen.findByText('Y 3 juegos más sin carpeta.')).toBeInTheDocument()
-		expect(screen.getByText('#100 Game 100')).toBeInTheDocument()
-		expect(screen.queryByText('#101 Game 101')).not.toBeInTheDocument()
+	it('lists the first hundred games without a copy and counts the rest', async () => {
+		await openReview({ missingGameFolders: Array.from({ length: 103 }, (_, index) => ({ gameId: index + 1, gameName: `Game ${index + 1}` })) })
+		expect(await screen.findByText('103 juegos sin copia de sus imágenes')).toBeInTheDocument()
+		expect(screen.getByText('Y 3 más.')).toBeInTheDocument()
+		expect(screen.getByText('Game 100')).toBeInTheDocument()
+		expect(screen.queryByText('Game 101')).not.toBeInTheDocument()
 	})
 })

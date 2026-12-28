@@ -15,9 +15,10 @@
 	}
 	.admin-sidebar {
 		position: sticky;
-		top: 92px;
+		// The header scrolls away with the page, so nothing has to be kept clear above.
+		top: 24px;
 		align-self: start;
-		max-height: calc(100dvh - 116px);
+		max-height: calc(100dvh - 48px);
 		overflow-y: auto;
 		min-width: 0;
 		border-right: 1px solid var(--gdb-subtle-line);

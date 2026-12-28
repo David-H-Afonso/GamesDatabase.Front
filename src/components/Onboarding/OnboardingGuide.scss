@@ -223,36 +223,6 @@
 	margin-block: 18px;
 	color: var(--gdb-secondary);
 }
-.gdb-guide-view-preview {
-	display: grid;
-	gap: 10px;
-	margin-block: 18px;
-	> .gdb-button {
-		justify-content: flex-start;
-		text-align: left;
-		padding: 14px;
-		min-height: 64px;
-		white-space: normal;
-		gap: 12px;
-	}
-	> .gdb-button > span {
-		flex: 1;
-		min-width: 0;
-	}
-	b {
-		display: block;
-		font-size: var(--gdb-font-md);
-		font-weight: 550;
-		line-height: 1.5;
-	}
-	small {
-		display: block;
-		margin-top: 3px;
-		color: var(--gdb-secondary);
-		font-size: var(--gdb-font-sm);
-		line-height: 1.5;
-	}
-}
 .gdb-guide-sample-review {
 	max-height: 220px;
 	overflow: auto;

@@ -84,7 +84,6 @@ const persistConfig = {
 		'gamePlayWith',
 		'gamePlayedStatus',
 		'gameReplayType',
-		'gameViews',
 		'playlists',
 		'theme',
 		'auth', // Persist authentication state

@@ -16,8 +16,6 @@ describe('apiRoutes — static endpoints', () => {
 	it('gamePlayWith.base is /gameplaywith', () => expect(apiRoutes.gamePlayWith.base).toBe('/gameplaywith'))
 	it('gamePlayedStatus.base is /gameplayedstatus', () => expect(apiRoutes.gamePlayedStatus.base).toBe('/gameplayedstatus'))
 
-	it('gameViews.base is /gameviews', () => expect(apiRoutes.gameViews.base).toBe('/gameviews'))
-
 	it('gameReplayTypes.base is /gamereplaytypes', () => expect(apiRoutes.gameReplayTypes.base).toBe('/gamereplaytypes'))
 	it('gameReplayTypes.active is /gamereplaytypes/active', () => expect(apiRoutes.gameReplayTypes.active).toBe('/gamereplaytypes/active'))
 	it('gameReplayTypes.reorder is /gamereplaytypes/reorder', () => expect(apiRoutes.gameReplayTypes.reorder).toBe('/gamereplaytypes/reorder'))
@@ -43,7 +41,6 @@ describe('apiRoutes — dynamic builders', () => {
 	it('gamePlatform.byId(2) returns /gameplatforms/2', () => expect(apiRoutes.gamePlatform.byId(2)).toBe('/gameplatforms/2'))
 	it('gamePlayWith.byId(4) returns /gameplaywith/4', () => expect(apiRoutes.gamePlayWith.byId(4)).toBe('/gameplaywith/4'))
 	it('gamePlayedStatus.byId(1) returns /gameplayedstatus/1', () => expect(apiRoutes.gamePlayedStatus.byId(1)).toBe('/gameplayedstatus/1'))
-	it('gameViews.byId(9) returns /gameviews/9', () => expect(apiRoutes.gameViews.byId(9)).toBe('/gameviews/9'))
 
 	it('gameReplays.byGameId(1) returns /games/1/replays', () => expect(apiRoutes.gameReplays.byGameId(1)).toBe('/games/1/replays'))
 	it('gameReplays.byId(1, 5) returns /games/1/replays/5', () => expect(apiRoutes.gameReplays.byId(1, 5)).toBe('/games/1/replays/5'))

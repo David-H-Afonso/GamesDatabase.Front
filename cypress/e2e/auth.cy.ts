@@ -54,7 +54,6 @@ function mockHomeApis() {
 	cy.intercept('GET', `${API}/gameplaywith/active`, [])
 	cy.intercept('GET', `${API}/gameplayedstatus/active`, [])
 	cy.intercept('GET', `${API}/gamereplaytypes/active`, [])
-	cy.intercept('GET', `${API}/gameviews*`, [])
 }
 
 // ─── Tests ──────────────────────────────────────────────────────────────────
@@ -73,13 +72,13 @@ describe('Authentication Journeys', () => {
 		mockLoginSuccess('Admin')
 		mockHomeApis()
 
-		cy.visit('/#/login')
+		cy.visit('/login')
 		cy.get('#username').type('Admin')
 		cy.get('#password').clear().type('Cypress-fixture-only')
 		cy.get('button[type="submit"]').should('contain.text', 'Sign in').click()
 
 		cy.wait('@loginRequest')
-		cy.url().should('include', '/#/')
+		cy.location('pathname').should('eq', '/')
 		cy.url().should('not.include', 'login')
 		cy.get('.gdb-home-page').should('exist')
 	})
@@ -89,7 +88,7 @@ describe('Authentication Journeys', () => {
 	it('invalid credentials → shows error message', () => {
 		mockLoginFail()
 
-		cy.visit('/#/login')
+		cy.visit('/login')
 		cy.get('#username').type('WrongUser')
 		cy.get('#password').type('WrongPassword')
 		cy.get('button[type="submit"]').click()
@@ -127,14 +126,14 @@ describe('Authentication Journeys', () => {
 		cy.get('.gdb-home-page').should('exist')
 		cy.get('.gdb-profile-button').click()
 		cy.contains('button', 'Logout').click()
-		cy.url().should('include', '/#/login')
+		cy.location('pathname').should('eq', '/login')
 	})
 
 	// ── 6.2 No acceder a rutas protegidas sin auth ────────────────────────────
 
 	it('unauthenticated user is redirected from home to login', () => {
 		cy.visit('/')
-		cy.url().should('include', '/#/login')
+		cy.location('pathname').should('eq', '/login')
 	})
 
 	// ── 6.2 No acceder a admin como Standard ──────────────────────────────────
@@ -143,7 +142,7 @@ describe('Authentication Journeys', () => {
 		cy.login('StandardUser', 'Standard')
 		mockHomeApis()
 
-		cy.visit('/#/admin/users')
+		cy.visit('/admin/users')
 		// Personal catalog administration is allowed; privileged user routes are not mounted.
 		cy.get('.admin-sidebar a[href$="/users"]').should('not.exist')
 		cy.get('.admin-users').should('not.exist')
@@ -155,13 +154,13 @@ describe('Authentication Journeys', () => {
 
 	it('offers default credentials only on a fresh install', () => {
 		cy.intercept('GET', `${API}/users/setup-status`, { defaultCredentialsAvailable: true, defaultUsername: 'Admin' }).as('setupFresh')
-		cy.visit('/#/login')
+		cy.visit('/login')
 		cy.wait('@setupFresh')
 		cy.contains('button', /use the first account/i).should('be.visible')
 	})
 
 	it('does not offer default credentials on a configured install', () => {
-		cy.visit('/#/login')
+		cy.visit('/login')
 		cy.wait('@setupStatus')
 		cy.contains('button', /use the first account/i).should('not.exist')
 	})

@@ -95,7 +95,7 @@ describe('Reported collection UI regressions', () => {
 			expect(request.body).to.deep.equal({ gameId: 2 })
 			request.reply({ ...focus, gameCount: 2, items: [...focus.items, { id: 72, gameId: 2, position: 1, game: games[1] }] })
 		}).as('addFocus')
-		cy.visit('/#/focus')
+		cy.visit('/focus')
 		cy.contains('button', /^Manage$/).click()
 		cy.get('.focus-search input').type('Hollow')
 		expectSingleSearchRing('.focus-search input')
@@ -108,7 +108,7 @@ describe('Reported collection UI regressions', () => {
 	})
 
 	it('keeps only the outer focus ring in playlist search', () => {
-		cy.visit('/#/playlists/7')
+		cy.visit('/playlists/7')
 		cy.get('.playlist-add').click()
 		expectSingleSearchRing('.playlist-search>input')
 	})
@@ -116,7 +116,7 @@ describe('Reported collection UI regressions', () => {
 	for (const width of [1440, 390])
 		it(`keeps statistics tabs vertically stable and keyboard reachable at ${width}px`, () => {
 			cy.viewport(width, 900)
-			cy.visit('/#/statistics?year=2026')
+			cy.visit('/statistics?year=2026')
 			cy.get('.gdb-statistics-navigation')
 				.should('have.css', 'overflow-y', 'hidden')
 				.should((nav) => {

@@ -14,6 +14,17 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Games Database</title>
 		<meta name="description" content="Games Database – track, manage, and explore your personal game collection with statuses, ratings, platforms, and more." />
+		<!-- Card shown when a link is shared. The server turns the image into a full address (nginx.conf). -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Games Database" />
+		<meta property="og:title" content="Games Database" />
+		<meta property="og:description" content="Your games, playlists and years of play in one place." />
+		<meta property="og:image" content="/share-card.jpg" />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Games Database, with a shelf of game covers" />
+		<meta name="twitter:card" content="summary_large_image" />
 		<!-- Load runtime environment configuration (for Docker) -->
 		<!-- defer keeps it out of the critical render path; type="module" (main.tsx) is
 		     also deferred so document order is preserved and ENV is always set first -->

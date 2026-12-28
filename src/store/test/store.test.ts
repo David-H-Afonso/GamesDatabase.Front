@@ -19,7 +19,6 @@ describe('store', () => {
 		expect(state).toHaveProperty('gamePlatform')
 		expect(state).toHaveProperty('gamePlayWith')
 		expect(state).toHaveProperty('gamePlayedStatus')
-		expect(state).toHaveProperty('gameViews')
 		expect(state).toHaveProperty('theme')
 		expect(state).toHaveProperty('auth')
 		expect(state).toHaveProperty('recentUsers')

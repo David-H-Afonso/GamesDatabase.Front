@@ -59,7 +59,7 @@ export {
 	getCurrentNetworkBackup,
 	cancelNetworkBackup,
 	analyzeFolders,
-	analyzeDatabaseDuplicates,
+	takeFolderImages,
 	deleteOrphanFolder,
 	deleteDuplicateGame,
 	dismissDuplicateGames,
@@ -71,9 +71,6 @@ export {
 } from './DataExportService'
 export type { ExportType, ExportFileNameOptions, DatabaseDuplicateGameDetails, DatabaseDuplicateGroup, DatabaseDuplicatesResult } from './DataExportService'
 
-export { getGameViews, getGameViewById, createGameView, updateGameView, updateGameViewConfiguration, deleteGameView, getPublicGameViews, reorderGameViews } from './GameViewService'
-
-export { GameViewMigrationService } from './GameViewMigrationService'
 export {
 	getPlaylists,
 	getPlaylistById,

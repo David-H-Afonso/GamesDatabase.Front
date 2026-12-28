@@ -72,15 +72,6 @@ vi.mock('@/environments', () => ({
 				delete: (id: number) => `/gameplayedstatus/${id}`,
 				reorder: '/gameplayedstatus/reorder',
 			},
-			gameViews: {
-				base: '/gameviews',
-				public: '/gameviews/public',
-				byId: (id: number) => `/gameviews/${id}`,
-				create: '/gameviews',
-				update: (id: number) => `/gameviews/${id}`,
-				delete: (id: number) => `/gameviews/${id}`,
-				configuration: (id: number) => `/gameviews/${id}/configuration`,
-			},
 			gameReplayTypes: {
 				base: '/gamereplaytypes',
 				active: '/gamereplaytypes/active',
@@ -150,8 +141,6 @@ describe('Filter & Search Flow — Integration', () => {
 	beforeEach(() => {
 		store = createTestStore(authenticatedState)
 		initCustomFetch(store, mockPersistor, mockForceLogout, () => ({ type: 'auth/setRefreshedTokens', payload: { token: '', refreshToken: '' } }))
-		// getPublicGameViews expects GameView[] directly (not paged result)
-		server.use(http.get(`${BASE}/gameviews`, () => HttpResponse.json([])))
 		server.use(http.get(`${BASE}/users/1`, () => HttpResponse.json(authenticatedState.auth.user)))
 	})
 
