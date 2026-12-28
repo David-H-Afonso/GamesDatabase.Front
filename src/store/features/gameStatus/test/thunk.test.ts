@@ -150,12 +150,12 @@ describe('gameStatus thunks — createStatus', () => {
 	})
 
 	it('dispatches fulfilled and prepends status', async () => {
-		const created = createGameStatus({ id: 10, name: 'New Status' })
+		const created = createGameStatus({ id: 10, name: 'New status' })
 		server.use(http.post(`${BASE}/gamestatus`, () => HttpResponse.json(created, { status: 201 })))
 
-		await store.dispatch(createStatus({ name: 'New Status', isActive: true, color: '#000', sortOrder: 1 }))
+		await store.dispatch(createStatus({ name: 'New status', isActive: true, color: '#000', sortOrder: 1 }))
 
-		expect(store.getState().gameStatus.statuses[0].name).toBe('New Status')
+		expect(store.getState().gameStatus.statuses[0].name).toBe('New status')
 	})
 })
 

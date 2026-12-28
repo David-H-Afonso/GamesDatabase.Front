@@ -20,7 +20,7 @@ describe('NotFound', () => {
 
 	it('renders a link to home', () => {
 		renderWithProviders(<NotFound />)
-		const link = screen.getByRole('link', { name: 'Ir al Inicio' })
+		const link = screen.getByRole('link', { name: 'Ir a Inicio' })
 		expect(link).toBeInTheDocument()
 		expect(link).toHaveAttribute('href', '/')
 	})

@@ -76,7 +76,7 @@ describe('Authentication Journeys', () => {
 		cy.visit('/#/login')
 		cy.get('#username').type('Admin')
 		cy.get('#password').clear().type('Cypress-fixture-only')
-		cy.get('button[type="submit"]').should('contain.text', 'Sign In').click()
+		cy.get('button[type="submit"]').should('contain.text', 'Sign in').click()
 
 		cy.wait('@loginRequest')
 		cy.url().should('include', '/#/')
@@ -157,12 +157,12 @@ describe('Authentication Journeys', () => {
 		cy.intercept('GET', `${API}/users/setup-status`, { defaultCredentialsAvailable: true, defaultUsername: 'Admin' }).as('setupFresh')
 		cy.visit('/#/login')
 		cy.wait('@setupFresh')
-		cy.contains('button', /use default credentials/i).should('be.visible')
+		cy.contains('button', /use the first account/i).should('be.visible')
 	})
 
 	it('does not offer default credentials on a configured install', () => {
 		cy.visit('/#/login')
 		cy.wait('@setupStatus')
-		cy.contains('button', /use default credentials/i).should('not.exist')
+		cy.contains('button', /use the first account/i).should('not.exist')
 	})
 })

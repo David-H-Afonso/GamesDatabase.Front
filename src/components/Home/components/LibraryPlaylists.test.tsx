@@ -37,7 +37,7 @@ describe('playlists from the library', () => {
 			list(4, 'GOTY 2026', { pinned: true, groupId: 1 }),
 		])
 		show()
-		await waitFor(() => expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['GOTY 2026', 'Opened today', 'Opened long ago']))
+		await waitFor(() => expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['GOTY 2026', 'Opened today']))
 		await userEvent.click(screen.getByRole('button', { name: 'Filter by playlist' }))
 		const dialog = within(screen.getByRole('dialog', { name: 'Filter by playlist' }))
 		expect(within(dialog.getByRole('region', { name: 'Years' })).getByRole('button')).toHaveTextContent('GOTY 20264')

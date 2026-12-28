@@ -57,7 +57,7 @@ describe('ErrorBoundary', () => {
 				<ThrowingChild message='crash' />
 			</ErrorBoundary>
 		)
-		expect(screen.getByText('Volver al Inicio')).toBeInTheDocument()
+		expect(screen.getByText('Volver a Inicio')).toBeInTheDocument()
 		expect(screen.getByText('Recargar página')).toBeInTheDocument()
 	})
 
@@ -76,7 +76,7 @@ describe('ErrorBoundary', () => {
 			</ErrorBoundary>
 		)
 
-		await user.click(screen.getByText('Volver al Inicio'))
+		await user.click(screen.getByText('Volver a Inicio'))
 		expect(globalThis.location.href).toBe('/')
 	})
 

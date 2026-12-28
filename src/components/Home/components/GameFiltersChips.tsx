@@ -166,7 +166,7 @@ const GameFiltersChips: React.FC<Props> = ({
 	const selectionLabel = allGamesSelected ? t('home.deselectAll') : t('home.selectAll')
 
 	// ── Search debounce: local state prevents list re-renders on every keystroke ──
-	const searchText = appliedFilters.nameSearch?.includeTerms.join(' · ') ?? appliedFilters.search ?? ''
+	const searchText = appliedFilters.nameSearch?.includeTerms.join(', ') ?? appliedFilters.search ?? ''
 	const [localSearch, setLocalSearch] = useState(searchText)
 	const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	// Tracks whether the next filters.search change was initiated by us (debounce)
@@ -679,7 +679,7 @@ const GameFiltersChips: React.FC<Props> = ({
 								className={'game-filters-chips__view-btn' + (viewMode === 'card' ? ' is-active' : '')}
 								onClick={() => onViewModeChange('card')}>
 								<CollectionIcon name='cards' />
-								<span className='gdb-library-layout-name'>Cards</span>
+								<span className='gdb-library-layout-name'>{t('gallery.library.layout.cards')}</span>
 							</button>
 							<button
 								type='button'
@@ -689,7 +689,7 @@ const GameFiltersChips: React.FC<Props> = ({
 								className={'game-filters-chips__view-btn' + (viewMode === 'row' ? ' is-active' : '')}
 								onClick={() => onViewModeChange('row')}>
 								<CollectionIcon name='row' />
-								<span className='gdb-library-layout-name'>Row</span>
+								<span className='gdb-library-layout-name'>{t('gallery.library.layout.row')}</span>
 							</button>
 							<button
 								type='button'
@@ -699,7 +699,7 @@ const GameFiltersChips: React.FC<Props> = ({
 								className={'game-filters-chips__view-btn' + (viewMode === 'cover' ? ' is-active' : '')}
 								onClick={() => onViewModeChange('cover')}>
 								<CollectionIcon name='covers' />
-								<span className='gdb-library-layout-name'>Covers</span>
+								<span className='gdb-library-layout-name'>{t('gallery.library.layout.covers')}</span>
 							</button>
 						</div>
 					)}

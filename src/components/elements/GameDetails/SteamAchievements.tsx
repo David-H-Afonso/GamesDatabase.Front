@@ -130,7 +130,7 @@ export const SteamAchievements = ({ progress, hideSummary = false }: { progress:
 							onClick={() => setGroup(selectedGroup === set.groupId ? 'all' : set.groupId)}>
 							<span className='achievement-set__kind'>
 								{t(set.dlcAppId ? 'steamAchievements.dlc' : 'steamAchievements.baseGame')}
-								{set.archived && ` · ${t('steamAchievements.archived')}`}
+								{set.archived && `, ${t('steamAchievements.archived')}`}
 							</span>
 							<strong>{set.displayName || t('steamAchievements.baseGame')}</strong>
 							<span className='achievement-set__status'>

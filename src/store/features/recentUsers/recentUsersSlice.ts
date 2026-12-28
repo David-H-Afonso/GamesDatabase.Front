@@ -29,14 +29,15 @@ const recentUsersSlice = createSlice({
 	name: 'recentUsers',
 	initialState,
 	reducers: {
-		addRecentUser: (state, action: PayloadAction<{ username: string; hasPassword: boolean }>) => {
-			const { username, hasPassword } = action.payload
+		addRecentUser: (state, action: PayloadAction<Omit<RecentUser, 'lastLogin'>>) => {
+			const { username, hasPassword, avatarUrl } = action.payload
 
 			const existingIndex = state.users.findIndex((u) => u.username === username)
 
 			const newUser: RecentUser = {
 				username,
 				hasPassword,
+				...(avatarUrl ? { avatarUrl } : {}),
 				lastLogin: new Date().toISOString(),
 			}
 

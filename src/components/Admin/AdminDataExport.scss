@@ -62,54 +62,54 @@
 	}
 
 	.de-section {
-		display: grid;
-		grid-template-columns: 230px minmax(0, 1fr);
-		gap: 0 40px;
-		padding: 28px 0;
-		border-top: 1px solid var(--de-line);
-	}
-	.de-head {
-		h2 {
-			font: 600 17px/1.35 var(--gdb-display);
+		margin-top: 26px;
+
+		&:first-child {
+			margin-top: 0;
 		}
-		p {
-			margin-top: 6px;
-			font-size: var(--gdb-font-sm);
-			color: var(--gdb-secondary);
+		> h2 {
+			margin-bottom: 10px;
+			font: 600 17px/1.35 var(--gdb-display);
 		}
 	}
 	.de-rows {
-		display: flex;
-		flex-direction: column;
+		border: 1px solid var(--gdb-subtle-line);
+		border-radius: var(--gdb-radius-lg);
+		background: var(--gdb-surface);
 	}
 	.de-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 24px;
-		padding: 14px 0;
+		padding: 14px 18px;
 
-		&:first-child {
-			padding-top: 0;
-		}
-		&:last-child {
-			padding-bottom: 0;
-		}
-		& + .de-row,
-		.image-url-picker + & {
-			border-top: 1px solid var(--de-line);
+		& + .de-row {
+			border-top: 1px solid var(--gdb-subtle-line);
 		}
 		p,
-		small {
-			display: block;
-			max-width: 56ch;
-			font-size: var(--gdb-font-sm);
+		li {
+			max-width: 72ch;
 			color: var(--gdb-secondary);
-		}
-		small {
-			margin-top: 4px;
 			font-size: var(--gdb-font-sm);
 		}
+		details li + li {
+			margin-top: 4px;
+		}
+		summary {
+			display: inline-block;
+			padding: 6px 0 2px;
+			color: var(--gdb-accent);
+			font-size: var(--gdb-font-sm);
+			cursor: pointer;
+		}
+	}
+	.de-row__actions {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		flex-direction: row-reverse;
+		gap: 4px 12px;
 	}
 	.de-row .gdb-button {
 		flex-shrink: 0;
@@ -117,9 +117,7 @@
 		min-width: 148px;
 	}
 	.de-copies {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 8px;
+		display: block;
 
 		ul {
 			margin: 0;
@@ -175,94 +173,8 @@
 		cursor: default;
 	}
 
-	// Instructions stay closed and out of the way until asked for.
-	.de-instructions {
-		display: block;
-		padding: 0 0 16px;
-		border: 0;
-
-		.de-head {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 16px;
-		}
-		h2 {
-			font: 500 14px/1.5 var(--gdb-body);
-			color: var(--gdb-secondary);
-		}
-	}
-	.instructions-content {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: 20px 32px;
-		margin-top: 16px;
-		font-size: var(--gdb-font-sm);
-		color: var(--gdb-secondary);
-
-		h3 {
-			margin-bottom: 6px;
-			color: var(--gdb-text);
-		}
-		ul {
-			padding-left: 18px;
-			list-style: disc;
-		}
-	}
-
-	.image-url-picker {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 12px;
-		padding: 0 0 16px;
-
-		&__presets {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
-		}
-		&__preset-btn {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 2px;
-			padding: 8px 12px;
-			border: 1px solid var(--gdb-control);
-			border-radius: var(--de-radius);
-			background: transparent;
-			color: inherit;
-			font: inherit;
-			cursor: pointer;
-		}
-		&__preset-btn.selected {
-			border-color: var(--gdb-accent);
-			background: var(--gdb-accent-soft);
-		}
-		&__preset-url {
-			font-size: var(--gdb-font-sm);
-			color: var(--gdb-secondary);
-		}
-		&__custom {
-			display: flex;
-			flex-direction: column;
-			gap: 6px;
-			width: min(100%, 420px);
-		}
-		&__custom-input {
-			min-height: 44px;
-			padding: 8px 12px;
-			border: 1px solid var(--gdb-control);
-			border-radius: var(--de-radius);
-			background: var(--gdb-input);
-			color: inherit;
-			font: inherit;
-		}
-	}
-
 	// Results use the full width under the section that produced them.
 	.analysis-results {
-		grid-column: 1 / -1;
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
@@ -455,17 +367,15 @@
 		}
 	}
 
-	@media (max-width: 900px) {
-		.de-section {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 16px;
-		}
-	}
 	@media (max-width: 650px) {
 		.de-row {
 			flex-direction: column;
 			align-items: stretch;
 			gap: 10px;
+		}
+		.de-row__actions {
+			align-items: stretch;
+			flex-direction: column;
 		}
 		.de-row .gdb-button {
 			width: 100%;
@@ -474,12 +384,11 @@
 }
 
 .admin-data-export .de-row {
-	summary {
-		cursor: pointer;
-		padding-block: 12px;
-	}
-
 	progress {
 		width: min(100%, 320px);
 	}
+}
+.image-url-sheet .gdb-check-label small {
+	display: block;
+	overflow-wrap: anywhere;
 }

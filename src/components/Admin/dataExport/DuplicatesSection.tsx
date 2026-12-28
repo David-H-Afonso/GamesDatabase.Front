@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DataAnalysis } from './useDataAnalysis'
+import { ActionRow } from './ActionRow'
 import { DuplicateGroupCard } from './DuplicateGroupCard'
 
 export const DuplicatesSection = ({ analysis }: { analysis: DataAnalysis }) => {
@@ -8,20 +9,13 @@ export const DuplicatesSection = ({ analysis }: { analysis: DataAnalysis }) => {
 
 	return (
 		<section className='de-section'>
-			<header className='de-head'>
-				<h2>{t('admin.dataExport.dbDuplicatesTitle')}</h2>
-				<p>{t('admin.dataExport.dbDuplicatesDesc')}</p>
-			</header>
+			<h2>{t('admin.dataExport.dbDuplicatesTitle')}</h2>
 			<div className='de-rows'>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.duplicatesRowTitle')}</h3>
-						<p>{t('admin.dataExport.findDuplicatesHelp')}</p>
-					</div>
+				<ActionRow title={t('admin.dataExport.duplicatesRowTitle')} text={t('admin.dataExport.findDuplicatesHelp')}>
 					<button type='button' className='gdb-button' onClick={handleAnalyzeDatabaseDuplicates} disabled={analyzingDbDuplicates}>
 						{analyzingDbDuplicates ? t('common.analyzing') : t('admin.dataExport.findDuplicates')}
 					</button>
-				</div>
+				</ActionRow>
 			</div>
 
 			{dbDuplicatesResult && (

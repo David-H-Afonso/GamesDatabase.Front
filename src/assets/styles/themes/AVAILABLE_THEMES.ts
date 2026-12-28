@@ -14,6 +14,9 @@ export const AVAILABLE_THEMES = [
 	'xbox',
 ] as const
 
+/** What a new user sees. index.html applies it before the first paint: change both. */
+export const DEFAULT_THEME = 'gta-iv'
+
 export const THEME_FAMILIES = [
 	{ key: 'gallery', variants: ['gallery'], defaultTheme: 'gallery' },
 	{ key: 'light', variants: ['light'], defaultTheme: 'light' },

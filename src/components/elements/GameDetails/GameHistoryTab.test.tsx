@@ -49,7 +49,7 @@ describe('GameHistoryTab', () => {
 		const { GameHistoryTab } = await import('./GameHistoryTab')
 		renderWithProviders(<GameHistoryTab gameId={1} />)
 
-		expect(screen.getByText('Cargando historial...')).toBeInTheDocument()
+		expect(screen.getByText('Cargando historial…')).toBeInTheDocument()
 	})
 
 	it('renders history entries after loading', async () => {

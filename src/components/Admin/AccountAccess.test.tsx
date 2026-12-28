@@ -32,10 +32,10 @@ describe('AccountAccess', () => {
 	it('shows the open sessions and closes another device without offering to close this one', async () => {
 		const user = userEvent.setup()
 		renderWithProviders(<AccountAccess userId={1} />)
-		const phone = (await screen.findByText('Firefox · Android')).closest('li')!
-		expect(within(screen.getByText('Chrome · Windows').closest('li')!).queryByRole('button')).not.toBeInTheDocument()
+		const phone = (await screen.findByText('Firefox, Android')).closest('li')!
+		expect(within(screen.getByText('Chrome, Windows').closest('li')!).queryByRole('button')).not.toBeInTheDocument()
 		await user.click(within(phone).getByRole('button'))
-		await waitFor(() => expect(screen.queryByText('Firefox · Android')).not.toBeInTheDocument())
+		await waitFor(() => expect(screen.queryByText('Firefox, Android')).not.toBeInTheDocument())
 		expect(screen.getByRole('status')).toHaveTextContent(i18n.t('accountAccess.sessionClosed'))
 	})
 

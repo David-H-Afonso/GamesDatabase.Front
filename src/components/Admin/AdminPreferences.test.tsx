@@ -36,25 +36,25 @@ describe('AdminPreferences', () => {
 	it('renders preferences title', async () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: prefsState as any })
-		expect(screen.getByText('Preferencias de Usuario')).toBeInTheDocument()
+		expect(screen.getByRole('heading', { name: 'Preferencias' })).toBeInTheDocument()
 	})
 
 	it('renders score colors toggle', async () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: prefsState as any })
-		expect(screen.getByText('Colores de Puntuación Metacritic')).toBeInTheDocument()
+		expect(screen.getByText('Notas de la crítica en color')).toBeInTheDocument()
 	})
 
 	it('renders score provider selector', async () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: prefsState as any })
-		expect(screen.getByLabelText('Logo del Proveedor de Puntuación')).toBeInTheDocument()
+		expect(screen.getByLabelText('Logo junto a la nota')).toBeInTheDocument()
 	})
 
 	it('renders price comparison toggle', async () => {
 		const C = await loadComponent()
 		renderWithProviders(<C />, { preloadedState: prefsState as any })
-		expect(screen.getByText('Icono de Comparación de Precios')).toBeInTheDocument()
+		expect(screen.getByText('Icono de tienda o clave')).toBeInTheDocument()
 	})
 
 	it('toggles score colors', async () => {

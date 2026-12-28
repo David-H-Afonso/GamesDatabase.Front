@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
 				'gallery.bulkToolbar.autofill': 'Autofill',
 				'gallery.bulkToolbar.replaceLabel': 'Replace existing metadata',
 				'gallery.bulkToolbar.replaceTitle': 'Allow replacing existing values?',
-				'gallery.bulkToolbar.enableReplace': 'Enable Replace',
+				'gallery.bulkToolbar.enableReplace': 'Enable replace',
 				'gallery.bulkToolbar.keepExisting': 'Keep existing',
 				'gallery.library.filters': 'Filters',
 				'gallery.library.applyFilters': 'Apply filters',
@@ -38,7 +38,7 @@ vi.mock('react-i18next', () => ({
 				'home.chips.bulkExport': 'Export',
 				'home.chips.bulkImageField': 'Image to refresh',
 				'home.chips.bulkImages': 'Refresh image',
-				'home.chips.bulkImagesRefreshing': 'Refreshing...',
+				'home.chips.bulkImagesRefreshing': 'Refreshing…',
 				'home.chips.deselect': 'Deselect',
 				'home.chips.searchLabel': 'Search',
 				'home.chips.selected': '{{count}} selected',
@@ -62,9 +62,9 @@ vi.mock('react-i18next', () => ({
 				'home.filters.fieldCritic': 'Critic',
 				'home.filters.fieldGrade': 'Grade',
 				'home.filters.fieldName': 'Name',
-				'home.filters.fieldReleased': 'Release Date',
+				'home.filters.fieldReleased': 'Release date',
 				'home.filters.fieldScore': 'Score',
-				'home.filters.fieldStarted': 'Start Date',
+				'home.filters.fieldStarted': 'Start date',
 				'home.filters.fieldUpdatedAt': 'Updated',
 				'home.filters.finished': 'Finished',
 				'home.filters.gamesPerPage': '{{size}} games per page',
@@ -374,7 +374,7 @@ describe('GameFiltersChips', () => {
 		expect(onBulkAutofill).not.toHaveBeenCalled()
 		await user.keyboard('/')
 		expect(screen.getByRole('button', { name: 'Keep existing' })).toHaveFocus()
-		await user.click(screen.getByRole('button', { name: 'Enable Replace' }))
+		await user.click(screen.getByRole('button', { name: 'Enable replace' }))
 		expect(onBulkAutofill).not.toHaveBeenCalled()
 		await user.click(screen.getByRole('button', { name: 'Autofill' }))
 		expect(onBulkAutofill).toHaveBeenCalledExactlyOnceWith({ overwrite: true })
@@ -392,7 +392,7 @@ describe('GameFiltersChips', () => {
 		const props = { onFiltersChange: vi.fn(), onSearchChange: vi.fn(), onSortChange: vi.fn(), selectedCount: 2, onBulkAutofill: vi.fn() }
 		const view = await renderLoaded(<GameFiltersChips {...props} filters={{ favorite: true }} />, { preloadedState: defaultState })
 		await user.click(screen.getByRole('checkbox', { name: 'Replace existing metadata' }))
-		await user.click(screen.getByRole('button', { name: 'Enable Replace' }))
+		await user.click(screen.getByRole('button', { name: 'Enable replace' }))
 		view.rerender(<GameFiltersChips {...props} filters={{ favorite: false }} />)
 		expect(screen.getByRole('checkbox', { name: 'Replace existing metadata' })).not.toBeChecked()
 		expect(props.onBulkAutofill).not.toHaveBeenCalled()

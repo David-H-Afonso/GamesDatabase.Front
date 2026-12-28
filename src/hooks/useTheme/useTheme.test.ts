@@ -152,7 +152,7 @@ describe('useTheme', () => {
 
 	// ── System preference fallback ─────────────────────────────────────────────
 
-	it('uses Gallery when there is no saved theme, even if the system prefers dark', () => {
+	it('uses the default theme when nothing is saved, even if the system prefers dark', () => {
 		// Override matchMedia to simulate prefers-color-scheme: dark
 		Object.defineProperty(globalThis, 'matchMedia', {
 			writable: true,
@@ -174,7 +174,7 @@ describe('useTheme', () => {
 		})
 
 		// initializeTheme should detect dark system preference
-		expect(result.current.currentTheme).toBe('gallery')
+		expect(result.current.currentTheme).toBe('gta-iv')
 
 		// Restore default stub (prefers-color-scheme: light)
 		Object.defineProperty(globalThis, 'matchMedia', {

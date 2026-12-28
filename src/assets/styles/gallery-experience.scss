@@ -68,8 +68,17 @@ html[data-experience='gallery'] {
 	.app-layout__content {
 		width: 100%;
 		margin: 0 auto;
-		padding: 0;
-		min-height: calc(100dvh - 180px);
+		padding: 0 0 40px;
+	}
+	// The wish list is a table as tall as the window: nothing may add a second scroll.
+	.app-layout__content:has(.wl) {
+		padding-bottom: 0;
+	}
+	@media (max-width: 800px) {
+		.app-layout__content,
+		.app-layout__content:has(.wl) {
+			padding-bottom: 96px;
+		}
 	}
 }
 .gdb-page {
@@ -177,25 +186,6 @@ html[data-experience='gallery'] {
 	background: var(--gdb-raised);
 	border-radius: var(--gdb-radius-md);
 	min-height: 200px;
-}
-.gdb-footer {
-	max-width: calc(var(--gdb-max) + var(--gdb-gutter) * 2);
-	margin: 42px auto 0;
-	padding: 24px var(--gdb-gutter) 30px;
-	border-top: 1px solid var(--gdb-subtle-line);
-	font: 450 11px/1.7 var(--gdb-body);
-	color: var(--gdb-quiet);
-	display: flex;
-	justify-content: space-between;
-	gap: 18px;
-}
-.gdb-footer button {
-	font: inherit;
-	border: 0;
-	background: transparent;
-	color: var(--gdb-secondary);
-	cursor: pointer;
-	min-height: 44px;
 }
 .gdb-pagination {
 	display: flex;
@@ -372,13 +362,6 @@ html[data-experience='gallery'] {
 	.gdb-section-heading .gdb-eyebrow {
 		font-size: var(--gdb-font-xs);
 		margin-bottom: 2px;
-	}
-	.gdb-footer {
-		font-size: var(--gdb-font-xs);
-		align-items: center;
-		margin-top: 27px;
-		padding-top: 19px;
-		padding-bottom: 100px;
 	}
 	.gdb-pagination {
 		flex-wrap: wrap;

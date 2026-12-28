@@ -164,7 +164,7 @@ describe('SteamWishlistPanel: list', () => {
 	it('says so when the list cannot be loaded', async () => {
 		service.getWishlist.mockRejectedValue(new Error('offline'))
 		await ui.open()
-		expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar la wishlist guardada.')
+		expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar la lista de deseados guardada.')
 	})
 
 	it('invites to import when the list is empty', async () => {
@@ -270,7 +270,7 @@ describe('SteamWishlistPanel: analysis', () => {
 		service.startWishlistAnalysis.mockRejectedValue(new Error('busy'))
 		const { user } = await ui.open()
 		await user.click(screen.getByRole('button', { name: 'Analizar lista' }))
-		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo iniciar el análisis de la wishlist.')
+		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo iniciar el análisis de la lista de deseados.')
 	})
 
 	it('shows the progress of an active analysis and cancels it', async () => {
@@ -443,13 +443,13 @@ describe('SteamWishlistPanel: import and export', () => {
 	])('rejects an invalid file (%s)', async (_, content) => {
 		const { user } = await ui.open()
 		await ui.choose(user, content)
-		expect(await screen.findByRole('alert')).toHaveTextContent('El archivo no es una exportación JSON válida de la wishlist.')
+		expect(await screen.findByRole('alert')).toHaveTextContent('El archivo no es una exportación JSON válida de la lista de deseados.')
 		expect(screen.queryByRole('button', { name: 'Combinar importación' })).not.toBeInTheDocument()
 	})
 
 	it.each([
-		[undefined, 'Steam no proporcionó una wishlist completa. No se reemplazó la lista guardada.'],
-		['steamWishlistBlocked', /Steam bloqueó el acceso a esta wishlist/],
+		[undefined, 'Steam no ha dado la lista completa. Se conserva la que tenías.'],
+		['steamWishlistBlocked', /Steam no deja leer esta lista/],
 		['steamWishlistUnknown', /Steam no confirmó si la lista está vacía/],
 	])('explains a failed Steam import (%s)', async (code, message) => {
 		service.importWishlistFromSteam.mockRejectedValue(Object.assign(new Error('failed'), code ? { code } : {}))

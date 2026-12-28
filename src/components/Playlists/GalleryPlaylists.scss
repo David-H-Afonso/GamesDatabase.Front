@@ -1,13 +1,12 @@
 .gallery-app .playlists-page {
 	background: transparent;
-	min-height: calc(100dvh - 180px);
 	padding-top: 24px;
 	padding-bottom: 0;
 	font-family: var(--gdb-body);
 }
 .playlists-layout {
 	display: grid;
-	grid-template-columns: 252px minmax(0, 1fr);
+	grid-template-columns: 284px minmax(0, 1fr);
 	gap: 32px;
 	align-items: start;
 	max-width: none;
@@ -595,7 +594,7 @@
 }
 @media (max-width: 1250px) {
 	.playlists-layout {
-		grid-template-columns: 210px minmax(0, 1fr);
+		grid-template-columns: 262px minmax(0, 1fr);
 		gap: 26px;
 	}
 	.playlists-sidebar {
@@ -613,7 +612,7 @@
 }
 @media (max-width: 1050px) {
 	.playlists-layout {
-		grid-template-columns: 190px minmax(0, 1fr);
+		grid-template-columns: 244px minmax(0, 1fr);
 		gap: 22px;
 	}
 	.playlist-games--cover {
@@ -631,7 +630,7 @@
 }
 @media (max-width: 800px) {
 	.playlists-layout {
-		grid-template-columns: 180px minmax(0, 1fr);
+		grid-template-columns: 236px minmax(0, 1fr);
 		gap: 22px;
 	}
 	.playlists-sidebar {
@@ -801,32 +800,6 @@
 		padding: 10px 12px;
 		gap: 7px;
 	}
-}
-.gdb-playlist-shelves-link {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	min-width: 0;
-	min-height: 48px;
-	margin: 0 0 10px;
-	padding: 10px 12px;
-	border: 1px solid var(--gdb-line);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-surface);
-	color: var(--gdb-accent);
-	font: 550 16px/1.4 var(--gdb-body);
-	text-decoration: none;
-}
-.gdb-playlist-shelves-link > span {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-.gdb-playlist-shelves-link > .gdb-icon {
-	width: 17px;
-	height: 17px;
-}
-.gdb-playlist-shelves-link > .gdb-icon:last-child {
-	margin-left: auto;
 }
 @container (max-width:479px) {
 	.playlist-games--card {

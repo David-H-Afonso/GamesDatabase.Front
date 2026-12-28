@@ -31,9 +31,9 @@ describe('Steam achievement sets', () => {
 	it('distinguishes preserved set completion from 100% total and inaccessible DLC', () => {
 		renderWithProviders(<SteamAchievements progress={progress} />)
 		expect(screen.getByText('Conjuntos completados: 1')).toBeInTheDocument()
-		expect(screen.queryByText(/^100% total ·/)).not.toBeInTheDocument()
+		expect(screen.queryByText(/^100 %, todos/)).not.toBeInTheDocument()
 		expect(screen.getByText('Sin acceso a este contenido')).toBeInTheDocument()
-		expect(screen.getByText('Para el contenido al que tienes acceso: 1 / 2')).toBeInTheDocument()
+		expect(screen.getByText('Del contenido que tienes: 1 de 2')).toBeInTheDocument()
 		expect(screen.getByRole('progressbar', { name: 'Progreso de todos los logros del juego y DLC' })).toHaveAttribute('max', '4')
 	})
 	it('keeps spoiler text and icons out of the DOM until explicit reveal', async () => {
@@ -98,6 +98,6 @@ describe('Steam achievement sets', () => {
 			<SteamAchievements progress={{ ...progress, isCompleted: false, isFullyCompleted: false, sets: [], achievements: [], totalAchievements: 0, unlockedAchievements: 0 }} />
 		)
 		expect(screen.getByText('Este juego no tiene logros disponibles.')).toBeInTheDocument()
-		expect(screen.queryByText(/^100% total ·/)).not.toBeInTheDocument()
+		expect(screen.queryByText(/^100 %, todos/)).not.toBeInTheDocument()
 	})
 })

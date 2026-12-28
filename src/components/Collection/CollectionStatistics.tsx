@@ -226,7 +226,7 @@ export default function CollectionStatistics() {
 			<span className='gdb-period-game__info'>
 				<time dateTime={entry.date}>{formatCollectionDate(entry.date, i18n.language)}</time>
 				<strong>{entry.game.name}</strong>
-				<span>{entry.source === 'replay' ? `${t('gallery.statistics.replayRecord')} · ${entry.type}` : t('gallery.statistics.gameRecord')}</span>
+				<span>{entry.source === 'replay' ? `${t('gallery.statistics.replayRecord')}, ${entry.type}` : t('gallery.statistics.gameRecord')}</span>
 			</span>
 			<span className='gdb-period-game__grade'>
 				{entry.grade ?? '—'}
@@ -389,7 +389,7 @@ export default function CollectionStatistics() {
 				<div className='gdb-section-heading'>
 					<div>
 						<span className='gdb-eyebrow'>
-							{year} · {t('gallery.statistics.chartHelp')}
+							{year}, {t('gallery.statistics.chartHelp')}
 						</span>
 						<h3>{t('gallery.statistics.achievementChart')}</h3>
 					</div>
@@ -402,7 +402,7 @@ export default function CollectionStatistics() {
 				{bars(stats, 'unlocks')}
 				<p className='gdb-chart-caption'>
 					{t('gallery.statistics.achievementDates')}
-					{stats.totals.unknownAchievementDates > 0 ? ` · ${t('gallery.statistics.unknownDates', { count: stats.totals.unknownAchievementDates })}` : ''}
+					{stats.totals.unknownAchievementDates > 0 ? `, ${t('gallery.statistics.unknownDates', { count: stats.totals.unknownAchievementDates })}` : ''}
 				</p>
 			</section>
 			<div className='gdb-statistics-two-columns'>
@@ -411,7 +411,7 @@ export default function CollectionStatistics() {
 					<h3>{t('gallery.statistics.progress')}</h3>
 					<div className='gdb-progress-distribution'>
 						{stats.progressBins.map((bin) => (
-							<button type='button' key={bin.minimum} onClick={() => metric('progress', `${t('gallery.statistics.progress')} · ${bin.label}`, bin.minimum)}>
+							<button type='button' key={bin.minimum} onClick={() => metric('progress', `${t('gallery.statistics.progress')}, ${bin.label}`, bin.minimum)}>
 								<span>{bin.label}</span>
 								<i>
 									<b style={{ width: `${stats.totals.achievementGames ? (bin.count / stats.totals.achievementGames) * 100 : 0}%` }} />
@@ -666,7 +666,7 @@ export default function CollectionStatistics() {
 						</span>
 						<span>
 							<strong>{entry.game.name}</strong>
-							<small>{entry.source === 'replay' ? `${entry.type} · ${t('gallery.statistics.replayRecord')}` : t('gallery.statCopy.mainGrade')}</small>
+							<small>{entry.source === 'replay' ? `${entry.type}, ${t('gallery.statistics.replayRecord')}` : t('gallery.statCopy.mainGrade')}</small>
 							<b>
 								{entry.grade}
 								<small>/100</small>
@@ -685,8 +685,8 @@ export default function CollectionStatistics() {
 						<span>
 							<strong>{entry.game.name}</strong>
 							<small>
-								{entry.source === 'replay' ? `${entry.type} · ${t('gallery.statistics.replayRecord')}` : entry.game.platformName}
-								{entry.date ? ` · ${formatCollectionDate(entry.date, i18n.language)}` : ''}
+								{entry.source === 'replay' ? `${entry.type}, ${t('gallery.statistics.replayRecord')}` : entry.game.platformName}
+								{entry.date ? `, ${formatCollectionDate(entry.date, i18n.language)}` : ''}
 							</small>
 						</span>
 						<b>
@@ -739,7 +739,7 @@ export default function CollectionStatistics() {
 									<h3>{group.name}</h3>
 									<p>
 										{t('gallery.statistics.studioGrade', { count: group.count, rated: group.ratedCount })}
-										{group.average != null ? ` · ${number(group.average)}/100` : ''}
+										{group.average != null ? `, ${number(group.average)}/100` : ''}
 									</p>
 									<button type='button' className='gdb-text-button' onClick={() => metric('developer', group.name, undefined, group.name)}>
 										{t('gallery.common.viewAll')}
@@ -803,7 +803,7 @@ export default function CollectionStatistics() {
 					<div className='gdb-section-heading'>
 						<div>
 							<span className='gdb-eyebrow'>
-								{year} · {t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}
+								{year}, {t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}
 							</span>
 							<h2>{t('gallery.statistics.monthChart')}</h2>
 						</div>
@@ -845,7 +845,7 @@ export default function CollectionStatistics() {
 								<span className='gdb-period'>.</span>
 							</h2>
 							<p>
-								{t('gallery.common.games', { count: stats.distinctGames })} · {t('gallery.statistics.recordCount', { count: stats.records.length })}
+								{t('gallery.common.games', { count: stats.distinctGames })}, {t('gallery.statistics.recordCount', { count: stats.records.length })}
 							</p>
 							<small>{t('gallery.statistics.records', { main: stats.mainRecords, replays: stats.replayRecords })}</small>
 							<button type='button' className='gdb-button gdb-button--primary' onClick={() => changeTab('year')}>
@@ -933,7 +933,7 @@ export default function CollectionStatistics() {
 					</h1>
 					<span className='gdb-count'>
 						{username}
-						{data ? ` · ${t('gallery.common.games', { count: data.totals.totalGames })}` : ''}
+						{data ? `, ${t('gallery.common.games', { count: data.totals.totalGames })}` : ''}
 					</span>
 				</div>
 				{tab === 'replay' ? null : dated ? (

@@ -115,11 +115,7 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 					</button>
 					<div className='gdb-home-spotlight__shade' />
 					<div className='gdb-home-spotlight__content'>
-						<p>
-							{selected.platformName}
-							{selected.platformName && selected.statusName && <span aria-hidden='true'>/</span>}
-							{selected.statusName}
-						</p>
+						<p>{[selected.platformName, selected.statusName].filter(Boolean).join(', ')}</p>
 						<h3>{selected.name}</h3>
 						<SampleBadge game={selected} />
 						<div className='gdb-home-playing__details'>

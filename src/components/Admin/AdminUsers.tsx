@@ -1,410 +1,329 @@
-import { formatDate } from '@/utils/dateFormat/dateFormat'
-import { useEffect, useState, useMemo } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/elements'
+import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { CollectionSheet } from '@/components/Collection/CollectionSheet'
+import { UserAvatar } from '@/components/Collection/UserAvatar'
+import { UserAvatarField } from '@/components/Collection/UserAvatarField'
 import { userService } from '@/services/UserService'
-import { useAppSelector } from '@/store/hooks'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectCurrentUser } from '@/store/features/auth/selector'
-import type { User, UserCreateDto, UserRole } from '@/models/api/User'
-import './AdminUsers.scss'
+import { fetchUserPreferences } from '@/store/features/auth/authSlice'
 import { useAccountLanguage } from '@/providers/accountLanguageContext'
-import type { UserLanguage } from '@/models/api/User'
+import { formatCollectionDate } from '@/utils/collectionFormatting'
+import type { User, UserLanguage, UserRole } from '@/models/api/User'
+import './AdminUsers.scss'
+
+interface Draft {
+	username: string
+	email: string
+	password: string
+	role: UserRole
+	tutorialEnabled: boolean
+	preferredLanguage: UserLanguage | ''
+	avatarUrl: string
+}
+
+const emptyDraft = (language: UserLanguage): Draft => ({
+	username: '',
+	email: '',
+	password: '',
+	role: 'Standard',
+	tutorialEnabled: true,
+	preferredLanguage: language,
+	avatarUrl: '',
+})
+const draftOf = (user: User): Draft => ({
+	username: user.username,
+	email: user.email ?? '',
+	password: '',
+	role: user.role,
+	tutorialEnabled: user.tutorialEnabled ?? false,
+	preferredLanguage: user.preferredLanguage ?? '',
+	avatarUrl: user.avatarUrl ?? '',
+})
+
+/** What the API refuses, in the words of the screen. */
+const problems: [RegExp, string][] = [
+	[/username already exists/i, 'admin.users.usernameTaken'],
+	[/username required/i, 'admin.users.usernameRequired'],
+	[/email already in use/i, 'accountAccess.emailTaken'],
+	[/invalid email/i, 'accountAccess.emailInvalid'],
+	[/invalid avatar/i, 'avatar.unreadable'],
+	[/at least one admin|last admin/i, 'admin.users.lastAdmin'],
+]
 
 export const AdminUsers = () => {
 	const { t, i18n } = useTranslation()
+	const dispatch = useAppDispatch()
 	const accountLanguage = useAccountLanguage()
 	const currentUser = useAppSelector(selectCurrentUser)
 
-	const [users, setUsers] = useState<User[]>([])
-	const [loading, setLoading] = useState(false)
-	const [error, setError] = useState<string | null>(null)
-	const [actionLoading, setActionLoading] = useState(false)
-	const [searchTerm, setSearchTerm] = useState('')
-	const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
-	const [isModalOpen, setIsModalOpen] = useState(false)
-	const [editingUser, setEditingUser] = useState<User | null>(null)
-	const [languageTouched, setLanguageTouched] = useState(false)
-	const [formData, setFormData] = useState<UserCreateDto>({
-		username: '',
-		password: '',
-		role: 'Standard',
-		tutorialEnabled: true,
-	})
-	const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
-	const [passwordChangeUserId, setPasswordChangeUserId] = useState<number | null>(null)
-	const [newPassword, setNewPassword] = useState('')
-	const [deleteConfirm, setDeleteConfirm] = useState<User | null>(null)
-	const supportsLanguage = users.some((user) => Object.hasOwn(user, 'preferredLanguage'))
+	const [users, setUsers] = useState<User[]>()
+	const [loadFailed, setLoadFailed] = useState(false)
+	const [search, setSearch] = useState('')
+	const [editing, setEditing] = useState<User | 'new' | null>(null)
+	const [draft, setDraft] = useState<Draft>(() => emptyDraft('en'))
+	const [removingPassword, setRemovingPassword] = useState(false)
+	const [deleting, setDeleting] = useState(false)
+	const [busy, setBusy] = useState(false)
+	const [error, setError] = useState<string>()
+	const [notice, setNotice] = useState<string>()
+	const nameInput = useRef<HTMLInputElement>(null)
 
-	const loadUsers = async () => {
+	const edited = editing === 'new' ? null : editing
+	const change = (values: Partial<Draft>) => setDraft((current) => ({ ...current, ...values }))
+
+	const load = useCallback(async () => {
+		setLoadFailed(false)
 		try {
-			setLoading(true)
-			const data = await userService.getAllUsers()
-			setUsers(data)
-			setError(null)
-		} catch (err) {
-			setError(err instanceof Error ? err.message : t('admin.users.errorLoad'))
-		} finally {
-			setLoading(false)
+			setUsers(await userService.getAllUsers())
+		} catch {
+			setLoadFailed(true)
 		}
-	}
-
-	const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-		setToast({ message, type })
-		setTimeout(() => setToast(null), 4000)
-	}
-
-	const filteredUsers = useMemo(() => {
-		if (!Array.isArray(users)) return []
-		if (!searchTerm.trim()) return users
-
-		const search = searchTerm.toLowerCase()
-		return users.filter((user) => user.username.toLowerCase().includes(search) || user.email?.toLowerCase().includes(search) || user.role.toLowerCase().includes(search))
-	}, [users, searchTerm])
-
-	useEffect(() => {
-		loadUsers()
 	}, [])
+	useEffect(() => {
+		void load()
+	}, [load])
 
-	const handleOpenModal = (user?: User) => {
-		setLanguageTouched(false)
-		if (user) {
-			setEditingUser(user)
-			setFormData({
-				username: user.username,
-				email: user.email ?? '',
-				role: user.role,
-				tutorialEnabled: user.tutorialEnabled ?? false,
-				preferredLanguage: user.preferredLanguage ?? null,
-			})
-		} else {
-			setEditingUser(null)
-			setFormData({
-				username: '',
-				email: '',
-				password: '',
-				role: 'Standard',
-				tutorialEnabled: true,
-				preferredLanguage: i18n.resolvedLanguage?.startsWith('es') ? 'es' : 'en',
-			})
-		}
-		setIsModalOpen(true)
+	const open = (user: User | 'new') => {
+		setDraft(user === 'new' ? emptyDraft(i18n.resolvedLanguage?.startsWith('es') ? 'es' : 'en') : draftOf(user))
+		setEditing(user)
+		setError(undefined)
+		setNotice(undefined)
+		setDeleting(false)
+		setRemovingPassword(false)
 	}
 
-	const handleCloseModal = () => {
-		setIsModalOpen(false)
-		setEditingUser(null)
-	}
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault()
-
+	const run = async (action: () => Promise<unknown>, done: string) => {
+		setBusy(true)
+		setError(undefined)
 		try {
-			setActionLoading(true)
-			if (editingUser) {
-				const email = formData.email?.trim() ?? ''
-				await userService.updateUser(editingUser.id, {
-					username: formData.username,
-					role: formData.role,
-					tutorialEnabled: formData.tutorialEnabled,
-					...(email !== (editingUser.email ?? '') ? { email } : {}),
-					...(languageTouched ? { preferredLanguage: formData.preferredLanguage } : {}),
+			await action()
+			await load()
+			setEditing(null)
+			setNotice(done)
+		} catch (cause) {
+			const message = cause instanceof Error ? cause.message : ''
+			setError(t(problems.find(([pattern]) => pattern.test(message))?.[1] ?? 'admin.users.saveError'))
+		} finally {
+			setBusy(false)
+		}
+	}
+
+	const save = (event: React.FormEvent) => {
+		event.preventDefault()
+		const username = draft.username.trim(),
+			email = draft.email.trim(),
+			password = draft.password.trim()
+		if (!edited)
+			return void run(
+				async () => {
+					const created = await userService.createUser({
+						username,
+						email,
+						password,
+						role: draft.role,
+						tutorialEnabled: draft.tutorialEnabled,
+						preferredLanguage: draft.preferredLanguage || null,
+					})
+					if (draft.avatarUrl) await userService.updateUser(created.id, { avatarUrl: draft.avatarUrl })
+				},
+				t('admin.users.created', { username })
+			)
+		const before = draftOf(edited)
+		void run(
+			async () => {
+				await userService.updateUser(edited.id, {
+					username,
+					role: draft.role,
+					tutorialEnabled: draft.tutorialEnabled,
+					...(email !== before.email ? { email } : {}),
+					...(draft.avatarUrl !== before.avatarUrl ? { avatarUrl: draft.avatarUrl } : {}),
+					...(draft.preferredLanguage && draft.preferredLanguage !== before.preferredLanguage ? { preferredLanguage: draft.preferredLanguage } : {}),
 				})
-				if (editingUser.id === currentUser?.id && languageTouched) await accountLanguage?.refresh()
-				showToast(`${t('admin.users.toastUpdated', { username: formData.username })}`, 'success')
-			} else {
-				const { preferredLanguage, ...fields } = formData
-				await userService.createUser({ ...fields, ...(supportsLanguage ? { preferredLanguage } : {}) })
-				showToast(`${t('admin.users.toastCreated', { username: formData.username })}`, 'success')
-			}
-
-			await loadUsers()
-			handleCloseModal()
-		} catch (err) {
-			const errorMsg = err instanceof Error ? err.message : t('admin.users.errorOperation')
-			setError(errorMsg)
-			showToast(errorMsg, 'error')
-		} finally {
-			setActionLoading(false)
-		}
+				if (password || removingPassword) await userService.changePassword(edited.id, { newPassword: password })
+				if (edited.id !== currentUser?.id) return
+				await dispatch(fetchUserPreferences(edited.id))
+				if (draft.preferredLanguage !== before.preferredLanguage) await accountLanguage?.refresh()
+			},
+			t('admin.users.saved', { username })
+		)
 	}
 
-	const handleDeleteClick = (user: User) => {
-		if (user.isDefault) {
-			showToast(t('admin.users.errorCantDeleteDefault'), 'error')
-			return
-		}
-		setDeleteConfirm(user)
-	}
-
-	const handleDeleteConfirm = async () => {
-		if (!deleteConfirm) return
-
-		try {
-			setActionLoading(true)
-			await userService.deleteUser(deleteConfirm.id)
-			showToast(`${t('admin.users.toastDeleted', { username: deleteConfirm.username })}`, 'success')
-			await loadUsers()
-			setDeleteConfirm(null)
-		} catch (err) {
-			const errorMsg = err instanceof Error ? err.message : t('admin.users.errorDelete')
-			setError(errorMsg)
-			showToast(errorMsg, 'error')
-		} finally {
-			setActionLoading(false)
-		}
-	}
-
-	const handleOpenPasswordModal = (userId: number) => {
-		setPasswordChangeUserId(userId)
-		setNewPassword('')
-		setIsPasswordModalOpen(true)
-	}
-
-	const handleChangePassword = async (e: React.FormEvent) => {
-		e.preventDefault()
-
-		if (passwordChangeUserId === null) return
-
-		try {
-			setActionLoading(true)
-			await userService.changePassword(passwordChangeUserId, {
-				newPassword: newPassword.trim(),
-			})
-			setIsPasswordModalOpen(false)
-			setPasswordChangeUserId(null)
-			setNewPassword('')
-			showToast(t('admin.users.toastPasswordChanged'), 'success')
-		} catch (err) {
-			const errorMsg = err instanceof Error ? err.message : t('admin.users.errorPassword')
-			setError(errorMsg)
-			showToast(errorMsg, 'error')
-		} finally {
-			setActionLoading(false)
-		}
-	}
+	const term = search.trim().toLowerCase()
+	const shown = users?.filter((user) => !term || user.username.toLowerCase().includes(term) || user.email?.toLowerCase().includes(term))
 
 	return (
 		<div className='admin-users'>
-			{/* Toast Notification */}
-			{toast && (
-				<div className={`toast toast-${toast.type}`}>
-					<svg
-						className='toast-icon'
-						viewBox='0 0 24 24'
-						width='18'
-						height='18'
-						fill='none'
-						stroke='currentColor'
-						strokeWidth='2'
-						strokeLinecap='round'
-						strokeLinejoin='round'
-						aria-hidden='true'>
-						{toast.type === 'success' ? (
-							<path d='M20 6 9 17l-5-5' />
-						) : (
-							<path d='M12 8v4M12 16h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' />
-						)}
-					</svg>
-					{toast.message}
-				</div>
-			)}
-
 			<div className='admin-header'>
-				<div>
-					<h1>{t('admin.users.title')}</h1>
-					<p className='subtitle'>{t('admin.users.totalUsers', { count: users.length })}</p>
-				</div>
-				<button className='btn btn-primary' onClick={() => handleOpenModal()} disabled={actionLoading}>
-					{t('admin.users.createUser')}
+				<h1>{t('admin.users.title')}</h1>
+				<button type='button' className='gdb-button gdb-button--primary' onClick={() => open('new')}>
+					<CollectionIcon name='plus' />
+					{t('admin.users.add')}
 				</button>
 			</div>
 
-			{/* Search Bar */}
-			<div className='search-bar'>
-				<input type='text' placeholder={t('admin.users.searchPlaceholder')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className='search-input' />
-				{searchTerm && (
-					<button className='btn-clear-search' onClick={() => setSearchTerm('')}>
-						{t('common.clear')}
-					</button>
-				)}
+			<div role='status' className='admin-users__notice'>
+				{notice && <p>{notice}</p>}
 			</div>
-
-			{error && <div className='alert alert-error'>{error}</div>}
-
-			{loading ? (
-				<div className='loading'>
-					<div className='spinner'></div>
-					<p>{t('common.loading')}</p>
-				</div>
-			) : filteredUsers.length === 0 ? (
-				<div className='empty-state'>
-					<p>{searchTerm ? t('admin.users.noResults', { search: searchTerm }) : t('admin.users.empty')}</p>
-				</div>
-			) : (
-				<div className='users-table'>
-					<table>
-						<thead>
-							<tr>
-								<th>{t('admin.users.usernameLabel')}</th>
-								<th>{t('admin.users.roleLabel')}</th>
-								<th>{t('admin.users.tableDefault')}</th>
-								<th>{t('admin.users.tableCreated')}</th>
-								<th>{t('admin.users.tableActions')}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{filteredUsers.map((user) => (
-								<tr key={user.id}>
-									<td>
-										{user.username}
-										{user.id === currentUser?.id && <span className='badge badge-info'>{t('admin.users.badgeYou')}</span>}
-									</td>
-									<td data-label={t('admin.users.roleLabel')}>
-										<span className={`badge badge-${user.role === 'Admin' ? 'admin' : 'standard'}`}>{user.role}</span>
-									</td>
-									<td data-label={t('admin.users.tableDefault')}>{user.isDefault ? t('common.yes') : ''}</td>
-									<td data-label={t('admin.users.tableCreated')}>{formatDate(user.createdAt)}</td>
-									<td>
-										<div className='actions'>
-											<button className='btn btn-small btn-secondary' onClick={() => handleOpenModal(user)} disabled={actionLoading}>
-												{t('admin.crud.edit')}
-											</button>
-											<button className='btn btn-small btn-secondary' onClick={() => handleOpenPasswordModal(user.id)} disabled={actionLoading}>
-												{t('admin.users.changePassword')}
-											</button>
-											<button className='btn btn-small btn-danger' onClick={() => handleDeleteClick(user)} disabled={user.isDefault || actionLoading}>
-												{t('admin.crud.delete')}
-											</button>
-										</div>
-									</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
+			{loadFailed && (
+				<p className='gdb-error' role='alert'>
+					{t('admin.users.loadError')}{' '}
+					<button type='button' className='gdb-text-button' onClick={() => void load()}>
+						{t('gallery.common.retry')}
+					</button>
+				</p>
+			)}
+			{users && users.length > 6 && (
+				<input
+					type='search'
+					className='admin-users__search'
+					value={search}
+					placeholder={t('admin.users.search')}
+					aria-label={t('admin.users.search')}
+					onChange={(event) => setSearch(event.target.value)}
+				/>
 			)}
 
-			{/* Create/Edit User Modal */}
-			<Modal isOpen={isModalOpen} onClose={handleCloseModal} title={editingUser ? t('admin.users.editTitle') : t('admin.users.createTitle')} maxWidth='500px'>
-				<form onSubmit={handleSubmit} className='admin-users-modal'>
-					<div className='form-group'>
-						<label htmlFor='gdb-user-name'>{t('admin.users.usernameLabel')}</label>
-						<input id='gdb-user-name' type='text' value={formData.username} onChange={(e) => setFormData({ ...formData, username: e.target.value })} required />
-					</div>
+			<ul className='admin-users__list' aria-busy={!users && !loadFailed}>
+				{!users &&
+					!loadFailed &&
+					Array.from({ length: 4 }, (_, index) => (
+						<li key={index} className='admin-users__loading' aria-hidden='true'>
+							<i />
+							<i />
+						</li>
+					))}
+				{shown?.map((user) => (
+					<li key={user.id}>
+						<button type='button' onClick={() => open(user)} aria-label={t('admin.users.editNamed', { username: user.username })}>
+							<UserAvatar user={user} size={44} />
+							<span className='admin-users__name'>
+								<strong>
+									{user.username}
+									{user.id === currentUser?.id && <em>{t('admin.users.you')}</em>}
+								</strong>
+								<small>{user.email || t('admin.users.noEmail')}</small>
+							</span>
+							<span className='admin-users__role' data-admin={user.role === 'Admin' || undefined}>
+								{t(user.role === 'Admin' ? 'admin.users.roleAdmin' : 'admin.users.roleStandard')}
+							</span>
+							<span className='admin-users__since'>
+								{user.hasPassword === false && <b>{t('admin.users.noPassword')}</b>}
+								{user.createdAt && t('admin.users.since', { date: formatCollectionDate(user.createdAt, i18n.language) })}
+							</span>
+							<CollectionIcon name='edit' />
+						</button>
+					</li>
+				))}
+			</ul>
+			{shown?.length === 0 && <p className='gdb-hint'>{t('admin.users.none')}</p>}
 
-					<div className='form-group'>
-						<label htmlFor='gdb-user-email'>{t('admin.users.emailLabel')}</label>
-						<input id='gdb-user-email' type='email' maxLength={254} value={formData.email ?? ''} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+			<CollectionSheet
+				open={editing !== null}
+				onClose={() => setEditing(null)}
+				closeDisabled={busy}
+				title={edited ? t('admin.users.editTitle') : t('admin.users.addTitle')}
+				className='admin-users-sheet'
+				initialFocusRef={edited ? undefined : nameInput}
+				footer={
+					<>
+						<button type='button' className='gdb-button' onClick={() => setEditing(null)} disabled={busy}>
+							{t('admin.crud.cancel')}
+						</button>
+						<button type='submit' form='gdb-user-form' className='gdb-button gdb-button--primary' disabled={busy || deleting}>
+							{t(busy ? 'common.saving' : edited ? 'admin.users.save' : 'admin.users.add')}
+						</button>
+					</>
+				}>
+				<form id='gdb-user-form' className='gdb-form' onSubmit={save}>
+					<UserAvatarField
+						user={{ username: draft.username, avatarUrl: draft.avatarUrl, steamAvatarUrl: edited?.steamAvatarUrl }}
+						disabled={busy}
+						onChange={(avatarUrl) => change({ avatarUrl })}
+					/>
+					<label>
+						{t('admin.users.name')}
+						<input ref={nameInput} value={draft.username} maxLength={50} autoComplete='off' required onChange={(event) => change({ username: event.target.value })} />
+					</label>
+					<label>
+						{t('admin.users.email')}
+						<input type='email' value={draft.email} maxLength={254} autoComplete='off' onChange={(event) => change({ email: event.target.value })} />
 						<small>{t('accountAccess.emailHint')}</small>
-					</div>
-
-					{!editingUser && (
-						<div className='form-group'>
-							<label htmlFor='gdb-user-password'>{t('admin.users.passwordLabel')}</label>
+					</label>
+					<label>
+						{t(edited ? 'admin.users.newPassword' : 'admin.users.password')}
+						<input type='password' value={draft.password} autoComplete='new-password' disabled={removingPassword} onChange={(event) => change({ password: event.target.value })} />
+						<small>{t(edited ? 'admin.users.newPasswordHint' : 'admin.users.passwordHint')}</small>
+					</label>
+					{edited?.hasPassword && (
+						<label className='gdb-check-label'>
 							<input
-								id='gdb-user-password'
-								type='password'
-								value={formData.password || ''}
-								onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-								placeholder={t('admin.users.passwordPlaceholder')}
+								type='checkbox'
+								checked={removingPassword}
+								onChange={(event) => {
+									setRemovingPassword(event.target.checked)
+									if (event.target.checked) change({ password: '' })
+								}}
 							/>
-						</div>
+							{t('admin.users.removePassword')}
+						</label>
 					)}
-
-					<div className='form-group'>
-						<label htmlFor='gdb-user-role'>{t('admin.users.roleLabel')}</label>
-						<select id='gdb-user-role' value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole })}>
-							<option value='Standard'>{t('admin.users.roleStandard')}</option>
-							<option value='Admin'>{t('admin.users.roleAdmin')}</option>
-						</select>
-					</div>
-					<div className='form-group'>
-						<label htmlFor='gdb-user-language'>{t('accountLanguage.label')}</label>
-						<select
-							id='gdb-user-language'
-							value={formData.preferredLanguage ?? ''}
-							disabled={!supportsLanguage || actionLoading}
-							onChange={(event) => {
-								setLanguageTouched(true)
-								setFormData({ ...formData, preferredLanguage: event.target.value as UserLanguage })
-							}}>
-							<option value='' disabled>
-								{t('accountLanguage.unassigned')}
-							</option>
-							<option value='en'>English</option>
-							<option value='es'>Español</option>
-						</select>
-						<small>{t(supportsLanguage ? 'accountLanguage.adminHelp' : 'accountLanguage.unsupported')}</small>
+					<div className='gdb-form-grid'>
+						<label>
+							{t('admin.users.role')}
+							<select value={draft.role} onChange={(event) => change({ role: event.target.value as UserRole })}>
+								<option value='Standard'>{t('admin.users.roleStandard')}</option>
+								<option value='Admin'>{t('admin.users.roleAdmin')}</option>
+							</select>
+						</label>
+						<label>
+							{t('accountLanguage.label')}
+							<select value={draft.preferredLanguage} onChange={(event) => change({ preferredLanguage: event.target.value as UserLanguage })}>
+								{!draft.preferredLanguage && <option value=''>{t('accountLanguage.unassigned')}</option>}
+								<option value='en'>English</option>
+								<option value='es'>Español</option>
+							</select>
+						</label>
 					</div>
 					<label className='gdb-check-label'>
-						<input type='checkbox' checked={formData.tutorialEnabled ?? false} onChange={(event) => setFormData({ ...formData, tutorialEnabled: event.target.checked })} />
+						<input type='checkbox' checked={draft.tutorialEnabled} onChange={(event) => change({ tutorialEnabled: event.target.checked })} />
 						{t('guide.enableForUser')}
 					</label>
-					<p className='gdb-hint'>{t('guide.enableForUserHelp')}</p>
-
-					<div className='modal-actions'>
-						<button type='button' className='btn btn-secondary' onClick={handleCloseModal} disabled={actionLoading}>
-							{t('admin.crud.cancel')}
-						</button>
-						<button type='submit' className='btn btn-primary' disabled={actionLoading}>
-							{actionLoading ? t('common.saving') : editingUser ? t('admin.crud.update') : t('admin.crud.create')}
-						</button>
-					</div>
 				</form>
-			</Modal>
 
-			{/* Delete Confirmation Modal */}
-			<Modal isOpen={deleteConfirm !== null} onClose={() => setDeleteConfirm(null)} title={t('admin.users.confirmTitle')} maxWidth='600px'>
-				<div className='admin-users-modal'>
-					<p className='warning-text'>{deleteConfirm ? t('admin.users.deleteWarning', { username: deleteConfirm.username }) : ''}</p>
-					<div className='warning-box'>
-						<p>
-							<strong>{t('admin.users.deleteWarning2')}</strong>
-						</p>
-						<ul>
-							<li>{t('admin.users.deleteWarning3')}</li>
-							<li>{t('admin.users.deleteWarning4')}</li>
-							<li>{t('admin.users.deleteWarning5')}</li>
-						</ul>
-					</div>
+				{error && (
+					<p className='gdb-error' role='alert'>
+						{error}
+					</p>
+				)}
 
-					<div className='modal-actions'>
-						<button type='button' className='btn btn-secondary' onClick={() => setDeleteConfirm(null)} disabled={actionLoading}>
-							{t('admin.crud.cancel')}
-						</button>
-						<button type='button' className='btn btn-danger' onClick={handleDeleteConfirm} disabled={actionLoading}>
-							{actionLoading ? t('admin.users.deleting') : t('admin.users.deleteBtn')}
-						</button>
+				{edited && !edited.isDefault && edited.id !== currentUser?.id && (
+					<div className='admin-users-sheet__delete'>
+						{deleting ? (
+							<>
+								<p>{t('admin.users.deleteWarning', { username: edited.username })}</p>
+								<div>
+									<button
+										type='button'
+										className='gdb-button gdb-button--danger'
+										disabled={busy}
+										onClick={() => void run(() => userService.deleteUser(edited.id), t('admin.users.deleted', { username: edited.username }))}>
+										{t('admin.users.deleteConfirm')}
+									</button>
+									<button type='button' className='gdb-button' disabled={busy} onClick={() => setDeleting(false)}>
+										{t('admin.crud.cancel')}
+									</button>
+								</div>
+							</>
+						) : (
+							<button type='button' className='gdb-text-button' disabled={busy} onClick={() => setDeleting(true)}>
+								{t('admin.users.delete')}
+							</button>
+						)}
 					</div>
-				</div>
-			</Modal>
-
-			{/* Change Password Modal */}
-			<Modal isOpen={isPasswordModalOpen} onClose={() => setIsPasswordModalOpen(false)} title={t('admin.users.changePasswordTitle')} maxWidth='500px'>
-				<form onSubmit={handleChangePassword} className='admin-users-modal'>
-					<div className='form-group'>
-						<label htmlFor='gdb-user-new-password'>{t('admin.users.newPasswordLabel')}</label>
-						<input
-							id='gdb-user-new-password'
-							type='password'
-							value={newPassword}
-							onChange={(e) => setNewPassword(e.target.value)}
-							placeholder={t('admin.users.newPasswordPlaceholder')}
-						/>
-						<small>{t('admin.users.passwordSmallHint')}</small>
-					</div>
-
-					<div className='modal-actions'>
-						<button type='button' className='btn btn-secondary' onClick={() => setIsPasswordModalOpen(false)} disabled={actionLoading}>
-							{t('admin.crud.cancel')}
-						</button>
-						<button type='submit' className='btn btn-primary' disabled={actionLoading}>
-							{actionLoading ? t('common.saving') : t('admin.users.changePasswordBtn')}
-						</button>
-					</div>
-				</form>
-			</Modal>
+				)}
+			</CollectionSheet>
 		</div>
 	)
 }

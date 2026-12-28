@@ -54,7 +54,7 @@ describe('SelectiveImportModal', () => {
 	it('renders modal with title when open', async () => {
 		const C = await loadComponent()
 		render(<C isOpen={true} onClose={mockOnClose} />)
-		expect(screen.getByText('Importar Juegos')).toBeInTheDocument()
+		expect(screen.getByText('Importar juegos')).toBeInTheDocument()
 	})
 
 	it('renders CSV source section', async () => {
@@ -66,14 +66,14 @@ describe('SelectiveImportModal', () => {
 	it('shows upload file radio selected by default', async () => {
 		const C = await loadComponent()
 		render(<C isOpen={true} onClose={mockOnClose} />)
-		expect(screen.getByLabelText('Subir Archivo')).toBeChecked()
+		expect(screen.getByLabelText('Subir archivo')).toBeChecked()
 	})
 
 	it('switches to paste text mode', async () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		render(<C isOpen={true} onClose={mockOnClose} />)
-		await user.click(screen.getByLabelText('Pegar Texto'))
+		await user.click(screen.getByLabelText('Pegar texto'))
 		expect(screen.getByPlaceholderText('Pega el contenido CSV aquí…')).toBeInTheDocument()
 	})
 
@@ -81,9 +81,9 @@ describe('SelectiveImportModal', () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		render(<C isOpen={true} onClose={mockOnClose} />)
-		screen.getByRole('radio', { name: 'Subir Archivo' }).focus()
+		screen.getByRole('radio', { name: 'Subir archivo' }).focus()
 		await user.keyboard('{ArrowRight}')
-		expect(screen.getByRole('radio', { name: 'Pegar Texto' })).toBeChecked()
+		expect(screen.getByRole('radio', { name: 'Pegar texto' })).toBeChecked()
 		expect(screen.getByPlaceholderText('Pega el contenido CSV aquí…')).toBeInTheDocument()
 	})
 

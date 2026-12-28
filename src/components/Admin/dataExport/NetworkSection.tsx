@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { NetworkBackupStatus } from '../NetworkBackupStatus'
+import { ActionRow } from './ActionRow'
 import { useNetworkBackup } from '../useNetworkBackup'
 
 export const NetworkSection = ({ disabled }: { disabled: boolean }) => {
@@ -8,29 +9,21 @@ export const NetworkSection = ({ disabled }: { disabled: boolean }) => {
 
 	return (
 		<section className='de-section'>
-			<header className='de-head'>
-				<h2>{t('admin.dataExport.networkSyncTitle')}</h2>
-				<p>{t('admin.dataExport.networkSyncDesc')}</p>
-			</header>
+			<h2>{t('admin.dataExport.networkSyncTitle')}</h2>
 			<div className='de-rows'>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.syncFullTitle')}</h3>
-						<p>{t('admin.dataExport.syncFullDesc')}</p>
-					</div>
-					<button type='button' className='gdb-button' onClick={() => void backup.start(true)} disabled={disabled || !backup.canStart}>
-						{backup.active && backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
-					</button>
-				</div>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.syncPartialTitle')}</h3>
-						<p>{t('admin.dataExport.syncPartialDesc')}</p>
-					</div>
+				<ActionRow title={t('admin.dataExport.networkRowTitle')} text={t('admin.dataExport.networkSyncDesc')}>
 					<button type='button' className='gdb-button' onClick={() => void backup.start(false)} disabled={disabled || !backup.canStart}>
 						{backup.active && !backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncPartialBtn')}
 					</button>
-				</div>
+					<button
+						type='button'
+						className='gdb-text-button'
+						onClick={() => void backup.start(true)}
+						disabled={disabled || !backup.canStart}
+						title={t('admin.dataExport.syncFullDesc')}>
+						{backup.active && backup.job?.fullExport ? t('admin.dataExport.syncing') : t('admin.dataExport.syncFullBtn')}
+					</button>
+				</ActionRow>
 				<NetworkBackupStatus backup={backup} />
 			</div>
 		</section>

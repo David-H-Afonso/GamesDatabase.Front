@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/elements'
-import { AdminDataExportInstructions } from './AdminDataExportInstructions'
 import type { AskConfirm, ShowMessage } from './dataExport/types'
 import { useDataAnalysis } from './dataExport/useDataAnalysis'
 import { DatabaseSection } from './dataExport/DatabaseSection'
@@ -53,9 +52,6 @@ export const AdminDataExport: React.FC = () => {
 					<pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{message}</pre>
 				</div>
 			)}
-
-			{/* Instructions Section */}
-			<AdminDataExportInstructions />
 
 			<div className='export-import-sections'>
 				<DatabaseSection askConfirm={askConfirm} showMessage={showMessage} onBusy={setDatabaseBusy} />

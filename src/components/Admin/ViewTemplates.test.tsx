@@ -23,11 +23,11 @@ describe('ViewTemplates', () => {
 		const C = await loadComponent()
 		render(<C onCreateFromTemplate={mockOnCreate} onClose={mockOnClose} />)
 		expect(screen.getByText('GOTY')).toBeInTheDocument()
-		expect(screen.getByText('Jugados en Año')).toBeInTheDocument()
-		expect(screen.getByText('Mejores por Score')).toBeInTheDocument()
-		expect(screen.getByText('Mejores por Nota')).toBeInTheDocument()
-		expect(screen.getByText('Lanzados en Año')).toBeInTheDocument()
-		expect(screen.getByText('Añadidos Recientemente')).toBeInTheDocument()
+		expect(screen.getByText('Jugados en un año')).toBeInTheDocument()
+		expect(screen.getByText('Mejor puntuación')).toBeInTheDocument()
+		expect(screen.getByText('Mejores por nota')).toBeInTheDocument()
+		expect(screen.getByText('Lanzados en un año')).toBeInTheDocument()
+		expect(screen.getByText('Añadidos recientemente')).toBeInTheDocument()
 	})
 
 	it('shows config view when clicking a template with params', async () => {
@@ -43,9 +43,9 @@ describe('ViewTemplates', () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		render(<C onCreateFromTemplate={mockOnCreate} onClose={mockOnClose} />)
-		await user.click(screen.getByText('Jugados en Año'))
+		await user.click(screen.getByText('Jugados en un año'))
 		await user.selectOptions(screen.getByDisplayValue('Fecha relevante'), 'grade')
-		await user.click(screen.getByText('Crear Vista'))
+		await user.click(screen.getByText('Crear vista'))
 		expect(mockOnCreate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				name: expect.stringContaining('(nota)'),
@@ -82,7 +82,7 @@ describe('ViewTemplates', () => {
 		const user = userEvent.setup()
 		render(<C onCreateFromTemplate={mockOnCreate} onClose={mockOnClose} />)
 		await user.click(screen.getByText('GOTY'))
-		await user.click(screen.getByText('Crear Vista'))
+		await user.click(screen.getByText('Crear vista'))
 		expect(mockOnCreate).toHaveBeenCalledWith(expect.objectContaining({ name: expect.stringContaining('GOTY') }))
 	})
 
@@ -92,7 +92,7 @@ describe('ViewTemplates', () => {
 		render(<C onCreateFromTemplate={mockOnCreate} onClose={mockOnClose} />)
 
 		await user.click(screen.getByText('GOTY'))
-		await user.click(screen.getByText('Crear Vista'))
+		await user.click(screen.getByText('Crear vista'))
 		expect(mockOnCreate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				configuration: expect.objectContaining({
@@ -108,8 +108,8 @@ describe('ViewTemplates', () => {
 
 		mockOnCreate.mockClear()
 		await user.click(screen.getByText('Volver'))
-		await user.click(screen.getByText('Jugados en Año'))
-		await user.click(screen.getByText('Crear Vista'))
+		await user.click(screen.getByText('Jugados en un año'))
+		await user.click(screen.getByText('Crear vista'))
 		expect(mockOnCreate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				configuration: expect.objectContaining({
@@ -125,8 +125,8 @@ describe('ViewTemplates', () => {
 
 		mockOnCreate.mockClear()
 		await user.click(screen.getByText('Volver'))
-		await user.click(screen.getByText('Lanzados en Año'))
-		await user.click(screen.getByText('Crear Vista'))
+		await user.click(screen.getByText('Lanzados en un año'))
+		await user.click(screen.getByText('Crear vista'))
 		expect(mockOnCreate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				configuration: expect.objectContaining({

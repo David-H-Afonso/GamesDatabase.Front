@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { updateUserPreferences, fetchUserPreferences } from '@/store/features/auth/authSlice'
+import { userService } from '@/services/UserService'
+import { UserAvatarField } from '@/components/Collection/UserAvatarField'
 import { AccountAccess } from './AccountAccess'
 import './AdminPreferences.scss'
 
@@ -46,6 +48,21 @@ export const AdminPreferences = () => {
 			setShowPriceComparisonIcon(user.showPriceComparisonIcon ?? false)
 		}
 	}, [user])
+
+	const handlePhoto = async (avatarUrl: string) => {
+		if (!user?.id) return
+		setIsSaving(true)
+		setSaveMessage(null)
+		try {
+			await userService.updateUser(user.id, { avatarUrl })
+			await dispatch(fetchUserPreferences(user.id)).unwrap()
+		} catch {
+			setSaveMessage(t('avatar.saveError'))
+			setSaveSuccess(false)
+		} finally {
+			setIsSaving(false)
+		}
+	}
 
 	const handleToggleScoreColors = async (checked: boolean) => {
 		if (!user?.id || readState !== 'ready') return
@@ -123,9 +140,8 @@ export const AdminPreferences = () => {
 
 	return (
 		<div className='admin-preferences'>
-			<div className='admin-preferences__header'>
+			<div className='admin-header'>
 				<h1>{t('admin.preferences.title')}</h1>
-				<p className='admin-preferences__subtitle'>{t('admin.preferences.subtitle')}</p>
 			</div>
 
 			<div className='admin-preferences__content'>
@@ -143,6 +159,14 @@ export const AdminPreferences = () => {
 						{t('common.loading')}
 					</p>
 				)}
+				<div className='admin-preferences__section'>
+					<h2 className='admin-preferences__section-title'>
+						{user.username}
+						<small>{t(user.role === 'Admin' ? 'admin.users.roleAdmin' : 'admin.users.roleStandard')}</small>
+					</h2>
+					<UserAvatarField user={user} disabled={isSaving || readState !== 'ready'} onChange={(avatarUrl) => void handlePhoto(avatarUrl)} />
+				</div>
+
 				<div className='admin-preferences__section'>
 					<h2 className='admin-preferences__section-title'>{t('admin.preferences.visualSettings')}</h2>
 
@@ -212,30 +236,15 @@ export const AdminPreferences = () => {
 							<span className='admin-preferences__toggle-slider'></span>
 						</label>
 					</div>
-
-					{saveMessage && (
-						<div
-							role={saveSuccess ? 'status' : 'alert'}
-							className={`admin-preferences__message ${saveSuccess ? 'admin-preferences__message--success' : 'admin-preferences__message--error'}`}>
-							{saveMessage}
-						</div>
-					)}
 				</div>
 
-				<div className='admin-preferences__section'>
-					<h2 className='admin-preferences__section-title'>{t('admin.preferences.accountInfo')}</h2>
-					<div className='admin-preferences__info-grid'>
-						<div className='admin-preferences__info-item'>
-							<span className='admin-preferences__info-label'>{t('admin.users.usernameLabel')}:</span>
-							<span className='admin-preferences__info-value'>{user.username}</span>
-						</div>
-						<div className='admin-preferences__info-item'>
-							<span className='admin-preferences__info-label'>{t('admin.users.roleLabel')}:</span>
-							<span className='admin-preferences__info-value'>{user.role}</span>
-						</div>
+				{saveMessage && (
+					<div
+						role={saveSuccess ? 'status' : 'alert'}
+						className={`admin-preferences__message ${saveSuccess ? 'admin-preferences__message--success' : 'admin-preferences__message--error'}`}>
+						{saveMessage}
 					</div>
-				</div>
-
+				)}
 				<AccountAccess userId={user.id} />
 			</div>
 		</div>

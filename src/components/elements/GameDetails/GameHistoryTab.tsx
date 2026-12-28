@@ -154,7 +154,7 @@ export const GameHistoryTab: React.FC<Props> = ({ gameId, gallery = false }) => 
 			</div>
 			{gallery && (
 				<p className='gdb-hint gdb-history-help'>
-					{t('game.history.count', { count: entries.length })} · {t('gallery.tabs.historyHelp')}
+					{t('game.history.count', { count: entries.length })}, {t('gallery.tabs.historyHelp')}
 				</p>
 			)}
 			{error && (
@@ -203,7 +203,7 @@ export const GameHistoryTab: React.FC<Props> = ({ gameId, gallery = false }) => 
 							<div className='ght-entry-footer'>
 								<time className='ght-date' dateTime={entry.changedAt}>
 									{gallery
-										? `${formatCollectionDate(entry.changedAt, i18n.language)} · ${new Date(entry.changedAt).toLocaleTimeString(i18n.language)}`
+										? `${formatCollectionDate(entry.changedAt, i18n.language)}, ${new Date(entry.changedAt).toLocaleTimeString(i18n.language)}`
 										: formatDateTime(entry.changedAt)}
 								</time>
 								<button

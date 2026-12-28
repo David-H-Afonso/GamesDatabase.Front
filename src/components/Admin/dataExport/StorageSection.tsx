@@ -5,6 +5,7 @@ import type { ShowMessage } from './types'
 import type { DataAnalysis } from './useDataAnalysis'
 import { useDataFormat } from './useDataFormat'
 import { DuplicateGroupCard } from './DuplicateGroupCard'
+import { ActionRow } from './ActionRow'
 import { ImageUrlPicker } from './ImageUrlPicker'
 
 // A library that was never synced lists every game; the count above still says how many.
@@ -16,7 +17,6 @@ export const StorageSection = ({ analysis, showMessage }: { analysis: DataAnalys
 	const { formatOptionalDate, formatBytes } = useDataFormat()
 	const [clearingCache, setClearingCache] = useState(false)
 	const [showImageUrlPicker, setShowImageUrlPicker] = useState(false)
-	const [applyingImageUrls, setApplyingImageUrls] = useState(false)
 	const {
 		analysisResult,
 		analyzingFolders,
@@ -43,42 +43,25 @@ export const StorageSection = ({ analysis, showMessage }: { analysis: DataAnalys
 
 	return (
 		<section className='de-section'>
-			<header className='de-head'>
-				<h2>{t('admin.dataExport.folderAnalysisTitle')}</h2>
-				<p>{t('admin.dataExport.folderAnalysisDesc')}</p>
-			</header>
+			<h2>{t('admin.dataExport.folderAnalysisTitle')}</h2>
 			<div className='de-rows'>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.analyzeRowTitle')}</h3>
-						<p>{t('admin.dataExport.analyzeFoldersHelp')}</p>
-					</div>
+				<ActionRow title={t('admin.dataExport.urlsRowTitle')} text={t('admin.dataExport.imageUrlPickerDesc')}>
+					<button type='button' className='gdb-button' aria-haspopup='dialog' onClick={() => setShowImageUrlPicker(true)}>
+						{t('admin.dataExport.updateImageUrls')}
+					</button>
+				</ActionRow>
+				<ActionRow title={t('admin.dataExport.analyzeRowTitle')} text={t('admin.dataExport.analyzeFoldersHelp')}>
 					<button type='button' className='gdb-button' onClick={handleAnalyzeFolders} disabled={analyzingFolders}>
 						{analyzingFolders ? t('common.analyzing') : t('admin.dataExport.analyzeFolders')}
 					</button>
-				</div>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.urlsRowTitle')}</h3>
-						<p>{t('admin.dataExport.imageUrlPickerDesc')}</p>
-					</div>
-					<button type='button' className='gdb-button' aria-expanded={showImageUrlPicker} onClick={() => setShowImageUrlPicker((v) => !v)} disabled={applyingImageUrls}>
-						{t('admin.dataExport.updateImageUrls')}
-					</button>
-				</div>
-
-				{showImageUrlPicker && <ImageUrlPicker showMessage={showMessage} onBusy={setApplyingImageUrls} onDone={() => setShowImageUrlPicker(false)} />}
-
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.cacheRowTitle')}</h3>
-						<p>{t('admin.dataExport.clearImageCacheHelp')}</p>
-					</div>
-					<button type='button' className='gdb-button de-danger' onClick={handleClearImageCache} disabled={clearingCache}>
+				</ActionRow>
+				<ActionRow title={t('admin.dataExport.cacheRowTitle')} text={t('admin.dataExport.clearImageCacheHelp')}>
+					<button type='button' className='gdb-button' onClick={handleClearImageCache} disabled={clearingCache}>
 						{clearingCache ? t('common.clearing') : t('admin.dataExport.clearImageCache')}
 					</button>
-				</div>
+				</ActionRow>
 			</div>
+			<ImageUrlPicker open={showImageUrlPicker} showMessage={showMessage} onClose={() => setShowImageUrlPicker(false)} />
 
 			{analysisResult && (
 				<div className='analysis-results'>

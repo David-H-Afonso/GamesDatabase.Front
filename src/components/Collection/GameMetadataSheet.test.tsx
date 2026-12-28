@@ -183,7 +183,7 @@ describe('filling a game is one lookup, one review and one save', () => {
 	it('says which game it is and links every source that contributed', async () => {
 		await open()
 		const match = screen.getByRole('region', { name: 'Game found' })
-		expect(within(match).getByText('2017 · PC, Nintendo Switch')).toBeVisible()
+		expect(within(match).getByText('2017, PC, Nintendo Switch')).toBeVisible()
 		expect(within(match).getByRole('link', { name: 'Steam' })).toHaveAttribute('href', steamUrl)
 		expect(within(match).getByRole('link', { name: 'Deku Deals' })).toHaveAttribute('href', dekuUrl)
 	})

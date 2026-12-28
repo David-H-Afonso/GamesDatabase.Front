@@ -20,6 +20,10 @@ COPY . .
 ARG VITE_API_URL=http://localhost:8080/api
 ENV VITE_API_URL=$VITE_API_URL
 
+# Commit shown next to the version
+ARG COMMIT_SHA=
+ENV COMMIT_SHA=$COMMIT_SHA
+
 # Build the application
 RUN npm run build
 

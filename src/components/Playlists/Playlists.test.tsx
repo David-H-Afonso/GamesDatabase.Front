@@ -405,7 +405,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await addToAutomatic({ matches: false, excluded: false, statusIds: [], unmet: [['favorite']] })
 		const dialog = await fitDialog()
 		const conditions = dialog.getAllByRole('listitem').map((item) => item.textContent)
-		expect(conditions).toEqual(['Statuses: Eligible backlog · met', 'Favorite: Yes · not met'])
+		expect(conditions).toEqual(['Statuses: Eligible backlog, met', 'Favorite: Yes, not met'])
 		// No status would help, so none is offered.
 		expect(dialog.queryByRole('combobox')).not.toBeInTheDocument()
 		expect(writes).toEqual([])

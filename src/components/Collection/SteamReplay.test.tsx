@@ -82,7 +82,7 @@ describe('SteamReplay', () => {
 		const game = createGame({ id: 7, name: 'Portal 2' })
 		service.game.mockResolvedValue(game)
 		show()
-		expect(await screen.findByText('1 nuevo para ti · media 4')).toBeVisible()
+		expect(await screen.findByText('1 nuevo para ti, media 4')).toBeVisible()
 		expect(screen.getByRole('link', { name: /^Juego de Steam 400/ })).toHaveAttribute('href', 'https://store.steampowered.com/app/400/')
 		await userEvent.click(screen.getByRole('button', { name: /^enero/ }))
 		expect(screen.getByRole('heading', { name: 'A qué jugaste en enero' })).toBeVisible()
@@ -175,7 +175,7 @@ describe('SteamReplay', () => {
 			} as never,
 		})
 		const rows = await screen.findAllByRole('listitem')
-		expect(rows.map((row) => row.textContent)).toEqual(['20264 sesiones · feb10 h', '20244 sesiones · feb2 h'])
+		expect(rows.map((row) => row.textContent)).toEqual(['20264 sesiones, feb10 h', '20244 sesiones, feb2 h'])
 	})
 
 	it('keeps what it had when Steam cannot be read, and asks to link the account first', async () => {

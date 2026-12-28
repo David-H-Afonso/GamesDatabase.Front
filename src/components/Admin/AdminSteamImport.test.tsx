@@ -70,7 +70,7 @@ describe('Steam library visible selection and direct creation', () => {
 	it('replaces hidden bulk actions with just the filtered visible results', async () => {
 		await open()
 		await userEvent.click(screen.getByRole('button', { name: 'Select all not imported' }))
-		await userEvent.type(screen.getByPlaceholderText('Search by name...'), 'Game 05')
+		await userEvent.type(screen.getByPlaceholderText('Search by name…'), 'Game 05')
 		await userEvent.click(screen.getByRole('button', { name: 'Select visible only' }))
 		await userEvent.click(screen.getByRole('button', { name: /^Apply/ }))
 		await waitFor(() => expect(mocks.importGames).toHaveBeenCalledWith({ appIds: [50, 51, 52, 53, 54, 55], createMissing: true }))

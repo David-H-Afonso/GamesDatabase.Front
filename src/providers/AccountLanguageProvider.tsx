@@ -54,7 +54,14 @@ export const AccountLanguageProvider = ({ children }: { children: ReactNode }) =
 			if (profile.preferredLanguage) await i18n.changeLanguage(profile.preferredLanguage)
 			if (!valid()) return false
 			current.supports = Object.hasOwn(profile, 'preferredLanguage')
-			dispatch(setUserPreferences({ useScoreColors: profile.useScoreColors, scoreProvider: profile.scoreProvider, showPriceComparisonIcon: profile.showPriceComparisonIcon }))
+			dispatch(
+				setUserPreferences({
+					useScoreColors: profile.useScoreColors,
+					scoreProvider: profile.scoreProvider,
+					showPriceComparisonIcon: profile.showPriceComparisonIcon,
+					avatarUrl: profile.avatarUrl,
+				})
+			)
 			setState({ ownerId, ready: true, busy: false, supports: current.supports, error: null })
 			return true
 		}

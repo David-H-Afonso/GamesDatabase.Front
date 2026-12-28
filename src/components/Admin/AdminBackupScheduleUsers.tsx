@@ -287,10 +287,10 @@ const AdminBackupScheduleUsers: React.FC = () => {
 
 	return (
 		<div className='admin-backup-schedule'>
-			<div className='admin-backup-schedule__header'>
-				<h1 className='admin-backup-schedule__title'>{t('admin.backupScheduleUsers.title')}</h1>
-				<p className='admin-backup-schedule__subtitle'>{t('admin.backupScheduleUsers.subtitle')}</p>
+			<div className='admin-header'>
+				<h1>{t('admin.backupScheduleUsers.title')}</h1>
 			</div>
+			<p className='gdb-hint'>{t('admin.backupScheduleUsers.subtitle')}</p>
 
 			<div className='admin-backup-schedule__users-list'>
 				{users.map((entry) => (

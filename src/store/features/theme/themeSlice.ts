@@ -1,12 +1,12 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { ThemeState } from '@/models/store/ThemeState'
 import type { ViewMode } from '@/models/ViewMode'
-import { AVAILABLE_THEMES, normalizeThemeKey } from '@/assets/styles/themes/AVAILABLE_THEMES'
+import { AVAILABLE_THEMES, DEFAULT_THEME, normalizeThemeKey } from '@/assets/styles/themes/AVAILABLE_THEMES'
 import { NO_BACKGROUND, resolveBackgroundValue } from '@/assets/styles/themes/themeBackgrounds'
 
 // Function to get initial theme
 const getInitialTheme = (): string => {
-	if (typeof window === 'undefined') return 'gallery'
+	if (typeof window === 'undefined') return DEFAULT_THEME
 
 	try {
 		const savedTheme = normalizeThemeKey(localStorage.getItem('theme'))
@@ -14,9 +14,9 @@ const getInitialTheme = (): string => {
 			return savedTheme
 		}
 
-		return 'gallery'
+		return DEFAULT_THEME
 	} catch {
-		return 'gallery'
+		return DEFAULT_THEME
 	}
 }
 
@@ -86,7 +86,7 @@ const themeSlice = createSlice({
 			if (state.cardColumns !== 3 && state.cardColumns !== 4) state.cardColumns = 4
 
 			// Get theme from localStorage or system preference
-			let themeToSet = 'gallery'
+			let themeToSet: string = DEFAULT_THEME
 
 			if (typeof window !== 'undefined') {
 				const savedTheme = normalizeThemeKey(localStorage.getItem('theme'))

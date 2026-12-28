@@ -22,9 +22,9 @@ export const DuplicateGroupCard = ({ group, index, analysis }: { group: Database
 	return (
 		<div className='duplicate-group-card'>
 			<button className='duplicate-group-card__header' type='button' onClick={() => toggleDuplicateGroup(groupKey)}>
-				<span className='duplicate-group-card__title'>{group.games.map((game) => game.name).join(' / ')}</span>
+				<span className='duplicate-group-card__title'>{group.games.map((game) => game.name).join(', ')}</span>
 				<span className='duplicate-group-card__meta'>
-					{matchLabel} · {t('admin.dataExport.gamesCountLabel', { count: group.games.length })} · {expanded ? t('admin.dataExport.hideDetails') : t('admin.dataExport.showDetails')}
+					{matchLabel}, {t('admin.dataExport.gamesCountLabel', { count: group.games.length })}, {expanded ? t('admin.dataExport.hideDetails') : t('admin.dataExport.showDetails')}
 				</span>
 			</button>
 			{expanded && (
@@ -118,7 +118,7 @@ export const DuplicateGroupCard = ({ group, index, analysis }: { group: Database
 										</div>
 										<div>
 											<dt>{t('admin.dataExport.detailExportImages')}</dt>
-											<dd>{(['logo', 'hero', 'cover'] as const).map((role) => `${t(`admin.dataExport.field.${role}`)} ${game[`${role}Downloaded`] ? '✓' : '✗'}`).join(' · ')}</dd>
+											<dd>{(['logo', 'hero', 'cover'] as const).map((role) => `${t(`admin.dataExport.field.${role}`)} ${game[`${role}Downloaded`] ? '✓' : '✗'}`).join(', ')}</dd>
 										</div>
 										<div>
 											<dt>{t('admin.dataExport.detailUnexportedChanges')}</dt>

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
 import { Header } from './Header'
@@ -66,11 +66,17 @@ describe('Header', () => {
 		for (const link of screen.getAllByRole('link', { name: 'Focus' })) expect(link).toHaveAttribute('aria-current', 'page')
 	})
 
-	it('keeps shelves under the Playlists navigation and exposes the auxiliary page from the account', async () => {
-		renderWithProviders(<Header />, { preloadedState: adminState as any, route: '/shelves' })
-		for (const link of screen.getAllByRole('link', { name: 'Playlists' })) expect(link).toHaveAttribute('aria-current', 'page')
-		await userEvent.click(screen.getByRole('button', { name: /Tu espacio.*TestAdmin/ }))
-		expect(screen.getByRole('link', { name: 'Tus estanterías' })).toHaveAttribute('href', '/shelves')
+	it('keeps shelves and Focus inside the Playlists menu', async () => {
+		const { container } = renderWithProviders(<Header />, { preloadedState: adminState as any, route: '/shelves' })
+		await userEvent.click(screen.getByRole('button', { name: 'Abrir el menú de Playlists' }))
+		expect(screen.getByRole('link', { name: 'Estanterías' })).toHaveAttribute('aria-current', 'page')
+		const phone = within(container.querySelector<HTMLElement>('.gdb-mobile-nav')!)
+		await userEvent.click(phone.getByRole('button', { name: 'Playlists' }))
+		expect(phone.getByRole('link', { name: 'Mis playlists' })).toHaveAttribute('href', '/playlists')
+		expect(phone.getByRole('link', { name: 'Focus' })).toHaveAttribute('href', '/focus')
+		expect(phone.getByRole('link', { name: 'Estanterías' })).toHaveAttribute('href', '/shelves')
+		await userEvent.keyboard('{Escape}')
+		expect(phone.queryByRole('link', { name: 'Focus' })).not.toBeInTheDocument()
 	})
 
 	it('keeps administration and users reachable from the account sheet', async () => {
@@ -107,9 +113,9 @@ describe('Header', () => {
 		expect(store.getState().auth.isAuthenticated).toBe(false)
 	})
 
-	it('provides all five destinations in mobile navigation without hiding them in a burger menu', () => {
+	it('keeps one tap to every section on a phone and groups Focus with the playlists', () => {
 		const { container } = renderWithProviders(<Header />, { preloadedState: adminState as any })
 		const links = [...container.querySelectorAll('.gdb-mobile-nav a')]
-		expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/library', '/focus', '/playlists', '/statistics'])
+		expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/library', '/statistics'])
 	})
 })

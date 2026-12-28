@@ -57,7 +57,7 @@ const labels = {
 		invalidClient: 'El cliente de integración no es válido.',
 		missingParameters: 'La solicitud no incluye todos los datos necesarios.',
 		invalidRedirect: 'La URL de retorno no es válida.',
-		invalidPkce: 'La solicitud no usa PKCE S256 correctamente.',
+		invalidPkce: 'La solicitud no usa PKCE S256.',
 		unsupportedScope: 'Household ha solicitado un permiso no admitido.',
 	},
 }

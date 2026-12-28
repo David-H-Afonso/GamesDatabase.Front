@@ -142,10 +142,10 @@ describe('gamePlatform thunks — createPlatform', () => {
 	})
 
 	it('dispatches fulfilled and prepends platform', async () => {
-		const created = createGamePlatform({ id: 10, name: 'New Platform' })
+		const created = createGamePlatform({ id: 10, name: 'New platform' })
 		server.use(http.post(`${BASE}/gameplatforms`, () => HttpResponse.json(created, { status: 201 })))
-		await store.dispatch(createPlatform({ name: 'New Platform', isActive: true, color: '#000' }))
-		expect(store.getState().gamePlatform.platforms[0].name).toBe('New Platform')
+		await store.dispatch(createPlatform({ name: 'New platform', isActive: true, color: '#000' }))
+		expect(store.getState().gamePlatform.platforms[0].name).toBe('New platform')
 	})
 
 	it('dispatches rejected on error', async () => {

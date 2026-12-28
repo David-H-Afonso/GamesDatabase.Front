@@ -105,7 +105,7 @@ export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: P
 					<p>
 						{price.observedLowMinor != null
 							? `${t('admin.steam.wishlist.observedLow', { price: money(price.observedLowMinor) })}${
-									price.observedSince ? ` · ${t('admin.steam.wishlist.observedSince', { date: formatDay(price.observedSince, i18n.language) })}` : ''
+									price.observedSince ? `, ${t('admin.steam.wishlist.observedSince', { date: formatDay(price.observedSince, i18n.language) })}` : ''
 								}`
 							: t('admin.steam.wishlist.noObservedLow')}
 					</p>
@@ -131,8 +131,8 @@ export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: P
 			/>
 			<p className='wl-sheet__ids'>
 				{t('admin.steam.wishlist.identity', { position: item.position + 1, appId: item.appId })}
-				{item.gdbGameId && ` · ${t('admin.steam.wishlist.inGdb', { id: item.gdbGameId })}`}
-				{meta?.isDlc && ` · ${t(`admin.steam.wishlist.${providerLabelKey('dlc')}`)}`}
+				{item.gdbGameId && `, ${t('admin.steam.wishlist.inGdb', { id: item.gdbGameId })}`}
+				{meta?.isDlc && `, ${t(`admin.steam.wishlist.${providerLabelKey('dlc')}`)}`}
 			</p>
 		</CollectionSheet>
 	)

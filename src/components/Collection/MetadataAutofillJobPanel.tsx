@@ -134,7 +134,7 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 			!item.notices.some((notice) => ['chooseIdentity', 'chooseDurationIdentity', 'chooseArtworkIdentity', 'editionMismatch', 'gameChanged'].includes(notice))
 	)
 	const formatJob = (entry: MetadataAutofillJob) =>
-		`${new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(entry.createdAt))} · ${entry.totalGames} · ${t(entry.overwrite ? 'metadata.jobs.replace' : 'metadata.jobs.fill')}`
+		`${new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(entry.createdAt))}, ${entry.totalGames}, ${t(entry.overwrite ? 'metadata.jobs.replace' : 'metadata.jobs.fill')}`
 	const notice = (code: string) => t(`metadata.jobs.notices.${code}`, { defaultValue: t(`metadata.${code}`, { defaultValue: t('metadata.jobs.otherNotice') }) })
 	return (
 		<>
@@ -220,7 +220,7 @@ export const MetadataAutofillJobPanel = ({ observer, onReview, reviewLoadingId, 
 							{job.active && <progress max={job.totalGames} value={job.processedGames} aria-label={t('metadata.jobs.progress', progressValues(job))} />}
 							{job.currentGameName && (
 								<p>
-									{t(job.state === 'cancelling' ? 'metadata.jobs.cancellingHelp' : 'metadata.batch.looking')} · {job.currentGameName}
+									{t(job.state === 'cancelling' ? 'metadata.jobs.cancellingHelp' : 'metadata.batch.looking')}, {job.currentGameName}
 								</p>
 							)}
 							{job.state === 'waiting' && <p>{t('metadata.jobs.waitingHelp')}</p>}

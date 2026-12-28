@@ -25,7 +25,7 @@ export function SteamGameYears({ appId }: { appId: number }) {
 				{years.map(({ year, game, months }) => (
 					<li key={year}>
 						<strong>{year}</strong>
-						<span>{[t('gallery.steamReplay.sessionCount', { count: game.sessions }), months.join(', ')].filter(Boolean).join(' · ')}</span>
+						<span>{[t('gallery.steamReplay.sessionCount', { count: game.sessions }), months.join(', ')].filter(Boolean).join(', ')}</span>
 						<b>{time(game.seconds)}</b>
 					</li>
 				))}

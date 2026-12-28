@@ -183,9 +183,9 @@ describe('CardView', () => {
 		renderWithProviders(<CardView game={game} openDetails={mockOpenDetails} playWithColors={[]} gameStatusColor='#4CAF50' platformColor='#2196F3' />, {
 			preloadedState: preloadedState as any,
 		})
-		expect(screen.queryByRole('group', { name: /Score: 7 \/ 10/ })).not.toBeInTheDocument()
+		expect(screen.queryByRole('group', { name: /Score: 7 out of 10/ })).not.toBeInTheDocument()
 		await userEvent.click(screen.getByRole('button', { name: 'Game options' }))
-		expect(screen.getByRole('group', { name: /Score: 7 \/ 10/ })).toBeInTheDocument()
+		expect(screen.getByRole('group', { name: /Score: 7 out of 10/ })).toBeInTheDocument()
 	})
 
 	it('renders the score icon and an empty score box when score is null', async () => {
@@ -258,7 +258,7 @@ describe('CardView', () => {
 			preloadedState: preloadedState as any,
 		})
 		await userEvent.click(screen.getByRole('button', { name: 'Game options' }))
-		expect(screen.getByRole('button', { name: /Metacritic · 92/ })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: /Metacritic, 92/ })).toBeInTheDocument()
 	})
 
 	it('uses manual playtime before Steam playtime without conflating platform artwork', async () => {

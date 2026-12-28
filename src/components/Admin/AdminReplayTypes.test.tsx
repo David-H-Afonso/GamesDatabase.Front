@@ -56,8 +56,8 @@ describe('AdminReplayTypes', () => {
 		const user = userEvent.setup()
 		renderWithProviders(<C />)
 		await waitFor(() => expect(screen.getByText('New Game+')).toBeInTheDocument())
-		await user.click(screen.getByText('Nuevo Tipo'))
-		expect(screen.getByText('Nuevo Tipo', { selector: 'h2' })).toBeInTheDocument()
+		await user.click(screen.getByText('Nuevo tipo'))
+		expect(screen.getByText('Nuevo tipo', { selector: 'h2' })).toBeInTheDocument()
 	})
 
 	it('opens edit modal with prefilled data', async () => {

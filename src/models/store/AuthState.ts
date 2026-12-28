@@ -10,6 +10,7 @@ export interface AuthState {
 		useScoreColors?: boolean
 		scoreProvider?: string
 		showPriceComparisonIcon?: boolean
+		avatarUrl?: string | null
 		steamId?: string
 		steamNickname?: string
 		steamAvatarUrl?: string

@@ -1,6 +1,3 @@
-.focus-mode.gdb-page {
-	min-height: calc(100dvh - 200px);
-}
 .focus-mode button {
 	cursor: pointer;
 }
@@ -77,7 +74,10 @@
 .focus-spotlight {
 	position: relative;
 	isolation: isolate;
-	min-height: 348px;
+	display: flex;
+	align-items: flex-end;
+	// The rest of the window under the header, without pushing the other games out of it.
+	min-height: clamp(348px, 100dvh - 420px, 640px);
 	overflow: hidden;
 	border-radius: var(--gdb-radius-lg);
 	background: #19191d;
@@ -186,6 +186,36 @@
 	font: 450 14px var(--gdb-body);
 	color: #c6becb;
 }
+.focus-spotlight__progress {
+	max-width: 340px;
+	margin-top: 20px;
+
+	i {
+		display: block;
+		height: 5px;
+		border-radius: 3px;
+		background: linear-gradient(var(--gdb-accent), var(--gdb-accent)) no-repeat 0 / calc(var(--done) * 100%) 100% #ffffff33;
+	}
+	small {
+		display: block;
+		margin-top: 8px;
+		color: #d8d1df;
+		font: 450 12px/1.5 var(--gdb-body);
+	}
+}
+.focus-loading {
+	animation: gdb-loading-in 0.3s 0.12s both;
+
+	.focus-spotlight,
+	.focus-queue-card__cover {
+		background: linear-gradient(160deg, var(--gdb-raised), var(--gdb-surface) 75%);
+	}
+}
+@keyframes gdb-loading-in {
+	from {
+		opacity: 0;
+	}
+}
 .focus-spotlight__actions {
 	margin-top: 25px;
 }
@@ -283,7 +313,10 @@
 	margin: 0;
 }
 .focus-queue-card__metadata {
-	display: block;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
 	font: 450 12px/1.4 var(--gdb-body);
 	color: var(--gdb-quiet);
 	margin-top: 4px;
@@ -545,10 +578,6 @@
 	height: 45px;
 	color: var(--gdb-accent);
 }
-.focus-setup__eyebrow {
-	font: 450 11px/1.5 var(--gdb-body);
-	color: var(--gdb-secondary);
-}
 .focus-setup h2 {
 	font-size: 31px;
 	letter-spacing: -0.7px;
@@ -569,10 +598,6 @@
 	font: 450 14px/1.6 var(--gdb-body);
 	margin: 20px 0;
 }
-.focus-mode--loading {
-	padding: 60px var(--gdb-gutter);
-	color: var(--gdb-secondary);
-}
 @media (hover: hover) and (pointer: fine) {
 	.focus-add-trigger:hover,
 	.focus-search-result__add:not(:disabled):hover {
@@ -585,9 +610,6 @@
 	}
 }
 @media (min-width: 1700px) {
-	.focus-spotlight {
-		min-height: 380px;
-	}
 	.focus-spotlight__content {
 		padding: 35px 42px;
 	}
@@ -614,9 +636,6 @@
 @media (max-width: 1050px) {
 	.focus-heading h1 {
 		font-size: 31px;
-	}
-	.focus-spotlight {
-		min-height: 340px;
 	}
 	.focus-spotlight__content {
 		max-width: 65%;
@@ -689,9 +708,7 @@
 		gap: 7px;
 	}
 	.focus-spotlight {
-		display: flex;
-		align-items: flex-end;
-		min-height: 250px;
+		min-height: clamp(290px, 100dvh - 440px, 420px);
 		border-radius: var(--gdb-radius-lg);
 	}
 	.focus-spotlight__art {

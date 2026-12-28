@@ -162,7 +162,7 @@ describe('useGameStatus', () => {
 	// ── createNewStatus ────────────────────────────────────────────────────────
 
 	it('createNewStatus() calls create thunk and returns created status', async () => {
-		const created = createGameStatus({ id: 99, name: 'New Status', isActive: false })
+		const created = createGameStatus({ id: 99, name: 'New status', isActive: false })
 		server.use(http.post(`${BASE}/gamestatus`, () => HttpResponse.json(created)))
 
 		const { result } = renderHook(() => useGameStatus(), {
@@ -171,10 +171,10 @@ describe('useGameStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createNewStatus({ name: 'New Status', isActive: false, color: '#fff', sortOrder: 1 })
+			returnValue = await result.current.createNewStatus({ name: 'New status', isActive: false, color: '#fff', sortOrder: 1 })
 		})
 
-		expect(returnValue).toMatchObject({ id: 99, name: 'New Status' })
+		expect(returnValue).toMatchObject({ id: 99, name: 'New status' })
 	})
 
 	it('createNewStatus() re-fetches active statuses when created status is active', async () => {

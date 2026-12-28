@@ -74,9 +74,9 @@ describe('owned onboarding and explicit sample choices', () => {
 				...state,
 				revision: revision + 1,
 				exampleViews: [
-					{ id: 201, name: 'Example · Favorites', description: 'Keeps favorites ready.', isPublic: true },
-					{ id: 202, name: 'Example · Not rated', isPublic: true },
-					{ id: 203, name: 'Example · Short games', isPublic: true },
+					{ id: 201, name: 'Example, Favorites', description: 'Keeps favorites ready.', isPublic: true },
+					{ id: 202, name: 'Example, Not rated', isPublic: true },
+					{ id: 203, name: 'Example, Short games', isPublic: true },
 				],
 			}
 			return structuredClone(state)
@@ -277,7 +277,7 @@ describe('owned onboarding and explicit sample choices', () => {
 		expect(mocks.views).not.toHaveBeenCalled()
 		expect(screen.getByText(/remain available after the guide/)).toBeInTheDocument()
 		await userEvent.click(screen.getByRole('button', { name: 'Add three example views' }))
-		await screen.findByRole('button', { name: /Example · Favorites/ })
+		await screen.findByRole('button', { name: /Example, Favorites/ })
 		expect(mocks.views).toHaveBeenCalledExactlyOnceWith(0, expect.any(AbortSignal), 'en')
 		expect(mocks.create).not.toHaveBeenCalled()
 		expect(state.sampleGames).toEqual([])

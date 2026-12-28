@@ -72,7 +72,7 @@ describe('AdminGameViews', () => {
 
 	it('renders heading', () => {
 		render(<AdminGameViews />)
-		expect(screen.getByText('Gestión de Vistas de Juego')).toBeInTheDocument()
+		expect(screen.getByText('Vistas')).toBeInTheDocument()
 	})
 
 	it('renders game views in table', () => {
@@ -89,13 +89,13 @@ describe('AdminGameViews', () => {
 
 	it('has search input', () => {
 		render(<AdminGameViews />)
-		expect(screen.getByPlaceholderText('Buscar vistas...')).toBeInTheDocument()
+		expect(screen.getByPlaceholderText('Buscar vistas…')).toBeInTheDocument()
 	})
 
 	it('opens modal when clicking Nueva Vista', async () => {
 		const user = userEvent.setup()
 		render(<AdminGameViews />)
-		await user.click(screen.getByText('Nueva Vista'))
+		await user.click(screen.getByText('Nueva vista'))
 		expect(screen.getByTestId('game-view-modal')).toBeInTheDocument()
 	})
 
@@ -134,7 +134,7 @@ describe('AdminGameViews', () => {
 	it('shows import panel on toggle', async () => {
 		const user = userEvent.setup()
 		render(<AdminGameViews />)
-		await user.click(screen.getByText(/Importar Vista/))
+		await user.click(screen.getByText(/Importar vista/))
 		expect(screen.getByPlaceholderText(/name.*Mi Vista/)).toBeInTheDocument()
 	})
 

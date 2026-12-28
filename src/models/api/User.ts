@@ -19,6 +19,7 @@ export interface User {
 	showPriceComparisonIcon: boolean
 	tutorialEnabled?: boolean
 	preferredLanguage?: UserLanguage | null
+	avatarUrl?: string | null
 	steamId?: string
 	steamNickname?: string
 	steamAvatarUrl?: string
@@ -39,6 +40,7 @@ export interface LoginResponse {
 	token: string
 	refreshToken: string
 	preferredLanguage?: UserLanguage | null
+	avatarUrl?: string | null
 	steamId?: string
 	steamNickname?: string
 	steamAvatarUrl?: string
@@ -66,6 +68,8 @@ export interface UserUpdateDto {
 	username?: string
 	/** An empty value removes the email; leave it out to keep it. */
 	email?: string
+	/** Small photo as a data URL; an empty value removes it. */
+	avatarUrl?: string
 	role?: UserRole
 	useScoreColors?: boolean
 	scoreProvider?: string

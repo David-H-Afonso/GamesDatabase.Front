@@ -188,7 +188,7 @@ describe('authSlice — extraReducers', () => {
 	})
 
 	it('fetchUserPreferences.fulfilled updates user preferences when user exists', () => {
-		const prefs = { useScoreColors: false, scoreProvider: 'SteamDB', showPriceComparisonIcon: true }
+		const prefs = { useScoreColors: false, scoreProvider: 'SteamDB', showPriceComparisonIcon: true, avatarUrl: null }
 		const action = fetchUserPreferences.fulfilled(prefs, '', 1)
 		const next = authReducer(loggedInState(), action)
 		expect(next.user?.useScoreColors).toBe(false)
@@ -197,7 +197,7 @@ describe('authSlice — extraReducers', () => {
 	})
 
 	it('fetchUserPreferences.fulfilled does nothing if user is null', () => {
-		const prefs = { useScoreColors: false, scoreProvider: 'SteamDB', showPriceComparisonIcon: true }
+		const prefs = { useScoreColors: false, scoreProvider: 'SteamDB', showPriceComparisonIcon: true, avatarUrl: null }
 		const action = fetchUserPreferences.fulfilled(prefs, '', 1)
 		const next = authReducer(initialState, action)
 		expect(next.user).toBeNull()
@@ -205,7 +205,7 @@ describe('authSlice — extraReducers', () => {
 
 	it('ignores a late preference read belonging to a different account', () => {
 		const state = loggedInState()
-		const action = fetchUserPreferences.fulfilled({ useScoreColors: false, scoreProvider: 'OpenCritic', showPriceComparisonIcon: true }, 'old-read', 2)
+		const action = fetchUserPreferences.fulfilled({ useScoreColors: false, scoreProvider: 'OpenCritic', showPriceComparisonIcon: true, avatarUrl: null }, 'old-read', 2)
 		expect(authReducer(state, action)).toEqual(state)
 	})
 

@@ -59,7 +59,7 @@ export function WishlistSource({ item, provider, observation, country, refresh }
 			)}
 			{amount != null && source.variant && <p>{label}</p>}
 			{reason && reason !== label && <p>{reason}</p>}
-			{facts.length > 0 && <p>{facts.join(' · ')}</p>}
+			{facts.length > 0 && <p>{facts.join(', ')}</p>}
 			{!!archive?.tags?.length && <p>{archive.tags.slice(0, 4).join(', ')}</p>}
 			{source.unverifiedGift && (
 				<p data-caution>
@@ -70,7 +70,7 @@ export function WishlistSource({ item, provider, observation, country, refresh }
 				<a className='wl-source__link' href={source.previous.sourceUrl} target='_blank' rel='noreferrer'>
 					{t('admin.steam.wishlist.previousObservation')}
 					{source.previous.finalMinor != null && source.previous.currency ? ` ${money(source.previous.finalMinor, source.previous.currency)}` : ''}
-					{source.previous.checkedAt ? ` · ${formatDay(source.previous.checkedAt, i18n.language)}` : ''}
+					{source.previous.checkedAt ? `, ${formatDay(source.previous.checkedAt, i18n.language)}` : ''}
 				</a>
 			)}
 			<div className='wl-source__links'>

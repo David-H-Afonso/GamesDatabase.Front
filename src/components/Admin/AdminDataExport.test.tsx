@@ -49,36 +49,37 @@ describe('AdminDataExport', () => {
 
 	it('renders main heading', () => {
 		render(<AdminDataExport />)
-		expect(screen.getByText('Importar/Exportar')).toBeInTheDocument()
+		expect(screen.getByText('Importar y exportar')).toBeInTheDocument()
 	})
 
 	it('renders export section', () => {
 		render(<AdminDataExport />)
-		expect(screen.getByText(/Exportar Base de Datos Completa/)).toBeInTheDocument()
-		expect(screen.getByText(/Exportar CSV/)).toBeInTheDocument()
+		expect(screen.getByText('Guardar una copia')).toBeInTheDocument()
+		expect(screen.getByText('Descargar CSV')).toBeInTheDocument()
 	})
 
 	it('renders import section', () => {
 		render(<AdminDataExport />)
-		expect(screen.getByText(/Importar Base de Datos Completa/)).toBeInTheDocument()
+		expect(screen.getByText('Recuperar una copia')).toBeInTheDocument()
 	})
 
 	it('renders duplicates section', () => {
 		render(<AdminDataExport />)
-		expect(screen.getByText(/Duplicados en Base de Datos/)).toBeInTheDocument()
-		expect(screen.getByText(/Buscar Duplicados/)).toBeInTheDocument()
+		expect(screen.getByText('Juegos repetidos')).toBeInTheDocument()
+		expect(screen.getByText('Buscar repetidos')).toBeInTheDocument()
 	})
 
-	it('renders instructions section', () => {
+	it('keeps the explanations folded next to what they explain', () => {
 		render(<AdminDataExport />)
-		expect(screen.getByText(/Instrucciones y Casos de Uso/)).toBeInTheDocument()
+		expect(screen.getByText('Qué incluye').closest('details')).not.toHaveAttribute('open')
+		expect(screen.getByText('Cómo funciona').closest('details')).not.toHaveAttribute('open')
 	})
 
 	it('exports CSV when clicking export button', async () => {
 		const { exportFullDatabase, downloadBlob } = await import('@/services/DataExportService')
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Exportar CSV/))
+		await user.click(screen.getByText('Descargar CSV'))
 		expect(exportFullDatabase).toHaveBeenCalled()
 		await vi.waitFor(() => expect(downloadBlob).toHaveBeenCalled())
 	})
@@ -87,7 +88,7 @@ describe('AdminDataExport', () => {
 		const { analyzeDatabaseDuplicates } = await import('@/services/DataExportService')
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Buscar Duplicados/))
+		await user.click(screen.getByText('Buscar repetidos'))
 		expect(analyzeDatabaseDuplicates).toHaveBeenCalled()
 	})
 
@@ -98,7 +99,7 @@ describe('AdminDataExport', () => {
 			writable: true,
 		})
 		render(<AdminDataExport />)
-		expect(screen.getByText(/Sincronizar con Red/)).toBeInTheDocument()
+		expect(screen.getByText('Copia en la red')).toBeInTheDocument()
 		Object.defineProperty(globalThis, 'location', { value: originalLocation, writable: true })
 	})
 
@@ -122,13 +123,13 @@ describe('AdminDataExport', () => {
 		vi.mocked(service.cancelNetworkBackup).mockResolvedValue({ job: backupJob({ state: 'cancelled', finishedAt: '2026-12-24T10:01:00Z' }) })
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		const full = screen.getByRole('button', { name: 'Sync Completo' })
+		const full = screen.getByRole('button', { name: 'Copiar todo otra vez' })
 		await vi.waitFor(() => expect(full).toBeEnabled())
 
 		await user.click(full)
 		expect(await screen.findByText('Copiando: 1 de 4 juegos.')).toBeInTheDocument()
-		expect(screen.getAllByRole('button', { name: /^(Sync |Sincronizando)/ }).every((button) => button.hasAttribute('disabled'))).toBe(true)
-		expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeEnabled()
+		expect(screen.getAllByRole('button', { name: /^(Copiar|Copiando)/ }).every((button) => button.hasAttribute('disabled'))).toBe(true)
+		expect(screen.getByRole('button', { name: 'Descargar CSV' })).toBeEnabled()
 
 		await user.click(screen.getByRole('button', { name: 'Cancelar copia' }))
 		expect(service.cancelNetworkBackup).toHaveBeenCalledWith('job-1')
@@ -215,7 +216,7 @@ describe('AdminDataExport', () => {
 
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Analizar Carpetas/))
+		await user.click(screen.getByText('Revisar carpetas'))
 
 		expect(await screen.findByText('Old_Game')).toBeInTheDocument()
 		expect(screen.getByText(/no coincide con ningún juego/)).toBeInTheDocument()
@@ -230,7 +231,7 @@ describe('AdminDataExport', () => {
 
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Buscar Duplicados/))
+		await user.click(screen.getByText('Buscar repetidos'))
 
 		expect(await screen.findByText('God of War')).toBeInTheDocument()
 		expect(screen.getByText('GOD OF WAR')).toBeInTheDocument()
@@ -241,7 +242,7 @@ describe('AdminDataExport', () => {
 		expect(screen.getByText('No exportado')).toBeInTheDocument()
 		// One delete button per record + dismiss action
 		expect(screen.getAllByText('Borrar este')).toHaveLength(2)
-		expect(screen.getByText(/Descartar falso positivo/)).toBeInTheDocument()
+		expect(screen.getByText('No están repetidos')).toBeInTheDocument()
 		expect(document.querySelector('.duplicate-game-card__media img')).toHaveAttribute('src', artworkImageUrl('https://cdn2.steamgriddb.com/hero/aaaaaaaaaaaaaaaa.png'))
 	})
 
@@ -251,7 +252,7 @@ describe('AdminDataExport', () => {
 
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Buscar Duplicados/))
+		await user.click(screen.getByText('Buscar repetidos'))
 		await screen.findByText('God of War')
 
 		await user.click(screen.getAllByText('Borrar este')[0])
@@ -268,7 +269,7 @@ describe('AdminDataExport', () => {
 
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByText(/Buscar Duplicados/))
+		await user.click(screen.getByText('Buscar repetidos'))
 		await screen.findByText('God of War')
 
 		await user.click(screen.getAllByText('Borrar este')[0])
@@ -292,7 +293,7 @@ describe('AdminDataExport', () => {
 		vi.mocked(service.deleteOrphanFolder).mockRejectedValueOnce(new Error('HTTP 500: {"message":"Server wording"}'))
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByRole('button', { name: 'Analizar Carpetas' }))
+		await user.click(screen.getByRole('button', { name: 'Revisar carpetas' }))
 		expect(await screen.findByText(/su nombre no coincide con ningún juego/)).toBeInTheDocument()
 		expect(screen.getByText(/las mismas palabras/)).toBeInTheDocument()
 		expect(screen.queryByText('Server wording')).not.toBeInTheDocument()
@@ -303,14 +304,17 @@ describe('AdminDataExport', () => {
 		expect(await screen.findByText('No se ha podido eliminar la carpeta Old.')).toBeInTheDocument()
 	})
 
-	it('lets the server choose its configured image address', async () => {
+	it('changes the picture address to this site or to another one', async () => {
 		const service = await import('@/services/DataExportService')
 		const user = userEvent.setup()
 		render(<AdminDataExport />)
-		await user.click(screen.getByRole('button', { name: /Actualizar URLs de Im/ }))
-		await user.click(screen.getByRole('button', { name: 'La configurada en el servidor' }))
-		await user.click(screen.getByRole('button', { name: /Aplicar/ }))
-		await vi.waitFor(() => expect(service.updateImageUrls).toHaveBeenCalledWith(undefined))
+		await user.click(screen.getByRole('button', { name: 'Cambiar dirección' }))
+		const sheet = within(await screen.findByRole('dialog', { name: 'Dirección de las imágenes' }))
+		expect(sheet.getByRole('radio', { name: /Esta web/ })).toBeChecked()
+		await user.click(sheet.getByRole('radio', { name: 'Otra dirección' }))
+		await user.type(sheet.getByRole('textbox', { name: 'Otra dirección' }), 'https://fotos.fixture.test')
+		await user.click(sheet.getByRole('button', { name: 'Cambiar dirección' }))
+		await vi.waitFor(() => expect(service.updateImageUrls).toHaveBeenCalledWith('https://fotos.fixture.test'))
 	})
 
 	it('lists the first hundred games without a folder and counts the rest', async () => {
@@ -329,7 +333,7 @@ describe('AdminDataExport', () => {
 			})),
 		})
 		render(<AdminDataExport />)
-		await userEvent.setup().click(screen.getByRole('button', { name: 'Analizar Carpetas' }))
+		await userEvent.setup().click(screen.getByRole('button', { name: 'Revisar carpetas' }))
 		expect(await screen.findByText('Y 3 juegos más sin carpeta.')).toBeInTheDocument()
 		expect(screen.getByText('#100 Game 100')).toBeInTheDocument()
 		expect(screen.queryByText('#101 Game 101')).not.toBeInTheDocument()

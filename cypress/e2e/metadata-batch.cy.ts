@@ -113,7 +113,7 @@ describe('Durable exact-scope metadata jobs (isolated UI contracts)', () => {
 		cy.findByRole('checkbox', { name: 'Replace existing metadata' }).check()
 		cy.findByRole('alertdialog').should('contain.text', 'another platform')
 		cy.then(() => expect(server.starts).to.have.length(0))
-		cy.findByRole('button', { name: 'Enable Replace' }).click()
+		cy.findByRole('button', { name: 'Enable replace' }).click()
 		cy.findByRole('checkbox', { name: 'Replace existing metadata' }).should('be.checked')
 		cy.then(() => expect(server.starts).to.have.length(0))
 		cy.findByRole('button', { name: 'Autofill', exact: true }).click()

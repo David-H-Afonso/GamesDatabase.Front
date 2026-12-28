@@ -114,7 +114,7 @@ export function SteamReplayGames({ games, gameIds, title, playlistName, onWholeY
 										game.isNew && t('gallery.steamReplay.new'),
 									]
 										.filter(Boolean)
-										.join(' · ')}
+										.join(', ')}
 								</small>
 							</span>
 							<span className='gdb-replay__time'>

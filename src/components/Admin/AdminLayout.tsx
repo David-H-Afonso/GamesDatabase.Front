@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { useAppSelector } from '@/store/hooks'
 import { selectIsAdmin } from '@/store/features/auth/selector'
 import { ADMIN_TABS } from './config/adminTabs'
+import { formatCollectionDate } from '@/utils/collectionFormatting'
 import './AdminLayout.scss'
 import { Header } from '@/layouts/elements/Header'
 
 export const AdminLayout = () => {
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const isAdmin = useAppSelector(selectIsAdmin)
 	const tabs = ADMIN_TABS.filter((tab) => !tab.adminOnly || isAdmin)
 	const nav = useRef<HTMLElement>(null)
@@ -37,12 +38,9 @@ export const AdminLayout = () => {
 							</NavLink>
 						))}
 					</nav>
-					<div className='admin-build-info'>
-						<span>
-							v{__APP_VERSION__} · {__COMMIT_HASH__}
-						</span>
-						<span>{__BUILD_DATE__}</span>
-					</div>
+					<p className='admin-build-info' title={__COMMIT_HASH__ || undefined}>
+						{t('admin.version', { version: __APP_VERSION__, date: formatCollectionDate(__BUILD_DATE__, i18n.language) })}
+					</p>
 				</div>
 				<main id='main-content' tabIndex={-1} className='admin-content'>
 					<Outlet />

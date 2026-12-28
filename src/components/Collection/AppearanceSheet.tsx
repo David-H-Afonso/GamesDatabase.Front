@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setTheme, setThemeBackground } from '@/store/features/theme/themeSlice'
-import { AVAILABLE_THEMES, getThemeFamilyKey } from '@/assets/styles/themes/AVAILABLE_THEMES'
+import { AVAILABLE_THEMES, DEFAULT_THEME, getThemeFamilyKey } from '@/assets/styles/themes/AVAILABLE_THEMES'
 import { getDefaultThemeBackgroundId, getThemeBackgroundOptions, NO_BACKGROUND } from '@/assets/styles/themes/themeBackgrounds'
 import { CollectionSheet } from './CollectionSheet'
 import { CollectionIcon } from './CollectionIcon'
@@ -52,13 +52,13 @@ export const AppearanceSheet = ({ open, onClose }: { open: boolean; onClose: () 
 			key === 'gallery'
 				? t('gallery.theme.original')
 				: key === 'wolverine-classic' || key === 'wolverine-modern'
-					? `Wolverine · ${t(key === 'wolverine-classic' ? 'gallery.palettes.classic' : 'gallery.palettes.modern')}`
+					? `Wolverine, ${t(key === 'wolverine-classic' ? 'gallery.palettes.classic' : 'gallery.palettes.modern')}`
 					: key.startsWith('gta-')
-						? `GTA · ${key === 'gta-vice-city' ? 'Vice City' : key.slice(4).toUpperCase()}`
+						? `GTA ${key === 'gta-vice-city' ? 'Vice City' : key.slice(4).toUpperCase()}`
 						: t(labels[key])
 		const family = getThemeFamilyKey(key),
 			light = ['light', 'wolverine-classic', 'wolverine-modern', 'nintendo'].includes(key)
-		const hint = `${family === 'wolverine' ? 'Wolverine' : family === 'gta' ? 'GTA' : name} · ${t(light ? 'nav.themeLight' : 'nav.themeDark')}`
+		const hint = `${family === 'wolverine' ? 'Wolverine' : family === 'gta' ? 'GTA' : name}, ${t(light ? 'nav.themeLight' : 'nav.themeDark')}`
 		return (
 			<label className='gdb-theme-option' key={key}>
 				<input type='radio' name='color-theme' value={key} checked={theme === key} onChange={() => dispatch(setTheme(key))} />
@@ -85,7 +85,7 @@ export const AppearanceSheet = ({ open, onClose }: { open: boolean; onClose: () 
 			className='gdb-appearance-sheet'
 			footer={
 				<>
-					<button type='button' className='gdb-button' onClick={() => dispatch(setTheme('gallery'))}>
+					<button type='button' className='gdb-button' onClick={() => dispatch(setTheme(DEFAULT_THEME))}>
 						<CollectionIcon name='back' />
 						{t('gallery.theme.originalColors')}
 					</button>

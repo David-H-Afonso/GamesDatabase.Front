@@ -2,29 +2,39 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useAppSelector } from '@/store/hooks'
 import { collectionVersion, subscribeCollection } from '@/services/CollectionService/collectionEvents'
 
-export const useCollectionResource = <T>(key: string, loader: (signal: AbortSignal) => Promise<T>, enabled = true) => {
+// The last answer of the screens that ask for it, so going back to them shows it at once while it is read again.
+const kept = { userId: 0, values: new Map<string, unknown>() }
+export const forgetCollectionResources = () => kept.values.clear()
+
+export const useCollectionResource = <T>(key: string, loader: (signal: AbortSignal) => Promise<T>, enabled = true, keep = false) => {
 	const userId = useAppSelector((state) => state.auth.user?.id)
 	const version = useSyncExternalStore(subscribeCollection, collectionVersion, collectionVersion)
 	const [refreshVersion, setRefreshVersion] = useState(0)
 	const baseIdentity = `${userId ?? 'anonymous'}:${key}`
 	const identity = `${baseIdentity}:${version}:${refreshVersion}`
+	const last = () => (keep && kept.userId === userId ? ((kept.values.get(key) as T | undefined) ?? null) : null)
+	const lastRef = useRef(last)
+	lastRef.current = last
 	const loaderRef = useRef(loader)
 	loaderRef.current = loader
 	const activeIdentity = useRef({ identity, baseIdentity }),
 		activeRequest = useRef<AbortController | null>(null)
 	activeIdentity.current = { identity, baseIdentity }
-	const [state, setState] = useState<{ identity: string; baseIdentity: string; data: T | null; loading: boolean; error: boolean }>({
-		identity: '',
-		baseIdentity: '',
-		data: null,
-		loading: enabled,
-		error: false,
+	const [state, setState] = useState<{ identity: string; baseIdentity: string; data: T | null; loading: boolean; error: boolean }>(() => {
+		const data = last()
+		return { identity: '', baseIdentity: data === null ? '' : baseIdentity, data, loading: enabled, error: false }
 	})
+	useEffect(() => {
+		if (!keep || !userId || state.data === null || state.loading || state.baseIdentity !== baseIdentity) return
+		if (kept.userId !== userId) kept.values.clear()
+		kept.userId = userId
+		kept.values.set(key, state.data)
+	}, [keep, userId, key, baseIdentity, state])
 	useEffect(() => {
 		if (!enabled || !userId) return
 		const controller = new AbortController()
 		activeRequest.current = controller
-		setState((previous) => ({ identity, baseIdentity, data: previous.baseIdentity === baseIdentity ? previous.data : null, loading: true, error: false }))
+		setState((previous) => ({ identity, baseIdentity, data: previous.baseIdentity === baseIdentity ? previous.data : lastRef.current(), loading: true, error: false }))
 		void loaderRef
 			.current(controller.signal)
 			.then((data) => {

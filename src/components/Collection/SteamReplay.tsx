@@ -182,16 +182,16 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 			{problem}
 			{missingOpen && missingYears}
 			{unreadYears}
-			<dl className='gdb-replay__figures'>
-				{figures.map(([key, value, ...notes]) => (
-					<div key={key}>
-						<dt>{t(`gallery.steamReplay.${key}`)}</dt>
-						<dd>{value}</dd>
-						<dd className='gdb-hint'>{notes.filter(Boolean).join(' · ')}</dd>
-					</div>
-				))}
-			</dl>
-			<div className='gdb-replay__body'>
+			<div className='gdb-replay__board'>
+				<dl className='gdb-replay__figures'>
+					{figures.map(([key, value, ...notes]) => (
+						<div key={key}>
+							<dt>{t(`gallery.steamReplay.${key}`)}</dt>
+							<dd>{value}</dd>
+							<dd className='gdb-hint'>{notes.filter(Boolean).join(', ')}</dd>
+						</div>
+					))}
+				</dl>
 				<section className='gdb-replay__months'>
 					<h2>{t('gallery.steamReplay.byMonth')}</h2>
 					<div className='gdb-activity-bars' role='group' aria-label={t('gallery.steamReplay.byMonth')}>
@@ -200,6 +200,7 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 								type='button'
 								key={entry.month}
 								aria-pressed={month === entry}
+								data-best={entry.seconds === highest || undefined}
 								aria-label={`${collectionMonth(entry.month, i18n.language)}: ${hours(entry.seconds)}`}
 								onClick={() => select(shown.year, month === entry ? undefined : entry.month)}>
 								<span className='gdb-activity-bars__value'>{number(entry.seconds / 3600)}</span>
@@ -211,21 +212,6 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 						))}
 					</div>
 				</section>
-				<SteamReplayGames
-					key={shown.year}
-					games={games}
-					gameIds={shown.gameIds}
-					title={month ? t('gallery.steamReplay.monthGames', { month: collectionMonth(month.month, i18n.language) }) : t('gallery.steamReplay.yearGames')}
-					playlistName={
-						month
-							? t('gallery.playlist.replayMonthName', { month: collectionMonth(month.month, i18n.language), year: shown.year })
-							: t('gallery.playlist.replayName', { year: shown.year })
-					}
-					onWholeYear={month && (() => select(shown.year))}
-					onOpen={(id) => void open(id)}
-					hours={hours}
-					share={(seconds) => (total ? share((seconds / total) * 10000) : '')}
-				/>
 				<div className='gdb-replay__side'>
 					<section>
 						<h2>{t('gallery.steamReplay.howTitle')}</h2>
@@ -234,6 +220,7 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 								<div key={key}>
 									<dt>{t(`gallery.steamReplay.on.${key}`)}</dt>
 									<dd>{share(replay.shares[key])}</dd>
+									<i style={{ '--share': `${replay.shares[key] / 100}%` } as CSSProperties} />
 								</div>
 							))}
 						</dl>
@@ -247,6 +234,7 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 									<div key={key}>
 										<dt>{t(`gallery.steamReplay.releases.${key}`, { year: shown.year, count: replay.releases!.recentYears })}</dt>
 										<dd>{share(replay.releases![key] * 100)}</dd>
+										<i style={{ '--share': `${replay.releases![key]}%` } as CSSProperties} />
 									</div>
 								))}
 							</dl>
@@ -254,6 +242,21 @@ export function SteamReplay({ onOpen }: { onOpen: (game: Game) => void }) {
 					)}
 				</div>
 			</div>
+			<SteamReplayGames
+				key={shown.year}
+				games={games}
+				gameIds={shown.gameIds}
+				title={month ? t('gallery.steamReplay.monthGames', { month: collectionMonth(month.month, i18n.language) }) : t('gallery.steamReplay.yearGames')}
+				playlistName={
+					month
+						? t('gallery.playlist.replayMonthName', { month: collectionMonth(month.month, i18n.language), year: shown.year })
+						: t('gallery.playlist.replayName', { year: shown.year })
+				}
+				onWholeYear={month && (() => select(shown.year))}
+				onOpen={(id) => void open(id)}
+				hours={hours}
+				share={(seconds) => (total ? share((seconds / total) * 10000) : '')}
+			/>
 		</div>
 	)
 }

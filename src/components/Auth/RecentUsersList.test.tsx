@@ -105,7 +105,7 @@ describe('RecentUsersList', () => {
 	it('dispatches removeRecentUser when the remove button is clicked', () => {
 		store.dispatch(addRecentUser({ username: 'alice', hasPassword: false }))
 		renderWithProviders(<RecentUsersList onUserSelect={vi.fn()} />, { store })
-		fireEvent.click(screen.getByRole('button', { name: /remove alice/i }))
+		fireEvent.click(screen.getByRole('button', { name: /alice/ }))
 		expect(store.getState().recentUsers.users.find((u) => u.username === 'alice')).toBeUndefined()
 	})
 
@@ -113,7 +113,7 @@ describe('RecentUsersList', () => {
 		const onUserSelect = vi.fn()
 		store.dispatch(addRecentUser({ username: 'alice', hasPassword: false }))
 		renderWithProviders(<RecentUsersList onUserSelect={onUserSelect} />, { store })
-		fireEvent.click(screen.getByRole('button', { name: /remove alice/i }))
+		fireEvent.click(screen.getByRole('button', { name: /alice/ }))
 		expect(onUserSelect).not.toHaveBeenCalled()
 	})
 })

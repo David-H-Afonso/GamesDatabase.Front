@@ -32,7 +32,7 @@ vi.mock('react-i18next', () => {
 				'home.confirmDeleteSelected': 'Delete selected games?',
 				'home.bulkDeleteError': 'Some selected games could not be deleted.',
 				'home.noGames': 'No games found.',
-				'home.pagination': 'Página {{page}} de {{total}} · {{count}} juegos',
+				'home.pagination': 'Página {{page}} de {{total}}, {{count}} juegos',
 			}
 
 			return (translations[key] ?? key)

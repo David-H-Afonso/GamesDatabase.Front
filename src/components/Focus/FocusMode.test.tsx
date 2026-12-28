@@ -204,7 +204,7 @@ describe('FocusMode', () => {
 	it('returns to automatic Steam time when manual time is zero', async () => {
 		mockUsePlaylists.mockReturnValue(makePlaylistHook(makePlaylist([makeItem(101, { ...currentGame, manualPlaytimeMinutes: 0, steamPlaytimeForever: 120 })])) as any)
 		renderWithProviders(<FocusMode />)
-		expect(await screen.findByText('2 h')).toBeInTheDocument()
+		expect((await screen.findAllByText('2 h'))[0]).toBeInTheDocument()
 		expect(screen.queryByText('0 h')).not.toBeInTheDocument()
 	})
 	it('does not replace another account Focus choice or keep its prior spotlight after switching users', async () => {

@@ -29,9 +29,9 @@ vi.mock('@/hooks/useGames', () => ({
 const catalogRequests = vi.hoisted(() => ({
 	active: vi.fn().mockResolvedValue([
 		{ id: 1, name: 'Playing' },
-		{ id: 8, name: 'Not Fulfilled' },
+		{ id: 8, name: 'Not fulfilled' },
 	]),
-	special: vi.fn().mockResolvedValue([{ id: 8, name: 'Not Fulfilled', statusType: 'NotFulfilled' }]),
+	special: vi.fn().mockResolvedValue([{ id: 8, name: 'Not fulfilled', statusType: 'NotFulfilled' }]),
 }))
 vi.mock('@/hooks', () => ({
 	useGameStatus: () => ({
@@ -82,7 +82,7 @@ async function openCreateModal(CreateGame: Awaited<ReturnType<typeof loadCreateG
 	const user = userEvent.setup()
 	renderWithProviders(<CreateGame />, options)
 
-	await user.click(screen.getByRole('button', { name: 'Añadir Juego' }))
+	await user.click(screen.getByRole('button', { name: 'Añadir juego' }))
 	return { user, modal: screen.getByTestId('modal') }
 }
 
@@ -110,7 +110,7 @@ describe('CreateGame', () => {
 			await Promise.all(Object.values(catalogRequests).map((request) => request.mock.results.at(-1)?.value))
 		})
 
-		expect(screen.getByRole('button', { name: 'Añadir Juego' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Añadir juego' })).toBeInTheDocument()
 	})
 
 	it('opens modal when Add Game button is clicked', async () => {
@@ -118,7 +118,7 @@ describe('CreateGame', () => {
 		const { modal } = await openCreateModal(CreateGame)
 
 		expect(modal).toBeInTheDocument()
-		expect(within(modal).getByText('Añadir Juegos')).toBeInTheDocument()
+		expect(within(modal).getByText('Añadir juegos')).toBeInTheDocument()
 	})
 
 	it('renders a game name input and status select in the modal', async () => {
@@ -126,7 +126,7 @@ describe('CreateGame', () => {
 		const { modal } = await openCreateModal(CreateGame)
 
 		expect(within(modal).getByPlaceholderText('Título del juego')).toBeInTheDocument()
-		expect(within(modal).getByRole('button', { name: 'Añadir Juego' })).toBeInTheDocument()
+		expect(within(modal).getByRole('button', { name: 'Añadir juego' })).toBeInTheDocument()
 	})
 
 	it('adds a new row when + button is clicked', async () => {
@@ -143,7 +143,7 @@ describe('CreateGame', () => {
 	it('shows validation error when submitting empty name', async () => {
 		const CreateGame = await loadCreateGame()
 		const { user, modal } = await openCreateModal(CreateGame)
-		await user.click(within(modal).getByRole('button', { name: 'Añadir Juego' }))
+		await user.click(within(modal).getByRole('button', { name: 'Añadir juego' }))
 
 		await waitFor(() => {
 			expect(within(modal).getByText('Escribe el título del juego.')).toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('CreateGame', () => {
 
 		const input = within(modal).getByPlaceholderText('Título del juego')
 		await user.type(input, 'Elden Ring')
-		await user.click(within(modal).getByRole('button', { name: 'Añadir Juego' }))
+		await user.click(within(modal).getByRole('button', { name: 'Añadir juego' }))
 
 		await waitFor(() => {
 			expect(mockCreateNewGame).toHaveBeenCalledWith(expect.objectContaining({ name: 'Elden Ring' }))
@@ -170,7 +170,7 @@ describe('CreateGame', () => {
 		const { user, modal } = await openCreateModal(CreateGame)
 
 		await user.type(within(modal).getByPlaceholderText('Título del juego'), 'Elden Ring')
-		await user.click(within(modal).getByRole('button', { name: 'Añadir Juego' }))
+		await user.click(within(modal).getByRole('button', { name: 'Añadir juego' }))
 
 		await waitFor(() => expect(screen.getByTestId('game-details')).toBeInTheDocument())
 
@@ -187,7 +187,7 @@ describe('CreateGame', () => {
 		const { user, modal } = await openCreateModal(CreateGame)
 
 		await user.type(within(modal).getByPlaceholderText('Título del juego'), 'Elden Ring')
-		await user.click(within(modal).getByRole('button', { name: 'Añadir Juego' }))
+		await user.click(within(modal).getByRole('button', { name: 'Añadir juego' }))
 
 		await waitFor(() => expect(screen.getByTestId('game-details')).toBeInTheDocument())
 
@@ -295,7 +295,7 @@ describe('CreateGame', () => {
 		await user.type(within(modal).getByPlaceholderText('Título del juego'), 'Blue')
 		await user.click((await within(modal).findByText('Blue Prince')).closest('button')!)
 		await user.click(within(modal).getByRole('button', { name: 'Close modal' }))
-		await user.click(screen.getByRole('button', { name: 'Añadir Juego' }))
+		await user.click(screen.getByRole('button', { name: 'Añadir juego' }))
 		expect(within(screen.getByTestId('modal')).getByPlaceholderText('Título del juego')).toHaveValue('')
 		expect(within(screen.getByTestId('modal')).queryByText('Blue Prince')).not.toBeInTheDocument()
 	})

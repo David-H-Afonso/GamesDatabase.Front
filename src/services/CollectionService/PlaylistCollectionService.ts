@@ -1,11 +1,14 @@
 import type { Playlist, PlaylistSummary } from '@/models/api/Playlist'
 import { getPlaylists, getPlaylistById } from '@/services/PlaylistService/PlaylistService'
+import { customFetch } from '@/utils/customFetch'
+import { environment } from '@/environments'
+import type { Game } from '@/models/api/Game'
 import { resolveFocusPlaylist } from '@/utils/focusPlaylist'
 
 export interface PlaylistShelf {
 	playlist: PlaylistSummary
-	data: Playlist | null
-	state: 'ready' | 'error'
+	/** Only the first ones; the summary has the full count. */
+	games: Game[]
 }
 
 export const playlistSummaries = (value: PlaylistSummary[]): PlaylistSummary[] => {
@@ -52,28 +55,17 @@ export const getCollectionFocus = async (savedId: number | null, signal?: AbortS
 	return manualPlaylist(result, selected.id)
 }
 
-/** All owned playlists, with their resolved items, bounded reads and per-shelf recovery. */
+/** All owned playlists with their first covers, read at once. */
 export const getPlaylistShelves = async (signal?: AbortSignal): Promise<PlaylistShelf[]> => {
 	ensureActive(signal)
-	const playlists = playlistSummaries(await getPlaylists(signal))
+	const result = await customFetch<{ shelves: { playlist: PlaylistSummary; gameIds: number[] }[]; games: Game[] }>(environment.apiRoutes.playlists.shelves, {
+		method: 'GET',
+		baseURL: environment.baseUrl,
+		signal,
+	})
 	ensureActive(signal)
-	const result = new Array<PlaylistShelf>(playlists.length)
-	let next = 0
-	const worker = async () => {
-		while (next < playlists.length) {
-			const index = next++,
-				playlist = playlists[index]
-			if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
-			try {
-				const data = playlistDetail(await getPlaylistById(playlist.id, signal), playlist.id)
-				if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
-				result[index] = { playlist: data, data, state: 'ready' }
-			} catch (error) {
-				if (signal?.aborted) throw error
-				result[index] = { playlist, data: null, state: 'error' }
-			}
-		}
-	}
-	await Promise.all(Array.from({ length: Math.min(4, playlists.length) }, worker))
-	return result
+	if (!Array.isArray(result?.shelves) || !Array.isArray(result.games)) throw new Error('Invalid shelves response')
+	playlistSummaries(result.shelves.map((shelf) => shelf?.playlist))
+	const games = new Map(result.games.map((game) => [game.id, game]))
+	return result.shelves.map(({ playlist, gameIds }) => ({ playlist, games: gameIds.map((id) => games.get(id)).filter((game): game is Game => Boolean(game)) }))
 }

@@ -1,11 +1,11 @@
 {
 	"steam": {
-		"processing": "Processing Steam sign-in...",
-		"failed": "Steam sign-in could not be completed. Please try again.",
+		"processing": "Processing Steam sign-in…",
+		"failed": "Steam sign-in could not be completed. Try again.",
 		"errors": {
 			"invalidNonce": "This Steam sign-in request is invalid. Start again.",
 			"expiredNonce": "This Steam sign-in request expired. Start again.",
-			"validationFailed": "Steam could not verify this sign-in. Please try again.",
+			"validationFailed": "Steam could not verify this sign-in. Try again.",
 			"userUnavailable": "This Games Database account is no longer available.",
 			"alreadyLinked": "This Steam account is already linked to another Games Database account.",
 			"noLinkedAccount": "No Games Database account is linked to this Steam account."
@@ -16,7 +16,7 @@
 	},
 	"household": {
 		"connectionEyebrow": "Account connection",
-		"title": "Household wants to access Games Database",
+		"title": "Household wants to access games Database",
 		"connectingAs": "Connecting as",
 		"accountExplanation": "Household will only receive the permissions you approve here.",
 		"permissionsTitle": "Household will be able to",

@@ -236,7 +236,7 @@ const HomeComponent = () => {
 					<button
 						type='button'
 						className='gdb-count gdb-count-select'
-						aria-label={`${libraryCountLabel} · ${t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}`}
+						aria-label={`${libraryCountLabel}, ${t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}`}
 						title={t(selecting ? 'gallery.library.finishSelection' : 'gallery.library.select')}
 						aria-pressed={selecting}
 						onClick={() => {

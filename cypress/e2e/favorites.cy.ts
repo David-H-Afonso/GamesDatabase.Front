@@ -48,7 +48,7 @@ describe('Favorites journeys', () => {
 		cy.contains('button', 'Templates').click()
 		cy.contains('.template-card', 'Favorites').click()
 		cy.get('select').select('grade')
-		cy.contains('button', 'Create View').click()
+		cy.contains('button', 'Create view').click()
 		cy.wait('@createView')
 	})
 })

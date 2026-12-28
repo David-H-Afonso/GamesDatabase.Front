@@ -59,7 +59,7 @@ describe('Home templates preserve the two-level draft', () => {
 		await customize()
 		await userEvent.click(screen.getByRole('button', { name: 'Use Upcoming releases template' }))
 		const row = within(screen.getByRole('dialog', { name: 'Configure row' }))
-		expect(row.getByText(/Release date from today/)).toBeInTheDocument()
+		expect(row.getByText(/Released from today on/)).toBeInTheDocument()
 		await userEvent.click(row.getByRole('button', { name: 'Save row' }))
 		await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 		expect(mocks.save).not.toHaveBeenCalled()

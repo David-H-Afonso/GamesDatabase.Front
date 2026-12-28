@@ -19,17 +19,17 @@ const HOUSEHOLD = '/integrations/household/authorize?client_id=household&state=s
 const user = { id: 7, username: 'Synthetic Player', role: 'Standard' as const, isDefault: false, hasPassword: true }
 const labels = {
 	en: {
-		processing: 'Processing Steam sign-in...',
-		failed: 'Steam sign-in could not be completed. Please try again.',
+		processing: 'Processing Steam sign-in…',
+		failed: 'Steam sign-in could not be completed. Try again.',
 		invalid_nonce: 'This Steam sign-in request is invalid. Start again.',
 		nonce_expired: 'This Steam sign-in request expired. Start again.',
-		validation_failed: 'Steam could not verify this sign-in. Please try again.',
+		validation_failed: 'Steam could not verify this sign-in. Try again.',
 		user_not_found: 'This Games Database account is no longer available.',
 		steam_already_linked: 'This Steam account is already linked to another Games Database account.',
 		no_account_linked: 'No Games Database account is linked to this Steam account.',
 	},
 	es: {
-		processing: 'Procesando inicio de sesión con Steam...',
+		processing: 'Procesando inicio de sesión con Steam…',
 		failed: 'No se pudo completar el inicio de sesión con Steam. Inténtalo de nuevo.',
 		invalid_nonce: 'Esta solicitud de inicio de sesión con Steam no es válida. Empieza de nuevo.',
 		nonce_expired: 'Esta solicitud de inicio de sesión con Steam ha caducado. Empieza de nuevo.',

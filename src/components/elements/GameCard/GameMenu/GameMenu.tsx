@@ -87,7 +87,7 @@ export const GameMenu = ({ game, statusId, platformId, saving, editable, notice,
 								onClick={() => window.open(getCriticScoreUrl(game.name, provider), '_blank', 'noopener,noreferrer')}
 								title={t('game.card.searchOn', { provider })}
 								style={user?.useScoreColors ? { color: getMetacriticColor(game.critic) } : undefined}>
-								{provider} · {game.critic}/100
+								{provider}, {game.critic}/100
 							</button>
 						</dd>
 					</div>

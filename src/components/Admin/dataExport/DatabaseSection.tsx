@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exportFullDatabase, downloadBlob, getExportOmissions } from '@/services/DataExportService'
 import { FullImport } from '../FullImport'
+import { ActionRow } from './ActionRow'
 import type { AskConfirm, ShowMessage } from './types'
 
 interface Props {
@@ -45,21 +46,17 @@ export const DatabaseSection = ({ askConfirm, showMessage, onBusy }: Props) => {
 
 	return (
 		<section className='de-section'>
-			<header className='de-head'>
-				<h2>{t('admin.dataExport.dbSectionTitle')}</h2>
-				<p>{t('admin.dataExport.dbSectionDesc')}</p>
-			</header>
+			<h2>{t('admin.dataExport.dbSectionTitle')}</h2>
 			<div className='de-rows'>
-				<div className='de-row'>
-					<div>
-						<h3>{t('admin.dataExport.exportDbTitle')}</h3>
-						<p>{t('admin.dataExport.exportDbDesc')}</p>
-						<small>{t('admin.dataExport.exportDbExcludes')}</small>
-					</div>
+				<ActionRow
+					title={t('admin.dataExport.exportDbTitle')}
+					text={t('admin.dataExport.exportDbDesc')}
+					moreLabel={t('admin.dataExport.exportDbMore')}
+					more={[t('admin.dataExport.exportDbIncludes'), t('admin.dataExport.exportDbExcludes'), t('admin.dataExport.exportDbPrivacy')]}>
 					<button type='button' className='gdb-button gdb-button--primary' onClick={handleExportFullDatabase} disabled={loading || importing}>
 						{loading ? t('admin.dataExport.exporting') : t('admin.dataExport.exportBtn')}
 					</button>
-				</div>
+				</ActionRow>
 				<FullImport disabled={loading} onBusy={handleImporting} askConfirm={askConfirm} showMessage={showMessage} />
 			</div>
 		</section>

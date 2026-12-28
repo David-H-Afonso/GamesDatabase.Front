@@ -13,6 +13,7 @@ import {
 	type SafetyCopy,
 } from '@/services/DataExportService'
 import { useGames } from '@/hooks/useGames'
+import { ActionRow } from './dataExport/ActionRow'
 import { ImportSummaryDetails } from './ImportSummaryDetails'
 
 interface FullImportProps {
@@ -60,7 +61,11 @@ export const FullImport = ({ disabled, onBusy, askConfirm, showMessage }: FullIm
 	}
 
 	// The library can change while the summary is read: then it is made again and asked again.
-	const confirmAndApply = async (preview: () => Promise<ImportSummary>, ask: (summary: ImportSummary, again: boolean) => Promise<boolean>, apply: (summary: ImportSummary) => Promise<void>) => {
+	const confirmAndApply = async (
+		preview: () => Promise<ImportSummary>,
+		ask: (summary: ImportSummary, again: boolean) => Promise<boolean>,
+		apply: (summary: ImportSummary) => Promise<void>
+	) => {
 		for (let attempt = 0; attempt < 3; attempt++) {
 			const summary = await preview()
 			if (!(await ask(summary, attempt > 0))) return
@@ -168,25 +173,22 @@ export const FullImport = ({ disabled, onBusy, askConfirm, showMessage }: FullIm
 
 	return (
 		<>
-			<div className='de-row'>
-				<div>
-					<h3>{t('admin.dataExport.importDbTitle')}</h3>
-					<p>{t('admin.dataExport.importDbDesc')}</p>
-					<small>{t('admin.dataExport.importDbHint')}</small>
-				</div>
+			<ActionRow
+				title={t('admin.dataExport.importDbTitle')}
+				text={t('admin.dataExport.importDbDesc')}
+				moreLabel={t('admin.dataExport.importDbMore')}
+				more={[t('admin.dataExport.importDbMerge'), t('admin.dataExport.importDbAtomic'), t('admin.dataExport.importDbHint')]}>
 				<div className='file-input-container'>
 					<input type='file' accept='.csv' onChange={handleImport} disabled={disabled || working} id='csv-full-import' className='file-input' />
 					<label htmlFor='csv-full-import' className='file-input-label gdb-button'>
 						{working ? t('admin.dataExport.importing') : t('admin.dataExport.importBtn')}
 					</label>
 				</div>
-			</div>
+			</ActionRow>
 			{copies.length > 0 && (
-				<div className='de-row de-copies'>
-					<div>
-						<h3>{t('admin.dataImport.copiesTitle')}</h3>
-						<p>{t('admin.dataImport.copiesDesc')}</p>
-					</div>
+				<details className='de-row de-copies'>
+					<summary>{t('admin.dataImport.copiesTitle', { count: copies.length })}</summary>
+					<p>{t('admin.dataImport.copiesDesc')}</p>
 					<ul>
 						{copies.map((copy) => {
 							const date = formatDate(copy.createdAt)
@@ -195,7 +197,7 @@ export const FullImport = ({ disabled, onBusy, askConfirm, showMessage }: FullIm
 									<div>
 										<span>{t(copy.kind === 'undo' ? 'admin.dataImport.beforeUndo' : 'admin.dataImport.beforeImport', { date })}</span>
 										<small>
-											{copy.source && copy.kind === 'import' ? `${copy.source} · ` : ''}
+											{copy.source && copy.kind === 'import' ? `${copy.source}, ` : ''}
 											{t('admin.dataImport.copyCounts', { added: copy.added, overwritten: copy.overwritten, removed: copy.removed })}
 										</small>
 									</div>
@@ -203,7 +205,12 @@ export const FullImport = ({ disabled, onBusy, askConfirm, showMessage }: FullIm
 										{t('admin.dataImport.download')}
 									</button>
 									{copy.canUndo && (
-										<button type='button' className='gdb-button' onClick={() => void handleUndo(copy)} disabled={disabled || working} aria-label={t('admin.dataImport.undoLabel', { date })}>
+										<button
+											type='button'
+											className='gdb-button'
+											onClick={() => void handleUndo(copy)}
+											disabled={disabled || working}
+											aria-label={t('admin.dataImport.undoLabel', { date })}>
 											{t(copy.kind === 'undo' ? 'admin.dataImport.redo' : 'admin.dataImport.undo')}
 										</button>
 									)}
@@ -211,7 +218,7 @@ export const FullImport = ({ disabled, onBusy, askConfirm, showMessage }: FullIm
 							)
 						})}
 					</ul>
-				</div>
+				</details>
 			)}
 		</>
 	)

@@ -160,10 +160,10 @@ describe('gameViews thunks — createGameViewThunk', () => {
 	})
 
 	it('dispatches fulfilled and prepends game view', async () => {
-		const created = createGameView({ id: 10, name: 'New View' })
+		const created = createGameView({ id: 10, name: 'New view' })
 		server.use(http.post(`${BASE}/gameviews`, () => HttpResponse.json(created, { status: 201 })))
-		await store.dispatch(createGameViewThunk({ name: 'New View', isPublic: true, configuration: { sorting: [] } }))
-		expect(store.getState().gameViews.gameViews[0].name).toBe('New View')
+		await store.dispatch(createGameViewThunk({ name: 'New view', isPublic: true, configuration: { sorting: [] } }))
+		expect(store.getState().gameViews.gameViews[0].name).toBe('New view')
 	})
 
 	it('dispatches rejected on error', async () => {

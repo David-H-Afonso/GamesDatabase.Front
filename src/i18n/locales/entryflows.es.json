@@ -1,6 +1,6 @@
 {
 	"steam": {
-		"processing": "Procesando inicio de sesión con Steam...",
+		"processing": "Procesando inicio de sesión con Steam…",
 		"failed": "No se pudo completar el inicio de sesión con Steam. Inténtalo de nuevo.",
 		"errors": {
 			"invalidNonce": "Esta solicitud de inicio de sesión con Steam no es válida. Empieza de nuevo.",
@@ -16,7 +16,7 @@
 	},
 	"household": {
 		"connectionEyebrow": "Conexión de cuenta",
-		"title": "Household quiere acceder a Games Database",
+		"title": "Household quiere acceder a games Database",
 		"connectingAs": "Conectando como",
 		"accountExplanation": "Household solo recibirá los permisos que apruebes aquí.",
 		"permissionsTitle": "Household podrá",
@@ -47,7 +47,7 @@
 			"invalidClient": "El cliente de integración no es válido.",
 			"missingParameters": "La solicitud no incluye todos los datos necesarios.",
 			"invalidRedirect": "La URL de retorno no es válida.",
-			"invalidPkce": "La solicitud no usa PKCE S256 correctamente.",
+			"invalidPkce": "La solicitud no usa PKCE S256.",
 			"unsupportedScope": "Household ha solicitado un permiso no admitido."
 		}
 	}

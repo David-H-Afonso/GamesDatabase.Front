@@ -8,7 +8,8 @@ import { libraryPlaylistPath } from '@/utils/libraryPlaylistPath'
 import { getPlaylistGroups } from '@/services/PlaylistService/PlaylistGroupService'
 import { getPlaylists, recordPlaylistOpened } from '@/services/PlaylistService/PlaylistService'
 
-const shortcutsShown = 3
+/** Two fit next to the button on any phone: with two pinned ones nothing here ever moves. */
+const shortcutsShown = 2
 
 /** The playlists that can filter the library: the pinned ones, then the last opened, and all of them by folder. */
 export const LibraryPlaylists = ({ current }: { current?: number }) => {

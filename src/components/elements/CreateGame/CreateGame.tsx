@@ -1102,7 +1102,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 												{(row.heroUrl || row.coverUrl) && <img src={row.heroUrl ?? row.coverUrl} alt='' />}
 												<span>
 													{t(row.source === 'library' ? 'game.createModal.steamLibrary' : 'game.createModal.steamStore')}
-													<small>Steam · App {row.appId}</small>
+													<small>Steam, App {row.appId}</small>
 												</span>
 											</div>
 										)}

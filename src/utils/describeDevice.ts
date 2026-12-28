@@ -15,8 +15,8 @@ const SYSTEMS: [RegExp, string][] = [
 	[/Linux/, 'Linux'],
 ]
 
-/** Turns a browser identification into something like "Chrome · Windows"; null when nothing is recognised. */
+/** Turns a browser identification into something like "Chrome, Windows"; null when nothing is recognised. */
 export const describeDevice = (userAgent?: string | null): string | null => {
 	const find = (options: [RegExp, string][]) => options.find(([pattern]) => pattern.test(userAgent ?? ''))?.[1]
-	return [find(BROWSERS), find(SYSTEMS)].filter(Boolean).join(' · ') || null
+	return [find(BROWSERS), find(SYSTEMS)].filter(Boolean).join(', ') || null
 }

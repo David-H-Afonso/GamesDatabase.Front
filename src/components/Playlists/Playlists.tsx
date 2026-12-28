@@ -675,7 +675,7 @@ export default function Playlists() {
 												: t('gallery.common.games', { count: currentPlaylist.items.length }),
 										]
 											.filter(Boolean)
-											.join(' · ')}
+											.join(', ')}
 									</p>
 									<h1>{currentPlaylist.name}</h1>
 									{currentPlaylist.description && (

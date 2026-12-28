@@ -1,4 +1,6 @@
-import { formatDate } from '@/utils/dateFormat/dateFormat'
+import { useTranslation } from 'react-i18next'
+import { UserAvatar } from '@/components/Collection/UserAvatar'
+import { formatCollectionDate } from '@/utils/collectionFormatting'
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { selectRecentUsers } from '@/store/features/recentUsers/selector'
 import { removeRecentUser } from '@/store/features/recentUsers/recentUsersSlice'
@@ -9,6 +11,7 @@ interface RecentUsersListProps {
 }
 
 export const RecentUsersList = ({ onUserSelect }: RecentUsersListProps) => {
+	const { t, i18n } = useTranslation()
 	const recentUsers = useAppSelector(selectRecentUsers)
 	const dispatch = useAppDispatch()
 
@@ -25,32 +28,33 @@ export const RecentUsersList = ({ onUserSelect }: RecentUsersListProps) => {
 		const date = new Date(dateString)
 		const now = new Date()
 		const diffMs = now.getTime() - date.getTime()
-		const diffMins = Math.floor(diffMs / 60000)
-		const diffHours = Math.floor(diffMs / 3600000)
-		const diffDays = Math.floor(diffMs / 86400000)
+		const minutes = Math.max(0, Math.floor(diffMs / 60000))
+		const relative = new Intl.RelativeTimeFormat(i18n.resolvedLanguage, { numeric: 'auto' })
 
-		if (diffMins < 1) return 'Just now'
-		if (diffMins < 60) return `${diffMins}m ago`
-		if (diffHours < 24) return `${diffHours}h ago`
-		if (diffDays === 1) return 'Yesterday'
-		if (diffDays < 7) return `${diffDays}d ago`
-		return formatDate(date)
+		if (minutes < 60) return relative.format(-minutes, 'minute')
+		if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), 'hour')
+		if (minutes < 10080) return relative.format(-Math.floor(minutes / 1440), 'day')
+		return formatCollectionDate(dateString, i18n.language)
 	}
 
 	return (
 		<div className='recent-users'>
-			<h3 className='recent-users__title'>Are you...?</h3>
+			<h3 className='recent-users__title'>{t('auth.recentTitle')}</h3>
 			<div className='recent-users__list'>
 				{recentUsers.map((user) => (
 					<div key={user.username} className='recent-user-card' onClick={() => onUserSelect(user.username, user.hasPassword)}>
 						<div className='recent-user-card__content'>
-							<div className='recent-user-card__avatar'>{user.username.charAt(0).toUpperCase()}</div>
+							<UserAvatar user={user} />
 							<div className='recent-user-card__info'>
 								<span className='recent-user-card__username'>{user.username}</span>
 								<span className='recent-user-card__time'>{formatLastLogin(user.lastLogin)}</span>
 							</div>
 						</div>
-						<button className='recent-user-card__remove' onClick={(e) => handleRemoveUser(user.username, e)} type='button' aria-label={`Remove ${user.username}`}>
+						<button
+							className='recent-user-card__remove'
+							onClick={(e) => handleRemoveUser(user.username, e)}
+							type='button'
+							aria-label={t('auth.recentRemove', { username: user.username })}>
 							<svg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'>
 								<path d='M12 4L4 12M4 4L12 12' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
 							</svg>

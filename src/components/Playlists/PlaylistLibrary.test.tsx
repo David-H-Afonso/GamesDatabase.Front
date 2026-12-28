@@ -75,19 +75,15 @@ describe('owned playlist folders, selection and explicit order', () => {
 		expect(services.move).not.toHaveBeenCalled()
 		expect(services.save).not.toHaveBeenCalled()
 		expect(services.remove).not.toHaveBeenCalled()
-		expect(screen.getByRole('link', { name: /Your shelves/ })).toHaveAttribute('href', '/shelves')
 	})
-	it('places shelves first and hides the entire browser, including its tools and search, when collapsed', async () => {
+	it('keeps search, order, new playlist and the menu together in one row above the lists', async () => {
 		const { container } = await renderLibrary()
-		const trigger = container.querySelector<HTMLButtonElement>('[aria-controls="playlist-library-content"]')!
-		expect(container.querySelector('aside')?.firstElementChild).toHaveAttribute('href', '/shelves')
-		await userEvent.click(trigger)
-		expect(container.querySelector('#playlist-library-content')).toHaveAttribute('hidden')
-		expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
-		expect(screen.queryByRole('button', { name: 'New playlist' })).not.toBeInTheDocument()
-		await userEvent.click(trigger)
-		expect(screen.getByRole('searchbox')).toBeInTheDocument()
-		expect(trigger).toHaveFocus()
+		const tools = within(container.querySelector<HTMLElement>('.playlist-library__header-actions')!)
+		expect(tools.getByRole('searchbox')).toBeInTheDocument()
+		expect(tools.getByLabelText('Sort playlists')).toHaveValue('manual')
+		expect(tools.getByRole('button', { name: 'New playlist' })).toBeInTheDocument()
+		expect(tools.getByRole('button', { name: i18n.t('gallery.playlist.libraryActions') })).toBeInTheDocument()
+		expect(screen.queryByRole('link', { name: /shelves/i })).not.toBeInTheDocument()
 	})
 	it('closes the list on a phone once a playlist is chosen', async () => {
 		vi.stubGlobal('scrollTo', vi.fn())

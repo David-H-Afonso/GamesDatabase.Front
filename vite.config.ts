@@ -5,10 +5,12 @@ import { execSync } from 'child_process'
 import pkg from './package.json'
 
 const commitHash = (() => {
+	// The image is built without the repository, so the workflow passes the commit.
+	if (process.env.COMMIT_SHA) return process.env.COMMIT_SHA.slice(0, 7)
 	try {
 		return execSync('git rev-parse --short HEAD').toString().trim()
 	} catch {
-		return 'unknown'
+		return ''
 	}
 })()
 const buildDate = new Date().toISOString().split('T')[0]

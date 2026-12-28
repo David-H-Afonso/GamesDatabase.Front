@@ -85,7 +85,10 @@ export const AdminStatus: React.FC = () => {
 		crud.removeItem(status.id).catch((error) => console.error('Error deleting status:', error))
 	}
 
-	const statusMeta = (status: GameStatus) => (status.statusType && status.statusType !== 'None' ? <span className='admin-crud-table__meta'>({status.statusType})</span> : null)
+	const statusMeta = (status: GameStatus) =>
+		status.statusType && status.statusType !== 'None' ? (
+			<span className='admin-crud-table__meta'>{t(status.statusType === 'Playing' ? 'admin.status.playing' : 'admin.status.notFulfilled')}</span>
+		) : null
 
 	return (
 		<div className='admin-status'>

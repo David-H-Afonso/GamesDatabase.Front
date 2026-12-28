@@ -122,6 +122,7 @@ export const apiRoutes = {
 	playlists: {
 		base: '/playlists',
 		preview: '/playlists/preview',
+		shelves: '/playlists/shelves',
 		byId: (id: number) => `/playlists/${id}`,
 		create: '/playlists',
 		duplicate: (id: number) => `/playlists/${id}/duplicate`,

@@ -143,7 +143,7 @@ describe('AdminAuditLog', () => {
 		renderWithProviders(<C />, { preloadedState: adminState as any })
 		expect(screen.getByRole('combobox', { name: 'Filtrar por campo' })).toBeInTheDocument()
 		expect(screen.getByRole('combobox', { name: i18n.t('admin.audit.filterActionLabel') })).toBeInTheDocument()
-		expect(screen.getByPlaceholderText('Buscar por juego, campo, acción, descripción o valores...')).toBeInTheDocument()
+		expect(screen.getByPlaceholderText('Buscar por juego, campo, acción, descripción o valores…')).toBeInTheDocument()
 		await screen.findByText('Elden Ring')
 	})
 

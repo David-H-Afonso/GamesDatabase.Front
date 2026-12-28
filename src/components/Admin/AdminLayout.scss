@@ -27,12 +27,12 @@
 		font: 550 19px/1.2 var(--gdb-display);
 		letter-spacing: -0.3px;
 		color: var(--gdb-text);
-		margin: 0 0 23px;
+		margin: 0 0 12px;
 	}
 	.admin-nav {
 		display: flex;
 		flex-direction: column;
-		gap: 3px;
+		gap: 1px;
 	}
 	.admin-nav .nav-link {
 		display: flex;
@@ -62,13 +62,10 @@
 		color: var(--gdb-accent);
 	}
 	.admin-build-info {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		margin-top: 22px;
-		padding-top: 16px;
+		margin: 12px 0 0;
+		padding: 12px 9px 0;
 		border-top: 1px solid var(--gdb-subtle-line);
-		font: 450 10px/1.7 var(--gdb-body);
+		font: 450 11px/1.5 var(--gdb-body);
 		color: var(--gdb-quiet);
 	}
 	.admin-content {
@@ -152,6 +149,13 @@
 }
 body.has-app-bg .admin-layout {
 	background: transparent;
+}
+// Twelve sections fit in a laptop window without a scroll of their own.
+@media (min-width: 801px) and (hover: hover) and (pointer: fine) {
+	.admin-layout .admin-nav .nav-link {
+		min-height: 38px;
+		padding-block: 6px;
+	}
 }
 @media (hover: hover) and (pointer: fine) {
 	.admin-layout .admin-nav .nav-link:hover {

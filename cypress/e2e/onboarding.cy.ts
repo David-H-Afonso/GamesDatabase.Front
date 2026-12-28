@@ -139,7 +139,7 @@ describe('Optional guide and provenance-scoped examples', () => {
 	it('offers the current views chapter explicitly and retains its views without creating game samples', () => {
 		const views = ['Favorites', 'Not rated', 'Short games'].map((name, index) => ({
 			id: 20 + index,
-			name: `Example · ${name}`,
+			name: `Example, ${name}`,
 			description: 'Normal retained saved view',
 			isPublic: true,
 			createdBy: 'Games Database tutorial',

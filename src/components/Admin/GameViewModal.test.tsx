@@ -74,7 +74,7 @@ describe('GameViewModal', () => {
 	it('renders new view heading when no gameView prop', async () => {
 		const C = await loadComponent()
 		render(<C onClose={mockOnClose} onSave={mockOnSave} />)
-		expect(screen.getByText('Nueva Vista')).toBeInTheDocument()
+		expect(screen.getByText('Nueva vista')).toBeInTheDocument()
 		await settleReplayTypeFixture()
 	})
 
@@ -131,8 +131,8 @@ describe('GameViewModal', () => {
 	it('has add group and add sorting buttons', async () => {
 		const C = await loadComponent()
 		render(<C onClose={mockOnClose} onSave={mockOnSave} />)
-		expect(screen.getByText('Añadir Grupo')).toBeInTheDocument()
-		expect(screen.getByText('Añadir Ordenación')).toBeInTheDocument()
+		expect(screen.getByText('Añadir grupo')).toBeInTheDocument()
+		expect(screen.getByText('Añadir ordenación')).toBeInTheDocument()
 		await settleReplayTypeFixture()
 	})
 
@@ -166,7 +166,7 @@ describe('GameViewModal', () => {
 		const user = userEvent.setup()
 		render(<C onClose={mockOnClose} onSave={mockOnSave} />)
 		const before = screen.getAllByText('Sin filtros en este grupo').length
-		await user.click(screen.getByText('Añadir Grupo'))
+		await user.click(screen.getByText('Añadir grupo'))
 		expect(screen.getAllByText('Sin filtros en este grupo')).toHaveLength(before + 1)
 	})
 
@@ -175,7 +175,7 @@ describe('GameViewModal', () => {
 		const user = userEvent.setup()
 		render(<C onClose={mockOnClose} onSave={mockOnSave} />)
 		expect(screen.getByText('Sin ordenaciones configuradas')).toBeInTheDocument()
-		await user.click(screen.getByText('Añadir Ordenación'))
+		await user.click(screen.getByText('Añadir ordenación'))
 		expect(screen.queryByText('Sin ordenaciones configuradas')).not.toBeInTheDocument()
 	})
 })

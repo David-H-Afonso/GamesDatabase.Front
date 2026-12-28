@@ -82,15 +82,23 @@
 		color: var(--gdb-accent);
 	}
 }
-.gdb-replay__figures {
+// One board: the figures of the year, the months as tall as the lists beside them.
+.gdb-replay__board {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template: 'figures figures' auto 'months side' auto / minmax(0, 1.9fr) minmax(260px, 1fr);
 	border: 1px solid var(--gdb-subtle-line);
 	border-radius: var(--gdb-radius-lg);
 	background: var(--gdb-surface);
+	min-width: 0;
+}
+.gdb-replay__figures {
+	grid-area: figures;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	border-bottom: 1px solid var(--gdb-subtle-line);
 
 	> div {
-		padding: 15px 20px;
+		padding: 16px 24px;
 		min-width: 0;
 
 		+ div {
@@ -104,44 +112,82 @@
 
 	dd:not(.gdb-hint) {
 		margin: 3px 0;
-		font: 500 24px/1.25 var(--gdb-display);
+		font: 500 28px/1.25 var(--gdb-display);
 		letter-spacing: -0.6px;
 		font-variant-numeric: tabular-nums;
+	}
+
+	> div:first-child dd:not(.gdb-hint) {
+		color: var(--gdb-accent);
 	}
 
 	.gdb-hint {
 		line-height: 1.5;
 	}
 }
-.gdb-replay__body {
-	display: grid;
-	grid-template: 'months side' auto 'games games' auto / minmax(0, 1.7fr) minmax(0, 1fr);
-	gap: 28px 40px;
-	min-width: 0;
-}
 .gdb-replay__months {
 	grid-area: months;
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
+	padding: 20px 24px;
 
 	.gdb-activity-bars {
-		margin-top: 12px;
+		flex: 1;
+		gap: 10px;
+		margin-top: 14px;
+		min-height: 320px;
+	}
+	.gdb-activity-bars > button {
+		min-height: 0;
+		font-size: var(--gdb-font-xs);
+	}
+	.gdb-activity-bars__value {
+		font-size: var(--gdb-font-sm);
+	}
+	.gdb-activity-bars__track {
+		flex: 1;
+		height: auto;
+		max-width: 64px;
+	}
+	.gdb-activity-bars__track > i {
+		background: color-mix(in srgb, var(--gdb-accent) 58%, var(--gdb-surface));
+		border-radius: 5px 5px 0 0;
+	}
+	// The month with most hours stands out.
+	.gdb-activity-bars > button:is([data-best], [aria-pressed='true']) i {
+		background: var(--gdb-accent);
+	}
+	.gdb-activity-bars > button[data-best] .gdb-activity-bars__value {
+		color: var(--gdb-accent);
+		font-weight: 650;
 	}
 }
 .gdb-replay__side {
 	grid-area: side;
 	display: grid;
-	align-content: start;
-	gap: 20px;
+	align-content: space-between;
+	gap: 24px;
+	padding: 20px 24px;
+	border-left: 1px solid var(--gdb-subtle-line);
 
 	dl {
-		margin: 6px 0;
+		display: grid;
+		gap: 12px;
+		margin: 12px 0 10px;
 	}
 
 	dl > div {
-		display: flex;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 5px 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 5px 16px;
+	}
+
+	dl i {
+		grid-column: 1 / -1;
+		height: 5px;
+		border-radius: 3px;
+		background: linear-gradient(var(--gdb-accent), var(--gdb-accent)) 0 / var(--share) 100% no-repeat var(--gdb-raised);
 	}
 
 	dt {
@@ -153,7 +199,6 @@
 	}
 }
 .gdb-replay__games {
-	grid-area: games;
 	min-width: 0;
 
 	li {
@@ -318,9 +363,23 @@
 			font-size: 21px;
 		}
 	}
-	.gdb-replay__body {
-		grid-template: 'months' auto 'games' auto 'side' auto / minmax(0, 1fr);
-		gap: 24px;
+	.gdb-replay__board {
+		grid-template: 'figures' auto 'months' auto 'side' auto / minmax(0, 1fr);
+	}
+	.gdb-replay__months,
+	.gdb-replay__side {
+		padding: 16px 14px;
+	}
+	.gdb-replay__months .gdb-activity-bars {
+		gap: 4px;
+		min-height: 230px;
+	}
+	.gdb-replay__months .gdb-activity-bars__value {
+		font-size: var(--gdb-font-xs);
+	}
+	.gdb-replay__side {
+		border-left: 0;
+		border-top: 1px solid var(--gdb-subtle-line);
 	}
 	.gdb-replay__games li {
 		gap: 4px;

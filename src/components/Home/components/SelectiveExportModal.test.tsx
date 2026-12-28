@@ -74,7 +74,7 @@ describe('SelectiveExportModal', () => {
 	it('renders modal with title when open', async () => {
 		const C = await loadComponent()
 		render(<C isOpen={true} onClose={mockOnClose} />)
-		expect(screen.getByText('Exportar Juegos')).toBeInTheDocument()
+		expect(screen.getByText('Exportar juegos')).toBeInTheDocument()
 	})
 
 	it('renders section headings', async () => {

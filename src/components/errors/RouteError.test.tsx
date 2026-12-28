@@ -26,8 +26,8 @@ describe('RouteError', () => {
 	it('renders heading and "Go to Home" link', () => {
 		mockUseRouteError.mockReturnValue(new Error('fail'))
 		renderRouteError()
-		expect(screen.getByText('¡Vaya! Algo salió mal')).toBeInTheDocument()
-		expect(screen.getByRole('link', { name: 'Ir al Inicio' })).toHaveAttribute('href', '/')
+		expect(screen.getByText('Algo ha fallado')).toBeInTheDocument()
+		expect(screen.getByRole('link', { name: 'Ir a Inicio' })).toHaveAttribute('href', '/')
 	})
 
 	it('displays the error message from an Error instance', () => {

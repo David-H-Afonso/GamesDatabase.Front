@@ -14,6 +14,7 @@ const mapUserToAuthState = (user: User) => ({
 	useScoreColors: user.useScoreColors,
 	scoreProvider: user.scoreProvider,
 	showPriceComparisonIcon: user.showPriceComparisonIcon,
+	avatarUrl: user.avatarUrl,
 	steamId: user.steamId,
 	steamNickname: user.steamNickname,
 	steamAvatarUrl: user.steamAvatarUrl,
@@ -44,6 +45,7 @@ export const loginUser = createAsyncThunk('auth/login', async (credentials: Logi
 				// The account name, also when the person typed their email.
 				username: response.username,
 				hasPassword: credentials.password.length > 0,
+				avatarUrl: response.avatarUrl || response.steamAvatarUrl,
 			})
 		)
 
@@ -126,6 +128,7 @@ export const fetchUserPreferences = createAsyncThunk('auth/fetchUserPreferences'
 			useScoreColors: user.useScoreColors,
 			scoreProvider: user.scoreProvider,
 			showPriceComparisonIcon: user.showPriceComparisonIcon,
+			avatarUrl: user.avatarUrl,
 		}
 	} catch (error) {
 		if (error instanceof Error) {
@@ -208,9 +211,11 @@ const authSlice = createSlice({
 				useScoreColors?: boolean
 				scoreProvider?: string
 				showPriceComparisonIcon?: boolean
+				avatarUrl?: string | null
 			}>
 		) => {
 			if (state.user) {
+				if ('avatarUrl' in action.payload) state.user.avatarUrl = action.payload.avatarUrl
 				if (action.payload.useScoreColors !== undefined) {
 					state.user.useScoreColors = action.payload.useScoreColors
 				}
@@ -293,6 +298,7 @@ const authSlice = createSlice({
 					id: action.payload.userId,
 					username: action.payload.username,
 					role: action.payload.role,
+					avatarUrl: action.payload.avatarUrl,
 					steamId: action.payload.steamId,
 					steamNickname: action.payload.steamNickname,
 					steamAvatarUrl: action.payload.steamAvatarUrl,
@@ -324,6 +330,7 @@ const authSlice = createSlice({
 				state.user.useScoreColors = action.payload.useScoreColors
 				state.user.scoreProvider = action.payload.scoreProvider
 				state.user.showPriceComparisonIcon = action.payload.showPriceComparisonIcon
+				state.user.avatarUrl = action.payload.avatarUrl
 			}
 		})
 

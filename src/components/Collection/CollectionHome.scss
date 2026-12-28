@@ -73,10 +73,6 @@
 	color: #e3dce8;
 	margin-bottom: 13px;
 }
-.gdb-home-spotlight__content > p > span {
-	padding-inline: 8px;
-	color: #b9afc0;
-}
 .gdb-home-spotlight h3 {
 	font-size: clamp(34px, 3vw, 49px);
 	line-height: 1.06;
@@ -300,15 +296,44 @@
 	height: 14px;
 }
 .gdb-home-loading {
-	display: flex;
-	flex-direction: column;
-	gap: 30px;
+	--gdb-loading: linear-gradient(160deg, var(--gdb-raised), var(--gdb-surface) 75%);
+	animation: gdb-loading-in 0.3s 0.12s both;
+	pointer-events: none;
+
+	.gdb-section-heading {
+		min-height: 44px;
+		align-items: center;
+	}
+	.gdb-home-rail {
+		overflow: hidden;
+	}
+	.gdb-home-loading__block {
+		background: var(--gdb-loading);
+	}
+	.gdb-home-loading__line {
+		display: block;
+		width: 60%;
+		height: 10px;
+		margin-top: 14px;
+		border-radius: 5px;
+		background: var(--gdb-raised);
+	}
+	.gdb-section-heading .gdb-home-loading__line {
+		width: 180px;
+		height: 18px;
+		margin: 0;
+	}
+	.gdb-playing-list__game .gdb-home-loading__line {
+		margin: 0;
+	}
+	.gdb-home-loading__summary {
+		height: 70px;
+	}
 }
-.gdb-home-loading > .gdb-skeleton:first-child {
-	height: 352px;
-}
-.gdb-home-loading > .gdb-skeleton:last-child {
-	height: 280px;
+@keyframes gdb-loading-in {
+	from {
+		opacity: 0;
+	}
 }
 .gdb-home-row-settings {
 	display: flex;
@@ -533,10 +558,6 @@
 		font-size: var(--gdb-font-xs);
 		color: var(--gdb-secondary);
 		margin-bottom: 11px;
-	}
-	.gdb-home-spotlight__content > p > span {
-		color: var(--gdb-quiet);
-		padding-inline: 5px;
 	}
 	.gdb-home-spotlight h3 {
 		font-size: 31px;

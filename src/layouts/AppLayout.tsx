@@ -1,7 +1,6 @@
 import React from 'react'
 import { Header } from './elements'
 import { DataLoader } from '@/components/DataLoader'
-import { version } from '../../package.json'
 import { CollectionDetailsProvider } from '@/components/Collection/CollectionDetailsProvider'
 import { useAppSelector } from '@/store/hooks'
 
@@ -19,13 +18,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 				<main id='main-content' className='app-layout__content' tabIndex={-1}>
 					{children}
 				</main>
-				<footer className='gdb-footer'>
-					<span>Games Database</span>
-					<span>
-						Web {version}
-						{import.meta.env.DEV ? ' · Local' : ''}
-					</span>
-				</footer>
 			</div>
 		</CollectionDetailsProvider>
 	)

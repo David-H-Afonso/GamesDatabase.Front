@@ -150,7 +150,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 						<GameArtwork game={g} width={66} />
 					</span>
 				),
-				hint: [g.platformName, g.statusName].filter(Boolean).join(' · '),
+				hint: [g.platformName, g.statusName].filter(Boolean).join(', '),
 				keywords: g.name,
 				run: () => {
 					onClose()
@@ -162,7 +162,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 			list.push({
 				id: 'search-library',
 				group: t('command.games'),
-				label: t('command.searchLibrary', { query: search.includeTerms.join(' · ') || raw }),
+				label: t('command.searchLibrary', { query: search.includeTerms.join(', ') || raw }),
 				icon: IconSearch,
 				keywords: raw,
 				run: applySearch,
@@ -173,7 +173,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 					id: `playlist-${playlist.id}`,
 					group: t('gallery.search.playlists'),
 					label: playlist.name,
-					hint: `${t(playlist.isAutomatic ? 'playlists.automatic' : 'gallery.playlist.manual')} · ${t('gallery.common.games', { count: playlist.gameCount })}`,
+					hint: `${t(playlist.isAutomatic ? 'playlists.automatic' : 'gallery.playlist.manual')}, ${t('gallery.common.games', { count: playlist.gameCount })}`,
 					icon: <CollectionIcon name={playlist.isAutomatic ? 'auto' : 'playlists'} />,
 					run: () => go(`/playlists/${playlist.id}`),
 				})

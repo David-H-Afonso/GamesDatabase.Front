@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CommandPalette } from './CommandPalette'
 import { AppearanceSheet } from '@/components/Collection/AppearanceSheet'
+import { UserAvatar } from '@/components/Collection/UserAvatar'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
-import { CollectionIcon, type CollectionIconName } from '@/components/Collection/CollectionIcon'
+import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import CreateGame, { type CreateGameHandle } from '@/components/elements/CreateGame/CreateGame'
 import GameDataActions from '@/components/elements/GameDataActions/GameDataActions'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -16,6 +17,7 @@ import { CollectionGameDetails as GameDetails } from '@/components/Collection/Co
 import { useCollectionDetails } from '@/components/Collection/collectionDetailsContext'
 import { version } from '../../../package.json'
 import logoImage from '@/assets/pngs/logo.png'
+import { NavGroup, type NavItem } from './NavGroup'
 import './Header.scss'
 import './GalleryHeader.scss'
 import { useRandomGame } from '@/hooks/useRandomGame'
@@ -46,7 +48,7 @@ const SearchIcon = () => (
 )
 
 export const Header: React.FC = () => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
 	const location = useLocation()
 	const navigate = useNavigate()
 	const dispatch = useAppDispatch()
@@ -119,22 +121,28 @@ export const Header: React.FC = () => {
 	const isHome = location.pathname === '/'
 	const isLibrary = location.pathname.startsWith('/library') || location.pathname.startsWith('/games') || location.pathname === '/settings'
 	const isFocus = location.pathname.startsWith('/focus')
-	const isPlaylists = location.pathname.startsWith('/playlists') || location.pathname === '/shelves'
+	const isPlaylists = location.pathname.startsWith('/playlists')
+	const isShelves = location.pathname === '/shelves'
 	const isStatistics = location.pathname.startsWith('/statistics')
 	const isWishlist = location.pathname.startsWith('/wishlist')
 	const steamLinked = !!currentUser?.steamId
 
-	const navItems = useMemo(
+	const navItems = useMemo<NavItem[]>(
 		() => [
 			{ key: 'home', to: '/', label: t('gallery.nav.home'), active: isHome },
 			{ key: 'library', to: '/library', label: t('gallery.nav.library'), active: isLibrary },
 			{ key: 'focus', to: '/focus', label: t('gallery.nav.focus'), active: isFocus },
 			{ key: 'playlists', to: '/playlists', label: t('gallery.nav.playlists'), active: isPlaylists },
-			...(steamLinked ? [{ key: 'wishlist', to: '/wishlist', label: t('gallery.nav.wishlist'), active: isWishlist }] : []),
+			...(steamLinked ? [{ key: 'wishlist' as const, to: '/wishlist', label: t('gallery.nav.wishlist'), active: isWishlist }] : []),
 			{ key: 'statistics', to: '/statistics', label: t('gallery.nav.statistics'), active: isStatistics },
 		],
 		[t, isHome, isLibrary, isFocus, isPlaylists, isWishlist, isStatistics, steamLinked]
 	)
+	const focusItem = navItems.find((item) => item.key === 'focus')!
+	const playlistPages: NavItem[] = [
+		{ key: 'playlists', to: '/playlists', label: t('gallery.nav.allPlaylists'), active: isPlaylists },
+		{ key: 'shelves', to: '/shelves', label: t('gallery.shelves.title'), active: isShelves },
+	]
 	const renderSplit = () => (
 		<button
 			type='button'
@@ -151,7 +159,7 @@ export const Header: React.FC = () => {
 		<>
 			<header className='app-header gdb-header'>
 				<div className='app-header__inner'>
-					<Link to='/' className='app-header__brand' aria-label={`${t('nav.appName')} · ${t('gallery.nav.home')}`}>
+					<Link to='/' className='app-header__brand' aria-label={`${t('nav.appName')}, ${t('gallery.nav.home')}`}>
 						<img className='gdb-brand-mark' src={logoImage} width={34} height={34} alt='' aria-hidden='true' />
 						<span className='gdb-brand-text' aria-hidden='true'>
 							games<span>database</span>
@@ -159,17 +167,21 @@ export const Header: React.FC = () => {
 					</Link>
 
 					<nav className='app-header__nav' aria-label={t('nav.menu')}>
-						{navItems.map((n) => (
-							<Link
-								key={n.key}
-								to={n.to}
-								className={`app-header__nav-link${n.active ? ' is-active' : ''}`}
-								aria-current={n.active ? 'page' : undefined}
-								onClick={n.key === 'library' ? clearSearch : undefined}>
-								<CollectionIcon name={n.key as CollectionIconName} />
-								<span>{n.label}</span>
-							</Link>
-						))}
+						{navItems.map((n) =>
+							n.key === 'playlists' ? (
+								<NavGroup key={n.key} item={n} items={playlistPages} />
+							) : (
+								<Link
+									key={n.key}
+									to={n.to}
+									className={`app-header__nav-link${n.active ? ' is-active' : ''}`}
+									aria-current={n.active ? 'page' : undefined}
+									onClick={n.key === 'library' ? clearSearch : undefined}>
+									<CollectionIcon name={n.key} />
+									<span>{n.label}</span>
+								</Link>
+							)
+						)}
 					</nav>
 
 					<div className='app-header__actions'>
@@ -207,11 +219,11 @@ export const Header: React.FC = () => {
 								<button
 									type='button'
 									className='gdb-profile-button'
-									aria-label={`${t('gallery.nav.account')} · ${currentUser.username}`}
+									aria-label={`${t('gallery.nav.account')}, ${currentUser.username}`}
 									aria-haspopup='dialog'
 									aria-expanded={isUserMenuOpen}
 									onClick={() => setIsUserMenuOpen((value) => !value)}>
-									<span>{Array.from(currentUser.username)[0]?.toLocaleUpperCase(i18n.language)}</span>
+									<UserAvatar user={currentUser} size={32} />
 								</button>
 							)}
 						</div>
@@ -288,12 +300,18 @@ export const Header: React.FC = () => {
 			<CreateGame ref={createGameRef} gallery renderTrigger={() => null} />
 
 			<nav className='gdb-mobile-nav' aria-label={t('nav.menu')}>
-				{navItems.map((item) => (
-					<Link key={item.key} to={item.to} aria-current={item.active ? 'page' : undefined} onClick={item.key === 'library' ? clearSearch : undefined}>
-						<CollectionIcon name={item.key as CollectionIconName} />
-						<span>{item.label}</span>
-					</Link>
-				))}
+				{navItems
+					.filter((item) => item.key !== 'focus')
+					.map((item) =>
+						item.key === 'playlists' ? (
+							<NavGroup key={item.key} mobile item={item} items={[playlistPages[0], focusItem, playlistPages[1]]} />
+						) : (
+							<Link key={item.key} to={item.to} aria-current={item.active ? 'page' : undefined} onClick={item.key === 'library' ? clearSearch : undefined}>
+								<CollectionIcon name={item.key} />
+								<span>{item.label}</span>
+							</Link>
+						)
+					)}
 			</nav>
 			<CollectionSheet
 				open={isUserMenuOpen}
@@ -312,7 +330,7 @@ export const Header: React.FC = () => {
 				}>
 				<div className='gdb-account'>
 					<div className='gdb-account__profile'>
-						<span>{Array.from(currentUser?.username ?? '')[0]}</span>
+						<UserAvatar user={currentUser} size={50} />
 						<div>
 							<h3>{currentUser?.username}</h3>
 							<small>Web {version}</small>
@@ -387,11 +405,6 @@ export const Header: React.FC = () => {
 					<Link className='gdb-account__link' to='/statistics' onClick={() => setIsUserMenuOpen(false)}>
 						<CollectionIcon name='statistics' />
 						{t('gallery.nav.statistics')}
-						<CollectionIcon name='arrow' />
-					</Link>
-					<Link className='gdb-account__link' to='/shelves' onClick={() => setIsUserMenuOpen(false)}>
-						<CollectionIcon name='playlists' />
-						{t('gallery.shelves.title')}
 						<CollectionIcon name='arrow' />
 					</Link>
 					<GameDataActions

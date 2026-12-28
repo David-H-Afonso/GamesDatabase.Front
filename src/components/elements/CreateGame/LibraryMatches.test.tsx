@@ -18,7 +18,7 @@ describe('matches shown while adding a game', () => {
 	it('asks for the same whole title and lists what the library already has', async () => {
 		getGames.mockResolvedValue({ data: [createGame({ id: 7, name: 'lily’s world XD', platformName: 'Steam', statusName: 'Playing' })] })
 		renderWithProviders(<LibraryMatches name="lily's world XD " />, { preloadedState: { auth } })
-		expect(await screen.findByRole('status')).toHaveTextContent('Same title already in your library: lily’s world XD · Steam, Playing. You can still add it.')
+		expect(await screen.findByRole('status')).toHaveTextContent('Same title already in your library: lily’s world XD, Steam, Playing. You can still add it.')
 		expect(getGames.mock.calls[0][0]).toMatchObject({ nameSearch: { includeTerms: ["lily's world XD"], matchType: 'exact' }, pageSize: 3 })
 	})
 

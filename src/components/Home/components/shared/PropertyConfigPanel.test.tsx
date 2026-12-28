@@ -29,7 +29,7 @@ describe('PropertyConfigPanel', () => {
 	it('renders mode radio buttons for import', () => {
 		render(<PropertyConfigPanel panelMode='import' config={defaultImportConfig} onChange={vi.fn()} />)
 		expect(screen.getByText('Como importado (todo)')).toBeInTheDocument()
-		expect(screen.getByText('Solo key/tienda')).toBeInTheDocument()
+		expect(screen.getByText('Solo clave o tienda')).toBeInTheDocument()
 		expect(screen.getByText('Limpieza personalizada')).toBeInTheDocument()
 		expect(screen.getByText('Personalizado (por propiedad)')).toBeInTheDocument()
 	})
@@ -51,7 +51,7 @@ describe('PropertyConfigPanel', () => {
 		const onChange = vi.fn()
 		render(<PropertyConfigPanel panelMode='import' config={defaultImportConfig} onChange={onChange} />)
 
-		fireEvent.click(screen.getByText('Solo key/tienda'))
+		fireEvent.click(screen.getByText('Solo clave o tienda'))
 		expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ mode: 'priceOnly' }))
 	})
 

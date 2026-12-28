@@ -40,7 +40,7 @@ describe('gameStatus selectors', () => {
 	})
 
 	it('selectSpecialStatuses returns special statuses', () => {
-		expect(selectSpecialStatuses(makeState({ specialStatuses: [{ id: 99, name: 'Special' }] } as any))).toEqual([{ id: 99, name: 'Special' }])
+		expect(selectSpecialStatuses(makeState({ specialStatuses: [{ id: 99, name: 'Especial' }] } as any))).toEqual([{ id: 99, name: 'Especial' }])
 	})
 
 	it('selectStatusLoading returns loading', () => {

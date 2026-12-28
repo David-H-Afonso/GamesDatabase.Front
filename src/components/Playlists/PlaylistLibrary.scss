@@ -62,30 +62,21 @@
 	margin: 0;
 	font: 550 16px/1.5 var(--gdb-body);
 }
-.playlist-library__mobile-title {
-	display: none;
-}
 .playlist-library__header-actions {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	margin: 0 0 10px;
-}
-.playlist-library__header-actions > .playlist-library__new {
-	flex: 1;
-	min-width: 0;
-	padding: 8px 10px;
-	font: 550 13px/1.35 var(--gdb-body);
-	background: var(--gdb-surface);
+	gap: 2px;
+	margin: 0 0 6px;
 }
 .playlist-library__search {
 	display: flex;
+	flex: 1;
 	align-items: center;
-	gap: 9px;
-	min-height: 44px;
+	gap: 8px;
 	min-width: 0;
-	margin: 0;
-	padding: 0 10px;
+	min-height: 38px;
+	margin: 0 4px 0 0;
+	padding: 0 9px;
 	border: 1px solid var(--gdb-control);
 	border-radius: var(--gdb-radius-md);
 	background: var(--gdb-input);
@@ -98,35 +89,51 @@
 .playlist-library__search > input {
 	width: 100%;
 	min-width: 0;
-	min-height: 42px;
+	min-height: 36px;
 	margin: 0;
 	padding: 0;
 	border: 0;
 	outline: 0;
 	background: transparent;
 	color: var(--gdb-text);
-	font: 450 12px/1.5 var(--gdb-body);
+	font: 450 13px/1.5 var(--gdb-body);
+	text-overflow: ellipsis;
 }
+.playlist-library__header-actions .gdb-icon-button,
 .playlist-library__sort {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin: 6px 0 0;
-	padding-left: 10px;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 36px;
+	min-width: 36px;
+	height: 38px;
+	min-height: 38px;
+	padding: 0;
+	border-radius: var(--gdb-radius-md);
 	color: var(--gdb-secondary);
 }
-.playlist-library__sort > select {
-	flex: 1;
-	min-width: 0;
-	min-height: 36px;
+// The system list opens from the icon itself.
+.playlist-library__sort {
+	position: relative;
 	margin: 0;
-	padding: 4px;
+}
+.playlist-library__sort.is-active {
+	color: var(--gdb-accent);
+}
+.playlist-library__sort > select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
 	border: 0;
-	border-radius: var(--gdb-radius-md);
-	background: transparent;
-	color: inherit;
-	font: 450 12px/1.5 var(--gdb-body);
+	opacity: 0;
 	cursor: pointer;
+}
+.playlist-library__sort:focus-within {
+	outline: 2px solid var(--gdb-accent);
+	outline-offset: -2px;
 }
 .playlist-library__sort option {
 	background: var(--gdb-surface);
@@ -171,10 +178,8 @@
 	border-top: 1px solid var(--gdb-subtle-line);
 }
 .playlist-library__group.is-over {
-	outline: 2px solid var(--gdb-accent);
-	outline-offset: -2px;
 	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-accent-soft);
+	background: color-mix(in srgb, var(--gdb-accent) 8%, transparent);
 }
 .playlist-library__group-heading {
 	display: flex;
@@ -267,6 +272,8 @@
 	border-radius: var(--gdb-radius-md);
 	background: transparent;
 	color: var(--gdb-secondary);
+	user-select: none;
+	-webkit-touch-callout: none;
 }
 .playlist-library__item-actions {
 	align-items: center;
@@ -371,24 +378,29 @@
 	opacity: 0.5;
 	cursor: default;
 }
-.playlist-library__row.is-dragging,
-.playlist-library__group.is-folder-dragging {
-	opacity: 0.18;
+// The place it would take, while the list itself follows the pointer.
+.playlist-library__row.is-dragging {
+	background: var(--gdb-accent-soft);
+
+	> * {
+		opacity: 0.35;
+	}
 }
-.playlist-library__row.is-overlay,
-.playlist-library__folder-overlay {
-	padding: 8px;
-	border: 1px solid var(--gdb-accent);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-surface);
-	color: var(--gdb-text);
-	box-shadow: 0 12px 28px #0005;
+.playlist-library__group.is-folder-dragging {
+	opacity: 0.3;
 }
 .playlist-library__folder-overlay {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
 	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--gdb-accent);
+	border-radius: var(--gdb-radius-md);
+	background: var(--gdb-surface);
+	color: var(--gdb-text);
+	box-shadow: 0 10px 24px #0006;
+	cursor: grabbing;
 }
 .playlist-library__folder-overlay svg {
 	height: 18px;
@@ -410,6 +422,24 @@
 }
 .playlist-library [hidden] {
 	display: none;
+}
+// A mouse needs less height than a finger: more lists fit on the screen.
+@media (hover: hover) and (pointer: fine) and (min-width: 651px) {
+	.playlist-library .playlist-library__select,
+	.playlist-library .playlist-library__group-heading,
+	.playlist-library .playlist-library__group-toggle,
+	.playlist-library .playlist-library__grip {
+		min-height: 36px;
+	}
+	.playlist-library .playlist-library__select {
+		padding-block: 6px;
+	}
+	.playlist-library :is(.playlist-library__item-actions, .playlist-library__group-actions) > .gdb-icon-button {
+		width: 32px;
+		min-width: 32px;
+		height: 36px;
+		min-height: 36px;
+	}
 }
 @media (hover: hover) and (pointer: fine) {
 	.playlist-library__select:hover {
@@ -443,19 +473,14 @@
 	.playlist-library__collapse h2 {
 		font-weight: 450;
 	}
-	.playlist-library__desktop-title {
-		display: none;
-	}
-	.playlist-library__mobile-title {
-		display: inline;
-	}
 	.playlist-library__header-actions {
 		margin-top: 6px;
 	}
-	.playlist-library__header-actions > .playlist-library__new,
-	.playlist-library__sort > select {
+	.playlist-library__search,
+	.playlist-library__header-actions .gdb-icon-button,
+	.playlist-library__sort {
+		min-width: 44px;
 		min-height: 44px;
-		font-size: var(--gdb-font-md);
 	}
 	.playlist-library__shortcuts > h3 {
 		font-size: var(--gdb-font-md);
@@ -488,34 +513,15 @@
 	}
 }
 
-// Closed folders share one row with the shelves link; open ones need the width.
-@media (max-width: 650px) {
-	.playlist-library:has(> .playlist-library__header > .playlist-library__collapse[aria-expanded='false']) {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		column-gap: 10px;
-
-		> * {
-			grid-column: 1 / -1;
-		}
-		> .playlist-library__header {
-			grid-area: 1 / 1;
-			min-width: 0;
-
-			h2 {
-				min-width: 0;
-				overflow: hidden;
-				font-size: var(--gdb-font-md);
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
-		}
-		> .gdb-playlist-shelves-link {
-			grid-area: 1 / 2;
-			min-height: 44px;
-			margin: 0;
-			font-size: var(--gdb-font-md);
-		}
+// Only a phone hides the lists: there they would push the open one off the screen.
+@media (min-width: 651px) {
+	.playlist-library__header {
+		display: none;
+	}
+	#playlist-library-content[hidden] {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
 	}
 }

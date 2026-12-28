@@ -20,6 +20,7 @@ function seedAuthState(userId: number, username: string, role: string, token: st
 	localStorage.setItem('persist:root', JSON.stringify(persistedRoot))
 	localStorage.setItem('i18nextLng', 'en')
 	localStorage.setItem('theme', 'gallery')
+	localStorage.setItem('theme-default', 'gta-iv')
 	localStorage.setItem('cardStyle', 'cover')
 }
 

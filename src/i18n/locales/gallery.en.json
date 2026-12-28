@@ -42,9 +42,9 @@
 	"statCopy": {
 		"finished": "Finish",
 		"started": "Start",
-		"monthRecords": "{{main}} games · {{replays}} Replays",
+		"monthRecords": "{{main}} games and {{replays}} replays",
 		"timeOverride": "Manual time can replace or add to Steam",
-		"ownRatings": "Your grades · /100 · no external rating",
+		"ownRatings": "Your grades out of 100, without critics",
 		"rankedGames_one": "{{count}} rated game",
 		"rankedGames_other": "{{count}} rated games",
 		"notGoty": "This is an automatic ranking, not your personal GOTY.",
@@ -52,12 +52,12 @@
 		"chooseGame": "Choose a game",
 		"storedDates": "saved dates",
 		"explore": "Explore",
-		"achievementCache": "Steam · current achievement cache",
+		"achievementCache": "Saved Steam achievements",
 		"eachAchievement": "Achievements",
 		"trackedGames": "{{count}} games with saved achievements",
 		"viewAchievements": "View your achievements",
 		"yearInGames": "Your year in games",
-		"allYearsCurrent": "All years · current state",
+		"allYearsCurrent": "All years, by current status",
 		"libraryState": "The state of your library",
 		"chooseMonth": "Choose a month",
 		"datesNotHours": "Recorded dates, not estimated hours",
@@ -70,11 +70,14 @@
 		"steamCurrent": "Current Steam achievements",
 		"achievementsHeading": "What you have unlocked",
 		"withinReach": "Within reach",
-		"manualPriority": "Accumulated · manual overrides Steam",
+		"manualPriority": "Total time. What you enter by hand goes before Steam.",
 		"viewCollection": "View your collection",
 		"viewCriteria": "View games and criteria"
 	},
-	"palettes": { "classic": "Classic", "modern": "Modern" },
+	"palettes": {
+		"classic": "Classic",
+		"modern": "Modern"
+	},
 	"templates": {
 		"eyebrow": "A starting point, not a limit",
 		"playlistHeading": "Start with a playlist template",
@@ -84,7 +87,10 @@
 		"use": "Use {{name}} template",
 		"automatic": "Updates with your collection",
 		"manual": "Choose your games",
-		"goty": { "title": "GOTY", "description": "Uses the GOTY view rules: games released and played in the selected year, including replays, ranked by the relevant grade." },
+		"goty": {
+			"title": "GOTY",
+			"description": "Uses the GOTY view rules: games released and played in the selected year, including replays, ranked by the relevant grade."
+		},
 		"playedYear": {
 			"title": "Played in a year",
 			"name": "Games {{year}}",
@@ -115,9 +121,18 @@
 		"change": "Choose another template",
 		"resume": "Back to my draft",
 		"replaceDraft": "Choosing a different template replaces this new playlist draft, not any saved playlist.",
-		"favorites": { "title": "Your favorite games", "description": "Games you have marked with a star. Add or remove a favorite and this selection follows." },
-		"playingNow": { "title": "Playing now", "description": "Games assigned to your Playing status, whatever you call it. This is separate from Focus." },
-		"upcoming": { "title": "Upcoming releases", "description": "All games with a valid release date of today or later, nearest first. No upper date limit." }
+		"favorites": {
+			"title": "Your favorite games",
+			"description": "Games you have marked with a star. Add or remove a favorite and this selection follows."
+		},
+		"playingNow": {
+			"title": "Playing now",
+			"description": "Games assigned to your Playing status, whatever you call it. This is separate from Focus."
+		},
+		"upcoming": {
+			"title": "Upcoming releases",
+			"description": "All games with a valid release date of today or later, nearest first. No upper date limit."
+		}
 	},
 	"playlist": {
 		"addTo": "Add to playlist",
@@ -147,9 +162,9 @@
 		"removeMessage_one": "{{count}} game leaves “{{name}}”. It stays in your library.",
 		"removeMessage_other": "{{count}} games leave “{{name}}”. They stay in your library.",
 		"replayName": "Steam {{year}}",
-		"replayMonthName": "Steam {{year}} · {{month}}",
-		"finishedName": "Finished · {{period}}",
-		"startedName": "Started · {{period}}",
+		"replayMonthName": "Steam, {{month}} {{year}}",
+		"finishedName": "Finished in {{period}}",
+		"startedName": "Started in {{period}}",
 		"removeSelected": "Remove from playlist",
 		"coversPerRow": "Covers per row",
 		"coverColumnsAuto": "Automatic",
@@ -159,7 +174,7 @@
 		"removeDraftGame": "Remove {{name}} from draft",
 		"draftCapacityError": "Remove games or raise the playlist limit before saving.",
 		"itemOptions": "Playlist item actions",
-		"orderRequired": "Choose Playlist order to move games.",
+		"orderRequired": "Choose playlist order to move games.",
 		"groupOrderRequired": "Drag games within their status group.",
 		"duplicate": "Duplicate playlist",
 		"duplicateName": "{{name}} (copy)",
@@ -207,7 +222,7 @@
 	},
 	"labels": {
 		"loadMore": "Show more games",
-		"recordKinds": "games + Replays",
+		"recordKinds": "games and replays",
 		"statusPriorityUp": "Move status priority up",
 		"statusPriorityDown": "Move status priority down",
 		"played": "played",
@@ -223,7 +238,9 @@
 		"search": "Search your collection",
 		"account": "Your space",
 		"dataTools": "Data tools",
-		"administration": "Administration"
+		"administration": "Administration",
+		"allPlaylists": "My playlists",
+		"openMenu": "Open the {{name}} menu"
 	},
 	"theme": {
 		"original": "Games Database",
@@ -319,7 +336,7 @@
 	},
 	"home": {
 		"title": "Home",
-		"collection": "{{name}} · {{count}} games",
+		"collection": "{{name}}, {{count}} games",
 		"personalize": "Customize",
 		"playingNow": "Playing now",
 		"atYourPace": "At your own pace",
@@ -359,7 +376,7 @@
 		"unavailableHelp": "Choose another source in Customize. The remaining rows are unaffected.",
 		"selectGame": "Feature {{name}}",
 		"openGame": "Open {{name}}",
-		"achievements": "{{unlocked}} / {{total}} achievements",
+		"achievements": "{{unlocked}} of {{total}} achievements",
 		"played": "{{value}} played",
 		"scrollLeft": "Scroll {{title}} left",
 		"scrollRight": "Scroll {{title}} right",
@@ -390,7 +407,6 @@
 		"title": "Your library",
 		"filters": "Filters",
 		"savedViewOrder": "Saved view order",
-		"allGames": "All games",
 		"search": "Search your library",
 		"select": "Select games",
 		"finishSelection": "Finish selection",
@@ -412,7 +428,12 @@
 		"playlistApplied": "Library filtered by a playlist",
 		"openInPlaylists": "Open playlist",
 		"wholeLibrary": "Whole library",
-		"seePlaylist": "See in the library"
+		"seePlaylist": "See in the library",
+		"layout": {
+			"cards": "Cards",
+			"row": "List",
+			"covers": "Covers"
+		}
 	},
 	"bulkToolbar": {
 		"label": "Selection actions",
@@ -425,7 +446,7 @@
 		"replaceMessage_one": "Autofill may replace populated metadata for this selected game. It uses the best reliable match, including an attributed Deku rating when Steam has none; that rating may be for another platform. No data changes until you run Autofill. Missing provider values will not erase saved information.",
 		"replaceMessage_other": "Autofill may replace populated metadata for these {{count}} selected games. It uses the best reliable match, including an attributed Deku rating when Steam has none; that rating may be for another platform. No data changes until you run Autofill. Missing provider values will not erase saved information.",
 		"keepExisting": "Keep existing",
-		"enableReplace": "Enable Replace",
+		"enableReplace": "Enable replace",
 		"artwork": "Refresh artwork"
 	},
 	"rules": {
@@ -444,8 +465,8 @@
 		"name": "Name",
 		"description": "Description",
 		"type": "Type",
-		"manual": "Manual · you choose",
-		"automatic": "Automatic · by filters",
+		"manual": "Manual: you choose the games",
+		"automatic": "Automatic: filled by filters",
 		"folder": "Folder",
 		"noFolder": "No folder",
 		"capacity": "Maximum capacity",
@@ -458,7 +479,7 @@
 		"playingNow": "Only games in the Playing status",
 		"upcoming": "Release date is today or later",
 		"upcomingHelp": "Uses the current calendar day in {{timeZone}} each time you open it. Unknown or invalid dates are excluded. There is no upper date limit; other filters still apply.",
-		"upcomingSummary": "Release date from today · {{timeZone}}",
+		"upcomingSummary": "Released from today on",
 		"steam": "Linked to Steam",
 		"completed": "Completed",
 		"strict": "Current 100%",
@@ -493,10 +514,10 @@
 		"sortMetacritic": "Metacritic score",
 		"sortSteam": "Steam rating",
 		"sortStory": "Estimated story duration",
-		"sortScore": "Score",
+		"sortScore": "Calculated score",
 		"sortReleased": "Release date",
 		"sortUpdated": "Last edited",
-		"sortPosition": "Creation / ID order",
+		"sortPosition": "Order they were added",
 		"allLibrary": "All games in your library",
 		"legacySearch": "Name contains “{{term}}”",
 		"includeAny": "Name contains any: {{terms}}",
@@ -517,7 +538,7 @@
 		"added": "Added to the library",
 		"atLeast": "from {{from}}",
 		"atMost": "up to {{to}}",
-		"between": "{{from}} – {{to}}",
+		"between": "{{from}} to {{to}}",
 		"from": "From",
 		"to": "To",
 		"fromLabel": "{{label}}: from",
@@ -568,7 +589,7 @@
 	},
 	"dates": {
 		"changedReferences": "Some references changed during your review. Their old selections were not carried over; review and select those dates again.",
-		"page": "Page {{page}} / {{pages}}",
+		"page": "Page {{page}} of {{pages}}",
 		"timeZone": "Time zone for this review: {{value}}. Saved calendar dates are not converted again.",
 		"title": "Review date references",
 		"help": "Choose reference dates for empty fields. Nothing is saved until you confirm. Steam activity is not a confirmed story-finish date.",
@@ -703,7 +724,7 @@
 		"monthChart": "By month",
 		"chartHelp": "Choose a month to explore its games.",
 		"achievementChart": "A collection of small milestones",
-		"achievementDates": "Stored unlock dates · UTC",
+		"achievementDates": "By the date they were unlocked",
 		"unknownDates": "{{count}} unlocked without a known date",
 		"currentState": "Current state",
 		"progress": "Your progress, game by game",
@@ -728,9 +749,9 @@
 		"monthlyTime": "Time by month",
 		"monthlyTimeHelp": "The collection stores totals, not dated sessions. Monthly hours require recording when you played; accumulated totals are not distributed across months.",
 		"distinctGames": "Distinct games",
-		"records": "{{main}} games + {{replays}} Replays",
+		"records": "{{main}} games and {{replays}} replays",
 		"recordCount": "{{count}} records",
-		"average": "Average · {{count}} rated games",
+		"average": "Average of {{count}} graded games",
 		"periodGames": "The games behind the dates",
 		"emptyDates": "No stored dates in this period",
 		"dateHelp": "These are dates saved on games and Replays, not reconstructed sessions. An explicitly accepted Steam activity reference does not prove a narrative completion and no longer moves when you play again.",
@@ -750,8 +771,8 @@
 		"assignStudio": "Assign a studio",
 		"studioEmpty": "Add your first studio",
 		"studioEmptyHelp": "Assign a developer to a game to begin exploring its presence in your collection. Nothing is assigned automatically.",
-		"studioLabel": "Developer / studio",
-		"studioGrade": "{{count}} games · {{rated}} rated",
+		"studioLabel": "Developer or studio",
+		"studioGrade": "{{count}} games, {{rated}} rated",
 		"qualityTitle": "Missing data",
 		"missingFinish": "Completed without a closing date on the game",
 		"missingStory": "Games without an estimated story duration",
@@ -781,25 +802,23 @@
 		"managerHelp": "Reorder or remove games here. Removing a game from Focus does not delete it from your library.",
 		"moveUp": "Move {{name}} up",
 		"moveDown": "Move {{name}} down",
-		"orderError": "Could not save the Focus order. Please try again."
+		"orderError": "Could not save the Focus order. Try again."
 	},
 	"shelves": {
 		"count_one": "{{count}} playlist",
 		"count_other": "{{count}} playlists",
-		"jump": "Jump to a shelf",
-		"reviewRules": "Review this list's rules",
-		"title": "Your shelves",
-		"source": "From your playlists",
-		"intro": "Browse your playlists by their covers.",
-		"viewLists": "View lists",
-		"openList": "Open list",
+		"reviewRules": "Review its rules",
+		"title": "Shelves",
+		"viewLists": "View playlists",
 		"openNamedList": "Open {{name}} playlist",
-		"manual": "Manual playlist",
 		"gamesIn": "Games in {{name}}",
-		"addGames": "Add games to this list",
-		"listError": "Could not load this playlist. Reload to try again.",
-		"emptyTitle": "Start your shelves with a playlist",
-		"emptyHelp": "Create a playlist or add games from Playlists."
+		"addGames": "Add games",
+		"emptyTitle": "Your playlists show their covers here",
+		"emptyHelp": "Create the first one to begin.",
+		"find": "Find a shelf",
+		"all": "All",
+		"noneFound": "No shelf matches.",
+		"more": "{{count}} more"
 	},
 	"detail": {
 		"playSteam": "Play on Steam",
@@ -825,9 +844,9 @@
 		"notProgress": "Hours, not progress",
 		"story": "Main story",
 		"completionist": "Completionist",
-		"grade": "Your grade · /100",
-		"critic": "Critic · /100",
-		"score": "Calculated score · /10",
+		"grade": "Your grade out of 100",
+		"critic": "Critics out of 100",
+		"score": "Calculated score out of 10",
 		"scoreHelp": "Critic ÷ (story hours + 10), rounded as in GDB. It changes only when critic or story duration changes.",
 		"notes": "Personal comment",
 		"metadata": "Game details",
@@ -842,10 +861,13 @@
 		"createFocusAndAdd": "Create Focus and add {{name}}",
 		"focusUpdated": "Focus updated.",
 		"checkingArtwork": "Checking Steam image…",
-		"steamHeroOptions": "Steam Hero options",
+		"steamHeroOptions": "Steam backgrounds",
 		"steamHeroOptionsHelp": "Choose a design for the draft, then save to keep it.",
 		"steamHeroUse": "Use {{design}}",
-		"steamHeroStyles": { "store": "Store artwork", "panorama": "Library panorama" },
+		"steamHeroStyles": {
+			"store": "Store artwork",
+			"panorama": "Library panorama"
+		},
 		"artworkDraftHelp": "Previews follow the URLs in this draft. Steam images are not saved until you choose Save. Cancel or a failed lookup keeps your saved artwork unchanged.",
 		"artworkFailed": "Steam did not return a usable {{role}} image. Your previous URL has been kept.",
 		"artworkPreview": "Preview",
@@ -868,6 +890,6 @@
 		"people": "Who you play with",
 		"timeSource": "Time source",
 		"steamLifetime": "Steam lifetime",
-		"artworkHelp": "Use a logo, a wide Hero and a vertical Cover. Check the Steam App ID before saving a new link."
+		"artworkHelp": "A logo, a wide background and a tall cover."
 	}
 }

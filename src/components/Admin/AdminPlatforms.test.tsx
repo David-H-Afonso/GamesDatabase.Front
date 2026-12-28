@@ -88,8 +88,8 @@ describe('AdminPlatforms', () => {
 		const AdminPlatforms = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<AdminPlatforms />)
-		await user.click(screen.getByText('Nueva Plataforma'))
-		expect(screen.getByText('Nueva Plataforma', { selector: 'h2' })).toBeInTheDocument()
+		await user.click(screen.getByText('Nueva plataforma'))
+		expect(screen.getByText('Nueva plataforma', { selector: 'h2' })).toBeInTheDocument()
 	})
 
 	it('opens edit modal when clicking Editar', async () => {
@@ -98,7 +98,7 @@ describe('AdminPlatforms', () => {
 		renderWithProviders(<AdminPlatforms />)
 		const editButtons = screen.getAllByRole('button', { name: 'Editar' })
 		await user.click(editButtons[0])
-		expect(screen.getByText('Editar Plataforma')).toBeInTheDocument()
+		expect(screen.getByText('Editar plataforma')).toBeInTheDocument()
 		expect(screen.getByDisplayValue('PC')).toBeInTheDocument()
 	})
 
@@ -106,9 +106,9 @@ describe('AdminPlatforms', () => {
 		const AdminPlatforms = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<AdminPlatforms />)
-		await user.click(screen.getByText('Nueva Plataforma'))
+		await user.click(screen.getByText('Nueva plataforma'))
 		await user.click(screen.getByText('×'))
-		expect(screen.queryByText('Nueva Plataforma', { selector: 'h2' })).not.toBeInTheDocument()
+		expect(screen.queryByText('Nueva plataforma', { selector: 'h2' })).not.toBeInTheDocument()
 	})
 
 	it('calls deletePlatform on confirm', async () => {
@@ -137,7 +137,7 @@ describe('AdminPlatforms', () => {
 		const AdminPlatforms = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<AdminPlatforms />)
-		await user.click(screen.getByText('Nueva Plataforma'))
+		await user.click(screen.getByText('Nueva plataforma'))
 		await user.type(screen.getByLabelText('Nombre'), 'Xbox')
 		await user.click(screen.getByText('Crear'))
 		expect(mockCreatePlatform).toHaveBeenCalledWith(expect.objectContaining({ name: 'Xbox', isActive: true }))
@@ -147,7 +147,7 @@ describe('AdminPlatforms', () => {
 		const AdminPlatforms = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<AdminPlatforms />)
-		await user.click(screen.getByText('Nueva Plataforma'))
+		await user.click(screen.getByText('Nueva plataforma'))
 		await user.type(screen.getByLabelText('Nombre'), 'Switch')
 		await user.click(screen.getByRole('button', { name: 'Switch' }))
 		await user.click(screen.getByText('Crear'))

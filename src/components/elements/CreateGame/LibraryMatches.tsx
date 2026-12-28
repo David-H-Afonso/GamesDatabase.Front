@@ -15,7 +15,7 @@ export const LibraryMatches = ({ name }: { name: string }) => {
 	)
 	const found = title === name.trim() ? (matches.data?.data ?? []) : []
 	if (!found.length) return null
-	const games = found.map((game) => [game.name, [game.platformName, game.statusName].filter(Boolean).join(', ')].filter(Boolean).join(' · ')).join('; ')
+	const games = found.map((game) => [game.name, [game.platformName, game.statusName].filter(Boolean).join(', ')].filter(Boolean).join(', ')).join('; ')
 	return (
 		<p className='gdb-create-row__status' role='status'>
 			{t('gallery.create.sameTitle', { games })}

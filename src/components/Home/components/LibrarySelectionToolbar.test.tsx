@@ -25,7 +25,7 @@ const callbacks = () => ({
 const replaceCheckbox = () => screen.getByRole('checkbox', { name: 'Replace existing metadata' })
 const enableReplace = async (user: ReturnType<typeof userEvent.setup>) => {
 	await user.click(replaceCheckbox())
-	await user.click(screen.getByRole('button', { name: 'Enable Replace' }))
+	await user.click(screen.getByRole('button', { name: 'Enable replace' }))
 }
 
 describe('Library selection toolbar', () => {
@@ -348,7 +348,7 @@ describe('Library selection toolbar', () => {
 		expect(label).toHaveAttribute('data-active', 'false')
 		await user.click(replaceCheckbox())
 		expect(label).toHaveAttribute('data-active', 'false')
-		await user.click(screen.getByRole('button', { name: 'Enable Replace' }))
+		await user.click(screen.getByRole('button', { name: 'Enable replace' }))
 		expect(label).toHaveAttribute('data-active', 'true')
 		expect(autofill).toHaveAccessibleDescription('Existing values may be replaced')
 		expect(autofill).toContainElement(document.getElementById(autofill.getAttribute('aria-describedby')!))

@@ -313,11 +313,11 @@ describe('gameStatusSlice — special thunks', () => {
 	})
 
 	it('fetchSpecialStatuses.fulfilled sets specialStatuses', () => {
-		const specials = [createGameStatus({ id: 99, name: 'Special' })]
+		const specials = [createGameStatus({ id: 99, name: 'Especial' })]
 		const next = gameStatusReducer(initialState, fetchSpecialStatuses.fulfilled(specials, '', undefined))
 		expect(next.loading).toBe(false)
 		expect(next.specialStatuses).toHaveLength(1)
-		expect(next.specialStatuses[0].name).toBe('Special')
+		expect(next.specialStatuses[0].name).toBe('Especial')
 	})
 
 	it('fetchSpecialStatuses.rejected sets error', () => {

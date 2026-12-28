@@ -4,21 +4,8 @@
 	width: 100%;
 	padding: $space-lg;
 
-	&__header {
-		margin-bottom: $space-xl;
-
-		h1 {
-			font-size: $font-size-2xl;
-			font-weight: $font-weight-bold;
-			color: var(--text-primary);
-			margin: 0 0 $space-sm 0;
-		}
-	}
-
-	&__subtitle {
-		font-size: $font-size-base;
-		color: var(--text-secondary);
-		margin: 0;
+	> .gdb-hint {
+		margin-bottom: 18px;
 	}
 
 	&__loading {
@@ -136,8 +123,6 @@
 		border-radius: var(--gdb-radius-lg);
 		font-size: $font-size-xs;
 		font-weight: $font-weight-semibold;
-		text-transform: uppercase;
-		letter-spacing: 0.5px;
 
 		&--success {
 			background: #d4edda;

@@ -57,8 +57,8 @@ describe('AdminPlayWith', () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<C />)
-		await user.click(screen.getByText('Nueva Opción'))
-		expect(screen.getByText('Nueva Opción', { selector: 'h2' })).toBeInTheDocument()
+		await user.click(screen.getByText('Nueva opción'))
+		expect(screen.getByText('Nueva opción', { selector: 'h2' })).toBeInTheDocument()
 	})
 
 	it('opens edit modal with prefilled data', async () => {
@@ -85,7 +85,7 @@ describe('AdminPlayWith', () => {
 		const C = await loadComponent()
 		const user = userEvent.setup()
 		renderWithProviders(<C />)
-		await user.click(screen.getByText('Nueva Opción'))
+		await user.click(screen.getByText('Nueva opción'))
 		await user.type(screen.getByLabelText('Nombre'), 'Co-op')
 		await user.click(screen.getByText('Crear'))
 		expect(mockCreatePlayWith).toHaveBeenCalledWith(expect.objectContaining({ name: 'Co-op' }))

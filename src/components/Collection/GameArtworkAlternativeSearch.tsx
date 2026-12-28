@@ -120,7 +120,7 @@ export const GameArtworkAlternativeSearch = ({ game, role, currentValue, selecte
 						<button type='button' className='gdb-button' key={identity.url} onClick={() => chooseEdition(identity)}>
 							<span>
 								<b>{identity.name}</b>
-								<small>{[`SteamGridDB #${identity.steamGridDbId}`, identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(' · ')}</small>
+								<small>{[`SteamGridDB #${identity.steamGridDbId}`, identity.releaseYear?.toString(), identity.platforms?.join(', ')].filter(Boolean).join(', ')}</small>
 							</span>
 						</button>
 					))}

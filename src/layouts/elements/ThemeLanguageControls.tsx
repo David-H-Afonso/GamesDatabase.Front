@@ -145,7 +145,7 @@ export const ThemeLanguageControls: React.FC = () => {
 	const currentThemeFamily = getThemeFamilyKey(currentTheme) ?? 'dark'
 	const currentVariants = THEME_VARIANTS_BY_FAMILY[currentThemeFamily] ?? [currentTheme]
 	const hasVariants = currentVariants.length > 1
-	const currentThemeSummary = hasVariants ? `${themeLabel(currentThemeFamily)} · ${themeLabel(currentTheme)}` : themeLabel(currentThemeFamily)
+	const currentThemeSummary = hasVariants ? `${themeLabel(currentThemeFamily)}, ${themeLabel(currentTheme)}` : themeLabel(currentThemeFamily)
 	const currentLanguage = LANGUAGES.find((l) => currentLang.startsWith(l.code)) ?? LANGUAGES[0]
 
 	const backgroundOptions = getThemeBackgroundOptions(currentTheme)

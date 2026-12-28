@@ -60,7 +60,7 @@ export const GameMetadataMatch = ({ candidates, ready, busy, searchName, linkedA
 					{selected.imageUrl && <Thumbnail key={selected.imageUrl} url={selected.imageUrl} />}
 					<div>
 						<strong>{selected.name}</strong>
-						<p>{[selected.releaseYear, platforms(selected)].filter(Boolean).join(' · ')}</p>
+						<p>{[selected.releaseYear, platforms(selected)].filter(Boolean).join(', ')}</p>
 						<p className='gdb-metadata-match__sources'>
 							{selected.sources.map((source) => {
 								const url = metadataSourceUrl(source.url)
@@ -118,7 +118,7 @@ export const GameMetadataMatch = ({ candidates, ready, busy, searchName, linkedA
 														? t('metadata.match.otherAppId')
 														: [candidate.releaseYear, platforms(candidate), candidate.sources.map((source) => metadataSourceNames[source.source] ?? source.source).join(', ')]
 																.filter(Boolean)
-																.join(' · ')}
+																.join(', ')}
 												</small>
 											</span>
 										</button>

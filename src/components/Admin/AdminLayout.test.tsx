@@ -52,12 +52,12 @@ describe('AdminLayout', () => {
 	it('renders all nav links', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/platforms' })
 		expect(screen.getByText('Plataformas')).toBeInTheDocument()
-		expect(screen.getByText('Estado')).toBeInTheDocument()
+		expect(screen.getByText('Estados')).toBeInTheDocument()
 		expect(screen.getByText('Jugar con')).toBeInTheDocument()
 		expect(screen.getByText('Jugado')).toBeInTheDocument()
-		expect(screen.getByText('Tipos de Rejugada')).toBeInTheDocument()
-		expect(screen.getByText('Importar/Exportar')).toBeInTheDocument()
-		expect(screen.getByText('Vistas de Juego')).toBeInTheDocument()
+		expect(screen.getByText('Tipos de rejugada')).toBeInTheDocument()
+		expect(screen.getByText('Importar y exportar')).toBeInTheDocument()
+		expect(screen.getByText('Vistas')).toBeInTheDocument()
 		expect(screen.getByText('Auditoría')).toBeInTheDocument()
 		expect(screen.getByText('Preferencias')).toBeInTheDocument()
 	})
@@ -74,8 +74,8 @@ describe('AdminLayout', () => {
 
 	it('shows build info', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/platforms' })
-		expect(screen.getByText(/v1\.0\.0/)).toBeInTheDocument()
-		expect(screen.getByText(/abc1234/)).toBeInTheDocument()
+		expect(screen.getByText(/Versión 1\.0\.0/)).toBeInTheDocument()
+		expect(screen.getByTitle(/abc1234/)).toBeInTheDocument()
 	})
 
 	it('marks Usuarios link active when on users route', () => {
@@ -86,7 +86,7 @@ describe('AdminLayout', () => {
 
 	it('marks Status link active when on status route', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/status' })
-		const link = screen.getByText('Estado')
+		const link = screen.getByText('Estados')
 		expect(link.className).toContain('active')
 	})
 
@@ -104,19 +104,19 @@ describe('AdminLayout', () => {
 
 	it('marks Tipos de Rejugada link active when on replay-types route', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/replay-types' })
-		const link = screen.getByText('Tipos de Rejugada')
+		const link = screen.getByText('Tipos de rejugada')
 		expect(link.className).toContain('active')
 	})
 
 	it('marks Importar/Exportar link active when on data-export route', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/data-export' })
-		const link = screen.getByText('Importar/Exportar')
+		const link = screen.getByText('Importar y exportar')
 		expect(link.className).toContain('active')
 	})
 
 	it('marks Vistas de Juego link active when on game-views route', () => {
 		renderWithProviders(<AdminLayout />, { preloadedState: adminState as any, route: '/admin/game-views' })
-		const link = screen.getByText('Vistas de Juego')
+		const link = screen.getByText('Vistas')
 		expect(link.className).toContain('active')
 	})
 

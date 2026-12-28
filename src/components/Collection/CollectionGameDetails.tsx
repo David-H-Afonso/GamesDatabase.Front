@@ -228,11 +228,11 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					<div>
 						<div className='gdb-detail-provenance'>
 							{game.platformName}
-							{game.released ? ` · ${formatCollectionDate(game.released, i18n.language)}` : ''}
+							{game.released ? `, ${formatCollectionDate(game.released, i18n.language)}` : ''}
 						</div>
 						<h3>{game.name}</h3>
 						<SampleBadge game={game} />
-						<div className='gdb-detail-identity-meta'>{[game.playedStatusName, game.playWithNames?.join(', ')].filter(Boolean).join(' · ') || t('gallery.detail.yourGame')}</div>
+						<div className='gdb-detail-identity-meta'>{[game.playedStatusName, game.playWithNames?.join(', ')].filter(Boolean).join(', ') || t('gallery.detail.yourGame')}</div>
 					</div>
 				</div>
 				<div className='gdb-detail-actions'>
@@ -324,7 +324,7 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 								</div>
 								{minutes != null && (
 									<p className='gdb-detail-exact-time'>
-										{Math.floor(minutes / 60)} h {minutes % 60} min · {t(playtimeSourceKey(game))}
+										{Math.floor(minutes / 60)} h {minutes % 60} min, {t(playtimeSourceKey(game))}
 									</p>
 								)}
 								<dl className='gdb-detail-facts'>

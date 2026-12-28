@@ -28,6 +28,9 @@ import { PlayingNowSpotlight } from './PlayingNowSpotlight'
 import { RecommendationFiltersFields } from './RecommendationFiltersFields'
 import { useDailyRecommendationsRefresh } from '@/hooks/useDailyRecommendationsRefresh'
 import { SampleBadge } from './SampleBadge'
+import { HomeLoading } from './HomeLoading'
+import { useAppSelector } from '@/store/hooks'
+import { readHomeShape, saveHomeShape, type HomeShapeRow } from '@/utils/homeShape'
 import { CollectionRail } from './CollectionRail'
 
 const dailyPickLimit = 6
@@ -44,9 +47,9 @@ export default function CollectionHome() {
 	const { t, i18n } = useTranslation(),
 		navigate = useNavigate(),
 		[params, setParams] = useSearchParams()
-	const config = useCollectionResource('home-config', (signal) => getHomeConfig(signal))
+	const config = useCollectionResource('home-config', (signal) => getHomeConfig(signal), true, true)
 	const rowsKey = JSON.stringify(config.data?.rows ?? [])
-	const resolved = useCollectionResource(`home-rows:${rowsKey}`, (signal) => resolveHomeRows(config.data!.rows, signal), Boolean(config.data))
+	const resolved = useCollectionResource(`home-rows:${rowsKey}`, (signal) => resolveHomeRows(config.data!.rows, signal), Boolean(config.data), true)
 	const results = new Map((resolved.data ?? []).map((result) => [result.rowId, result]))
 	useDailyRecommendationsRefresh(resolved.data)
 	const [draft, setDraft] = useState<HomeConfig | null>(null),
@@ -55,6 +58,8 @@ export default function CollectionHome() {
 	const [saving, setSaving] = useState(false),
 		[saveError, setSaveError] = useState(false),
 		[game, setLocalGame] = useState<Game | null>(null)
+	const userId = useAppSelector((state) => state.auth.user?.id)
+	const [shape] = useState(() => readHomeShape(userId))
 	const details = useCollectionDetails()
 	const catalogs = useRuleCatalogs()
 	const setGame = (value: Game | null) => {
@@ -321,6 +326,19 @@ export default function CollectionHome() {
 				return shelf(row, result)
 			})
 			.filter(Boolean) ?? []
+	const loaded = config.data && resolved.data && !resolved.loading
+	const nextShape = JSON.stringify(
+		config.data?.rows
+			.filter((row) => row.enabled && results.get(row.id)?.state === 'ready')
+			.map((row) => {
+				const result = results.get(row.id)!
+				const kind = row.source.kind === 'summary' ? 'summary' : row.source.kind === 'playingNow' && row.highlightFirst ? 'lead' : row.presentation
+				return { kind, title: title(row, result), count: result.items.length }
+			}) ?? []
+	)
+	useEffect(() => {
+		if (loaded) saveHomeShape(userId, JSON.parse(nextShape) as HomeShapeRow[])
+	}, [loaded, nextShape, userId])
 	return (
 		<section className='gdb-page gdb-home-page'>
 			<h1 className='sr-only'>{t('gallery.home.title')}</h1>
@@ -349,10 +367,7 @@ export default function CollectionHome() {
 					</button>
 				</div>
 			) : !config.data || !resolved.data ? (
-				<div className='gdb-home-loading' role='status' aria-label={t('gallery.common.loading')}>
-					<div className='gdb-skeleton' />
-					<div className='gdb-skeleton' />
-				</div>
+				<HomeLoading rows={shape} />
 			) : content.length ? (
 				<div className='gdb-home-sections' aria-busy={resolved.loading}>
 					{content}
@@ -436,7 +451,7 @@ export default function CollectionHome() {
 										<strong>{name}</strong>
 										<small>
 											{result?.state === 'unavailable' ? t('gallery.home.unavailable') : sourceName(row, result)}
-											{result && row.source.kind !== 'summary' ? ` · ${t('gallery.common.games', { count: result.totalMatches })}` : ''}
+											{result && row.source.kind !== 'summary' ? `, ${t('gallery.common.games', { count: result.totalMatches })}` : ''}
 										</small>
 									</div>
 									<label className='gdb-row-visibility'>
@@ -588,9 +603,9 @@ export default function CollectionHome() {
 								<label>
 									{t('gallery.home.presentation')}
 									<select value={rowDraft.presentation} onChange={(event) => setRowDraft({ ...rowDraft, presentation: event.target.value as HomeRow['presentation'] })}>
-										<option value='covers'>Covers</option>
-										<option value='cards'>Cards</option>
-										<option value='row'>Row</option>
+										<option value='covers'>{t('gallery.library.layout.covers')}</option>
+										<option value='cards'>{t('gallery.library.layout.cards')}</option>
+										<option value='row'>{t('gallery.library.layout.row')}</option>
 									</select>
 								</label>
 								<label>

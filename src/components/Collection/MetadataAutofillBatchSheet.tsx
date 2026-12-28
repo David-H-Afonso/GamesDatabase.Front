@@ -68,7 +68,7 @@ export const MetadataAutofillBatchSheet = ({ batch, onClose, onStop, onRetry, on
 				{batch.busy && batch.phase && (
 					<p>
 						{t(`metadata.batch.${batch.phase}`)}
-						{current ? ` · ${current.name}` : ''}
+						{current ? `, ${current.name}` : ''}
 					</p>
 				)}
 				{!batch.busy && (

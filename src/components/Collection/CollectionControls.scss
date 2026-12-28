@@ -31,6 +31,11 @@
 	border-color: var(--gdb-button);
 	color: var(--gdb-button-ink);
 }
+.gdb-button--danger {
+	background: transparent;
+	border-color: var(--error);
+	color: var(--error);
+}
 .gdb-icon-button {
 	width: 44px;
 	min-width: 44px;
@@ -152,6 +157,10 @@ body:has(dialog.gdb-sheet[open]) {
 	padding: 10px 12px;
 	font: 450 16px/1.5 var(--gdb-body);
 	color: var(--gdb-text);
+}
+.gdb-form label small {
+	color: var(--gdb-secondary);
+	font-weight: 450;
 }
 .gdb-form textarea {
 	resize: vertical;

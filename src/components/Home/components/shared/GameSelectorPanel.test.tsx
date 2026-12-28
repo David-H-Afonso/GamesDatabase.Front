@@ -26,7 +26,7 @@ describe('GameSelectorPanel', () => {
 	it('renders search input and panel titles', () => {
 		render(<GameSelectorPanel selectedGames={[]} onSelectionChange={vi.fn()} />)
 		expect(screen.getByPlaceholderText('Type a game name…')).toBeInTheDocument()
-		expect(screen.getByText('Search & Add Games')).toBeInTheDocument()
+		expect(screen.getByText('Search and add games')).toBeInTheDocument()
 	})
 
 	it('shows "No games selected yet." when selection is empty', () => {

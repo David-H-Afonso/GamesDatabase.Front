@@ -38,15 +38,22 @@ const paths = {
 	pin: 'M8 3h8 M9 3v6l-3 4v2h12v-2l-3-4V3 M12 15v7',
 	trophy: 'M8 3h8v6a4 4 0 0 1-8 0V3Z M8 5H4v3a4 4 0 0 0 4 4 m8-7h4v3a4 4 0 0 1-4 4 M12 13v6 M8 21h8 M9 19h6',
 	settings: 'M12 2.5 20.2 7.25v9.5L12 21.5l-8.2-4.75v-9.5Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
-	palette: 'M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.3-3H18a3 3 0 0 0 3-3C21 6.9 17 3 12 3Z M7.7 10h.01 M11 7.5h.01 M15 8h.01',
+	palette: 'M12 3C7 3 3 6.9 3 11.9S6.9 21 11.7 21c1.5 0 2.3-1.1 1.9-2.4-.5-1.6.5-3 2.2-3h1.7c2.1 0 3.5-1.5 3.5-3.7C21 7 17 3 12 3Z',
+	shelves: 'M3 11h18 M3 21h18 M5.5 11V4h4v7 M12.5 11V6h5v5 M6 21v-5h5v5 M14 21v-7h4v7',
 	auto: 'm13 2-9 12h7l-1 8 10-13h-7l1-7Z',
-	dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M7 7h.01 M17 7h.01 M12 12h.01 M7 17h.01 M17 17h.01',
+	dice: 'M5 9.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z M8.6 6.2l2.6-2.6a2 2 0 0 1 2.8 0l6.4 6.4a2 2 0 0 1 0 2.8l-2.9 2.9',
 	help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4 M12 17h.01',
 	logout: 'M9 21H5V3h4 M16 17l5-5-5-5 M21 12H9',
 	download: 'M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5',
 	archivelink: 'M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0Z M4 8h5 M15 8h5',
 	shield: 'm12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z m-4 9 3 3 5-6',
 } as const
+
+/** Marks inside a shape, heavier than its outline so they read at 18 pixels. */
+const dots: Partial<Record<CollectionIconName, string>> = {
+	palette: 'M7.6 12.2h.01 M9.4 8h.01 M13.9 7h.01 M17.1 10.4h.01',
+	dice: 'M6.2 12.7h.01 M10.8 12.7h.01 M8.5 15h.01 M6.2 17.3h.01 M10.8 17.3h.01 M14.6 7.6h.01 M17 10h.01',
+}
 
 export type CollectionIconName = keyof typeof paths
 export const CollectionIcon = ({ name, ...props }: SVGProps<SVGSVGElement> & { name: CollectionIconName }) => (
@@ -63,5 +70,6 @@ export const CollectionIcon = ({ name, ...props }: SVGProps<SVGSVGElement> & { n
 		aria-hidden='true'
 		{...props}>
 		<path d={paths[name]} />
+		{dots[name] && <path d={dots[name]} strokeWidth={2.3} />}
 	</svg>
 )

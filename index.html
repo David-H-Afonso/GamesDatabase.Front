@@ -22,11 +22,18 @@
 		<script>
 			;(function () {
 				var saved = null
-				try { saved = localStorage.getItem('theme') } catch (_) { /* Appearance still works without storage. */ }
+				try {
+					// The default changed: every browser starts once with the new one, and any theme chosen later stays.
+					if (localStorage.getItem('theme-default') !== 'gta-iv') {
+						localStorage.setItem('theme', 'gta-iv')
+						localStorage.setItem('theme-default', 'gta-iv')
+					}
+					saved = localStorage.getItem('theme')
+				} catch (_) { /* Appearance still works without storage. */ }
 				var aliases = { original: 'gallery', wolverine: 'wolverine-classic', gta: 'gta-vice-city' }
 				saved = aliases[saved] || saved
 				var known = ['gallery','light','dark','steam','wolverine-classic','wolverine-modern','gta-vice-city','gta-iv','gta-v','gta-vi','nintendo','playstation','xbox']
-				var theme = known.indexOf(saved) >= 0 ? saved : 'gallery'
+				var theme = known.indexOf(saved) >= 0 ? saved : 'gta-iv'
 				document.documentElement.setAttribute('data-theme', theme)
 				document.documentElement.setAttribute('data-experience', 'gallery')
 				// Add a class to prevent transitions on initial load

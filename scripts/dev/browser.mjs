@@ -31,9 +31,10 @@ export async function openBrowser({ webUrl, apiUrl }, { width = 1440, height = 9
 	await context.addInitScript(
 		([theme, language]) => {
 			localStorage.setItem('theme', theme)
+			localStorage.setItem('theme-default', 'gta-iv')
 			localStorage.setItem('i18nextLng', language)
 		},
-		[theme, language],
+		[theme, language]
 	)
 	const page = await context.newPage()
 	page.setDefaultTimeout(15_000)

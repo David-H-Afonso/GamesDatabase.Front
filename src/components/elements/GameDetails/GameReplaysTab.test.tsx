@@ -14,14 +14,14 @@ vi.mock('react-i18next', () => ({
 				'common.edit': 'Edit',
 				'common.optional': 'Optional',
 				'common.saveChanges': 'Save changes',
-				'common.saving': 'Saving...',
+				'common.saving': 'Saving…',
 				'game.replays.addReplay': 'Add replay',
 				'game.replays.confirmDelete': 'Delete this replay?',
 				'game.replays.count': count === 1 ? '1 entry' : '{{count}} entries',
 				'game.replays.editReplay': 'Edit replay',
 				'game.replays.finished': 'Finished',
 				'game.replays.grade': 'Grade (0–100)',
-				'game.replays.loading': 'Loading replays...',
+				'game.replays.loading': 'Loading replays…',
 				'game.replays.newReplay': 'New replay',
 				'game.replays.noReplays': 'No replays recorded.',
 				'game.replays.noType': 'No type',
@@ -87,7 +87,7 @@ describe('GameReplaysTab', () => {
 		const { GameReplaysTab } = await import('./GameReplaysTab')
 		renderWithProviders(<GameReplaysTab gameId={1} />)
 
-		expect(screen.getByText('Loading replays...')).toBeInTheDocument()
+		expect(screen.getByText('Loading replays…')).toBeInTheDocument()
 		await act(async () => {
 			await Promise.all([vi.mocked(getActiveGameReplayTypes).mock.results.at(-1)?.value, vi.mocked(getSpecialGameReplayType).mock.results.at(-1)?.value])
 		})

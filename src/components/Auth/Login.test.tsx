@@ -180,7 +180,7 @@ describe('Login', () => {
 		server.use(http.get(`${BASE}/users/setup-status`, () => HttpResponse.json({ defaultCredentialsAvailable: true, defaultUsername: 'Admin' })))
 		renderWithProviders(<Login />, { store })
 
-		expect(await screen.findByText(/use default credentials|usar credenciales/i)).toBeInTheDocument()
+		expect(await screen.findByText(/usar la cuenta inicial/i)).toBeInTheDocument()
 	})
 
 	it('hides the default credentials hint when the installation is already configured', async () => {
@@ -189,7 +189,7 @@ describe('Login', () => {
 
 		// Give the effect time to resolve, then assert the hint never appears.
 		await waitFor(() => expect(screen.getByRole('button', { name: /^iniciar sesión$/i })).toBeInTheDocument())
-		expect(screen.queryByText(/use default credentials|usar credenciales/i)).not.toBeInTheDocument()
+		expect(screen.queryByText(/usar la cuenta inicial/i)).not.toBeInTheDocument()
 	})
 
 	it('hides the default credentials hint when setup-status fails', async () => {
@@ -197,6 +197,6 @@ describe('Login', () => {
 		renderWithProviders(<Login />, { store })
 
 		await waitFor(() => expect(screen.getByRole('button', { name: /^iniciar sesión$/i })).toBeInTheDocument())
-		expect(screen.queryByText(/use default credentials|usar credenciales/i)).not.toBeInTheDocument()
+		expect(screen.queryByText(/usar la cuenta inicial/i)).not.toBeInTheDocument()
 	})
 })

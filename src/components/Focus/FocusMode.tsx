@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlaylists } from '@/hooks'
@@ -12,6 +12,7 @@ import type { PlaylistItem } from '@/models/api/Playlist'
 import { CollectionGameDetails as GameDetails } from '@/components/Collection/CollectionGameDetailsLazy'
 import { steamService } from '@/services/SteamService/SteamService'
 import type { Playlist, PlaylistSummary } from '@/models/api/Playlist'
+import { FocusLoading } from './FocusLoading'
 import './GalleryFocus.scss'
 import { GameArtwork } from '@/components/Collection/GameArtwork'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
@@ -87,7 +88,7 @@ const FocusQueueCard = ({ item, onMakeCurrent, onOpen, featured }: { item: Playl
 					<SampleBadge game={game} />
 					<span className='focus-queue-card__metadata'>
 						{game.platformName || t('focus.platformNotSet')}
-						{minutes != null && <> · {time}</>}
+						{minutes != null && <span>{time}</span>}
 					</span>
 				</span>
 			</button>
@@ -420,12 +421,11 @@ function OwnedFocusMode() {
 	const minutes = currentGame ? effectivePlaytime(currentGame) : null
 	const gameTime = focusHours(minutes == null ? null : minutes / 60, i18n.language)
 
+	const playedHours = (minutes ?? 0) / 60
+	const storyLeft = currentGame?.story && playedHours > 0 && !isCompleted(currentGame) ? Math.max(0, currentGame.story - playedHours) : null
+
 	if (!playlistsLoaded || (focusPlaylistId !== null && playlistLoading && !focusPlaylist)) {
-		return (
-			<div className='focus-mode focus-mode--loading' role='status'>
-				{t('common.loading')}
-			</div>
-		)
+		return <FocusLoading />
 	}
 
 	return (
@@ -491,7 +491,6 @@ function OwnedFocusMode() {
 						<div className='focus-setup__mark'>
 							<FocusMark />
 						</div>
-						<p className='focus-setup__eyebrow'>{t('focus.setupEyebrow')}</p>
 						<h2 id='focus-setup-title'>{t('focus.setupTitle')}</h2>
 						<p className='focus-setup__description'>{t('focus.setupDescription')}</p>
 						<button type='button' className='focus-primary-button' onClick={() => void createFocusPlaylist()} disabled={creating}>
@@ -547,6 +546,12 @@ function OwnedFocusMode() {
 													</span>
 												)}
 											</div>
+											{storyLeft != null && (
+												<div className='focus-spotlight__progress'>
+													<i style={{ '--done': Math.min(1, playedHours / currentGame.story!) } as CSSProperties} />
+													<small>{storyLeft >= 1 ? t('focus.storyLeft', { value: formatCollectionNumber(storyLeft, i18n.language, 0) }) : t('focus.storyOver')}</small>
+												</div>
+											)}
 											<div className='focus-spotlight__actions'>
 												<button type='button' className='focus-primary-button' onClick={() => setDetailGame(currentGame)}>
 													{t('gallery.detail.open')}

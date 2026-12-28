@@ -123,14 +123,14 @@ describe('themeSlice — initializeTheme', () => {
 		expect(next.currentTheme).toBe('gta-vice-city')
 	})
 
-	it('defaults to Gallery when localStorage is empty', () => {
+	it('defaults to GTA IV when localStorage is empty', () => {
 		// jsdom matchMedia returns false by default
 		const next = themeReducer({ ...initialState, availableThemes: ['light', 'dark'] }, initializeTheme())
-		expect(next.currentTheme).toBe('gallery')
+		expect(next.currentTheme).toBe('gta-iv')
 		expect(next.availableThemes).toContain('gallery')
 	})
 
-	it('uses the approved Gallery default independently of system dark preference', () => {
+	it('uses the GTA IV default independently of system dark preference', () => {
 		vi.spyOn(globalThis, 'matchMedia').mockReturnValueOnce({
 			matches: true,
 			media: '(prefers-color-scheme: dark)',
@@ -142,10 +142,10 @@ describe('themeSlice — initializeTheme', () => {
 			dispatchEvent: vi.fn(),
 		})
 		const next = themeReducer({ ...initialState, availableThemes: ['light', 'dark'] }, initializeTheme())
-		expect(next.currentTheme).toBe('gallery')
+		expect(next.currentTheme).toBe('gta-iv')
 	})
 
-	it('ignores invalid saved theme and falls back to Gallery', () => {
+	it('ignores invalid saved theme and falls back to GTA IV', () => {
 		localStorage.setItem('theme', 'nonexistent-theme')
 		vi.spyOn(globalThis, 'matchMedia').mockReturnValueOnce({
 			matches: true,
@@ -158,7 +158,7 @@ describe('themeSlice — initializeTheme', () => {
 			dispatchEvent: vi.fn(),
 		})
 		const next = themeReducer({ ...initialState, availableThemes: ['light', 'dark'] }, initializeTheme())
-		expect(next.currentTheme).toBe('gallery')
+		expect(next.currentTheme).toBe('gta-iv')
 	})
 })
 

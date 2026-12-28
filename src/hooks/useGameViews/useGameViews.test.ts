@@ -162,7 +162,7 @@ describe('useGameViews', () => {
 	// ── createGameView ─────────────────────────────────────────────────────────
 
 	it('createGameView() calls create thunk and returns created view', async () => {
-		const created = createGameView({ id: 99, name: 'New View' })
+		const created = createGameView({ id: 99, name: 'New view' })
 		server.use(http.post(`${BASE}/gameviews`, () => HttpResponse.json(created)))
 
 		const { result } = renderHook(() => useGameViews(), {
@@ -171,10 +171,10 @@ describe('useGameViews', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createGameView({ name: 'New View', isPublic: false, configuration: { sorting: [] } })
+			returnValue = await result.current.createGameView({ name: 'New view', isPublic: false, configuration: { sorting: [] } })
 		})
 
-		expect(returnValue).toMatchObject({ id: 99, name: 'New View' })
+		expect(returnValue).toMatchObject({ id: 99, name: 'New view' })
 	})
 
 	// ── updateGameView ─────────────────────────────────────────────────────────

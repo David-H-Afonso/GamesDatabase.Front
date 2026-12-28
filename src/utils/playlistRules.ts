@@ -26,20 +26,20 @@ const describeName = (rules: PlaylistConditions, t: Translate) => {
 	if (search?.includeTerms.length)
 		parts.push(
 			search.matchType === 'exact'
-				? `${t('gallery.search.exact')} · ${t(search.matchMode === 'all' ? 'gallery.search.allTerms' : 'gallery.search.anyTerms')}: ${search.includeTerms.join(' · ')}`
-				: t(search.matchMode === 'all' ? 'gallery.rules.includeAll' : 'gallery.rules.includeAny', { terms: search.includeTerms.join(' · ') })
+				? `${t('gallery.search.exact')}, ${t(search.matchMode === 'all' ? 'gallery.search.allTerms' : 'gallery.search.anyTerms')}: ${search.includeTerms.join(', ')}`
+				: t(search.matchMode === 'all' ? 'gallery.rules.includeAll' : 'gallery.rules.includeAny', { terms: search.includeTerms.join(', ') })
 		)
 	else if (!search && rules.search) parts.push(t('gallery.rules.legacySearch', { term: rules.search }))
-	if (search?.excludeTerms.length) parts.push(t('gallery.rules.exclude', { terms: search.excludeTerms.join(' · ') }))
+	if (search?.excludeTerms.length) parts.push(t('gallery.rules.exclude', { terms: search.excludeTerms.join(', ') }))
 	return parts
 }
 const describeCondition = (condition: PlaylistCondition, rules: PlaylistConditions, t: Translate, catalogs?: RuleCatalogs): string => {
 	const label = t(condition.label)
 	switch (condition.kind) {
 		case 'name':
-			return describeName(rules, t).join(' · ')
+			return describeName(rules, t).join(', ')
 		case 'options':
-			return `${label}: ${(rules[condition.field] as number[]).map((id) => catalogs?.[condition.catalog]?.find((value) => value.id === id)?.name ?? `#${id}`).join(' / ')}`
+			return `${label}: ${(rules[condition.field] as number[]).map((id) => catalogs?.[condition.catalog]?.find((value) => value.id === id)?.name ?? `#${id}`).join(', ')}`
 		case 'yesNo':
 			return `${label}: ${t(rules[condition.field] ? 'gallery.rules.yes' : 'gallery.rules.no')}`
 		case 'flag':
@@ -70,7 +70,7 @@ export const describePlaylistRules = (rules: PlaylistRules, t: Translate, catalo
 		.map((set) =>
 			describeConditionList(set, t, catalogs)
 				.map(({ text }) => text)
-				.join(' · ')
+				.join(', ')
 		)
 		.filter(Boolean)
 		.join(` ${t('gallery.rules.orSeparator')} `) || t('gallery.rules.allLibrary')

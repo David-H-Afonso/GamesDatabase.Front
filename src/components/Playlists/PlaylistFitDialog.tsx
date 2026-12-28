@@ -48,7 +48,7 @@ export const PlaylistFitDialog = ({ game, playlist, fit, catalogs, saving, error
 								<CollectionIcon name={unmet ? 'close' : 'check'} />
 								<span>
 									{text}
-									<span className='sr-only'> · {t(unmet ? 'gallery.fit.unmet' : 'gallery.fit.met')}</span>
+									<span className='sr-only'>, {t(unmet ? 'gallery.fit.unmet' : 'gallery.fit.met')}</span>
 								</span>
 							</li>
 						))}

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/utils/renderWithProviders'
 
@@ -33,153 +33,83 @@ const adminState = {
 describe('AdminUsers', () => {
 	beforeEach(() => vi.clearAllMocks())
 
-	async function loadComponent() {
-		const mod = await import('./AdminUsers')
-		return mod.AdminUsers
+	const renderUsers = async () => {
+		const { AdminUsers } = await import('./AdminUsers')
+		renderWithProviders(<AdminUsers />, { preloadedState: adminState as any })
+		return userEvent.setup()
+	}
+	const edit = async (user: Awaited<ReturnType<typeof renderUsers>>, name: string) => {
+		await user.click(await screen.findByRole('button', { name: `Editar a ${name}` }))
+		return within(await screen.findByRole('dialog', { name: 'Editar usuario' }))
 	}
 
-	it('renders users title', async () => {
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await screen.findByText('Player1')
-		expect(screen.getByText('Gestión de Usuarios')).toBeInTheDocument()
-	})
-
-	it('loads and displays users', async () => {
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => {
-			expect(screen.getByText('Player1')).toBeInTheDocument()
-		})
+	it('lists every account with its role and marks the current one', async () => {
+		await renderUsers()
+		expect(await screen.findByRole('button', { name: 'Editar a Player1' })).toHaveTextContent('Usuario')
+		expect(screen.getByRole('button', { name: 'Editar a Admin' })).toHaveTextContent('Administrador')
 		expect(screen.getByText('Tú')).toBeInTheDocument()
-		expect(screen.queryByText('users.badgeYou')).not.toBeInTheDocument()
 	})
 
-	it('shows user roles', async () => {
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => {
-			expect(screen.getAllByText('Admin').length).toBeGreaterThanOrEqual(1)
-			expect(screen.getByText('Standard')).toBeInTheDocument()
-		})
+	it('only offers the search with many accounts', async () => {
+		mockService.getAllUsers.mockResolvedValueOnce(Array.from({ length: 8 }, (_, index) => ({ id: index + 1, username: `Player${index + 1}`, role: 'Standard', isDefault: false })))
+		const user = await renderUsers()
+		await user.type(await screen.findByRole('searchbox'), 'player8')
+		expect(screen.getAllByRole('button', { name: /Editar a/ })).toHaveLength(1)
 	})
 
-	it('has search functionality', async () => {
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await screen.findByText('Player1')
-		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre, correo o rol...')
-		expect(searchInput).toBeInTheDocument()
+	it('creates a user', async () => {
+		const user = await renderUsers()
+		await user.click(await screen.findByRole('button', { name: 'Crear usuario' }))
+		const sheet = within(await screen.findByRole('dialog', { name: 'Nuevo usuario' }))
+		await user.type(sheet.getByLabelText('Nombre de usuario'), 'NewUser')
+		await user.type(sheet.getByLabelText(/^Correo/), 'new@fixture.test')
+		await user.click(sheet.getByRole('button', { name: 'Crear usuario' }))
+		await waitFor(() => expect(mockService.createUser).toHaveBeenCalledWith(expect.objectContaining({ username: 'NewUser', email: 'new@fixture.test' })))
+		expect(await screen.findByText('NewUser ya puede entrar.')).toBeInTheDocument()
 	})
 
-	it('filters users by search term', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const searchInput = screen.getByPlaceholderText('Buscar usuarios por nombre, correo o rol...')
-		await user.type(searchInput, 'Player')
-		expect(screen.getByText('Player1')).toBeInTheDocument()
+	it('changes the name and the language without touching the photo or the password', async () => {
+		const user = await renderUsers()
+		const sheet = await edit(user, 'Player1')
+		await user.clear(sheet.getByLabelText('Nombre de usuario'))
+		await user.type(sheet.getByLabelText('Nombre de usuario'), 'Marta')
+		await user.selectOptions(sheet.getByLabelText('Idioma predeterminado'), 'es')
+		await user.click(sheet.getByRole('button', { name: 'Guardar cambios' }))
+		await waitFor(() => expect(mockService.updateUser).toHaveBeenCalledWith(2, expect.objectContaining({ username: 'Marta', preferredLanguage: 'es' })))
+		expect(mockService.updateUser.mock.calls[0][1]).not.toHaveProperty('avatarUrl')
+		expect(mockService.changePassword).not.toHaveBeenCalled()
 	})
 
-	it('opens create user modal', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await user.click(screen.getByText('+ Crear Nuevo Usuario'))
-		expect(screen.getByText('Crear Nuevo Usuario', { selector: 'h2' })).toBeInTheDocument()
+	it('changes the password from the same screen', async () => {
+		const user = await renderUsers()
+		const sheet = await edit(user, 'Player1')
+		await user.type(sheet.getByLabelText(/^Nueva contraseña/), 'fixture-pass')
+		await user.click(sheet.getByRole('button', { name: 'Guardar cambios' }))
+		await waitFor(() => expect(mockService.changePassword).toHaveBeenCalled())
+		expect(mockService.changePassword.mock.calls[0][0]).toBe(2)
 	})
 
-	it('opens edit user modal', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const editButtons = screen.getAllByText('Editar')
-		await user.click(editButtons[0])
-		expect(screen.getByText('Editar Usuario')).toBeInTheDocument()
+	it('deletes only after saying what is lost', async () => {
+		const user = await renderUsers()
+		const sheet = await edit(user, 'Player1')
+		await user.click(sheet.getByRole('button', { name: 'Eliminar usuario' }))
+		expect(sheet.getByText(/Se borrarán Player1 y todo lo suyo/)).toBeInTheDocument()
+		expect(mockService.deleteUser).not.toHaveBeenCalled()
+		await user.click(sheet.getByRole('button', { name: 'Eliminar para siempre' }))
+		await waitFor(() => expect(mockService.deleteUser).toHaveBeenCalledWith(2))
 	})
 
-	it('submits create user form', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await user.click(screen.getByText('+ Crear Nuevo Usuario'))
-		await user.type(screen.getByLabelText('Usuario'), 'NewUser')
-		await user.type(screen.getByLabelText('Correo (opcional)'), 'new@fixture.test')
-		await user.click(screen.getByText('Crear'))
-		await waitFor(() => {
-			expect(mockService.createUser).toHaveBeenCalledWith(expect.objectContaining({ username: 'NewUser', email: 'new@fixture.test' }))
-		})
+	it('does not offer to delete your own account', async () => {
+		const user = await renderUsers()
+		const sheet = await edit(user, 'Admin')
+		expect(sheet.queryByRole('button', { name: 'Eliminar usuario' })).not.toBeInTheDocument()
 	})
 
-	it('submits edit user form (update)', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const editButtons = screen.getAllByText('Editar')
-		await user.click(editButtons[editButtons.length - 1])
-		await waitFor(() => expect(screen.getByText('Editar Usuario')).toBeInTheDocument())
-		await user.click(screen.getByText('Actualizar'))
-		await waitFor(() => {
-			expect(mockService.updateUser).toHaveBeenCalled()
-		})
-	})
-
-	it('opens delete confirm for non-default user', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const deleteButtons = screen.getAllByText('Eliminar')
-		await user.click(deleteButtons[deleteButtons.length - 1])
-		expect(screen.getByText(/¿estás seguro/i)).toBeInTheDocument()
-	})
-
-	it('confirms delete user', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const deleteButtons = screen.getAllByText('Eliminar')
-		await user.click(deleteButtons[deleteButtons.length - 1])
-		await waitFor(() => expect(screen.getByText(/¿estás seguro/i)).toBeInTheDocument())
-		await user.click(screen.getByText('Sí, Eliminar Usuario'))
-		await waitFor(() => {
-			expect(mockService.deleteUser).toHaveBeenCalledWith(2)
-		})
-	})
-
-	it('opens change password modal', async () => {
-		const C = await loadComponent()
-		const user = userEvent.setup()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => expect(screen.getByText('Player1')).toBeInTheDocument())
-		const pwButtons = screen.getAllByText('Cambiar Contraseña')
-		await user.click(pwButtons[0])
-		expect(screen.getByText(/nueva contraseña/i)).toBeInTheDocument()
-	})
-
-	it('handles load error gracefully', async () => {
+	it('says when the users could not be loaded and tries again', async () => {
 		mockService.getAllUsers.mockRejectedValueOnce(new Error('Network error'))
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await waitFor(() => {
-			expect(screen.getByText(/network error/i)).toBeInTheDocument()
-		})
-	})
-	it('assigns Spanish on creation and lets an administrator override an existing English choice', async () => {
-		mockService.getAllUsers.mockResolvedValueOnce([
-			{ id: 1, username: 'Admin', role: 'Admin', isDefault: true, preferredLanguage: null },
-			{ id: 2, username: 'Player1', role: 'Standard', isDefault: false, preferredLanguage: 'en' },
-		])
-		const C = await loadComponent()
-		renderWithProviders(<C />, { preloadedState: adminState as any })
-		await screen.findByText('Player1')
-		await userEvent.click(screen.getAllByText('Editar').at(-1)!)
-		await userEvent.selectOptions(screen.getByLabelText('Idioma predeterminado'), 'es')
-		await userEvent.click(screen.getByRole('button', { name: 'Actualizar' }))
-		await waitFor(() => expect(mockService.updateUser).toHaveBeenCalledWith(2, expect.objectContaining({ preferredLanguage: 'es' })))
+		const user = await renderUsers()
+		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron cargar los usuarios.')
+		await user.click(screen.getByRole('button', { name: /reintentar|volver a/i }))
+		expect(await screen.findByRole('button', { name: 'Editar a Player1' })).toBeInTheDocument()
 	})
 })

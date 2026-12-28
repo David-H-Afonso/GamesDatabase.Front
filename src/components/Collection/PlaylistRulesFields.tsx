@@ -358,7 +358,7 @@ export const PlaylistRulesFields = forwardRef<PlaylistRulesFieldsHandle, Props>(
 						<>
 							<strong>
 								{t('gallery.rules.matching', { count: preview.value.totalMatches })}
-								{preview.value.totalMatches !== preview.value.returnedCount ? ` · ${t('gallery.rules.afterLimits', { count: preview.value.returnedCount })}` : ''}
+								{preview.value.totalMatches !== preview.value.returnedCount ? `, ${t('gallery.rules.afterLimits', { count: preview.value.returnedCount })}` : ''}
 							</strong>
 							<p>{describePlaylistRules(effective, t, catalogs)}</p>
 							<div className='gdb-rule-preview__games'>

@@ -17,15 +17,18 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 		cy.mockApiRoutes()
 	})
 	it('Shelves include manual and automatic playlists and preserve their resolved games', () => {
-		cy.intercept('GET', `${API}/playlists`, [focus, { ...focus, id: 8, name: 'Automatic list', isAutomatic: true }])
-		cy.intercept('GET', `${API}/playlists/7`, focus)
-		cy.intercept('GET', `${API}/playlists/8`, { ...focus, id: 8, name: 'Automatic list', isAutomatic: true })
+		cy.intercept('GET', `${API}/playlists/shelves`, {
+			shelves: [
+				{ playlist: focus, gameIds: [1] },
+				{ playlist: { ...focus, id: 8, name: 'Automatic list', isAutomatic: true }, gameIds: [1] },
+			],
+			games: [firstGame],
+		})
 		cy.visit('/#/shelves')
-		cy.contains('h1', 'Your shelves').should('be.visible')
-		cy.get('.gdb-personal-shelf').should('have.length', 2)
-		cy.get('#gdb-shelf-block-7').should('contain.text', 'Dark Souls')
-		cy.get('#gdb-shelf-block-8').should('contain.text', 'Dark Souls').and('contain.text', 'Automatic list')
-		cy.get('#gdb-shelf-block-7 .gdb-shelf-title a').should('have.attr', 'href', '#/playlists/7')
+		cy.contains('h1', 'Shelves').should('be.visible')
+		cy.get('.gdb-shelf').should('have.length', 2)
+		cy.get('.gdb-shelf').each((shelf) => cy.wrap(shelf).find('.gdb-shelved-cover').should('have.length', 1).and('have.attr', 'aria-label').and('contain', 'Dark Souls'))
+		cy.contains('.gdb-shelf h3 a', 'Automatic list').should('have.attr', 'href', '#/playlists/8')
 	})
 	it('Focus management opens without adding anything or syncing Steam', () => {
 		cy.intercept('GET', `${API}/playlists`, [focus])
@@ -342,7 +345,7 @@ describe('Collection experience — real contract-shaped fixtures', () => {
 			.contains('button', /^Previous$/)
 			.click()
 		cy.get('input[name="hero"]').should('have.value', options[1].value)
-		cy.get('dialog.gdb-game-editor [aria-label="Selected in draft — Hero"]').should('be.visible')
+		cy.get('dialog.gdb-game-editor [aria-label="Selected in draft: Hero"]').should('be.visible')
 		cy.then(() => expect(saves).to.equal(0))
 		cy.get('dialog.gdb-game-editor')
 			.contains('button', /^Back to images$/)
