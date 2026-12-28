@@ -26,7 +26,7 @@
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
 	color: var(--text-tertiary);
-	border-bottom: 1px solid var(--border);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	white-space: nowrap;
 }
 
@@ -34,7 +34,7 @@
 	padding: 10px 14px;
 	height: 52px;
 	color: var(--text-primary);
-	border-bottom: 1px solid var(--border-light);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	vertical-align: middle;
 }
 
@@ -83,7 +83,6 @@
 	background: transparent;
 	color: var(--text-tertiary);
 	cursor: grab;
-	touch-action: none;
 	transition:
 		color 0.12s ease,
 		background-color 0.12s ease;
@@ -102,6 +101,11 @@
 	&:active {
 		cursor: grabbing;
 	}
+}
+
+// The page sets touch-action on every button. Without this stronger rule a finger scrolls the page and the drag is cancelled.
+.data-table .data-table__drag-handle {
+	touch-action: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -215,7 +219,7 @@
 		align-items: center;
 		gap: 6px 12px;
 		padding: 10px 12px;
-		border-bottom: 1px solid var(--border-light);
+		border-bottom: 1px solid var(--gdb-subtle-line);
 	}
 	.data-table__table tbody tr.data-table__row .data-table__td {
 		display: flex;

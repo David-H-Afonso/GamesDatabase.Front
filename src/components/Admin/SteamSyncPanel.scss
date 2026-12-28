@@ -35,7 +35,7 @@
 	&__progress {
 		margin-top: 1rem;
 		padding-top: 1rem;
-		border-top: 1px solid var(--border-color);
+		border-top: 1px solid var(--gdb-subtle-line);
 	}
 	&__status {
 		display: flex;
@@ -130,7 +130,7 @@
 .steam-sync-issues {
 	margin-top: 1rem;
 	padding-top: 0.8rem;
-	border-top: 1px solid var(--border-color);
+	border-top: 1px solid var(--gdb-subtle-line);
 	summary {
 		width: fit-content;
 		cursor: pointer;

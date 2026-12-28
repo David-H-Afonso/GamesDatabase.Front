@@ -38,7 +38,7 @@
 		td {
 			padding: 8px 10px;
 			text-align: left;
-			border-bottom: 1px solid var(--border-color-light);
+			border-bottom: 1px solid var(--gdb-subtle-line);
 		}
 
 		th {
@@ -190,7 +190,7 @@
 		align-items: center;
 		gap: 4px 12px;
 		padding: 12px;
-		border-bottom: 1px solid var(--border-light);
+		border-bottom: 1px solid var(--gdb-subtle-line);
 	}
 	.aal-table-wrapper .aal-table tbody tr.aal-row td {
 		display: flex;

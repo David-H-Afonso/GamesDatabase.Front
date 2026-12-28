@@ -218,8 +218,6 @@
 	gap: 4px 18px;
 	margin: 0 0 16px;
 	padding: 4px 0;
-	border-top: 1px solid var(--gdb-subtle-line);
-	border-bottom: 1px solid var(--gdb-subtle-line);
 	background: var(--gdb-page);
 }
 .playlist-tools[hidden] {
@@ -537,7 +535,6 @@
 .gdb-playlist-editor .playlist-form > .gdb-rules-advanced {
 	padding: 4px 0;
 	border-top: 1px solid var(--gdb-subtle-line);
-	border-bottom: 1px solid var(--gdb-subtle-line);
 }
 .gdb-playlist-editor .playlist-form__grid {
 	grid-template-columns: 1fr;

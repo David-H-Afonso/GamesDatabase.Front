@@ -232,7 +232,7 @@
 		&.wl-menu__back {
 			justify-content: flex-start;
 			margin-bottom: 4px;
-			border-bottom: 1px solid var(--gdb-line);
+			border-bottom: 1px solid var(--gdb-subtle-line);
 			border-radius: var(--gdb-radius-sm) var(--gdb-radius-sm) 0 0;
 			font-weight: 600;
 		}
@@ -314,7 +314,6 @@
 	min-height: 0;
 	overflow: auto;
 	overscroll-behavior-x: contain;
-	border-block: 1px solid var(--gdb-line);
 	scrollbar-color: var(--gdb-control) transparent;
 
 	&:focus-visible {
@@ -341,7 +340,7 @@
 		top: 0;
 		z-index: 2;
 		height: 44px;
-		border-bottom: 1px solid var(--gdb-line);
+		border-bottom: 1px solid var(--gdb-subtle-line);
 		color: var(--gdb-quiet);
 		font-size: var(--gdb-font-sm);
 		font-weight: 500;
@@ -618,7 +617,6 @@ tr[data-tone='caution'] .wl-verdict {
 
 .wl-cards {
 	scroll-margin-top: 80px;
-	border-top: 1px solid var(--gdb-line);
 
 	ul {
 		margin: 0;
@@ -977,7 +975,7 @@ tr[data-tone='caution'] .wl-verdict {
 	display: grid;
 	gap: 6px;
 	padding-top: 14px;
-	border-top: 1px solid var(--gdb-line);
+	border-top: 1px solid var(--gdb-subtle-line);
 	font-size: var(--gdb-font-sm);
 	color: var(--gdb-secondary);
 	overflow-wrap: anywhere;
@@ -1082,7 +1080,7 @@ tr[data-tone='caution'] .wl-verdict {
 	display: grid;
 	gap: 10px;
 	padding-top: 14px;
-	border-top: 1px solid var(--gdb-line);
+	border-top: 1px solid var(--gdb-subtle-line);
 	text-align: left;
 }
 

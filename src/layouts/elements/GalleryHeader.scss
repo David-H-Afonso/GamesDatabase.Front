@@ -140,7 +140,7 @@
 	justify-content: space-between;
 	gap: 16px;
 	padding: 6px var(--gdb-gutter);
-	border-bottom: 1px solid var(--gdb-line);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	color: var(--gdb-secondary);
 	font-size: var(--gdb-font-md);
 }
@@ -336,7 +336,7 @@
 		min-height: 70px;
 		padding: 6px 8px max(6px, env(safe-area-inset-bottom));
 		background: var(--gdb-header);
-		border-top: 1px solid var(--gdb-line);
+		border-top: 1px solid var(--gdb-subtle-line);
 		gap: 0;
 	}
 	.gdb-mobile-nav > a {

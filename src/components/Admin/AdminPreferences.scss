@@ -44,9 +44,7 @@
 		font-size: $font-size-lg;
 		font-weight: $font-weight-semibold;
 		color: var(--text-primary);
-		margin: 0 0 $space-lg 0;
-		padding-bottom: $space-sm;
-		border-bottom: 1px solid var(--border);
+		margin: 0 0 $space-md 0;
 
 		small {
 			margin-left: 10px;
@@ -169,7 +167,7 @@
 		justify-content: space-between;
 		gap: $space-md;
 		padding: $space-sm 0;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--gdb-subtle-line);
 	}
 	li > div {
 		display: flex;

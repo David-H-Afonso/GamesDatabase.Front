@@ -19,7 +19,7 @@
 	padding: 10px 14px;
 	position: relative;
 	width: 100%;
-	border-bottom: 1px solid var(--border-color-light);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 
 	[data-theme='light'] & {
 		background: var(--surface);

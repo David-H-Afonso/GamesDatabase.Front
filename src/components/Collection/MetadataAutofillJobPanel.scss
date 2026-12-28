@@ -3,7 +3,7 @@
 	align-items: center;
 	gap: 14px;
 	padding: 10px var(--gdb-gutter);
-	border-bottom: 1px solid var(--gdb-line);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	> svg {
@@ -177,7 +177,7 @@
 		gap: 14px;
 		justify-content: space-between;
 		padding: 18px 0;
-		border-top: 1px solid var(--gdb-line);
+		border-top: 1px solid var(--gdb-subtle-line);
 	}
 	> li > div {
 		min-width: 0;
@@ -220,7 +220,7 @@
 	flex-wrap: wrap;
 	margin-bottom: 18px;
 	padding-bottom: 14px;
-	border-bottom: 1px solid var(--gdb-line);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	span {
 		color: var(--gdb-secondary);
 		font-size: var(--gdb-font-md);

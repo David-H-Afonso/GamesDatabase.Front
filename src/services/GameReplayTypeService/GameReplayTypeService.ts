@@ -38,5 +38,5 @@ export const deleteGameReplayType = async (id: number): Promise<void> => {
 }
 
 export const reorderGameReplayTypes = async (orderedIds: number[]): Promise<void> => {
-	await customFetch<void>(routes.reorder, { method: 'POST', body: orderedIds, baseURL: environment.baseUrl })
+	await customFetch<void>(routes.reorder, { method: 'POST', body: { orderedIds }, baseURL: environment.baseUrl })
 }

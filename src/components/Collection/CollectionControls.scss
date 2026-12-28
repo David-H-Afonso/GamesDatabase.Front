@@ -78,7 +78,7 @@ body:has(dialog.gdb-sheet[open]) {
 	background: var(--gdb-surface);
 	color: var(--gdb-text);
 	border: 0;
-	border-left: 1px solid var(--gdb-line);
+	border-left: 1px solid var(--gdb-subtle-line);
 	border-radius: 0;
 	padding: 0;
 	box-shadow: 0 20px 100px #0005;
@@ -286,7 +286,7 @@ body:has(dialog.gdb-sheet[open]) {
 	margin-left: auto;
 }
 .gdb-search-options[open] {
-	border-bottom: 1px solid var(--gdb-line);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 	padding-bottom: 18px;
 }
 .gdb-search-options > .gdb-form-grid,
@@ -329,7 +329,7 @@ body:has(dialog.gdb-sheet[open]) {
 	height: 14px;
 }
 .gdb-multi-select[open] > summary {
-	border-bottom: 1px solid var(--gdb-line);
+	border-bottom: 1px solid var(--gdb-subtle-line);
 }
 .gdb-multi-select[open] > summary > .gdb-icon {
 	transform: rotate(180deg);
@@ -456,7 +456,7 @@ body:has(dialog.gdb-sheet[open]) {
 		height: 92dvh;
 		max-height: 92dvh;
 		border: 0;
-		border-top: 1px solid var(--gdb-line);
+		border-top: 1px solid var(--gdb-subtle-line);
 		border-radius: 19px 19px 0 0;
 	}
 	.gdb-sheet__head {

@@ -6,6 +6,7 @@ import { GameArtwork } from './GameArtwork'
 import { SampleBadge } from './SampleBadge'
 import { effectivePlaytime } from '@/utils/collectionFormatting'
 import { usePlayingRotation } from '@/hooks/usePlayingRotation'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import './PlayingNowSpotlight.scss'
 
 interface Props {
@@ -26,12 +27,9 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 	const selected = items.find((game) => game.id === selectedId) ?? items[0]
 	const region = useRef<HTMLElement>(null),
 		pointerPause = useRef<boolean | null>(null)
-	const rotation = usePlayingRotation(
-		region,
-		items.map((game) => game.id),
-		selected?.id,
-		onSelect
-	)
+	// On a phone the covers are one tap away, so the game only changes when asked and needs no pause button.
+	const phone = useMediaQuery('(max-width: 650px)')
+	const rotation = usePlayingRotation(region, phone ? [] : items.map((game) => game.id), selected?.id, onSelect)
 	if (!selected) return null
 	const select = (id: number) => {
 		rotation.pause()
@@ -74,7 +72,7 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 			<div className='gdb-section-heading'>
 				<h2 id={`${id}-heading`}>{title}</h2>
 				<div className='gdb-playing-heading-actions'>
-					{items.length > 1 && (
+					{items.length > 1 && !phone && (
 						<button
 							type='button'
 							className='gdb-playing-rotation'
@@ -127,18 +125,6 @@ export const PlayingNowSpotlight = ({ title, items, total, selectedId, onSelect,
 						<button type='button' className='gdb-button gdb-button--primary' onClick={open}>
 							{t('gallery.detail.open')}
 						</button>
-						{items.length > 1 && (
-							<label className='gdb-playing-picker__mobile'>
-								{t('gallery.discovery.choosePlaying')}
-								<select value={selected.id} onChange={(event) => select(Number(event.target.value))}>
-									{items.map((game) => (
-										<option key={game.id} value={game.id}>
-											{game.name}
-										</option>
-									))}
-								</select>
-							</label>
-						)}
 					</div>
 				</article>
 				{items.length > 1 && (

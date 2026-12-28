@@ -107,6 +107,13 @@ describe('Reported collection UI regressions', () => {
 		cy.then(() => expect(additions).to.equal(1))
 	})
 
+	it('leaves the gesture to the drag handle in the administration tables', () => {
+		cy.viewport(390, 844)
+		cy.visit('/admin/status')
+		// Any other value lets the browser scroll instead, and the drag is cancelled.
+		cy.get('.data-table__drag-handle').first().should('have.css', 'touch-action', 'none')
+	})
+
 	it('keeps only the outer focus ring in playlist search', () => {
 		cy.visit('/playlists/7')
 		cy.get('.playlist-add').click()

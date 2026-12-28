@@ -36,12 +36,22 @@ describe('Playing now keeps a quiet independent side list', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'View game' }))
 		expect(input.onOpen).toHaveBeenCalledWith(items[0])
 	})
-	it('the mobile native control uses the same explicit selection without opening details', () => {
-		const input = props()
-		renderWithProviders(<PlayingNowSpotlight {...input} />)
-		fireEvent.change(screen.getByRole('combobox', { name: 'Choose a game' }), { target: { value: '4' } })
-		expect(input.onSelect).toHaveBeenCalledWith(4)
-		expect(input.onOpen).not.toHaveBeenCalled()
+	it('on a phone the covers choose the game and nothing changes by itself', () => {
+		vi.useFakeTimers()
+		vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 650px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+		try {
+			const input = props()
+			renderWithProviders(<PlayingNowSpotlight {...input} />)
+			expect(screen.queryByRole('button', { name: /automatic game rotation/ })).not.toBeInTheDocument()
+			act(() => vi.advanceTimersByTime(60_000))
+			expect(input.onSelect).not.toHaveBeenCalled()
+			fireEvent.click(screen.getByRole('button', { name: 'Feature Game 4' }))
+			expect(input.onSelect).toHaveBeenCalledExactlyOnceWith(4)
+			expect(input.onOpen).not.toHaveBeenCalled()
+		} finally {
+			vi.unstubAllGlobals()
+			vi.useRealTimers()
+		}
 	})
 	it('handles no games and one game without a dead list or duplicated switcher', () => {
 		const input = props(),

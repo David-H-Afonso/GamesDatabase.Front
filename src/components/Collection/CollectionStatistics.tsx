@@ -168,7 +168,6 @@ export default function CollectionStatistics() {
 		<section className='gdb-personal-goty'>
 			<span className='gdb-personal-goty__art'>{goty.data ? <GameArtwork game={goty.data} width={130} /> : <CollectionIcon name='trophy' />}</span>
 			<div>
-				<span className='gdb-eyebrow'>{t('gallery.statistics.yourChoice')}</span>
 				<h3>{t('gallery.statistics.goty', { year })}</h3>
 				{goty.data ? (
 					<button type='button' className='gdb-goty-title' onClick={() => setGame(goty.data!)}>
@@ -206,7 +205,7 @@ export default function CollectionStatistics() {
 						type='button'
 						key={value.month}
 						aria-pressed={month === value.month}
-						aria-label={`${collectionMonth(value.month, i18n.language)}: ${value[kind]} ${t(kind === 'unlocks' ? 'gallery.statistics.unlocked' : 'gallery.statistics.recordCount', { count: value[kind] })}`}
+						aria-label={`${collectionMonth(value.month, i18n.language)}: ${kind === 'unlocks' ? `${value[kind]} ${t('gallery.statistics.unlocked')}` : t('gallery.statistics.recordCount', { count: value[kind] })}`}
 						onClick={() => setQuery({ tab: kind === 'unlocks' ? 'achievements' : 'year', month: value.month, ...(kind === 'records' ? { dates: dateKind } : {}) })}>
 						<span className='gdb-activity-bars__value'>{value[kind]}</span>
 						<span className='gdb-activity-bars__track'>
@@ -226,12 +225,9 @@ export default function CollectionStatistics() {
 			<span className='gdb-period-game__info'>
 				<time dateTime={entry.date}>{formatCollectionDate(entry.date, i18n.language)}</time>
 				<strong>{entry.game.name}</strong>
-				<span>{entry.source === 'replay' ? `${t('gallery.statistics.replayRecord')}, ${entry.type}` : t('gallery.statistics.gameRecord')}</span>
+				{entry.source === 'replay' && <span>{`${t('gallery.statistics.replayRecord')}, ${entry.type}`}</span>}
 			</span>
-			<span className='gdb-period-game__grade'>
-				{entry.grade ?? '—'}
-				<small>{entry.grade != null ? '/100' : t('gallery.statistics.notRated')}</small>
-			</span>
+			<span className='gdb-period-game__grade'>{entry.grade ?? <small>{t('gallery.statistics.notRated')}</small>}</span>
 		</button>
 	)
 	const more = (total: number) =>
@@ -244,26 +240,13 @@ export default function CollectionStatistics() {
 	const yearPanel = (stats: Statistics) => (
 		<div className='gdb-year-panel'>
 			<div className='gdb-period-controls'>
-				<div>
-					<button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>
-						{year}
-					</button>
-					{month ? (
-						<>
-							<span>/</span>
-							<strong>{collectionMonth(month, i18n.language)}</strong>
-						</>
-					) : (
-						<span>{t('gallery.statCopy.yearStory')}</span>
-					)}
-				</div>
 				{dateChoice()}
+				{month && (
+					<button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>
+						{t('gallery.statistics.allYear')}
+					</button>
+				)}
 			</div>
-			<div className='gdb-month-label'>
-				<h3>{t('gallery.statCopy.chooseMonth')}</h3>
-				<span>{t('gallery.statCopy.datesNotHours')}</span>
-			</div>
-			<p className='gdb-hint gdb-date-basis-help'>{t(dateKind === 'started' ? 'gallery.statistics.startedBasisHelp' : 'gallery.statistics.finishedBasisHelp')}</p>
 			<div className='gdb-month-navigation' role='group' aria-label={String(year)}>
 				{stats.months.map((value) => (
 					<button
@@ -275,51 +258,36 @@ export default function CollectionStatistics() {
 						<strong>{collectionMonth(value.month, i18n.language)}</strong>
 						<b>
 							{value.records}
-							<small>{t('gallery.statCopy.recordUnit', { count: value.records })}</small>
+							<small className='sr-only'>{t('gallery.statCopy.recordUnit', { count: value.records })}</small>
 						</b>
-						<span>{value.records ? t('gallery.statCopy.monthRecords', { main: value.mainRecords, replays: value.replayRecords }) : t('gallery.statCopy.noRecords')}</span>
-						<span className='gdb-month-art' aria-hidden='true'>
-							{value.artworkGame ? <GameArtwork game={value.artworkGame} width={90} decorative /> : '—'}
-						</span>
+						{value.artworkGame && (
+							<span className='gdb-month-art' aria-hidden='true'>
+								<GameArtwork game={value.artworkGame} width={90} decorative />
+							</span>
+						)}
 					</button>
 				))}
 			</div>
-			<div className='gdb-statistics-heading'>
-				<span className='gdb-eyebrow'>{t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}</span>
-				<h2>
-					{period}
-					<span className='gdb-period'>.</span>
-				</h2>
-			</div>
-			<div className='gdb-period-metrics gdb-period-metrics--year'>
+			<div className='gdb-period-metrics'>
 				<div>
 					<strong>{stats.distinctGames}</strong>
 					<span>{t('gallery.statistics.distinctGames')}</span>
 				</div>
 				<div>
-					<strong>
-						{stats.mainRecords}
-						<small> + {stats.replayRecords}</small>
-					</strong>
-					<span>{t('gallery.labels.recordKinds')}</span>
+					<strong>{stats.replayRecords}</strong>
+					<span>{t('gallery.statistics.replaysAmong')}</span>
 				</div>
 				<div>
-					<strong>
-						{stats.average == null ? '—' : number(stats.average)}
-						{stats.average != null && <small>/100</small>}
-					</strong>
-					<span>{t('gallery.statistics.average', { count: stats.ratedGames })}</span>
+					<strong>{stats.average == null ? '—' : number(stats.average)}</strong>
+					<span>{t('gallery.statistics.average')}</span>
 				</div>
 			</div>
 			<div className='gdb-year-awards'>
 				<section className='gdb-statistics-panel'>
 					<div className='gdb-section-heading'>
-						<div>
-							<span className='gdb-eyebrow'>{t('gallery.statistics.calculated')}</span>
-							<h3>{t('gallery.statistics.topGrades')}</h3>
-						</div>
+						<h3>{t('gallery.statistics.topGrades')}</h3>
 						<button type='button' className='gdb-text-button' onClick={() => changeTab('ranking')}>
-							{t('gallery.statistics.ranking')}
+							{t('gallery.common.viewAll')}
 						</button>
 					</div>
 					{stats.ranking.slice(0, 3).map(activityCard)}
@@ -328,10 +296,7 @@ export default function CollectionStatistics() {
 			</div>
 			<section className='gdb-period-records'>
 				<div className='gdb-section-heading'>
-					<div>
-						<span className='gdb-eyebrow'>{t('gallery.statistics.recordCount', { count: stats.records.length })}</span>
-						<h3>{t('gallery.statistics.periodGames')}</h3>
-					</div>
+					<h3>{t('gallery.statistics.periodGames')}</h3>
 					{stats.records.length > 0 && (
 						<button type='button' className='gdb-text-button' onClick={() => setPlaylistOpen(true)}>
 							<CollectionIcon name='playlists' />
@@ -357,6 +322,7 @@ export default function CollectionStatistics() {
 			</section>
 			<details className='gdb-metric-help'>
 				<summary>{t('gallery.statistics.completionDefinitions')}</summary>
+				<p>{t(dateKind === 'started' ? 'gallery.statistics.startedBasisHelp' : 'gallery.statistics.finishedBasisHelp')}</p>
 				<p>{t('gallery.statistics.dateHelp')}</p>
 				<p>{t('gallery.statistics.gradeHelp')}</p>
 			</details>
@@ -364,17 +330,13 @@ export default function CollectionStatistics() {
 	)
 	const achievementsPanel = (stats: Statistics) => (
 		<>
-			<div className='gdb-statistics-heading'>
-				<span className='gdb-eyebrow'>{t('gallery.statCopy.steamCurrent')}</span>
-				<h2>
-					{t('gallery.statCopy.achievementsHeading')}
-					<span className='gdb-period'>.</span>
-				</h2>
-			</div>
 			<div className='gdb-period-metrics'>
 				<div>
-					<strong>{number(stats.totals.achievementsUnlocked, 0)}</strong>
-					<span>{t('gallery.statistics.achievementTotal', { unlocked: number(stats.totals.achievementsUnlocked, 0), total: number(stats.totals.achievementsTotal, 0) })}</span>
+					<strong>
+						{number(stats.totals.achievementsUnlocked, 0)}
+						<small>{t('gallery.statistics.ofTotal', { total: number(stats.totals.achievementsTotal, 0) })}</small>
+					</strong>
+					<span>{t('gallery.statistics.unlocked')}</span>
 				</div>
 				<div>
 					<strong>{stats.totals.achievementGames}</strong>
@@ -387,12 +349,7 @@ export default function CollectionStatistics() {
 			</div>
 			<section className='gdb-statistics-panel'>
 				<div className='gdb-section-heading'>
-					<div>
-						<span className='gdb-eyebrow'>
-							{year}, {t('gallery.statistics.chartHelp')}
-						</span>
-						<h3>{t('gallery.statistics.achievementChart')}</h3>
-					</div>
+					<h3>{t('gallery.statistics.monthChart')}</h3>
 					{month && (
 						<button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>
 							{t('gallery.statistics.allYear')}
@@ -400,14 +357,10 @@ export default function CollectionStatistics() {
 					)}
 				</div>
 				{bars(stats, 'unlocks')}
-				<p className='gdb-chart-caption'>
-					{t('gallery.statistics.achievementDates')}
-					{stats.totals.unknownAchievementDates > 0 ? `, ${t('gallery.statistics.unknownDates', { count: stats.totals.unknownAchievementDates })}` : ''}
-				</p>
+				{stats.totals.unknownAchievementDates > 0 && <p className='gdb-chart-caption'>{t('gallery.statistics.unknownDates', { count: stats.totals.unknownAchievementDates })}</p>}
 			</section>
-			<div className='gdb-statistics-two-columns'>
+			<div className={`gdb-statistics-two-columns${stats.nearComplete.length ? '' : ' is-single'}`}>
 				<section className='gdb-statistics-panel'>
-					<span className='gdb-eyebrow'>{t('gallery.statistics.currentState')}</span>
 					<h3>{t('gallery.statistics.progress')}</h3>
 					<div className='gdb-progress-distribution'>
 						{stats.progressBins.map((bin) => (
@@ -421,34 +374,32 @@ export default function CollectionStatistics() {
 						))}
 					</div>
 				</section>
-				<section className='gdb-statistics-panel'>
-					<span className='gdb-eyebrow'>{t('gallery.statCopy.withinReach')}</span>
-					<h3>{t('gallery.statistics.nearComplete')}</h3>
-					<div className='gdb-near-complete'>
-						{stats.nearComplete.map((item) => (
-							<button type='button' key={item.id} onClick={() => setGame(item)}>
-								<span className='gdb-mini-cover'>
-									<GameArtwork game={item} width={66} />
-								</span>
-								<span>
-									<strong>{item.name}</strong>
-									<small>{t('gallery.home.achievements', { unlocked: item.steamAchievementsUnlocked, total: item.steamAchievementsTotal })}</small>
-								</span>
-								<b>
-									{number(((item.steamAchievementsUnlocked ?? 0) / item.steamAchievementsTotal!) * 100)}
-									<small>%</small>
-								</b>
-							</button>
-						))}
-					</div>
-				</section>
+				{stats.nearComplete.length > 0 && (
+					<section className='gdb-statistics-panel'>
+						<h3>{t('gallery.statistics.nearComplete')}</h3>
+						<div className='gdb-near-complete'>
+							{stats.nearComplete.map((item) => (
+								<button type='button' key={item.id} onClick={() => setGame(item)}>
+									<span className='gdb-mini-cover'>
+										<GameArtwork game={item} width={66} />
+									</span>
+									<span>
+										<strong>{item.name}</strong>
+										<small>{t('gallery.home.achievements', { unlocked: item.steamAchievementsUnlocked, total: item.steamAchievementsTotal })}</small>
+									</span>
+									<b>
+										{number(((item.steamAchievementsUnlocked ?? 0) / item.steamAchievementsTotal!) * 100)}
+										<small>%</small>
+									</b>
+								</button>
+							))}
+						</div>
+					</section>
+				)}
 			</div>
 			<section className='gdb-statistics-panel'>
 				<div className='gdb-section-heading'>
-					<div>
-						<span className='gdb-eyebrow'>{period}</span>
-						<h3>{t('gallery.statistics.gamesBehindUnlocks')}</h3>
-					</div>
+					<h3>{t('gallery.statistics.gamesBehindUnlocks')}</h3>
 				</div>
 				<div className='gdb-period-game-grid'>
 					{stats.unlocksByGame.slice(0, limit).map((entry) => (
@@ -479,10 +430,6 @@ export default function CollectionStatistics() {
 	)
 	const completionPanel = (stats: Statistics) => (
 		<>
-			<div className='gdb-statistics-heading'>
-				<span className='gdb-eyebrow'>{t('gallery.statistics.currentState')}</span>
-				<h2>{t('gallery.statistics.completionHeading')}</h2>
-			</div>
 			<div className='gdb-completion-choices' role='group' aria-label={t('gallery.statistics.completion')}>
 				{(
 					[
@@ -554,17 +501,10 @@ export default function CollectionStatistics() {
 		const maximum = Math.max(1, effectivePlaytime(stats.topPlaytime[0] ?? {}) ?? 0)
 		return (
 			<>
-				<div className='gdb-statistics-heading'>
-					<span className='gdb-eyebrow'>{t('gallery.statistics.accumulated')}</span>
-					<h2>
-						{t('gallery.statistics.timeHeading')}
-						<span className='gdb-period'>.</span>
-					</h2>
-				</div>
 				<div className='gdb-period-metrics'>
 					<div>
 						<strong>
-							{number(stats.totals.effectiveMinutes / 60)}
+							{number(stats.totals.effectiveMinutes / 60, 0)}
 							<small> h</small>
 						</strong>
 						<span>{t('gallery.statistics.effectiveHours')}</span>
@@ -578,53 +518,39 @@ export default function CollectionStatistics() {
 						<span>{t('gallery.statistics.missingTime')}</span>
 					</div>
 				</div>
-				<section className='gdb-statistics-panel'>
-					<div className='gdb-section-heading'>
-						<div>
-							<span className='gdb-eyebrow'>{t('gallery.statCopy.timeOverride')}</span>
+				{stats.topPlaytime.length > 0 && (
+					<section className='gdb-statistics-panel'>
+						<div className='gdb-section-heading'>
 							<h3>{t('gallery.statistics.timeRanking')}</h3>
-						</div>
-					</div>
-					<div className='gdb-playtime-ranking'>
-						{stats.topPlaytime.map((item) => (
-							<button type='button' key={item.id} onClick={() => setGame(item)}>
-								<span className='gdb-mini-cover'>
-									<GameArtwork game={item} width={66} />
-								</span>
-								<span>
-									<strong>{item.name}</strong>
-									<small>{t(playtimeSourceKey(item))}</small>
-									<i>
-										<b style={{ width: `${((effectivePlaytime(item) ?? 0) / maximum) * 100}%` }} />
-									</i>
-								</span>
-								<b>{hours(effectivePlaytime(item))}</b>
+							<button type='button' className='gdb-text-button' onClick={() => metric('timed', t('gallery.statistics.recorded'))}>
+								{t('gallery.common.viewAll')}
 							</button>
-						))}
-					</div>
-				</section>
-				<section className='gdb-monthly-time-state'>
-					<CollectionIcon name='clock' />
-					<div>
-						<h3>{t('gallery.statistics.monthlyTime')}</h3>
-						<p>{t('gallery.statistics.monthlyTimeHelp')}</p>
-					</div>
-					<button type='button' className='gdb-text-button' onClick={() => metric('timed', t('gallery.statistics.recorded'))}>
-						{t('gallery.common.viewAll')}
-					</button>
-				</section>
+						</div>
+						<div className='gdb-playtime-ranking'>
+							{stats.topPlaytime.map((item) => (
+								<button type='button' key={item.id} onClick={() => setGame(item)}>
+									<span className='gdb-mini-cover'>
+										<GameArtwork game={item} width={66} />
+									</span>
+									<span>
+										<strong>{item.name}</strong>
+										<small>{t(playtimeSourceKey(item))}</small>
+										<i>
+											<b style={{ width: `${((effectivePlaytime(item) ?? 0) / maximum) * 100}%` }} />
+										</i>
+									</span>
+									<b>{hours(effectivePlaytime(item))}</b>
+								</button>
+							))}
+						</div>
+					</section>
+				)}
 			</>
 		)
 	}
 	const rankingPanel = (stats: Statistics) => (
 		<>
 			<div className='gdb-ranking-controls'>
-				<div className='gdb-ranking-period'>
-					<button type='button' className='gdb-text-button' onClick={() => setQuery({ month: undefined })}>
-						{year}
-					</button>
-					<span>{month ? collectionMonth(month, i18n.language) : t('gallery.statCopy.yearStory')}</span>
-				</div>
 				<label>
 					{t('gallery.statistics.scope')}
 					<select value={allRanking ? 'all' : 'period'} onChange={(event) => setQuery({ scope: event.target.value === 'all' ? 'all' : undefined })}>
@@ -647,30 +573,17 @@ export default function CollectionStatistics() {
 					</label>
 				)}
 			</div>
-			<div className='gdb-statistics-heading gdb-ranking-heading'>
-				<span className='gdb-eyebrow'>{t('gallery.statCopy.ownRatings')}</span>
-				<h2>
-					{allRanking ? t('gallery.statistics.allCollection') : period}
-					<span className='gdb-period'>.</span>
-				</h2>
-				<p>
-					{t('gallery.statCopy.rankedGames', { count: stats.ranking.length })}. {t('gallery.statCopy.notGoty')}
-				</p>
-			</div>
 			<div className='gdb-ranking-podium'>
 				{stats.ranking.slice(0, 3).map((entry) => (
 					<button type='button' key={entry.id} onClick={() => setGame(entry.game)}>
 						<span className='gdb-ranking-podium__cover'>
 							<GameArtwork game={entry.game} width={190} />
-							<b>{String(stats.ranking.findIndex((value) => value.grade === entry.grade) + 1).padStart(2, '0')}</b>
+							<b>{stats.ranking.findIndex((value) => value.grade === entry.grade) + 1}</b>
 						</span>
 						<span>
 							<strong>{entry.game.name}</strong>
-							<small>{entry.source === 'replay' ? `${entry.type}, ${t('gallery.statistics.replayRecord')}` : t('gallery.statCopy.mainGrade')}</small>
-							<b>
-								{entry.grade}
-								<small>/100</small>
-							</b>
+							{entry.source === 'replay' && <small>{`${entry.type}, ${t('gallery.statistics.replayRecord')}`}</small>}
+							<b>{entry.grade}</b>
 						</span>
 					</button>
 				))}
@@ -678,7 +591,7 @@ export default function CollectionStatistics() {
 			<div className='gdb-ranking-list'>
 				{stats.ranking.slice(3, limit + 3).map((entry) => (
 					<button type='button' key={entry.id} onClick={() => setGame(entry.game)}>
-						<span className='gdb-ranking-number'>{String(stats.ranking.findIndex((value) => value.grade === entry.grade) + 1).padStart(2, '0')}</span>
+						<span className='gdb-ranking-number'>{stats.ranking.findIndex((value) => value.grade === entry.grade) + 1}</span>
 						<span className='gdb-mini-cover'>
 							<GameArtwork game={entry.game} width={66} />
 						</span>
@@ -689,28 +602,21 @@ export default function CollectionStatistics() {
 								{entry.date ? `, ${formatCollectionDate(entry.date, i18n.language)}` : ''}
 							</small>
 						</span>
-						<b>
-							{entry.grade}
-							<small>/100</small>
-						</b>
+						<b>{entry.grade}</b>
 					</button>
 				))}
 			</div>
 			{more(stats.ranking.length - 3)}
-			<p className='gdb-stats-honesty'>{t('gallery.statistics.gradeHelp')}</p>
+			<details className='gdb-metric-help'>
+				<summary>{t('gallery.statistics.completionDefinitions')}</summary>
+				<p>{t('gallery.statistics.gradeHelp')}</p>
+			</details>
 		</>
 	)
 	const developersPanel = (stats: Statistics) => {
 		const assigned = stats.developers.reduce<number>((sum, group) => sum + group.count, 0)
 		return (
 			<>
-				<div className='gdb-statistics-heading gdb-developer-heading'>
-					<span className='gdb-eyebrow'>{t('gallery.statistics.allCollection')}</span>
-					<h2>
-						{t('gallery.statistics.studiosHeading')}
-						<span className='gdb-period'>.</span>
-					</h2>
-				</div>
 				<div className='gdb-developer-coverage'>
 					<span>{t('gallery.statistics.studioCoverage', { count: assigned, total: stats.totals.totalGames })}</span>
 					<button
@@ -739,7 +645,7 @@ export default function CollectionStatistics() {
 									<h3>{group.name}</h3>
 									<p>
 										{t('gallery.statistics.studioGrade', { count: group.count, rated: group.ratedCount })}
-										{group.average != null ? `, ${number(group.average)}/100` : ''}
+										{group.average != null ? `, ${t('gallery.statistics.studioAverage', { value: number(group.average) })}` : ''}
 									</p>
 									<button type='button' className='gdb-text-button' onClick={() => metric('developer', group.name, undefined, group.name)}>
 										{t('gallery.common.viewAll')}
@@ -773,52 +679,36 @@ export default function CollectionStatistics() {
 			<div className='gdb-overview-metrics'>
 				{(
 					[
-						['timed', 'gallery.statistics.recorded', number(stats.totals.effectiveMinutes / 60), 'h', 'gallery.statCopy.manualPriority'],
-						['all', 'gallery.statistics.collection', number(stats.totals.totalGames, 0), t('command.games').toLocaleLowerCase(i18n.language), 'gallery.statCopy.viewCollection'],
-						[
-							'completed',
-							'gallery.statistics.completed',
-							number(stats.totals.completedGames, 0),
-							t('command.games').toLocaleLowerCase(i18n.language),
-							'gallery.statCopy.viewCriteria',
-						],
+						['timed', 'gallery.statistics.recorded', number(stats.totals.effectiveMinutes / 60, 0), 'h'],
+						['all', 'gallery.statistics.collection', number(stats.totals.totalGames, 0), ''],
+						['completed', 'gallery.statistics.completed', number(stats.totals.completedGames, 0), ''],
 					] as const
-				).map(([key, label, value, unit, hint]) => (
+				).map(([key, label, value, unit]) => (
 					<button type='button' key={key} onClick={() => metric(key, t(label))}>
 						<span>{t(label)}</span>
 						<strong>
 							{value}
-							<small>{unit}</small>
+							{unit && <small>{unit}</small>}
 						</strong>
-						<small>{t(hint)}</small>
 					</button>
 				))}
-			</div>
-			<div className='gdb-statistics-date-basis'>
-				{dateChoice()}
-				<p className='gdb-hint'>{t(dateKind === 'started' ? 'gallery.statistics.startedBasisHelp' : 'gallery.statistics.finishedBasisHelp')}</p>
 			</div>
 			<div className='gdb-overview-charts'>
 				<section className='gdb-statistics-panel'>
 					<div className='gdb-section-heading'>
-						<div>
-							<span className='gdb-eyebrow'>
-								{year}, {t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}
-							</span>
-							<h2>{t('gallery.statistics.monthChart')}</h2>
-						</div>
+						<h2>{t('gallery.statistics.monthChart')}</h2>
 						<button type='button' className='gdb-text-button' onClick={() => changeTab('year')}>
 							{t('gallery.statCopy.explore')}
 						</button>
 					</div>
+					{dateChoice()}
 					{bars(stats, 'records')}
 				</section>
 				<section className='gdb-statistics-panel gdb-achievements-overview'>
-					<span className='gdb-eyebrow'>{t('gallery.statCopy.achievementCache')}</span>
 					<h2>{t('gallery.statCopy.eachAchievement')}</h2>
 					<strong>
 						{number(stats.totals.achievementsUnlocked, 0)}
-						<small> / {number(stats.totals.achievementsTotal, 0)}</small>
+						<small> {t('gallery.statistics.achievementTotal', { total: number(stats.totals.achievementsTotal, 0) })}</small>
 					</strong>
 					<div
 						className='gdb-achievement-track'
@@ -839,16 +729,12 @@ export default function CollectionStatistics() {
 				<div>
 					<section className='gdb-year-preview'>
 						<div>
-							<span className='gdb-eyebrow'>{t(dateKind === 'started' ? 'gallery.statCopy.startedDates' : 'gallery.statCopy.finishedDates')}</span>
-							<h2>
-								{year}
-								<span className='gdb-period'>.</span>
-							</h2>
+							<h2>{t('gallery.statCopy.yearInGames', { year })}</h2>
 							<p>
-								{t('gallery.common.games', { count: stats.distinctGames })}, {t('gallery.statistics.recordCount', { count: stats.records.length })}
+								{t('gallery.common.games', { count: stats.distinctGames })}
+								{stats.replayRecords > 0 && `, ${t('gallery.statistics.replaysIncluded', { count: stats.replayRecords })}`}
 							</p>
-							<small>{t('gallery.statistics.records', { main: stats.mainRecords, replays: stats.replayRecords })}</small>
-							<button type='button' className='gdb-button gdb-button--primary' onClick={() => changeTab('year')}>
+							<button type='button' className='gdb-text-button' onClick={() => changeTab('year')}>
 								{t('gallery.common.viewAll')}
 							</button>
 						</div>
@@ -863,7 +749,6 @@ export default function CollectionStatistics() {
 					{gotyPanel()}
 				</div>
 				<aside className='gdb-collection-breakdown'>
-					<span className='gdb-eyebrow'>{t('gallery.statCopy.allYearsCurrent')}</span>
 					<h2>{t('gallery.statCopy.libraryState')}</h2>
 					{stats.byStatus.length > 0 ? (
 						<div className='gdb-status-distribution' role='img' aria-label={stats.byStatus.map((status) => `${status.name}: ${status.count}`).join('; ')}>
@@ -896,12 +781,8 @@ export default function CollectionStatistics() {
 						)}
 					</div>
 					<div className='gdb-steam-time'>
-						<span>Steam</span>
-						<strong>
-							{number(stats.totals.steamMinutes / 60)}
-							<small> h</small>
-						</strong>
-						<p>{t('gallery.statistics.monthlyTimeHelp')}</p>
+						<span>{t('gallery.statistics.steamHours')}</span>
+						<strong>{hours(stats.totals.steamMinutes)}</strong>
 					</div>
 				</aside>
 			</div>
@@ -915,8 +796,8 @@ export default function CollectionStatistics() {
 					] as const
 				).map(([key, count, label]) => (
 					<button type='button' key={key} onClick={() => metric(key, t(label))}>
-						<b>{count}</b>
 						<span>{t(label)}</span>
+						<b>{number(count, 0)}</b>
 					</button>
 				))}
 			</div>
@@ -927,16 +808,13 @@ export default function CollectionStatistics() {
 		<section className='gdb-page gdb-statistics-page' aria-busy={resource.loading || (tab === 'completion' && completion.loading)}>
 			<div className='gdb-page-heading'>
 				<div className='gdb-page-title'>
-					<h1>
-						{t('gallery.statistics.title')}
-						<span className='gdb-period'>.</span>
-					</h1>
+					<h1>{t('gallery.statistics.title')}</h1>
 					<span className='gdb-count'>
 						{username}
 						{data ? `, ${t('gallery.common.games', { count: data.totals.totalGames })}` : ''}
 					</span>
 				</div>
-				{tab === 'replay' ? null : dated ? (
+				{dated ? (
 					<label className='gdb-year-select'>
 						<span>{t('gallery.statistics.yearLabel')}</span>
 						<select value={year} onChange={(event) => setQuery({ year: event.target.value, month: undefined })}>
@@ -949,9 +827,7 @@ export default function CollectionStatistics() {
 								))}
 						</select>
 					</label>
-				) : (
-					<span className='gdb-all-years'>{t('gallery.statistics.allYears')}</span>
-				)}
+				) : null}
 			</div>
 			<nav ref={navigation} className='gdb-statistics-navigation' aria-label={t('gallery.statistics.title')}>
 				{tabs.map((value) => (

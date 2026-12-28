@@ -92,9 +92,7 @@ export default function CollectionHome() {
 		const source = row.source
 		return (
 			result?.sourceName ||
-			(source.kind === 'playlist'
-				? lists.find((list) => list.id === source.playlistId)?.name
-				: undefined) ||
+			(source.kind === 'playlist' ? lists.find((list) => list.id === source.playlistId)?.name : undefined) ||
 			t(
 				(
 					{
@@ -218,7 +216,6 @@ export default function CollectionHome() {
 				<button type='button' key={label} onClick={() => navigate(path)}>
 					<span>{t(label)}</span>
 					<strong>{formatCollectionNumber(count, i18n.language, 0)}</strong>
-					<small>{t(label === 'gallery.statistics.unlocked' ? 'gallery.statistics.goStatistics' : 'gallery.common.viewAll')}</small>
 				</button>
 			))}
 		</div>
@@ -275,7 +272,6 @@ export default function CollectionHome() {
 						</button>
 					</div>
 				</div>
-				{row.source.kind === 'recommendations' && <p className='gdb-home-daily-boundary'>{t('gallery.discovery.daily')}</p>}
 				<CollectionRail id={`home-rail-${row.id}`} label={name} className={`gdb-home-rail presentation-${row.presentation}`}>
 					{result.items.map((item) => tile(item, row.presentation))}
 				</CollectionRail>

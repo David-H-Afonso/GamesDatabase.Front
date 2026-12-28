@@ -159,7 +159,7 @@
 			color: var(--text-primary);
 			margin: 0 0 $space-lg 0;
 			padding-bottom: $space-sm;
-			border-bottom: 1px solid var(--border);
+			border-bottom: 1px solid var(--gdb-subtle-line);
 		}
 	}
 
@@ -413,7 +413,7 @@
 
 	&__user-body {
 		padding: $space-lg;
-		border-top: 1px solid var(--border);
+		border-top: 1px solid var(--gdb-subtle-line);
 		background: var(--bg-primary);
 	}
 }

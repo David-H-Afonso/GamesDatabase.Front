@@ -15,11 +15,6 @@
 .gdb-home-sections > :first-child > .gdb-section-heading {
 	padding-right: 54px;
 }
-.gdb-home-daily-boundary {
-	font: 450 12px/1.5 var(--gdb-body);
-	color: var(--gdb-secondary);
-	margin: -10px 0 15px !important;
-}
 .gdb-home-spotlight {
 	min-height: 352px;
 	position: relative;
@@ -49,6 +44,10 @@
 	height: 100%;
 	object-fit: cover;
 	object-position: 50% 40%;
+}
+// The name is already written over the picture.
+.gdb-home-spotlight__art .gdb-art-empty > * {
+	display: none;
 }
 .gdb-home-spotlight__art:focus-visible {
 	outline-offset: -5px;
@@ -245,8 +244,7 @@
 	grid-column: 2;
 }
 .gdb-home-summary {
-	padding: 23px 0 26px;
-	border-block: 1px solid var(--gdb-subtle-line);
+	padding: 6px 0 26px;
 }
 .gdb-home-summary .gdb-section-heading {
 	margin-bottom: 18px;
@@ -254,46 +252,33 @@
 .gdb-home-stats {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.gdb-home-stats > button {
-	display: flex;
-	align-items: baseline;
-	flex-wrap: wrap;
-	gap: 8px 18px;
-	padding: 0 30px;
-	min-height: 70px;
-	text-align: left;
-	border: 0;
-	background: transparent;
-	color: var(--gdb-text);
-	cursor: pointer;
-}
-.gdb-home-stats > button:first-child {
-	padding-left: 0;
-}
-.gdb-home-stats > button + button {
-	border-left: 1px solid var(--gdb-line);
-}
-.gdb-home-stats > button > span {
-	font-size: var(--gdb-font-sm);
-	color: var(--gdb-secondary);
-	flex: 1;
-}
-.gdb-home-stats strong {
-	font: 500 38px/1.1 var(--gdb-display);
-	letter-spacing: -1px;
-}
-.gdb-home-stats small {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	font-size: var(--gdb-font-xs);
-	color: var(--gdb-accent);
-}
-.gdb-home-stats small > .gdb-icon {
-	width: 14px;
-	height: 14px;
+	overflow: hidden;
+	border: 1px solid var(--gdb-subtle-line);
+	border-radius: var(--gdb-radius-lg);
+	background: var(--gdb-surface);
+	> button {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+		padding: 16px 24px;
+		border: 0;
+		background: transparent;
+		color: var(--gdb-text);
+		text-align: left;
+		cursor: pointer;
+	}
+	> button + button {
+		border-left: 1px solid var(--gdb-subtle-line);
+	}
+	span {
+		font-size: var(--gdb-font-sm);
+		color: var(--gdb-secondary);
+	}
+	strong {
+		font: 500 24px/1.25 var(--gdb-display);
+		letter-spacing: -0.6px;
+	}
 }
 .gdb-home-loading {
 	--gdb-loading: linear-gradient(160deg, var(--gdb-raised), var(--gdb-surface) 75%);
@@ -456,16 +441,6 @@
 		max-width: 64%;
 		padding: 28px;
 	}
-	.gdb-home-stats > button {
-		padding-inline: 20px;
-		gap: 8px 12px;
-	}
-	.gdb-home-stats > button > span {
-		font-size: var(--gdb-font-sm);
-	}
-	.gdb-home-stats strong {
-		font-size: 33px;
-	}
 }
 @media (max-width: 850px) {
 	.gdb-home-spotlight__content {
@@ -487,20 +462,21 @@
 		width: 245px;
 		min-width: 245px;
 	}
-	.gdb-home-stats > button {
-		flex-direction: column;
-		gap: 9px;
-		padding-inline: 19px;
-	}
-	.gdb-home-stats > button > span {
-		flex: none;
-		font-size: var(--gdb-font-sm);
-	}
-	.gdb-home-stats strong {
-		font-size: 36px;
-	}
 }
 @media (max-width: 650px) {
+	.gdb-home-stats {
+		> button {
+			justify-content: space-between;
+			padding: 12px;
+		}
+		span {
+			font-size: var(--gdb-font-xs);
+			line-height: 1.4;
+		}
+		strong {
+			font-size: 20px;
+		}
+	}
 	.gdb-home-page > .gdb-page-heading {
 		margin-bottom: 20px;
 	}
@@ -527,54 +503,34 @@
 		padding: 0;
 		gap: 4px;
 	}
+	// The whole picture opens the game, with its name written over it.
 	.gdb-home-spotlight {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		border-radius: var(--gdb-radius-lg);
 		min-height: 0;
-		background: var(--gdb-surface);
-		color: var(--gdb-text);
-		border: 1px solid var(--gdb-subtle-line);
-	}
-	.gdb-home-spotlight__art {
-		position: relative;
-		inset: auto;
-		z-index: 0;
-		height: 158px;
-		min-height: 158px;
-		width: 100%;
+		aspect-ratio: 16 / 10;
 	}
 	.gdb-home-spotlight__shade {
-		display: none;
+		background: linear-gradient(0deg, #16121df2, #16121db8 38%, transparent 78%);
 	}
 	.gdb-home-spotlight__content {
 		max-width: none;
-		width: 100%;
-		padding: 22px 21px 19px;
-		pointer-events: auto;
+		padding: 16px;
 	}
 	.gdb-home-spotlight__content > p {
 		font-size: var(--gdb-font-xs);
-		color: var(--gdb-secondary);
-		margin-bottom: 11px;
+		margin-bottom: 4px;
 	}
 	.gdb-home-spotlight h3 {
-		font-size: 31px;
-		letter-spacing: -0.85px;
-		line-height: 1.09;
+		font-size: 24px;
+		letter-spacing: -0.5px;
+		line-height: 1.15;
 	}
 	.gdb-home-playing__details {
 		font-size: var(--gdb-font-xs);
-		color: var(--gdb-secondary);
-		gap: 10px 17px;
-		margin-top: 15px;
+		gap: 4px 14px;
+		margin-top: 6px;
 	}
 	.gdb-home-spotlight__content > .gdb-button {
-		margin-top: 20px;
-		font-size: var(--gdb-font-sm);
-		min-height: 44px;
-		gap: 23px;
+		display: none;
 	}
 	.gdb-home-rail {
 		gap: 17px;
@@ -602,37 +558,8 @@
 	.gdb-home-game > span > b {
 		font-size: var(--gdb-font-sm);
 	}
-	.gdb-home-summary {
-		padding-block: 21px 23px;
-	}
 	.gdb-home-summary .gdb-section-heading h2 {
 		font-size: var(--gdb-font-xl);
-	}
-	.gdb-home-stats > button {
-		padding-inline: 13px;
-		gap: 7px;
-	}
-	.gdb-home-stats > button:first-child {
-		padding-left: 0;
-	}
-	.gdb-home-stats > button:last-child {
-		padding-right: 0;
-	}
-	.gdb-home-stats > button > span {
-		font-size: var(--gdb-font-xs);
-		line-height: 1.6;
-		min-height: 32px;
-	}
-	.gdb-home-stats strong {
-		font-size: 32px;
-		letter-spacing: -0.8px;
-	}
-	.gdb-home-stats small {
-		font-size: var(--gdb-font-xs);
-		gap: 3px;
-	}
-	.gdb-home-stats small > .gdb-icon {
-		width: 12px;
 	}
 	.gdb-home-row-setting {
 		padding: 13px 13px 6px;

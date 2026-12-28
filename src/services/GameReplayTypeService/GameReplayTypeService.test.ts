@@ -64,6 +64,6 @@ describe('GameReplayTypeService', () => {
 	it('reorderGameReplayTypes calls POST with orderedIds', async () => {
 		mockFetch.mockResolvedValue(undefined)
 		await reorderGameReplayTypes([1, 2, 3])
-		expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('reorder'), expect.objectContaining({ method: 'POST', body: [1, 2, 3] }))
+		expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('reorder'), expect.objectContaining({ method: 'POST', body: { orderedIds: [1, 2, 3] } }))
 	})
 })

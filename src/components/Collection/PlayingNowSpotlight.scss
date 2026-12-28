@@ -143,9 +143,6 @@
 		line-height: 1.4;
 	}
 }
-.gdb-playing-picker__mobile {
-	display: none;
-}
 .gdb-playing-list__meta {
 	display: flex;
 	align-items: center;
@@ -209,33 +206,43 @@
 	}
 	.gdb-playing-layout {
 		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
 	}
+	// The covers become a strip under the picture, edge to edge.
 	.gdb-playing-list {
-		display: none;
+		align-self: auto;
+		margin-inline: -18px;
 	}
-	.gdb-home-spotlight__content > .gdb-sample-badge {
-		color: var(--gdb-secondary);
-		border-color: var(--gdb-line);
+	.gdb-playing-list__games,
+	.gdb-playing-list__games.is-complete {
+		flex-direction: row;
+		gap: 8px;
+		max-height: none;
+		padding: 4px 18px;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
 	}
-	.gdb-playing-picker__mobile {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin-top: 14px;
-		font: 450 13px/1.5 var(--gdb-body);
-		color: var(--gdb-secondary);
-		select {
-			min-height: 44px;
-			flex: 1;
-			width: 0;
-			min-width: 0;
-			font: 450 16px var(--gdb-body);
-			background: transparent;
-			color: var(--gdb-text);
-			border: 0;
-			border-bottom: 1px solid var(--gdb-line);
-			border-radius: 0;
-			padding: 8px 0;
+	.gdb-playing-list__game {
+		width: auto;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--gdb-radius-md);
+		opacity: 0.6;
+		&[aria-pressed='true'] {
+			outline: 2px solid var(--gdb-accent);
+			outline-offset: 1px;
+			opacity: 1;
 		}
+	}
+	.gdb-playing-list__cover {
+		flex-basis: 48px;
+		width: 48px;
+		height: 72px;
+		border-radius: var(--gdb-radius-md);
+	}
+	.gdb-playing-list__label {
+		display: none;
 	}
 }
