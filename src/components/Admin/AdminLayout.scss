@@ -101,14 +101,6 @@
 		letter-spacing: -0.8px;
 		overflow-wrap: anywhere;
 	}
-	.admin-content .admin-header .header-actions {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		min-width: 0;
-		max-width: 100%;
-	}
 	.admin-content .admin-header button {
 		min-height: 44px;
 		font: 550 13px/1.4 var(--gdb-body);
@@ -119,11 +111,6 @@
 		background: var(--gdb-button);
 		color: var(--gdb-button-ink);
 		border: 1px solid var(--gdb-button);
-	}
-	.admin-content .admin-header .header-actions > .btn.btn-primary {
-		background: var(--gdb-button);
-		color: var(--gdb-button-ink);
-		border-color: var(--gdb-button);
 	}
 	.admin-content .admin-header .btn-secondary {
 		background: transparent;
@@ -222,9 +209,6 @@ body.has-app-bg .admin-layout {
 	.admin-layout .admin-content .admin-header:not(:has(> :nth-child(2))) {
 		display: contents;
 	}
-	.admin-layout .admin-content .admin-header .header-actions {
-		width: 100%;
-	}
 }
 @media (max-width: 650px) {
 	.admin-layout .admin-body {
@@ -234,29 +218,6 @@ body.has-app-bg .admin-layout {
 	}
 	.admin-layout .admin-content .admin-header {
 		margin-bottom: 16px;
-	}
-	.admin-layout .admin-content .admin-header .header-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-	.admin-layout .admin-content .admin-header .header-actions > button {
-		width: 100%;
-		min-width: 0;
-	}
-	// An odd main action takes the whole row instead of leaving a gap.
-	.admin-layout .admin-content .admin-header .header-actions > button:last-child:nth-child(odd):not(:only-child) {
-		grid-column: 1 / -1;
-	}
-	.admin-layout .admin-content .controls {
-		flex-wrap: wrap;
-		min-width: 0;
-	}
-	.admin-layout .admin-content .controls .search-input {
-		width: 100%;
-		max-width: 100%;
-		min-width: 0;
-		font-size: var(--gdb-font-lg);
-		min-height: 44px;
 	}
 	.admin-layout .admin-content :is(input:not([type='checkbox'], [type='radio'], [type='color']), select, textarea) {
 		font-size: var(--gdb-font-lg);

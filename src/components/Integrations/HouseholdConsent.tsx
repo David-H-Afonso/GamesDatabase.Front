@@ -174,5 +174,3 @@ export const HouseholdConsent = ({ onRedirect }: HouseholdConsentProps) => {
 		</main>
 	)
 }
-
-export default HouseholdConsent

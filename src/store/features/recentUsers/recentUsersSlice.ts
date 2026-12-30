@@ -58,13 +58,8 @@ const recentUsersSlice = createSlice({
 			state.users = state.users.filter((u) => u.username !== action.payload)
 			saveRecentUsers(state.users)
 		},
-
-		clearRecentUsers: (state) => {
-			state.users = []
-			localStorage.removeItem('recentUsers')
-		},
 	},
 })
 
-export const { addRecentUser, removeRecentUser, clearRecentUsers } = recentUsersSlice.actions
+export const { addRecentUser, removeRecentUser } = recentUsersSlice.actions
 export default recentUsersSlice.reducer

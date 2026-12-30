@@ -92,7 +92,6 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 		setDescending,
 		changeSort,
 		sortedItems,
-		adviceFor,
 		filterValue,
 		filters,
 		setFilters,

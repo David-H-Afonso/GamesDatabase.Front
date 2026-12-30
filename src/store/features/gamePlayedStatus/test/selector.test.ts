@@ -1,13 +1,4 @@
-import {
-	selectPlayedStatuses,
-	selectActivePlayedStatuses,
-	selectPlayedLoading,
-	selectPlayedError,
-	selectPlayedPagination,
-	selectPlayedFilters,
-	selectPlayedState,
-	selectPlayedById,
-} from '../selector'
+import { selectPlayedStatuses, selectActivePlayedStatuses, selectPlayedLoading, selectPlayedError, selectPlayedPagination } from '../selector'
 import type { RootState } from '@/store'
 
 const played = [
@@ -47,21 +38,5 @@ describe('gamePlayedStatus selectors', () => {
 
 	it('selectPlayedPagination returns pagination', () => {
 		expect(selectPlayedPagination(makeState())).toEqual(expect.objectContaining({ totalCount: 2 }))
-	})
-
-	it('selectPlayedFilters returns filters', () => {
-		expect(selectPlayedFilters(makeState())).toEqual({})
-	})
-
-	it('selectPlayedState returns full slice', () => {
-		expect(selectPlayedState(makeState())).toEqual(expect.objectContaining({ playedStatuses: played }))
-	})
-
-	it('selectPlayedById finds status', () => {
-		expect(selectPlayedById(makeState(), 2)).toEqual(played[1])
-	})
-
-	it('selectPlayedById returns null for missing', () => {
-		expect(selectPlayedById(makeState(), 999)).toBeNull()
 	})
 })

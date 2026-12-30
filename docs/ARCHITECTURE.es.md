@@ -16,7 +16,7 @@ Rutas / app shells
 
 - `src/components/Collection`: Inicio, estadísticas, estanterías, ficha/editor,
   metadatos y sheets nativas compartidas.
-- `src/components/Home`: Biblioteca completa, filtros, vistas y acciones por lotes.
+- `src/components/Home`: Biblioteca completa, filtros, playlists fijadas y acciones por lotes.
 - `src/components/Onboarding`: coordinación de la guía por cuenta y capítulos.
 - `src/components/Admin`: catálogos/herramientas propias y usuarios privilegiados.
 - `src/models/api`, `src/services`, `src/environments/apiRoutes.ts`: contratos HTTP.
@@ -66,11 +66,9 @@ o cambiar de cuenta.
 La guía viene de la API, no de una marca global del navegador. Los ejemplos se
 añaden solo al aceptarlos. Borrar congela IDs/timestamps de juegos/listas hasta
 confirmar: otro cambio obliga a revisar de nuevo.
-El capítulo Vistas crea explícitamente tres vistas normales localizadas; limpiar
-ejemplos no las posee ni borra. Campos de capacidad conservan la UX con API anterior.
-Los atajos reservan dos plazas persistidas en servidor y completan huecos con uso
-reciente. Las chinchetas se fusionan aparte de configuración/uso y se rechazan
-lecturas anteriores a fijar. La rotación de Jugando es un temporizador UI visible
+Con los juegos de ejemplo se crean una playlist manual y tres automáticas.
+La Biblioteca muestra como atajos las playlists fijadas y, si faltan, las últimas
+abiertas en ese navegador. La rotación de Jugando es un temporizador UI visible
 de20s, no sync ni worker; tiene guardas de visibilidad/diálogos/movimiento/interacción.
 
 ## Presentación y pruebas

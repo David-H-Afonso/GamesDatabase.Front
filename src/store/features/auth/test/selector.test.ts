@@ -1,4 +1,4 @@
-import { selectAuth, selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading, selectAuthError, selectAuthToken } from '../selector'
+import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading, selectAuthError } from '../selector'
 import type { RootState } from '@/store'
 
 const makeState = (authOverrides: Partial<RootState['auth']> = {}): RootState =>
@@ -15,11 +15,6 @@ const makeState = (authOverrides: Partial<RootState['auth']> = {}): RootState =>
 	}) as unknown as RootState
 
 describe('auth selectors', () => {
-	it('selectAuth returns the auth slice', () => {
-		const state = makeState({ loading: true })
-		expect(selectAuth(state)).toEqual(expect.objectContaining({ loading: true }))
-	})
-
 	it('selectIsAuthenticated returns true when all conditions met', () => {
 		const state = makeState({ isAuthenticated: true, user: { id: 1, username: 'admin', role: 'Admin' } as any, token: 'tok' })
 		expect(selectIsAuthenticated(state)).toBe(true)
@@ -59,9 +54,5 @@ describe('auth selectors', () => {
 
 	it('selectAuthError returns error', () => {
 		expect(selectAuthError(makeState({ error: 'oops' }))).toBe('oops')
-	})
-
-	it('selectAuthToken returns token', () => {
-		expect(selectAuthToken(makeState({ token: 'jwt' }))).toBe('jwt')
 	})
 })

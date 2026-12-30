@@ -44,8 +44,6 @@ export {
 
 export {
 	downloadBlob,
-	exportGamesCSV,
-	importGamesCSV,
 	exportFullDatabase,
 	importFullDatabase,
 	previewImport,
@@ -54,7 +52,6 @@ export {
 	downloadSafetyCopy,
 	previewSafetyCopyRestore,
 	restoreSafetyCopy,
-	exportToZip,
 	startNetworkBackup,
 	getCurrentNetworkBackup,
 	cancelNetworkBackup,
@@ -104,18 +101,4 @@ export { getReplaysByGameId, createGameReplay, updateGameReplay, deleteGameRepla
 export { getHistoryByGameId, deleteHistoryEntry, clearGameHistory, getGlobalHistory, getAdminHistory } from './GameHistoryService'
 
 export { steamService } from './SteamService'
-export type {
-	SteamProfile,
-	SteamLibraryGame,
-	SteamImportResult,
-	SteamImportGameRequest,
-	SteamSyncResult,
-	SteamSyncJob,
-	SteamSyncIssue,
-	SteamAchievement,
-	SteamAchievementSet,
-	SteamAchievementProgress,
-	SteamAppMetadata,
-	SteamImportRequest,
-	SteamDateSuggestion,
-} from './SteamService'
+export type { SteamProfile, SteamLibraryGame, SteamImportResult, SteamImportGameRequest, SteamSyncResult, SteamSyncJob, SteamSyncIssue, SteamAchievement, SteamAchievementSet, SteamAchievementProgress, SteamImportRequest, SteamDateSuggestion } from './SteamService'

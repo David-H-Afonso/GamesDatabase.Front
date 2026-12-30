@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
-import themeReducer, { setTheme, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, reset } from '../themeSlice'
+import themeReducer, { setTheme, initializeTheme, setCardStyle, setCardColumns } from '../themeSlice'
 import type { ThemeState } from '@/models/store/ThemeState'
 
 // jsdom does not implement globalThis.matchMedia; provide a minimal stub
@@ -72,36 +72,6 @@ describe('themeSlice — setTheme', () => {
 	})
 })
 
-describe('themeSlice — addTheme / removeTheme', () => {
-	let state: ThemeState
-
-	beforeEach(() => {
-		state = { ...initialState, availableThemes: ['light', 'dark'] }
-	})
-
-	it('addTheme appends a new theme', () => {
-		const next = themeReducer(state, addTheme('high-contrast'))
-		expect(next.availableThemes).toContain('high-contrast')
-	})
-
-	it('addTheme does not duplicate existing themes', () => {
-		const next = themeReducer(state, addTheme('dark'))
-		expect(next.availableThemes.filter((t) => t === 'dark')).toHaveLength(1)
-	})
-
-	it('removeTheme removes a theme that is not current', () => {
-		const withCurrent = themeReducer(state, setTheme('light'))
-		const next = themeReducer(withCurrent, removeTheme('dark'))
-		expect(next.availableThemes).not.toContain('dark')
-	})
-
-	it('removeTheme does not remove the current theme', () => {
-		const s = themeReducer(state, setTheme('dark'))
-		const next = themeReducer(s, removeTheme('dark'))
-		expect(next.availableThemes).toContain('dark')
-	})
-})
-
 describe('themeSlice — initializeTheme', () => {
 	afterEach(() => {
 		localStorage.clear()
@@ -166,12 +136,6 @@ describe('themeSlice — setCardStyle / reset', () => {
 
 	it('setCardStyle to cover', () => {
 		const next = themeReducer(initialState, setCardStyle('cover'))
-		expect(next.cardStyle).toBe('cover')
-	})
-
-	it('reset returns to initial state', () => {
-		const s = themeReducer(initialState, setCardStyle('row'))
-		const next = themeReducer(s, reset())
 		expect(next.cardStyle).toBe('cover')
 	})
 })

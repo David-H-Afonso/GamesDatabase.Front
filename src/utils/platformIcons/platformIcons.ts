@@ -15,8 +15,6 @@ const platformIcons: Record<string, string> = {
 }
 
 export const DEFAULT_PLATFORM_ICON = platformIcons.default
-export const STEAM_PLATFORM_ICON = platformIcons.steam
-
 export const PLATFORM_ICON_PRESETS = [
 	{
 		id: 'switch',
@@ -86,25 +84,6 @@ export const PLATFORM_LOGO_CANVAS_SIZE = 256
 export const PLATFORM_LOGO_ACCEPT = 'image/png,image/jpeg,image/webp,image/avif,image/svg+xml'
 
 const ACCEPTED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/svg+xml'])
-
-export const formatPlaytime = (minutes?: number | null): string => {
-	if (minutes == null) return ''
-	const hours = minutes / 60
-	const rounded = Math.round(hours * 10) / 10
-	return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)}h`
-}
-
-export const minutesToHoursValue = (minutes?: number | null): number | undefined => {
-	if (minutes == null) return undefined
-	return Math.round((minutes / 60) * 100) / 100
-}
-
-export const hoursToMinutesValue = (value: string | number): number | null => {
-	if (value === '') return null
-	const hours = Number(value)
-	if (!Number.isFinite(hours) || hours < 0) return null
-	return Math.round(hours * 60)
-}
 
 export const processPlatformLogoFile = async (file: File): Promise<string> => {
 	if (!ACCEPTED_TYPES.has(file.type)) {

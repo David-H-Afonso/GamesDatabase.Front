@@ -134,16 +134,6 @@
 .gdb-header__random {
 	color: var(--gdb-secondary);
 }
-.gdb-command-feedback {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 6px var(--gdb-gutter);
-	border-bottom: 1px solid var(--gdb-subtle-line);
-	color: var(--gdb-secondary);
-	font-size: var(--gdb-font-md);
-}
 .gdb-profile-button {
 	width: 44px;
 	min-width: 44px;

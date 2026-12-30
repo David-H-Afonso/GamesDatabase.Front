@@ -6,11 +6,10 @@ import { createGame } from '@/test/factories'
 import i18n from '@/i18n'
 import { CommandPalette } from './CommandPalette'
 
-const mocks = vi.hoisted(() => ({ games: vi.fn(), lists: vi.fn(), groups: vi.fn(), views: vi.fn() }))
+const mocks = vi.hoisted(() => ({ games: vi.fn(), lists: vi.fn(), groups: vi.fn() }))
 vi.mock('@/services/GamesService/GamesService', () => ({ getGames: mocks.games }))
 vi.mock('@/services/PlaylistService/PlaylistService', () => ({ getPlaylists: mocks.lists }))
 vi.mock('@/services/PlaylistService/PlaylistGroupService', () => ({ getPlaylistGroups: mocks.groups }))
-vi.mock('@/services/GameViewService/GameViewService', () => ({ getGameViews: mocks.views }))
 const game = createGame({ id: 501, name: 'Pokémon Test' })
 const auth = { user: { id: 1, username: 'test', role: 'Admin' }, token: 'test', refreshToken: null, isAuthenticated: true, loading: false, error: null } as const
 
@@ -22,7 +21,6 @@ describe('Gallery global search', () => {
 		mocks.games.mockResolvedValue({ data: [game], totalCount: 1, page: 1, pageSize: 8, totalPages: 1 })
 		mocks.lists.mockResolvedValue([])
 		mocks.groups.mockResolvedValue([])
-		mocks.views.mockResolvedValue([])
 	})
 	it('closes on one Escape from an exclusion search input rather than only clearing the input', async () => {
 		const close = vi.fn()

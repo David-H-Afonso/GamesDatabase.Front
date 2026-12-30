@@ -102,5 +102,3 @@ export const SteamCallback = () => {
 		</div>
 	)
 }
-
-export default SteamCallback

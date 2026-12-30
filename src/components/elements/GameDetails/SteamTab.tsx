@@ -189,5 +189,3 @@ export const SteamTab = ({ game, gallery = false }: { game: Game; gallery?: bool
 		</div>
 	)
 }
-
-export default SteamTab

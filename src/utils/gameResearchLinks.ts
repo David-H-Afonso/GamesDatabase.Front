@@ -1,5 +1,4 @@
 import { getCriticScoreUrl, resolveEffectiveProvider, type CriticProvider } from '@/helpers/criticScoreHelper'
-import { googleImageSearchUrl } from './searchGoogleImage/searchGoogleImage'
 
 export interface GameResearchLink {
 	href: string
@@ -12,6 +11,8 @@ interface ResearchGame {
 	steamAppId?: number
 }
 const criticProvider = (value?: string): CriticProvider | undefined => (value === 'Metacritic' || value === 'OpenCritic' || value === 'SteamDB' ? value : undefined)
+
+const googleImageSearchUrl = (name: string, additive: string) => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`"${name}" ${additive}`)}`
 
 /** The same destinations as the original field editors; never writes game data. */
 export const gameResearchLink = (field: string, game: ResearchGame, userProvider?: string): GameResearchLink | null => {

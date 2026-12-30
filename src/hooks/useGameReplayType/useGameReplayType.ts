@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
 import {
 	fetchReplayTypes,
-	fetchActiveReplayTypes,
 	fetchSpecialReplayType,
 	createReplayType as createReplayTypeThunk,
 	updateReplayType as updateReplayTypeThunk,
@@ -10,14 +9,7 @@ import {
 import type { GameReplayTypeCreateDto, GameReplayTypeUpdateDto } from '@/models/api/GameReplayType'
 import type { QueryParameters } from '@/models/api/Game'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import {
-	selectReplayTypes,
-	selectActiveReplayTypes,
-	selectSpecialReplayType,
-	selectReplayTypesLoading,
-	selectReplayTypesError,
-	selectReplayTypesPagination,
-} from '@/store/features/gameReplayType/selector'
+import { selectReplayTypes, selectSpecialReplayType, selectReplayTypesLoading, selectReplayTypesError, selectReplayTypesPagination } from '@/store/features/gameReplayType/selector'
 import { dispatchAndUnwrapAsync } from '@/utils'
 
 /**
@@ -27,7 +19,6 @@ export const useGameReplayType = () => {
 	const dispatch = useAppDispatch()
 
 	const replayTypes = useAppSelector(selectReplayTypes)
-	const activeReplayTypes = useAppSelector(selectActiveReplayTypes)
 	const specialReplayType = useAppSelector(selectSpecialReplayType)
 	const loading = useAppSelector(selectReplayTypesLoading)
 	const error = useAppSelector(selectReplayTypesError)
@@ -41,10 +32,6 @@ export const useGameReplayType = () => {
 		},
 		[dispatch]
 	)
-
-	const fetchActiveList = useCallback(async () => {
-		return dispatchAndUnwrapAsync(dispatch, fetchActiveReplayTypes())
-	}, [dispatch])
 
 	const createItem = useCallback(
 		async (payload: GameReplayTypeCreateDto) => {
@@ -70,14 +57,12 @@ export const useGameReplayType = () => {
 
 	return {
 		replayTypes,
-		activeReplayTypes,
 		specialReplayType,
 		loading,
 		error,
 		pagination,
 
 		loadReplayTypes: fetchList,
-		loadActiveReplayTypes: fetchActiveList,
 		createReplayType: createItem,
 		updateReplayType: updateItem,
 		deleteReplayType: deleteItem,

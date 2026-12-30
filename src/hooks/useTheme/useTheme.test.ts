@@ -40,18 +40,18 @@ describe('useTheme', () => {
 		})
 
 		expect(result.current.currentTheme).toBeDefined()
-		expect(result.current.availableThemes).toBeInstanceOf(Array)
-		expect(result.current.availableThemes.length).toBeGreaterThan(0)
-		expect(result.current.cardStyle).toBeDefined()
+		expect(store.getState().theme.availableThemes).toBeInstanceOf(Array)
+		expect(store.getState().theme.availableThemes.length).toBeGreaterThan(0)
+		expect(store.getState().theme.cardStyle).toBeDefined()
 	})
 
 	it('availableThemes includes light and dark', () => {
-		const { result } = renderHook(() => useTheme(), {
+		renderHook(() => useTheme(), {
 			wrapper: createWrapperWithStore(store),
 		})
 
-		expect(result.current.availableThemes).toContain('light')
-		expect(result.current.availableThemes).toContain('dark')
+		expect(store.getState().theme.availableThemes).toContain('light')
+		expect(store.getState().theme.availableThemes).toContain('dark')
 	})
 
 	// ── localStorage persistence ───────────────────────────────────────────────
@@ -73,7 +73,7 @@ describe('useTheme', () => {
 		const Wrapper = createWrapperWithStore(store)
 		const { result } = renderHook(() => useTheme(), { wrapper: ({ children }: { children: ReactNode }) => createElement(StrictMode, null, createElement(Wrapper, { children })) })
 		expect(result.current.currentTheme).toBe('steam')
-		expect(result.current.cardStyle).toBe('row')
+		expect(store.getState().theme.cardStyle).toBe('row')
 		expect(localStorage.getItem('theme')).toBe('steam')
 		expect(localStorage.getItem('cardStyle')).toBe('row')
 	})
@@ -81,22 +81,22 @@ describe('useTheme', () => {
 	it('reads saved cardStyle from localStorage on mount', () => {
 		localStorage.setItem('cardStyle', 'row')
 
-		const { result } = renderHook(() => useTheme(), {
+		renderHook(() => useTheme(), {
 			wrapper: createWrapperWithStore(store),
 		})
 
-		expect(result.current.cardStyle).toBe('row')
+		expect(store.getState().theme.cardStyle).toBe('row')
 	})
 
 	it('ignores invalid cardStyle value from localStorage', () => {
 		localStorage.setItem('cardStyle', 'invalid-style')
 
-		const { result } = renderHook(() => useTheme(), {
+		renderHook(() => useTheme(), {
 			wrapper: createWrapperWithStore(store),
 		})
 
 		// cardStyle should remain at default, not 'invalid-style'
-		expect(['card', 'row', 'cover']).toContain(result.current.cardStyle)
+		expect(['card', 'row', 'cover']).toContain(store.getState().theme.cardStyle)
 	})
 
 	// ── System preference fallback ─────────────────────────────────────────────

@@ -80,5 +80,3 @@ export const DataLoader = () => {
 
 	return null
 }
-
-export default DataLoader

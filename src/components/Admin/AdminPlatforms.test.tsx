@@ -29,7 +29,7 @@ vi.mock('@/services/GamePlatformService', () => ({
 	reorderGamePlatforms: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('./AdminPlatforms.scss', () => ({}))
+vi.mock('./AdminCatalogs.scss', () => ({}))
 
 async function loadComponent() {
 	const mod = await import('./AdminPlatforms')

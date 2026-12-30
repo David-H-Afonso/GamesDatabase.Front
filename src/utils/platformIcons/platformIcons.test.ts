@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PLATFORM_ICON, PLATFORM_ICON_PRESETS, STEAM_PLATFORM_ICON, formatPlaytime, hoursToMinutesValue, minutesToHoursValue } from './platformIcons'
+import { DEFAULT_PLATFORM_ICON, PLATFORM_ICON_PRESETS } from './platformIcons'
 
 describe('platformIcons', () => {
-	it('provides default and preset icons as image data URLs', () => {
+	it('serves the default and the preset icons as static files', () => {
 		expect(DEFAULT_PLATFORM_ICON).toBe('/platform-icons/default.png')
-		expect(STEAM_PLATFORM_ICON).toBe('/platform-icons/steam.png')
 		expect(PLATFORM_ICON_PRESETS.map((preset) => preset.id)).toEqual([
 			'switch',
 			'switch2',
@@ -20,18 +19,5 @@ describe('platformIcons', () => {
 			'xbox',
 		])
 		expect(PLATFORM_ICON_PRESETS.every((preset) => preset.logo.startsWith('/platform-icons/'))).toBe(true)
-	})
-
-	it('formats playtime minutes as compact hours', () => {
-		expect(formatPlaytime(60)).toBe('1h')
-		expect(formatPlaytime(75)).toBe('1.3h')
-		expect(formatPlaytime(null)).toBe('')
-	})
-
-	it('converts between manual hours and stored minutes', () => {
-		expect(hoursToMinutesValue('2.5')).toBe(150)
-		expect(hoursToMinutesValue('')).toBeNull()
-		expect(minutesToHoursValue(150)).toBe(2.5)
-		expect(minutesToHoursValue(undefined)).toBeUndefined()
 	})
 })

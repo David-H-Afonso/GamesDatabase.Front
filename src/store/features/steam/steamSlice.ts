@@ -84,9 +84,6 @@ const steamSlice = createSlice({
 		clearLastImportResult: (state) => {
 			state.lastImportResult = null
 		},
-		clearLastSyncResult: (state) => {
-			state.lastSyncResult = null
-		},
 		markSteamGameLinked: (state, action: { payload: { appId: number; gameId: number; gameName: string } }) => {
 			const libraryGame = state.library.find((game) => game.appId === action.payload.appId)
 			if (libraryGame) {
@@ -183,5 +180,5 @@ const steamSlice = createSlice({
 	},
 })
 
-export const { clearSteamError, clearLastImportResult, clearLastSyncResult, markSteamGameLinked } = steamSlice.actions
+export const { clearSteamError, clearLastImportResult, markSteamGameLinked } = steamSlice.actions
 export default steamSlice.reducer

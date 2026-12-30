@@ -1,5 +1,4 @@
 {
-	"steamTools": "Tiempo y sincronización",
 	"tabs": {
 		"playthroughs": "Tus partidas y DLC",
 		"addPlaythrough": "Añadir partida",
@@ -10,15 +9,12 @@
 		"artworkRemoved": "Imagen eliminada",
 		"artworkAdded": "Imagen añadida",
 		"artworkChanged": "Imagen cambiada",
-		"steamCache": "Tu caché de Steam",
-		"steamCacheHelp": "Datos guardados. Sincronizar consulta Steam y actualiza este juego.",
 		"steamCurrent": "Logros actuales guardados",
 		"steamDateSearch": "Consultar fechas de Steam"
 	},
 	"create": {
 		"row": "Juego {{number}}",
 		"removeRow": "Quitar la fila {{number}} del borrador",
-		"steamQuery": "Buscar un juego en Steam",
 		"moreOptions": "Más opciones",
 		"rowOptions": "Opciones del juego {{number}}",
 		"steamHelp": "Búsqueda Steam activada. Elige un resultado para vincularlo o añade el título manualmente.",
@@ -32,12 +28,9 @@
 		"settingsFailed": "Importado. No se pudieron guardar sus ajustes; reintenta para completar esta fila.",
 		"retryRemaining": "Reintentar pendientes ({{count}})",
 		"titleLabel": "Título",
-		"titlePlaceholder": "¿Qué juego quieres añadir?",
 		"unspecified": "Sin indicar",
 		"manual": "Añadir sin vincular a Steam",
-		"more": "Steam y más opciones",
-		"searchSteam": "Buscar en Steam",
-		"help": "Elige un estado para empezar. Puedes completar los demás detalles después."
+		"searchSteam": "Buscar en Steam"
 	},
 	"statCopy": {
 		"finished": "Finalización",
@@ -167,7 +160,6 @@
 		"editRules": "Editar filtros",
 		"move": "Mover a carpeta",
 		"listOrder": "Orden de la lista",
-		"organize": "Organizar juegos",
 		"pin": "Fijar arriba",
 		"place": "Orden y carpeta",
 		"copyOrExport": "Duplicar o exportar",
@@ -202,8 +194,6 @@
 	},
 	"labels": {
 		"loadMore": "Ver más juegos",
-		"statusPriorityUp": "Subir prioridad de estado",
-		"statusPriorityDown": "Bajar prioridad de estado",
 		"played": "jugadas",
 		"story": "historia"
 	},
@@ -260,7 +250,6 @@
 		"cancel": "Cancelar",
 		"back": "Volver",
 		"edit": "Editar",
-		"remove": "Quitar",
 		"viewAll": "Ver todos",
 		"retry": "Reintentar",
 		"refresh": "Actualizar",
@@ -278,8 +267,6 @@
 		"noTime": "Sin tiempo registrado",
 		"noImage": "Imagen no disponible",
 		"noRating": "Sin valorar",
-		"saved": "Cambios guardados.",
-		"more": "Más opciones",
 		"close": "Cerrar",
 		"next": "Siguiente",
 		"previous": "Anterior",
@@ -306,19 +293,13 @@
 		"caseSensitive": "Distinguir mayúsculas",
 		"accentSensitive": "Distinguir tildes",
 		"termHelp": "Añade cada palabra o frase con + o Intro. Los términos excluidos siempre se descartan.",
-		"games": "Juegos",
 		"playlists": "Playlists",
-		"folders": "Carpetas",
-		"destinations": "Ir a",
-		"noResults": "No hay resultados. Prueba otro término o revisa las exclusiones.",
-		"advancedName": "Opciones de búsqueda por nombre"
+		"folders": "Carpetas"
 	},
 	"home": {
 		"title": "Inicio",
-		"collection": "{{name}}, {{count}} juegos",
 		"personalize": "Personalizar",
 		"playingNow": "Jugando ahora",
-		"atYourPace": "A tu ritmo",
 		"playlist": "Tu playlist",
 		"filtered": "Hecha para ti",
 		"statistics": "Tu colección en cifras",
@@ -384,13 +365,10 @@
 		"search": "Buscar en tu biblioteca",
 		"select": "Seleccionar juegos",
 		"finishSelection": "Terminar selección",
-		"selected": "{{count}} seleccionados",
 		"selectVisible": "Seleccionar visibles",
 		"advancedColumns": "Más columnas",
-		"advancedTools": "Selección y herramientas de datos",
 		"order": "Orden",
 		"historyMaximum": "Historia estimada, como máximo",
-		"hours": "horas",
 		"filteredCount": "{{count}} de {{total}} juegos",
 		"rowGame": "Juego",
 		"rowStory": "Historia estimada",
@@ -749,11 +727,8 @@
 	},
 	"focusPage": {
 		"manage": "Gestionar",
-		"spotlight": "En primer plano",
 		"story": "Historia estimada",
 		"shelf": "En tu Focus",
-		"shelfHint": "Cuatro huecos. Tú eliges.",
-		"played": "{{value}} jugadas",
 		"managerTitle": "Tu Focus",
 		"occupied": "{{count}} de {{max}} huecos ocupados",
 		"addFromLibrary": "Añadir desde tu biblioteca",
@@ -767,8 +742,6 @@
 		"orderError": "No se ha podido guardar el orden de Focus. Vuelve a intentarlo."
 	},
 	"shelves": {
-		"count_one": "{{count}} playlist",
-		"count_other": "{{count}} playlists",
 		"reviewRules": "Revisar las reglas",
 		"title": "Estanterías",
 		"viewLists": "Ver playlists",
@@ -812,7 +785,6 @@
 		"scoreHelp": "Crítica ÷ (horas de historia + 10), redondeada como en GDB. Solo cambia al modificar crítica o historia.",
 		"notes": "Comentario personal",
 		"metadata": "Datos del juego",
-		"steamArtwork": "Steam e imágenes",
 		"open": "Ver juego",
 		"source": "Datos del juego",
 		"gameOptions": "Opciones del juego",
@@ -841,7 +813,6 @@
 		"artworkPreviewLoading": "Cargando vista previa…",
 		"searchProvider": "Buscar {{field}} en {{provider}} (se abre en otra pestaña)",
 		"googleImages": "Google Imágenes",
-		"delete": "Eliminar juego",
 		"validation": "Revisa los campos indicados antes de guardar.",
 		"developerHelp": "Añade el nombre de la desarrolladora o del estudio.",
 		"hours": "Horas",
@@ -851,7 +822,6 @@
 		"finishDate": "Fecha de finalización",
 		"people": "Con quién juegas",
 		"timeSource": "Fuente del tiempo",
-		"steamLifetime": "acumulado de Steam",
 		"artworkHelp": "Un logo, un fondo horizontal y una carátula vertical."
 	}
 }

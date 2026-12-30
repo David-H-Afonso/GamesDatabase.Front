@@ -8,7 +8,7 @@ import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
 import { CrudDeleteError } from './components/CrudDeleteError'
-import './AdminPlayWith.scss'
+import './AdminCatalogs.scss'
 
 const emptyForm: GamePlayWithCreateDto = { name: '', isActive: true, color: '#000000' }
 
@@ -131,5 +131,3 @@ export const AdminPlayWith: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminPlayWith

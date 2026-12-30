@@ -67,34 +67,19 @@ export const useGamePlayedStatus = () => {
 		[dispatch]
 	)
 
-	// Pagination setter (kept for compatibility)
-	const setPagination = useCallback((updater: any) => {
-		if (typeof updater === 'function') {
-			// Not implemented in slice
-		}
-	}, [])
-
 	return {
-		items,
-		activeItems,
 		loading: isLoading,
 		error: errorState,
 		pagination: paginationState,
 
 		fetchList,
 		fetchActiveList,
-		createItem,
-		updateItem,
-		deleteItem,
 
-		// Backwards-compatible aliases
 		playedStatuses: items,
 		activePlayedStatuses: activeItems,
 		loadPlayedStatuses: fetchList,
-		loadActivePlayedStatuses: fetchActiveList,
 		createPlayedStatus: createItem,
 		updatePlayedStatus: updateItem,
 		deletePlayedStatus: deleteItem,
-		setPagination,
 	}
 }

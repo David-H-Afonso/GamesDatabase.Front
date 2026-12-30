@@ -1,13 +1,4 @@
-import {
-	selectPlatforms,
-	selectActivePlatforms,
-	selectPlatformLoading,
-	selectPlatformError,
-	selectPlatformPagination,
-	selectPlatformFilters,
-	selectPlatformState,
-	selectPlatformById,
-} from '../selector'
+import { selectPlatforms, selectActivePlatforms, selectPlatformLoading, selectPlatformError, selectPlatformPagination } from '../selector'
 import type { RootState } from '@/store'
 
 const platforms = [
@@ -47,21 +38,5 @@ describe('gamePlatform selectors', () => {
 
 	it('selectPlatformPagination returns pagination', () => {
 		expect(selectPlatformPagination(makeState())).toEqual(expect.objectContaining({ totalCount: 2 }))
-	})
-
-	it('selectPlatformFilters returns filters', () => {
-		expect(selectPlatformFilters(makeState())).toEqual({})
-	})
-
-	it('selectPlatformState returns full slice', () => {
-		expect(selectPlatformState(makeState())).toEqual(expect.objectContaining({ platforms }))
-	})
-
-	it('selectPlatformById finds platform', () => {
-		expect(selectPlatformById(makeState(), 2)).toEqual(platforms[1])
-	})
-
-	it('selectPlatformById returns null for missing id', () => {
-		expect(selectPlatformById(makeState(), 999)).toBeNull()
 	})
 })

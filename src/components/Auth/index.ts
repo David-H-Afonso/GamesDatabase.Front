@@ -1,5 +1,4 @@
-export { default as Login } from './Login'
+export { Login } from './Login'
 export { ProtectedRoute } from './ProtectedRoute'
 export { PublicRoute } from './PublicRoute'
-export { RecentUsersList } from './RecentUsersList'
-export { default as SteamCallback } from './SteamCallback'
+export { SteamCallback } from './SteamCallback'

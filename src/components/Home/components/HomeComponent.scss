@@ -1,4 +1,4 @@
-@use '@/assets/styles' as *;
+@use '@/assets/styles/variables' as *;
 
 .home-component {
 	min-height: 92vh;
@@ -32,182 +32,6 @@
 	}
 	max-width: 100%;
 	overflow-x: hidden;
-
-	// Alert/notification banner
-	&__alert {
-		position: sticky;
-		top: 0;
-		z-index: 100;
-		padding: 12px 20px;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		animation: slideDown 0.3s ease-out;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-
-		&--warning {
-			background-color: $color-warning;
-			color: $color-black;
-			border-left: 4px solid $color-warning-dark;
-		}
-
-		&--error {
-			background-color: $color-error-bright;
-			color: $color-white;
-			border-left: 4px solid $color-error-dark;
-		}
-
-		span {
-			flex: 1;
-			font-weight: 500;
-		}
-	}
-
-	&__alert-close {
-		background: none;
-		border: none;
-		color: inherit;
-		font-size: 24px;
-		line-height: 1;
-		cursor: pointer;
-		padding: 0 8px;
-		margin-left: 16px;
-		opacity: 0.8;
-		transition: opacity 0.2s;
-
-		&:hover {
-			opacity: 1;
-		}
-	}
-
-	@keyframes slideDown {
-		from {
-			transform: translateY(-100%);
-			opacity: 0;
-		}
-		to {
-			transform: translateY(0);
-			opacity: 1;
-		}
-	}
-
-	// Header action buttons (Select / Deselect / Bulk Delete / Bulk Edit)
-	&__select-all-button,
-	&__deselect-selected-button,
-	&__bulk-delete-button,
-	&__bulk-edit-button {
-		padding: 8px 12px;
-		border-radius: var(--gdb-radius-md);
-		border: 1px solid transparent;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.15s ease;
-		margin-left: 8px;
-		background: var(--bg-secondary);
-		color: var(--text-primary);
-		box-shadow: var(--card-shadow);
-		white-space: nowrap;
-
-		&:hover {
-			transform: translateY(-1px);
-			background: var(--surface-hover);
-		}
-
-		&:active {
-			transform: translateY(0);
-		}
-
-		&:disabled {
-			opacity: 0.6;
-			cursor: not-allowed;
-		}
-
-		@media (max-width: 767px) {
-			margin-left: 0;
-			margin-top: 8px;
-			width: 100%;
-			padding: 12px;
-			justify-content: center;
-			display: flex;
-			align-items: center;
-		}
-	}
-
-	// Specific style for bulk delete to stand out
-	&__bulk-delete-button {
-		background: var(--error);
-		color: var(--text-inverse);
-		border: 1px solid rgba(0, 0, 0, 0.08);
-
-		&:hover {
-			filter: brightness(0.95);
-		}
-	}
-
-	// Specific style for bulk edit button
-	&__bulk-edit-button {
-		background: $color-primary;
-		color: $color-white;
-		border: 1px solid rgba(59, 130, 246, 0.3);
-		box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
-
-		&:hover {
-			background: $color-primary-hover;
-			box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
-		}
-	}
-
-	&__header-content {
-		max-width: $container-max-width;
-		margin: 0 auto;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: $space-md;
-	}
-
-	&__title {
-		color: var(--text-primary);
-		font-size: $font-size-2xl;
-		font-weight: $font-weight-bold;
-		margin: 0;
-	}
-
-	&__controls {
-		display: flex;
-		align-items: center;
-		gap: $space-md;
-	}
-
-	&__search {
-		display: flex;
-		align-items: center;
-		gap: $space-sm;
-		background: var(--input-bg);
-		border: $border-width solid var(--input-border);
-		border-radius: $border-radius-md;
-		padding: $space-sm;
-
-		[data-theme='dark'] & {
-			background: rgba(0, 0, 0, 0.22);
-			border: 1px solid rgba(255, 255, 255, 0.12);
-		}
-
-		input {
-			border: none;
-			background: transparent;
-			color: var(--input-text);
-			outline: none;
-			width: 200px;
-		}
-
-		select {
-			border: none;
-			background: transparent;
-			color: var(--input-text);
-			outline: none;
-		}
-	}
 
 	&__add-button {
 		display: inline-flex;
@@ -264,71 +88,6 @@
 		[data-theme='dark'] & {
 			background: rgba(255, 255, 255, 0.04);
 			border: 1px solid rgba(255, 255, 255, 0.12);
-		}
-
-		.search-controls {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			flex-wrap: wrap;
-			flex: 1 1 auto;
-			min-width: 200px;
-		}
-
-		.sort-controls {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			flex-wrap: wrap;
-
-			label {
-				font-weight: 500;
-				color: var(--text-primary);
-				white-space: nowrap;
-			}
-
-			select {
-				padding: 8px 12px;
-				border: 1px solid var(--input-border);
-				border-radius: var(--gdb-radius-md);
-				background-color: var(--input-bg);
-				color: var(--text-primary);
-				min-width: 120px;
-
-				[data-theme='dark'] & {
-					background: rgba(0, 0, 0, 0.22);
-					border: 1px solid rgba(255, 255, 255, 0.12);
-				}
-			}
-
-			.sort-direction-btn {
-				padding: 8px 12px;
-				background-color: var(--bg-tertiary);
-				border: 1px solid var(--border);
-				border-radius: var(--gdb-radius-md);
-				cursor: pointer;
-				font-size: var(--gdb-font-md);
-				font-weight: bold;
-
-				&:hover {
-					background-color: var(--border);
-				}
-			}
-		}
-	}
-
-	&__info-section {
-		background: var(--surface);
-		border: $border-width solid $card-border;
-		border-radius: $border-radius-lg;
-		padding: $space-lg;
-		margin-bottom: $space-lg;
-		box-shadow: $card-shadow;
-
-		@media (max-width: 767px) {
-			padding: $space-md;
-			margin-bottom: $space-md;
-			border-radius: $border-radius-md;
 		}
 	}
 
@@ -530,14 +289,6 @@
 		}
 	}
 
-	& &__game-card {
-		background: $card-bg;
-		border: $border-width solid $card-border;
-		border-radius: $border-radius-lg;
-		padding: $space-lg;
-		box-shadow: $card-shadow;
-	}
-
 	// Estilos de paginación modernos
 	.pagination-controls {
 		display: flex;
@@ -587,32 +338,6 @@
 
 	// Responsive styles
 	@media (max-width: 767px) {
-		&__header-content {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: $space-sm;
-		}
-
-		&__title {
-			font-size: $font-size-xl;
-		}
-
-		&__controls {
-			width: 100%;
-			flex-direction: column;
-			align-items: stretch;
-			gap: $space-sm;
-		}
-
-		&__search {
-			width: 100%;
-
-			input {
-				width: 100%;
-				min-width: 0;
-			}
-		}
-
 		&__add-button {
 			width: 100%;
 			justify-content: center;
@@ -623,54 +348,6 @@
 			gap: 12px;
 			align-items: stretch;
 			padding: 12px;
-
-			.search-controls {
-				width: 100%;
-				flex-direction: column;
-				align-items: stretch;
-				gap: 10px;
-
-				input {
-					width: 100%;
-					padding: 10px 12px;
-				}
-
-				button {
-					width: 100%;
-				}
-			}
-
-			.sort-controls {
-				width: 100%;
-				flex-direction: column;
-				align-items: stretch;
-				gap: 10px;
-
-				label {
-					font-size: var(--gdb-font-md);
-				}
-
-				select,
-				.sort-direction-btn {
-					width: 100%;
-				}
-			}
-		}
-
-		.controls-right {
-			width: 100%;
-			flex-direction: column;
-			gap: 10px;
-
-			button,
-			select,
-			input {
-				width: 100%;
-			}
-		}
-
-		&__games-grid {
-			grid-template-columns: 1fr;
 		}
 
 		.pagination-controls {
@@ -682,98 +359,21 @@
 				order: -1;
 				text-align: center;
 			}
-
-			.pagination-buttons {
-				display: flex;
-				justify-content: center;
-				gap: 8px;
-				flex-wrap: wrap;
-
-				button {
-					min-width: 44px;
-					padding: 10px 14px;
-				}
-			}
-		}
-
-		// Botones de acción del header
-		&__select-all-button,
-		&__deselect-selected-button,
-		&__bulk-delete-button {
-			width: 100%;
-			margin-left: 0;
-			margin-top: 8px;
-			padding: 10px 12px;
 		}
 	}
 
 	// Tablet styles
 	@media (min-width: 768px) and (max-width: 1023px) {
-		&__header-content {
-			gap: $space-md;
-		}
-
-		&__title {
-			font-size: $font-size-xl;
-		}
-
 		.admin-controls {
 			padding: 14px;
 			gap: 10px;
-
-			.search-controls {
-				flex: 1 1 300px;
-
-				input {
-					min-width: 150px;
-				}
-			}
-
-			.sort-controls {
-				flex: 0 1 auto;
-
-				select {
-					min-width: 100px;
-				}
-			}
-		}
-
-		.controls-right {
-			gap: 12px;
-		}
-
-		.pagination-controls {
-			.pagination-buttons {
-				gap: 6px;
-
-				button {
-					min-width: 40px;
-					padding: 8px 12px;
-				}
-			}
 		}
 	}
 
 	// Extra small devices (móviles muy pequeños)
 	@media (max-width: 374px) {
-		&__title {
-			font-size: $font-size-lg;
-		}
-
 		.admin-controls {
 			padding: 10px;
-
-			.search-controls,
-			.sort-controls {
-				gap: 8px;
-
-				input,
-				select,
-				button {
-					font-size: var(--gdb-font-md);
-					padding: 8px 10px;
-				}
-			}
 		}
 
 		&-games-card {
@@ -794,44 +394,5 @@
 				font-size: var(--gdb-font-sm);
 			}
 		}
-	}
-}
-
-.controls-right {
-	flex-wrap: wrap;
-	align-items: center;
-	display: flex;
-	gap: 20px;
-
-	@media (max-width: 767px) {
-		gap: 10px;
-	}
-}
-
-.controls-input {
-	padding: 8px 12px;
-	border: 1px solid var(--input-border);
-	border-radius: var(--gdb-radius-md);
-	background-color: var(--input-bg);
-	color: var(--text-primary);
-
-	&:focus {
-		outline: none;
-		border-color: var(--input-border-focus);
-		box-shadow: 0 0 0 3px var(--primary-color-alpha);
-	}
-}
-
-.controls-button {
-	padding: 8px 12px;
-	border: 1px solid var(--input-border);
-	border-radius: var(--gdb-radius-md);
-	background-color: var(--input-bg);
-	color: var(--text-primary);
-
-	&:focus {
-		outline: none;
-		border-color: var(--input-border-focus);
-		box-shadow: 0 0 0 3px var(--primary-color-alpha);
 	}
 }

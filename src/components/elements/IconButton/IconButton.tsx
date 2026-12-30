@@ -13,5 +13,3 @@ export const IconButton = ({ label, icon, variant = 'default', size = 'md', clas
 		{icon}
 	</button>
 )
-
-export default IconButton

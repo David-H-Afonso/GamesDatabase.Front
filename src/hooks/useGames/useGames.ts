@@ -2,14 +2,11 @@ import { useCallback } from 'react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
 	selectGames,
-	selectCurrentGame,
 	selectGamesLoading,
 	selectGamesError,
 	selectGamesPagination,
 	selectGamesFilters,
 	selectLastAppliedFilters,
-	selectIsDataFresh,
-	selectGameById,
 	fetchGames,
 	fetchGameById,
 	createGame,
@@ -18,7 +15,6 @@ import {
 	deleteGame,
 	bulkUpdateGames,
 } from '@/store/features/games'
-import { areFiltersEqual } from '@/utils'
 import type { Game, GameCreateDto, GameUpdateDto, GameQueryParameters, BulkUpdateGameDto, BulkUpdateResult } from '@/models/api/Game'
 import { dispatchAndUnwrapAsync } from '@/utils'
 
@@ -30,25 +26,11 @@ export const useGames = () => {
 
 	// State selectors (clear local names)
 	const gamesList = useAppSelector(selectGames)
-	const selectedGame = useAppSelector(selectCurrentGame)
 	const isLoading = useAppSelector(selectGamesLoading)
 	const loadError = useAppSelector(selectGamesError)
 	const pager = useAppSelector(selectGamesPagination)
 	const appliedFilters = useAppSelector(selectGamesFilters)
 	const previousFilters = useAppSelector(selectLastAppliedFilters)
-	const dataIsFresh = useAppSelector(selectIsDataFresh)
-
-	// Fetch list of games with basic cache check
-	const fetchGamesList = useCallback(
-		async (params: GameQueryParameters = {}) => {
-			// If data is fresh for the same filters, avoid network call
-			if (dataIsFresh && areFiltersEqual(params, previousFilters)) {
-				return Promise.resolve()
-			}
-			return dispatchAndUnwrapAsync(dispatch, fetchGames(params))
-		},
-		[dispatch, dataIsFresh, previousFilters]
-	)
 
 	// Force a fresh fetch ignoring cache
 	const refreshGames = useCallback(
@@ -87,15 +69,12 @@ export const useGames = () => {
 
 	return {
 		games: gamesList,
-		currentGame: selectedGame,
 		loading: isLoading,
 		error: loadError,
 		pagination: pager,
 		filters: appliedFilters,
-		isDataFresh: dataIsFresh,
 		lastAppliedFilters: previousFilters,
 
-		fetchGamesList,
 		refreshGames,
 		fetchGameDetails,
 		createNewGame,
@@ -103,8 +82,5 @@ export const useGames = () => {
 		updateGameStatusById,
 		deleteGameById,
 		bulkUpdateGamesById,
-
-		// Helper to create selector for specific game
-		selectGameById: (id: number) => selectGameById(id),
 	}
 }

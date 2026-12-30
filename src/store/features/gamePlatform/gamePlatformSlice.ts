@@ -1,14 +1,11 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { createSlice } from '@reduxjs/toolkit'
 import type { GamePlatformState } from '@/models/store/GamePlatformState'
-import type { QueryParameters, PagedResult } from '@/models/api/Game'
 import { environment } from '@/environments'
-import type { GamePlatform } from '@/models/api/GamePlatform'
 import { fetchPlatforms, fetchActivePlatforms, createPlatform as createPlatformThunk, updatePlatform as updatePlatformThunk, deletePlatform as deletePlatformThunk } from './thunk'
 
 const initialState: GamePlatformState = {
 	platforms: [],
 	activePlatforms: [],
-	currentPlatform: null,
 	loading: false,
 	error: null,
 	pagination: {
@@ -19,72 +16,12 @@ const initialState: GamePlatformState = {
 		hasNextPage: false,
 		hasPreviousPage: false,
 	},
-	filters: {},
 }
 
 const gamePlatformSlice = createSlice({
 	name: 'gamePlatform',
 	initialState,
-	reducers: {
-		setLoading: (state, action: PayloadAction<boolean>) => {
-			state.loading = action.payload
-		},
-		setError: (state, action: PayloadAction<string | null>) => {
-			state.error = action.payload
-		},
-		setPlatforms: (state, action: PayloadAction<PagedResult<GamePlatform>>) => {
-			state.platforms = action.payload.data
-			state.pagination = {
-				page: action.payload.page,
-				pageSize: action.payload.pageSize,
-				totalCount: action.payload.totalCount,
-				totalPages: action.payload.totalPages,
-				hasNextPage: action.payload.hasNextPage,
-				hasPreviousPage: action.payload.hasPreviousPage,
-			}
-		},
-		setActivePlatforms: (state, action: PayloadAction<GamePlatform[]>) => {
-			state.activePlatforms = action.payload
-		},
-		setCurrentPlatform: (state, action: PayloadAction<GamePlatform | null>) => {
-			state.currentPlatform = action.payload
-		},
-		addPlatform: (state, action: PayloadAction<GamePlatform>) => {
-			state.platforms.push(action.payload)
-			if (action.payload.isActive) {
-				state.activePlatforms.push(action.payload)
-			}
-		},
-		updatePlatform: (state, action: PayloadAction<GamePlatform>) => {
-			const index = state.platforms.findIndex((platform) => platform.id === action.payload.id)
-			if (index !== -1) {
-				state.platforms[index] = action.payload
-			}
-
-			const activeIndex = state.activePlatforms.findIndex((platform) => platform.id === action.payload.id)
-			if (action.payload.isActive && activeIndex === -1) {
-				state.activePlatforms.push(action.payload)
-			} else if (!action.payload.isActive && activeIndex !== -1) {
-				state.activePlatforms.splice(activeIndex, 1)
-			} else if (action.payload.isActive && activeIndex !== -1) {
-				state.activePlatforms[activeIndex] = action.payload
-			}
-		},
-		removePlatform: (state, action: PayloadAction<number>) => {
-			state.platforms = state.platforms.filter((platform) => platform.id !== action.payload)
-			state.activePlatforms = state.activePlatforms.filter((platform) => platform.id !== action.payload)
-		},
-		setFilters: (state, action: PayloadAction<Partial<QueryParameters>>) => {
-			state.filters = action.payload
-		},
-		clearFilters: (state) => {
-			state.filters = {}
-		},
-		setPagination: (state, action: PayloadAction<Partial<typeof initialState.pagination>>) => {
-			state.pagination = { ...state.pagination, ...action.payload }
-		},
-		reset: () => initialState,
-	},
+	reducers: {},
 	extraReducers: (builder) => {
 		builder.addCase(fetchPlatforms.pending, (state) => {
 			state.loading = true
@@ -174,20 +111,5 @@ const gamePlatformSlice = createSlice({
 		})
 	},
 })
-
-export const {
-	setLoading,
-	setError,
-	setPlatforms,
-	setActivePlatforms,
-	setCurrentPlatform,
-	addPlatform,
-	updatePlatform,
-	removePlatform,
-	setFilters,
-	clearFilters,
-	setPagination,
-	reset,
-} = gamePlatformSlice.actions
 
 export default gamePlatformSlice.reducer

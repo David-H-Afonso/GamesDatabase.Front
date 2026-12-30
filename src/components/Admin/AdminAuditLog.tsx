@@ -392,5 +392,3 @@ export const AdminAuditLog: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminAuditLog

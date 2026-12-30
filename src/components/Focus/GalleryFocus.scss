@@ -462,14 +462,10 @@
 	margin: 27px 0 15px;
 }
 .focus-library__limit,
-.focus-library__help,
 .focus-library__message {
 	font: 450 13px/1.6 var(--gdb-body);
 	color: var(--gdb-secondary);
 	margin: 0;
-}
-.focus-library__help {
-	margin-top: 0;
 }
 .focus-search {
 	display: flex;

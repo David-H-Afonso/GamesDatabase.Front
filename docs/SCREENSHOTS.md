@@ -29,8 +29,7 @@ published by Deku Deals; original source hours and proposed whole-hour rounding 
 in the review. An estimate is not playtime or evidence of completion.
 
 The built-in guide's six fictional examples are a different optional feature, not the
-Steam collection shown here. Opening the guide does not create games. The guide image
-shows its retained-views chapter without accepting a game sample batch.
+Steam collection shown here. Opening the guide does not create games.
 
 ## Public catalog references
 

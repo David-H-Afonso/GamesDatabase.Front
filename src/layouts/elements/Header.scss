@@ -1,4 +1,4 @@
-@use '@/assets/styles' as *;
+@use '@/assets/styles/variables' as *;
 
 .app-header {
 	position: static;
@@ -32,37 +32,6 @@
 		text-decoration: none;
 		border-radius: var(--gdb-radius-lg);
 		@include focus-ring;
-
-		&-mark {
-			height: 32px;
-			width: auto;
-			flex-shrink: 0;
-
-			@media (max-width: $breakpoint-md) {
-				height: 28px;
-			}
-		}
-
-		&-text {
-			font-weight: 700;
-			font-size: 1.3rem;
-			line-height: 1;
-			letter-spacing: -0.01em;
-			white-space: nowrap;
-			color: var(--text-primary);
-			transition: color 0.2s $ease-premium;
-
-			@media (max-width: $breakpoint-md) {
-				font-size: 1.1rem;
-			}
-			@media (max-width: 380px) {
-				font-size: 1rem;
-			}
-		}
-
-		&:hover &-text {
-			color: var(--primary);
-		}
 	}
 
 	// Animated underline nav
@@ -104,25 +73,6 @@
 		}
 	}
 
-	&__nav-indicator {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		height: 2px;
-		border-radius: 2px 2px 0 0;
-		background: var(--primary);
-		pointer-events: none;
-		transition:
-			transform 0.28s $ease-premium,
-			width 0.28s $ease-premium,
-			opacity 0.2s ease;
-		will-change: transform, width;
-
-		@media (prefers-reduced-motion: reduce) {
-			transition: none;
-		}
-	}
-
 	&__actions {
 		grid-column: 3;
 		justify-self: end;
@@ -138,16 +88,6 @@
 
 		@media (max-width: ($breakpoint-lg - 1px)) {
 			display: none;
-		}
-	}
-
-	&__compact {
-		display: none;
-		align-items: center;
-		gap: $space-sm;
-
-		@media (max-width: ($breakpoint-lg - 1px)) {
-			display: flex;
 		}
 	}
 
@@ -206,80 +146,6 @@
 		}
 	}
 
-	// Add Game split button
-	&__split {
-		display: inline-flex;
-		align-items: stretch;
-		height: 36px;
-		border-radius: var(--gdb-radius-lg);
-		background: var(--cta-gradient);
-		box-shadow: 0 4px 14px -4px var(--cta-glow);
-
-		.game-data-actions {
-			display: flex;
-		}
-	}
-
-	&__split-main {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		height: 36px;
-		padding: 0 0.8rem;
-		background: transparent;
-		border: none;
-		border-radius: 10px 0 0 10px;
-		color: #fff;
-		font-size: 0.875rem;
-		font-weight: 600;
-		white-space: nowrap;
-		cursor: pointer;
-		transition: background 0.18s $ease-premium;
-		@include focus-ring($offset: -2px);
-
-		svg {
-			flex-shrink: 0;
-		}
-
-		&:hover {
-			background: rgba(255, 255, 255, 0.14);
-		}
-
-		&:active {
-			background: rgba(0, 0, 0, 0.08);
-		}
-	}
-
-	&__split-toggle {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 30px;
-		height: 36px;
-		padding: 0;
-		background: transparent;
-		border: none;
-		border-left: 1px solid var(--cta-divider);
-		border-radius: 0 10px 10px 0;
-		color: #fff;
-		cursor: pointer;
-		transition: background 0.18s $ease-premium;
-		@include focus-ring($offset: -2px);
-
-		&:hover {
-			background: rgba(255, 255, 255, 0.14);
-		}
-
-		&:active {
-			background: rgba(0, 0, 0, 0.08);
-		}
-	}
-
-	// User menu
-	&__user {
-		position: relative;
-	}
-
 	&__user-trigger {
 		display: inline-flex;
 		align-items: center;
@@ -299,82 +165,6 @@
 		}
 	}
 
-	&__avatar {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		background: var(--segment-bg);
-		color: var(--text-secondary);
-		flex-shrink: 0;
-
-		&--lg {
-			width: 34px;
-			height: 34px;
-		}
-	}
-
-	&__username {
-		max-width: 150px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--text-secondary);
-	}
-
-	&__chevron {
-		color: var(--text-tertiary);
-		flex-shrink: 0;
-	}
-
-	&__backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: 99;
-	}
-
-	&__user-menu {
-		position: absolute;
-		top: calc(100% + 8px);
-		right: 0;
-		z-index: 100;
-		width: 256px;
-		padding: 0.5rem;
-		background: var(--menu-bg);
-		border: 1px solid var(--menu-border);
-		border-radius: var(--gdb-radius-lg);
-		box-shadow: var(--menu-shadow);
-		animation: app-header-pop 0.16s $ease-premium;
-
-		@media (prefers-reduced-motion: reduce) {
-			animation: none;
-		}
-	}
-
-	@keyframes app-header-pop {
-		from {
-			opacity: 0;
-			transform: translateY(-6px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	&__user-info {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.4rem 0.5rem 0.65rem;
-		margin-bottom: 0.35rem;
-		border-bottom: 1px solid var(--header-border);
-	}
-
 	&__user-name {
 		font-weight: 600;
 		font-size: 0.9rem;
@@ -384,86 +174,9 @@
 		white-space: nowrap;
 	}
 
-	&__menu-controls {
-		padding: 0.35rem 0.4rem 0.25rem;
-	}
-
-	&__menu-divider {
-		height: 1px;
-		margin: 0.35rem 0;
-		background: var(--header-border);
-	}
-
-	&__logout {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		width: 100%;
-		padding: 0.55rem 0.6rem;
-		background: transparent;
-		border: none;
-		border-radius: var(--gdb-radius-md);
-		color: var(--text-secondary);
-		font-size: 0.875rem;
-		font-weight: 500;
-		text-align: left;
-		cursor: pointer;
-		transition:
-			background 0.15s ease,
-			color 0.15s ease;
-		@include focus-ring($offset: -2px);
-
-		svg {
-			color: var(--danger);
-			flex-shrink: 0;
-		}
-
-		&:hover {
-			background: var(--danger-bg);
-			color: var(--danger);
-		}
-	}
-
-	// Burger
-	&__burger {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 5px;
-		width: 44px;
-		height: 44px;
-		padding: 0;
-		background: transparent;
-		border: none;
-		border-radius: var(--gdb-radius-lg);
-		cursor: pointer;
-		transition: background 0.2s ease;
-		@include focus-ring;
-
-		span {
-			width: 20px;
-			height: 2px;
-			border-radius: 2px;
-			background: var(--text-primary);
-			transition: background 0.2s ease;
-		}
-
-		&:hover {
-			background: var(--control-hover-bg);
-
-			span {
-				background: var(--primary);
-			}
-		}
-	}
-
 	@media (max-width: 419px) {
 		.app-header__split-label {
 			display: none;
-		}
-		.app-header__split-main {
-			padding: 0 0.7rem;
 		}
 	}
 }

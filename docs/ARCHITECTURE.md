@@ -16,7 +16,7 @@ Routes / app shells
 
 - `src/components/Collection`: Home, statistics, shelves, detail/editor,
   metadata review and shared native sheets.
-- `src/components/Home`: the full Library, filters, saved views and bulk actions.
+- `src/components/Home`: the full Library, filters, pinned playlists and bulk actions.
 - `src/components/Onboarding`: account-owned guide coordination and chapters.
 - `src/components/Admin`: personal catalogs/tools and privileged user administration.
 - `src/models/api`, `src/services`, `src/environments/apiRoutes.ts`: transport contracts.
@@ -66,11 +66,9 @@ when the page/account changes.
 Guide progress comes from the API, not a global browser “seen” flag. Samples are
 added only after an explicit choice. Cleanup freezes game/list IDs and timestamps
 until confirmation, so a concurrent edit requires a new review.
-The additive Views chapter explicitly creates three localized normal views;
-sample cleanup never owns or deletes them. Capability fields retain old-API UX.
-Quick shortcuts reserve two persisted server slots and fill vacancies from recent
-usage; pin mutation metadata is merged separately from configuration/use, and read
-revisions reject pre-pin snapshots. Playing rotation is a visible-page20s UI timer,
+The example games come with one manual and three automatic playlists.
+The Library offers pinned playlists as shortcuts and fills any gap with the last
+ones opened in that browser. Playing rotation is a visible-page20s UI timer,
 not synchronization or a background worker; visibility/dialog/motion/interaction
 guards and keyboard/touch controls are covered independently.
 

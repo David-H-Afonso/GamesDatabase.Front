@@ -84,7 +84,6 @@ export const apiRoutes = {
 
 	/** Data Export endpoints */
 	dataExport: {
-		gamesCSV: '/DataExport/games/csv',
 		fullExport: '/DataExport/full',
 		fullImport: '/DataExport/full',
 		fullImportPreview: '/DataExport/full/preview',
@@ -95,7 +94,6 @@ export const apiRoutes = {
 		restoreSafetyCopy: (id: string) => `/DataExport/safety-copies/${encodeURIComponent(id)}/restore`,
 		selectiveExport: '/DataExport/selective-games-export',
 		selectiveImport: '/DataExport/selective-games-import',
-		zip: '/Export/zip',
 		networkJobs: '/Export/network-jobs',
 		currentNetworkJob: '/Export/network-jobs/current',
 		cancelNetworkJob: (id: string) => `/Export/network-jobs/${id}/cancel`,
@@ -179,7 +177,6 @@ export const apiRoutes = {
 
 	backupSchedule: {
 		base: '/backupschedule',
-		runNow: '/backupschedule/run-now',
 		adminUsers: '/backupschedule/admin/users',
 		adminUser: (userId: number) => `/backupschedule/admin/${userId}`,
 		adminRunNow: (userId: number) => `/backupschedule/admin/${userId}/run-now`,
@@ -204,7 +201,6 @@ export const apiRoutes = {
 		wishlistAnalysisJobs: '/steam/wishlist/analysis-jobs',
 		currentWishlistAnalysisJob: '/steam/wishlist/analysis-jobs/current',
 		wishlistAnalysisJob: (id: string) => `/steam/wishlist/analysis-jobs/${encodeURIComponent(id)}`,
-		wishlistBrowser: (id: string) => `/steam/wishlist/analysis-jobs/${encodeURIComponent(id)}/browser`,
 		import: '/steam/import',
 		syncAll: '/steam/sync',
 		syncJobs: '/steam/sync/jobs',
@@ -213,7 +209,6 @@ export const apiRoutes = {
 		syncGame: (gameId: number) => `/steam/sync/${gameId}`,
 		achievements: (gameId: number) => `/steam/achievements/${gameId}`,
 		achievementProgress: (gameId: number) => `/steam/achievements/${gameId}/progress`,
-		appMetadata: (appId: number) => `/steam/app/${appId}/metadata`,
 		appArtwork: (appId: number) => `/steam/app/${appId}/artwork`,
 		linkGame: '/steam/link-game',
 		matchSuggestions: '/steam/match-suggestions',

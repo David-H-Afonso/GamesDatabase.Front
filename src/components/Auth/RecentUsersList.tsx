@@ -65,5 +65,3 @@ export const RecentUsersList = ({ onUserSelect }: RecentUsersListProps) => {
 		</div>
 	)
 }
-
-export default RecentUsersList

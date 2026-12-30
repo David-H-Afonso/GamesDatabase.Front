@@ -394,7 +394,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		data = fixture({ isAutomatic: true, name: 'Backlog', rules: { ...blankPlaylistRules(), statusIds: [1], favorite: true } })
 		server.use(http.get(`${API}/playlists/7/fit/53`, () => HttpResponse.json(fit)))
 		const { store } = await renderPlaylist()
-		act(() => store.dispatch({ type: 'gameStatus/setActiveStatuses', payload: [{ id: 1, name: 'Eligible backlog', color: '#647b91', isActive: true }] }))
+		act(() => store.dispatch({ type: 'gameStatus/fetchActiveStatuses/fulfilled', payload: [{ id: 1, name: 'Eligible backlog', color: '#647b91', isActive: true }] }))
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
 		const sheet = within(screen.getByRole('dialog', { name: i18n.t('playlists.addPlaceholder') }))
 		await userEvent.type(sheet.getByRole('textbox'), 'Outside')

@@ -27,30 +27,25 @@
 //  used inconsistently as both subtle alert backgrounds and solid button fills.)
 :root {
 	// Surface / background
-	--background: var(--bg-primary);
 	--background-secondary: var(--bg-secondary);
 	--background-tertiary: var(--bg-tertiary);
 	--bg-hover: var(--surface-hover);
-	--input-bg-hover: var(--surface-hover);
 
 	// Borders
 	--border-color: var(--border);
 	--border-primary: var(--border);
 
 	// Accent
-	--accent: var(--primary);
 	--accent-primary: var(--primary);
 	--primary-bg-subtle: var(--primary-light);
 
 	// --color-* vocabulary bridge
-	--color-background: var(--bg-primary);
 	--color-surface: var(--surface);
 	--color-surface-2: var(--bg-secondary);
 	--color-bg-panel: var(--bg-secondary);
 	--color-bg-soft: var(--bg-tertiary);
 	--color-bg-sub: var(--bg-tertiary);
 	--color-bg-input: var(--input-bg);
-	--color-input-background: var(--input-bg);
 	--color-bg-hover: var(--surface-hover);
 	--color-border: var(--border);
 	--color-border-light: var(--border-light);

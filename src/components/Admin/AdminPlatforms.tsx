@@ -10,7 +10,7 @@ import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
 import { DEFAULT_PLATFORM_ICON, PLATFORM_LOGO_ACCEPT, PLATFORM_ICON_PRESETS, processPlatformLogoFile } from '@/utils'
 import { CrudDeleteError } from './components/CrudDeleteError'
-import './AdminPlatforms.scss'
+import './AdminCatalogs.scss'
 
 const emptyForm: GamePlatformCreateDto = { name: '', isActive: true, color: '#000000', logo: undefined }
 
@@ -209,5 +209,3 @@ export const AdminPlatforms: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminPlatforms

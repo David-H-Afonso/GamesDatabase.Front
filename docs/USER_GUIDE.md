@@ -5,7 +5,7 @@
 ## Your account and first steps
 
 The profile menu holds appearance, data tools, administration and the guide.
-Administrators also see Users. Each account has its own games, catalogs, views,
+Administrators also see Users. Each account has its own games, catalogs,
 playlists and preferences.
 
 New users may be offered the guide. Choose your own library or explicitly try
@@ -93,13 +93,9 @@ protected saves, cancellation and safe role-only artwork refresh.
 - Your pinned playlists, or the last ones you opened, sit at the top next to
   **Filter by playlist**, which finds any of them. Choosing one shows its games right here,
   where you can still search, filter and sort them; **Whole library** goes back to everything
-  as you left it. Playlists also have **See in the library**. Saved views are no longer here:
-  each one was copied to an automatic playlist with the same games. They remain in
-  Administration.
+  as you left it. Playlists also have **See in the library**.
 
-The guide can explicitly add Favorites, Not rated and Short games example views,
-with or without fictional games. These are normal dynamic views you can edit;
-finishing the guide or removing its fictional games does not delete them.
+If you import an old backup with saved views, each one becomes an automatic playlist.
 
 Active favourite stars remain visible; inactive stars appear on hover/focus or
 touch. In selection mode, click/tap anywhere on a card or row, or use its checkbox

@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import gamePlayedStatusReducer from '../gamePlayedStatusSlice'
 import { fetchPlayedStatuses, fetchActivePlayedStatuses, createPlayedStatus, updatePlayedStatus, deletePlayedStatus } from '../thunk'
-import { selectPlayedStatuses, selectActivePlayedStatuses, selectPlayedLoading, selectPlayedError, selectPlayedById } from '../selector'
 import { createGamePlayedStatus, resetIdCounter } from '@/test/factories'
-import { createTestStore } from '@/test/utils/createTestStore'
 
 function makePagedResult(items = [createGamePlayedStatus()]) {
 	return { data: items, page: 1, pageSize: 50, totalCount: items.length, totalPages: 1, hasNextPage: false, hasPreviousPage: false }
@@ -17,31 +15,6 @@ describe('gamePlayedStatusSlice — initial state', () => {
 		expect(initialState.activePlayedStatuses).toEqual([])
 		expect(initialState.loading).toBe(false)
 		expect(initialState.error).toBeNull()
-	})
-})
-
-describe('gamePlayedStatusSlice — sync reducers', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('addPlayedStatus adds to list', () => {
-		const p = createGamePlayedStatus({ id: 1, isActive: false })
-		const next = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		expect(next.playedStatuses).toHaveLength(1)
-		expect(next.activePlayedStatuses).toHaveLength(0)
-	})
-
-	it('addPlayedStatus adds to active list when isActive=true', () => {
-		const p = createGamePlayedStatus({ id: 2, isActive: true })
-		const next = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		expect(next.activePlayedStatuses).toHaveLength(1)
-	})
-
-	it('removePlayedStatus removes from both lists', () => {
-		const p = createGamePlayedStatus({ id: 5, isActive: true })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/removePlayedStatus', payload: 5 })
-		expect(state.playedStatuses.find((x) => x.id === 5)).toBeUndefined()
-		expect(state.activePlayedStatuses.find((x) => x.id === 5)).toBeUndefined()
 	})
 })
 
@@ -133,66 +106,6 @@ describe('gamePlayedStatusSlice — extraReducers', () => {
 	})
 })
 
-describe('gamePlayedStatusSlice — sync reducers (extended)', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('setCurrentPlayedStatus sets and clears', () => {
-		const p = createGamePlayedStatus({ id: 1 })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/setCurrentPlayedStatus', payload: p })
-		expect(state.currentPlayedStatus).toEqual(p)
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/setCurrentPlayedStatus', payload: null })
-		expect(state.currentPlayedStatus).toBeNull()
-	})
-
-	it('updatePlayedStatus reducer — adds to active when newly activated', () => {
-		const p = createGamePlayedStatus({ id: 1, isActive: false })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		const updated = { ...p, isActive: true }
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/updatePlayedStatus', payload: updated })
-		expect(state.activePlayedStatuses).toHaveLength(1)
-	})
-
-	it('updatePlayedStatus reducer — removes from active when deactivated', () => {
-		const p = createGamePlayedStatus({ id: 1, isActive: true })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		const updated = { ...p, isActive: false }
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/updatePlayedStatus', payload: updated })
-		expect(state.activePlayedStatuses).toHaveLength(0)
-	})
-
-	it('updatePlayedStatus reducer — updates existing active in place', () => {
-		const p = createGamePlayedStatus({ id: 1, name: 'Old', isActive: true })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		const updated = { ...p, name: 'New', isActive: true }
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/updatePlayedStatus', payload: updated })
-		expect(state.activePlayedStatuses[0].name).toBe('New')
-	})
-
-	it('setFilters sets filters', () => {
-		const next = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/setFilters', payload: { search: 'done' } })
-		expect(next.filters).toEqual({ search: 'done' })
-	})
-
-	it('clearFilters clears filters', () => {
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/setFilters', payload: { search: 'x' } })
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/clearFilters' })
-		expect(state.filters).toEqual({})
-	})
-
-	it('setPagination merges pagination', () => {
-		const next = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/setPagination', payload: { page: 4 } })
-		expect(next.pagination.page).toBe(4)
-		expect(next.pagination.pageSize).toBe(initialState.pagination.pageSize)
-	})
-
-	it('reset returns to initial state', () => {
-		const p = createGamePlayedStatus({ id: 1 })
-		let state = gamePlayedStatusReducer(initialState, { type: 'gamePlayedStatus/addPlayedStatus', payload: p })
-		state = gamePlayedStatusReducer(state, { type: 'gamePlayedStatus/reset' })
-		expect(state).toEqual(initialState)
-	})
-})
-
 describe('gamePlayedStatusSlice — updatePlayedStatusThunk.fulfilled branches', () => {
 	beforeEach(() => resetIdCounter())
 
@@ -235,21 +148,5 @@ describe('gamePlayedStatusSlice — updatePlayedStatusThunk.fulfilled branches',
 		const next = gamePlayedStatusReducer(initialState, createPlayedStatus.fulfilled(p, '', { name: p.name, isActive: true, color: p.color }))
 		expect(next.playedStatuses).toHaveLength(1)
 		expect(next.activePlayedStatuses).toHaveLength(1)
-	})
-})
-
-describe('gamePlayedStatusSlice — selectors', () => {
-	it('selectors read correct state', () => {
-		const items = [createGamePlayedStatus({ id: 1 }), createGamePlayedStatus({ id: 2 })]
-		const store = createTestStore({
-			gamePlayedStatus: { ...initialState, playedStatuses: items, activePlayedStatuses: [items[0]], loading: true, error: 'e' },
-		})
-		const s = store.getState()
-		expect(selectPlayedStatuses(s)).toHaveLength(2)
-		expect(selectActivePlayedStatuses(s)).toHaveLength(1)
-		expect(selectPlayedLoading(s)).toBe(true)
-		expect(selectPlayedError(s)).toBe('e')
-		expect(selectPlayedById(s, 2)?.id).toBe(2)
-		expect(selectPlayedById(s, 99)).toBeNull()
 	})
 })

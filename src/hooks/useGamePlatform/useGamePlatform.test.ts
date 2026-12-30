@@ -92,13 +92,13 @@ describe('useGamePlatform', () => {
 			wrapper: createWrapperWithStore(store),
 		})
 
-		expect(result.current.items).toEqual([])
-		expect(result.current.activeItems).toEqual([])
+		expect(result.current.platforms).toEqual([])
+		expect(result.current.activePlatforms).toEqual([])
 		expect(result.current.loading).toBe(false)
 		expect(result.current.error).toBeNull()
 		// Backwards-compatible aliases
-		expect(result.current.platforms).toBe(result.current.items)
-		expect(result.current.activePlatforms).toBe(result.current.activeItems)
+		expect(result.current.platforms).toBe(result.current.platforms)
+		expect(result.current.activePlatforms).toBe(result.current.activePlatforms)
 	})
 
 	// ── fetchList ──────────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ describe('useGamePlatform', () => {
 			await result.current.fetchList()
 		})
 
-		expect(result.current.items).toHaveLength(2)
+		expect(result.current.platforms).toHaveLength(2)
 		expect(result.current.loading).toBe(false)
 	})
 
@@ -133,7 +133,7 @@ describe('useGamePlatform', () => {
 			await result.current.fetchActiveList()
 		})
 
-		expect(result.current.activeItems).toHaveLength(1)
+		expect(result.current.activePlatforms).toHaveLength(1)
 	})
 
 	// ── createItem ─────────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ describe('useGamePlatform', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createItem({ name: 'PC', isActive: false, color: '#fff' })
+			returnValue = await result.current.createPlatform({ name: 'PC', isActive: false, color: '#fff' })
 		})
 
 		expect(returnValue).toMatchObject({ id: 99, name: 'PC' })
@@ -164,10 +164,10 @@ describe('useGamePlatform', () => {
 		})
 
 		await act(async () => {
-			await result.current.createItem({ name: 'Xbox', isActive: true, color: '#fff' })
+			await result.current.createPlatform({ name: 'Xbox', isActive: true, color: '#fff' })
 		})
 
-		expect(result.current.activeItems).toHaveLength(1)
+		expect(result.current.activePlatforms).toHaveLength(1)
 	})
 
 	it.each(['create', 'update'] as const)('keeps the confirmed %s receipt when the active-catalog refresh fails', async (operation) => {
@@ -190,8 +190,8 @@ describe('useGamePlatform', () => {
 		await act(async () => {
 			receipt =
 				operation === 'create'
-					? await result.current.createItem({ name: saved.name, isActive: true })
-					: await result.current.updateItem(100, { id: 100, name: saved.name, isActive: true })
+					? await result.current.createPlatform({ name: saved.name, isActive: true })
+					: await result.current.updatePlatform(100, { id: 100, name: saved.name, isActive: true })
 		})
 		expect(receipt).toMatchObject({ id: 100, name: saved.name })
 		expect(writes).toHaveBeenCalledOnce()
@@ -212,7 +212,7 @@ describe('useGamePlatform', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.updateItem(5, { id: 5, name: 'Updated Platform', isActive: true })
+			returnValue = await result.current.updatePlatform(5, { id: 5, name: 'Updated Platform', isActive: true })
 		})
 
 		expect(returnValue).toMatchObject({ id: 5, name: 'Updated Platform' })
@@ -229,7 +229,7 @@ describe('useGamePlatform', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.deleteItem(7)
+			returnValue = await result.current.deletePlatform(7)
 		})
 
 		expect(returnValue).toBe(true)
@@ -273,7 +273,7 @@ describe('useGamePlatform', () => {
 		const { result } = renderHook(() => useGamePlatform(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.createItem({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
+			await expect(result.current.createPlatform({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -285,7 +285,7 @@ describe('useGamePlatform', () => {
 		const { result } = renderHook(() => useGamePlatform(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.updateItem(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
+			await expect(result.current.updatePlatform(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -297,7 +297,7 @@ describe('useGamePlatform', () => {
 		const { result } = renderHook(() => useGamePlatform(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.deleteItem(99)).rejects.toBeDefined()
+			await expect(result.current.deletePlatform(99)).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)

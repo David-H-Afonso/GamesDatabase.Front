@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getCriticScoreUrl, getCriticProviderIdFromName, getCriticProviderNameFromId, resolveEffectiveProvider } from './criticScoreHelper'
+import { getCriticScoreUrl, resolveEffectiveProvider } from './criticScoreHelper'
 
 describe('getCriticScoreUrl', () => {
 	it('returns Metacritic search URL for Metacritic provider', () => {
@@ -35,62 +35,6 @@ describe('getCriticScoreUrl', () => {
 	it('defaults to Metacritic when provider falls through (default case)', () => {
 		const url = getCriticScoreUrl('Game', 'Metacritic')
 		expect(url).toContain('metacritic.com')
-	})
-})
-
-describe('getCriticProviderIdFromName', () => {
-	it('returns 1 for Metacritic', () => {
-		expect(getCriticProviderIdFromName('Metacritic')).toBe(1)
-	})
-
-	it('returns 2 for OpenCritic', () => {
-		expect(getCriticProviderIdFromName('OpenCritic')).toBe(2)
-	})
-
-	it('returns 3 for SteamDB', () => {
-		expect(getCriticProviderIdFromName('SteamDB')).toBe(3)
-	})
-
-	it('returns undefined for null', () => {
-		expect(getCriticProviderIdFromName(null)).toBeUndefined()
-	})
-
-	it('returns undefined for undefined', () => {
-		expect(getCriticProviderIdFromName(undefined)).toBeUndefined()
-	})
-
-	it('returns undefined for unknown provider', () => {
-		expect(getCriticProviderIdFromName('IGN')).toBeUndefined()
-	})
-})
-
-describe('getCriticProviderNameFromId', () => {
-	it('returns Metacritic for id 1', () => {
-		expect(getCriticProviderNameFromId(1)).toBe('Metacritic')
-	})
-
-	it('returns OpenCritic for id 2', () => {
-		expect(getCriticProviderNameFromId(2)).toBe('OpenCritic')
-	})
-
-	it('returns SteamDB for id 3', () => {
-		expect(getCriticProviderNameFromId(3)).toBe('SteamDB')
-	})
-
-	it('returns null for id 0', () => {
-		expect(getCriticProviderNameFromId(0)).toBeNull()
-	})
-
-	it('returns null for null', () => {
-		expect(getCriticProviderNameFromId(null)).toBeNull()
-	})
-
-	it('returns null for undefined', () => {
-		expect(getCriticProviderNameFromId(undefined)).toBeNull()
-	})
-
-	it('returns null for unknown id', () => {
-		expect(getCriticProviderNameFromId(99)).toBeNull()
 	})
 })
 

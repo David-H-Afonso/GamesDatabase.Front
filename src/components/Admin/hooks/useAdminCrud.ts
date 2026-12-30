@@ -135,7 +135,6 @@ export const useAdminCrud = <T, TCreate, TUpdate>(controller: AdminCrudControlle
 		loading,
 		error,
 		pagination,
-		page,
 		pageSize,
 		isReordering,
 		reorderError,

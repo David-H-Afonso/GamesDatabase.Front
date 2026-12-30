@@ -1,10 +1,8 @@
 import type { GamePlayWith } from '@/models/api/GamePlayWith'
-import type { QueryParameters } from '@/models/api/Game'
 
 export interface GamePlayWithState {
 	playWithOptions: GamePlayWith[]
 	activePlayWithOptions: GamePlayWith[]
-	currentPlayWith: GamePlayWith | null
 	loading: boolean
 	error: string | null
 	pagination: {
@@ -15,5 +13,4 @@ export interface GamePlayWithState {
 		hasNextPage: boolean
 		hasPreviousPage: boolean
 	}
-	filters: Partial<QueryParameters>
 }

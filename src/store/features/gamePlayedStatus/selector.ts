@@ -12,9 +12,3 @@ export const selectPlayedLoading = (state: RootState) => selectState(state).load
 export const selectPlayedError = (state: RootState) => selectState(state).error
 
 export const selectPlayedPagination = (state: RootState) => selectState(state).pagination
-
-export const selectPlayedFilters = (state: RootState) => selectState(state).filters
-
-export const selectPlayedState = (state: RootState) => selectState(state)
-
-export const selectPlayedById = (state: RootState, id: number) => selectState(state).playedStatuses.find((s) => s.id === id) || null

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import recentUsersReducer, { addRecentUser, removeRecentUser, clearRecentUsers } from '../recentUsersSlice'
+import recentUsersReducer, { addRecentUser, removeRecentUser } from '../recentUsersSlice'
 import { selectRecentUsers } from '../selector'
 import { createTestStore } from '@/test/utils/createTestStore'
 
@@ -63,20 +63,6 @@ describe('recentUsersSlice — removeRecentUser', () => {
 		const state = recentUsersReducer(initialState, addRecentUser({ username: 'alice', hasPassword: true }))
 		const next = recentUsersReducer(state, removeRecentUser('nobody'))
 		expect(next.users).toHaveLength(1)
-	})
-})
-
-describe('recentUsersSlice — clearRecentUsers', () => {
-	it('empties the users list', () => {
-		let state = recentUsersReducer(initialState, addRecentUser({ username: 'alice', hasPassword: true }))
-		state = recentUsersReducer(state, clearRecentUsers())
-		expect(state.users).toEqual([])
-	})
-
-	it('removes recentUsers key from localStorage', () => {
-		recentUsersReducer(initialState, addRecentUser({ username: 'alice', hasPassword: true }))
-		recentUsersReducer(initialState, clearRecentUsers())
-		expect(localStorage.getItem('recentUsers')).toBeNull()
 	})
 })
 

@@ -102,19 +102,6 @@
 	width: 100%;
 	margin-top: 22px;
 }
-.gdb-rules-semantic {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding: 15px 16px;
-	border: 1px solid var(--gdb-line);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-input);
-}
-.gdb-rules-semantic .gdb-hint {
-	margin-left: 31px;
-	overflow-wrap: anywhere;
-}
 @media (hover: hover) and (pointer: fine) {
 	.gdb-template-options > button:hover {
 		border-color: var(--gdb-accent);
@@ -139,8 +126,5 @@
 	}
 	.gdb-template-option__copy > span {
 		font-size: var(--gdb-font-md);
-	}
-	.gdb-rules-semantic {
-		padding: 14px 12px;
 	}
 }

@@ -92,13 +92,13 @@ describe('useGamePlayWith', () => {
 			wrapper: createWrapperWithStore(store),
 		})
 
-		expect(result.current.options).toEqual([])
-		expect(result.current.activeOptions).toEqual([])
+		expect(result.current.playWiths).toEqual([])
+		expect(result.current.activePlayWiths).toEqual([])
 		expect(result.current.loading).toBe(false)
 		expect(result.current.error).toBeNull()
 		// Backwards-compatible aliases
-		expect(result.current.playWiths).toBe(result.current.options)
-		expect(result.current.activePlayWiths).toBe(result.current.activeOptions)
+		expect(result.current.playWiths).toBe(result.current.playWiths)
+		expect(result.current.activePlayWiths).toBe(result.current.activePlayWiths)
 	})
 
 	// ── fetchOptions ───────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ describe('useGamePlayWith', () => {
 			await result.current.fetchOptions()
 		})
 
-		expect(result.current.options).toHaveLength(2)
+		expect(result.current.playWiths).toHaveLength(2)
 		expect(result.current.loading).toBe(false)
 	})
 
@@ -133,7 +133,7 @@ describe('useGamePlayWith', () => {
 			await result.current.fetchActiveOptions()
 		})
 
-		expect(result.current.activeOptions).toHaveLength(1)
+		expect(result.current.activePlayWiths).toHaveLength(1)
 	})
 
 	// ── createOption ───────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ describe('useGamePlayWith', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createOption({ name: 'Solo', isActive: false, color: '#fff' })
+			returnValue = await result.current.createPlayWith({ name: 'Solo', isActive: false, color: '#fff' })
 		})
 
 		expect(returnValue).toMatchObject({ id: 99, name: 'Solo' })
@@ -164,10 +164,10 @@ describe('useGamePlayWith', () => {
 		})
 
 		await act(async () => {
-			await result.current.createOption({ name: 'Co-op', isActive: true, color: '#fff' })
+			await result.current.createPlayWith({ name: 'Co-op', isActive: true, color: '#fff' })
 		})
 
-		expect(result.current.activeOptions).toHaveLength(1)
+		expect(result.current.activePlayWiths).toHaveLength(1)
 	})
 
 	// ── updateOption ───────────────────────────────────────────────────────────
@@ -186,7 +186,7 @@ describe('useGamePlayWith', () => {
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
 		let receipt: unknown
 		await act(async () => {
-			receipt = await result.current.updateOption(5, { id: 5, name: saved.name, isActive: true })
+			receipt = await result.current.updatePlayWith(5, { id: 5, name: saved.name, isActive: true })
 		})
 		expect(receipt).toMatchObject({ id: 5, name: saved.name })
 		expect(writes).toHaveBeenCalledOnce()
@@ -206,7 +206,7 @@ describe('useGamePlayWith', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.updateOption(5, { id: 5, name: 'Updated Co-op', isActive: true })
+			returnValue = await result.current.updatePlayWith(5, { id: 5, name: 'Updated Co-op', isActive: true })
 		})
 
 		expect(returnValue).toMatchObject({ id: 5, name: 'Updated Co-op' })
@@ -223,7 +223,7 @@ describe('useGamePlayWith', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.deleteOption(7)
+			returnValue = await result.current.deletePlayWith(7)
 		})
 
 		expect(returnValue).toBe(true)
@@ -278,7 +278,7 @@ describe('useGamePlayWith', () => {
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.createOption({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
+			await expect(result.current.createPlayWith({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -290,7 +290,7 @@ describe('useGamePlayWith', () => {
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.updateOption(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
+			await expect(result.current.updatePlayWith(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -302,7 +302,7 @@ describe('useGamePlayWith', () => {
 		const { result } = renderHook(() => useGamePlayWith(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.deleteOption(99)).rejects.toBeDefined()
+			await expect(result.current.deletePlayWith(99)).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)

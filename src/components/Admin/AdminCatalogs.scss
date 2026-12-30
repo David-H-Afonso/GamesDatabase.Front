@@ -1,7 +1,4 @@
-.admin-platforms {
-	width: 100%;
-}
-
+// Shared by the catalog screens: platforms, statuses, played, play with and replay types.
 .admin-header {
 	display: flex;
 	justify-content: space-between;
@@ -31,8 +28,6 @@
 
 .loading {
 	text-align: center;
-	padding: 48px;
-	color: var(--text-secondary);
 	font-size: var(--gdb-font-lg);
 }
 
@@ -45,59 +40,6 @@
 	background-color: var(--bg-secondary);
 	border-radius: var(--gdb-radius-md);
 	border: 1px solid var(--border);
-
-	.sort-controls {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-
-		label {
-			font-weight: 500;
-			color: var(--text-primary);
-		}
-
-		select {
-			padding: 8px 12px;
-			border: 1px solid var(--input-border);
-			border-radius: var(--gdb-radius-md);
-			background-color: var(--input-bg);
-			color: var(--text-primary);
-		}
-
-		.sort-direction-btn {
-			padding: 8px 12px;
-			background-color: var(--gray-200);
-			border: 1px solid var(--input-border);
-			border-radius: var(--gdb-radius-md);
-			cursor: pointer;
-			font-size: var(--gdb-font-md);
-			font-weight: bold;
-			transition: all 0.2s ease;
-
-			&:hover {
-				background-color: var(--gray-300);
-			}
-		}
-	}
-
-	.page-size-control {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-
-		label {
-			font-weight: 500;
-			color: var(--text-primary);
-		}
-
-		select {
-			padding: 8px 12px;
-			border: 1px solid var(--input-border);
-			border-radius: var(--gdb-radius-md);
-			background-color: var(--input-bg);
-			color: var(--text-primary);
-		}
-	}
 }
 
 .pagination-controls {
@@ -133,37 +75,6 @@
 	.pagination-info {
 		color: var(--text-secondary);
 		font-weight: 500;
-	}
-}
-
-.platforms-table {
-	background: var(--surface);
-	border-radius: var(--gdb-radius-lg);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-	overflow: hidden;
-
-	table {
-		width: 100%;
-		border-collapse: collapse;
-
-		th {
-			background-color: var(--bg-secondary);
-			padding: 16px;
-			text-align: left;
-			font-weight: 600;
-			color: var(--text-primary);
-			border-bottom: 1px solid var(--gdb-subtle-line);
-		}
-
-		td {
-			padding: 16px;
-			border-bottom: 1px solid var(--gdb-subtle-line);
-			color: var(--text-secondary);
-		}
-
-		tr:hover {
-			background-color: var(--surface-hover);
-		}
 	}
 }
 
@@ -283,17 +194,6 @@
 }
 
 .btn {
-	padding: 8px 16px;
-	border: none;
-	border-radius: var(--gdb-radius-md);
-	font-weight: 500;
-	cursor: pointer;
-	transition: all 0.2s ease;
-	text-decoration: none;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-
 	&:hover {
 		transform: translateY(-1px);
 	}
@@ -344,16 +244,6 @@
 	z-index: 1000;
 }
 
-.modal {
-	background: var(--surface);
-	border-radius: var(--gdb-radius-lg);
-	width: 90%;
-	max-width: 500px;
-	max-height: 90vh;
-	overflow-y: auto;
-	box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-}
-
 .modal-header {
 	display: flex;
 	justify-content: space-between;
@@ -367,24 +257,6 @@
 		font-size: var(--gdb-font-xl);
 		font-weight: 600;
 	}
-
-	.close-btn {
-		background: none;
-		border: none;
-		font-size: 24px;
-		color: var(--text-secondary);
-		cursor: pointer;
-		padding: 0;
-		width: 32px;
-		height: 32px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		&:hover {
-			color: var(--text-primary);
-		}
-	}
 }
 
 .modal-body {
@@ -392,8 +264,6 @@
 }
 
 .form-group {
-	margin-bottom: 20px;
-
 	label {
 		display: block;
 		margin-bottom: 8px;
@@ -445,11 +315,6 @@
 		flex-direction: column;
 		gap: 16px;
 		align-items: stretch;
-
-		.sort-controls,
-		.page-size-control {
-			justify-content: space-between;
-		}
 	}
 
 	.pagination-controls {
@@ -458,17 +323,6 @@
 
 		.pagination-info {
 			order: -1;
-		}
-	}
-
-	.platforms-table {
-		font-size: var(--gdb-font-md);
-
-		table {
-			th,
-			td {
-				padding: 8px 12px;
-			}
 		}
 	}
 

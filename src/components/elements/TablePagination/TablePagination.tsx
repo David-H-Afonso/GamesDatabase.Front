@@ -43,5 +43,3 @@ export const TablePagination = ({ page, totalPages, totalCount, pageSize, pageSi
 		</div>
 	)
 }
-
-export default TablePagination

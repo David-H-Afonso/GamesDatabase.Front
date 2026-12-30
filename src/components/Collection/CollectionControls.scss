@@ -543,11 +543,6 @@ body:has(dialog.gdb-sheet[open]) {
 	border-radius: var(--gdb-radius-md);
 	padding: 18px;
 }
-.gdb-rules-selectors {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
 .gdb-rules-advanced > summary {
 	display: flex;
 	align-items: center;

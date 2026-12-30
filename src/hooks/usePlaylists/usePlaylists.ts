@@ -4,7 +4,6 @@ import {
 	addPlaylistItemThunk,
 	createPlaylistThunk,
 	deletePlaylistThunk,
-	exportPlaylistThunk,
 	fetchPlaylistById,
 	fetchPlaylists,
 	importPlaylistThunk,
@@ -46,7 +45,6 @@ export const usePlaylists = () => {
 		),
 		removeItem: useCallback((id: number, itemId: number) => dispatchAndUnwrapAsync(dispatch, removePlaylistItemThunk({ id, itemId })), [dispatch]),
 		reorderItems: useCallback((id: number, orderedIds: number[]) => dispatchAndUnwrapAsync(dispatch, reorderPlaylistItemsThunk({ id, orderedIds })), [dispatch]),
-		exportPlaylist: useCallback((id: number, reference: 'id' | 'name') => dispatchAndUnwrapAsync(dispatch, exportPlaylistThunk({ id, reference })), [dispatch]),
 		importPlaylist: useCallback((data: PlaylistTransfer) => dispatchAndUnwrapAsync(dispatch, importPlaylistThunk(data)), [dispatch]),
 	}
 }

@@ -3,7 +3,6 @@ import {
 	addPlaylistItem,
 	createPlaylist,
 	deletePlaylist,
-	exportPlaylist,
 	getPlaylistById,
 	getPlaylists,
 	importPlaylist,
@@ -82,13 +81,6 @@ export const reorderPlaylistItemsThunk = createAsyncThunk('playlists/reorderItem
 	try {
 		await reorderPlaylistItems(id, orderedIds)
 		return orderedIds
-	} catch (error) {
-		return rejectWithValue(errorMessage(error))
-	}
-})
-export const exportPlaylistThunk = createAsyncThunk('playlists/export', async ({ id, reference }: { id: number; reference: 'id' | 'name' }, { rejectWithValue }) => {
-	try {
-		return await exportPlaylist(id, reference)
 	} catch (error) {
 		return rejectWithValue(errorMessage(error))
 	}

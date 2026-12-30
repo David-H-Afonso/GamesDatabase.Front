@@ -2,9 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import gamePlayWithReducer from '../gamePlayWithSlice'
 import type { GamePlayWithState } from '@/models/store/GamePlayWithState'
 import { fetchPlayWithOptions, fetchActivePlayWithOptions, createPlayWith, updatePlayWith, deletePlayWith } from '../thunk'
-import { selectPlayWithOptions, selectActivePlayWithOptions, selectPlayWithLoading, selectPlayWithError, selectPlayWithById } from '../selector'
 import { createGamePlayWith, resetIdCounter } from '@/test/factories'
-import { createTestStore } from '@/test/utils/createTestStore'
 
 function makePagedResult(items = [createGamePlayWith()]) {
 	return { data: items, page: 1, pageSize: 50, totalCount: items.length, totalPages: 1, hasNextPage: false, hasPreviousPage: false }
@@ -18,31 +16,6 @@ describe('gamePlayWithSlice — initial state', () => {
 		expect(initialState.activePlayWithOptions).toEqual([])
 		expect(initialState.loading).toBe(false)
 		expect(initialState.error).toBeNull()
-	})
-})
-
-describe('gamePlayWithSlice — sync reducers', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('addPlayWith adds inactive option without adding to active list', () => {
-		const p = createGamePlayWith({ id: 1, isActive: false })
-		const next = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		expect(next.playWithOptions).toHaveLength(1)
-		expect(next.activePlayWithOptions).toHaveLength(0)
-	})
-
-	it('addPlayWith adds to activePlayWithOptions when isActive=true', () => {
-		const p = createGamePlayWith({ id: 2, isActive: true })
-		const next = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		expect(next.activePlayWithOptions).toHaveLength(1)
-	})
-
-	it('removePlayWith removes from both lists', () => {
-		const p = createGamePlayWith({ id: 5, isActive: true })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/removePlayWith', payload: 5 })
-		expect(state.playWithOptions.find((x) => x.id === 5)).toBeUndefined()
-		expect(state.activePlayWithOptions.find((x) => x.id === 5)).toBeUndefined()
 	})
 })
 
@@ -141,66 +114,6 @@ describe('gamePlayWithSlice — extraReducers', () => {
 	})
 })
 
-describe('gamePlayWithSlice — sync reducers (extended)', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('setCurrentPlayWith sets and clears', () => {
-		const p = createGamePlayWith({ id: 1 })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/setCurrentPlayWith', payload: p })
-		expect(state.currentPlayWith).toEqual(p)
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/setCurrentPlayWith', payload: null })
-		expect(state.currentPlayWith).toBeNull()
-	})
-
-	it('updatePlayWith reducer — adds to active when newly activated', () => {
-		const p = createGamePlayWith({ id: 1, isActive: false })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		const updated = { ...p, isActive: true }
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/updatePlayWith', payload: updated })
-		expect(state.activePlayWithOptions).toHaveLength(1)
-	})
-
-	it('updatePlayWith reducer — removes from active when deactivated', () => {
-		const p = createGamePlayWith({ id: 1, isActive: true })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		const updated = { ...p, isActive: false }
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/updatePlayWith', payload: updated })
-		expect(state.activePlayWithOptions).toHaveLength(0)
-	})
-
-	it('updatePlayWith reducer — updates existing active in place', () => {
-		const p = createGamePlayWith({ id: 1, name: 'Old', isActive: true })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		const updated = { ...p, name: 'New', isActive: true }
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/updatePlayWith', payload: updated })
-		expect(state.activePlayWithOptions[0].name).toBe('New')
-	})
-
-	it('setFilters sets filters', () => {
-		const next = gamePlayWithReducer(initialState, { type: 'gamePlayWith/setFilters', payload: { search: 'coop' } })
-		expect(next.filters).toEqual({ search: 'coop' })
-	})
-
-	it('clearFilters clears filters', () => {
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/setFilters', payload: { search: 'x' } })
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/clearFilters' })
-		expect(state.filters).toEqual({})
-	})
-
-	it('setPagination merges pagination', () => {
-		const next = gamePlayWithReducer(initialState, { type: 'gamePlayWith/setPagination', payload: { page: 3 } })
-		expect(next.pagination.page).toBe(3)
-		expect(next.pagination.pageSize).toBe(initialState.pagination.pageSize)
-	})
-
-	it('reset returns to initial state', () => {
-		const p = createGamePlayWith({ id: 1 })
-		let state = gamePlayWithReducer(initialState, { type: 'gamePlayWith/addPlayWith', payload: p })
-		state = gamePlayWithReducer(state, { type: 'gamePlayWith/reset' })
-		expect(state).toEqual(initialState)
-	})
-})
-
 describe('gamePlayWithSlice — updatePlayWithThunk.fulfilled branches', () => {
 	beforeEach(() => resetIdCounter())
 
@@ -229,21 +142,5 @@ describe('gamePlayWithSlice — updatePlayWithThunk.fulfilled branches', () => {
 		state = gamePlayWithReducer(state, updatePlayWith.fulfilled(updated, '', { id: 1, data: { id: 1, name: 'New', isActive: true } }))
 		expect(state.activePlayWithOptions).toHaveLength(1)
 		expect(state.activePlayWithOptions[0].name).toBe('New')
-	})
-})
-
-describe('gamePlayWithSlice — selectors', () => {
-	it('selectors read correct state', () => {
-		const items = [createGamePlayWith({ id: 1 }), createGamePlayWith({ id: 2 })]
-		const store = createTestStore({
-			gamePlayWith: { ...initialState, playWithOptions: items, activePlayWithOptions: [items[0]], loading: true, error: 'e' },
-		})
-		const s = store.getState()
-		expect(selectPlayWithOptions(s)).toHaveLength(2)
-		expect(selectActivePlayWithOptions(s)).toHaveLength(1)
-		expect(selectPlayWithLoading(s)).toBe(true)
-		expect(selectPlayWithError(s)).toBe('e')
-		expect(selectPlayWithById(2)(s)?.id).toBe(2)
-		expect(selectPlayWithById(99)(s)).toBeUndefined()
 	})
 })

@@ -29,7 +29,7 @@ vi.mock('@/services/GamePlayWithService', () => ({
 	reorderGamePlayWith: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('./AdminPlayWith.scss', () => ({}))
+vi.mock('./AdminCatalogs.scss', () => ({}))
 
 async function loadComponent() {
 	const mod = await import('./AdminPlayWith')

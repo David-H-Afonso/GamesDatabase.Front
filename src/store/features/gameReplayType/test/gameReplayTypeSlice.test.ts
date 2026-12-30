@@ -94,27 +94,3 @@ describe('gameReplayTypeSlice — extraReducers', () => {
 		expect(next.error).toBe('delete error')
 	})
 })
-
-describe('gameReplayTypeSlice — sync reducers', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('setCurrentReplayType sets and clears', () => {
-		const item = createGameReplayType({ id: 1 })
-		let state = gameReplayTypeReducer(initialState, { type: 'gameReplayType/setCurrentReplayType', payload: item })
-		expect(state.currentReplayType).toEqual(item)
-		state = gameReplayTypeReducer(state, { type: 'gameReplayType/setCurrentReplayType', payload: null })
-		expect(state.currentReplayType).toBeNull()
-	})
-
-	it('setFilters and clearFilters work', () => {
-		let state = gameReplayTypeReducer(initialState, { type: 'gameReplayType/setFilters', payload: { search: 'ng+' } })
-		expect(state.filters).toEqual({ search: 'ng+' })
-		state = gameReplayTypeReducer(state, { type: 'gameReplayType/clearFilters' })
-		expect(state.filters).toEqual({})
-	})
-
-	it('reset returns to initial state', () => {
-		const state = gameReplayTypeReducer(initialState, fetchReplayTypes.fulfilled(makePagedResult(), '', {}))
-		expect(gameReplayTypeReducer(state, { type: 'gameReplayType/reset' })).toEqual(initialState)
-	})
-})

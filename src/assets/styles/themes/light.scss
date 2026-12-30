@@ -6,10 +6,8 @@
 	--border-color: #d0d7e8; // alias used by SteamTab, ReorderButtons, AdminSteam*, Login divider
 	--bg-hover: #f0f4ff; // alias for row/item hover backgrounds (= --surface-hover)
 	--surface: #ffffff;
-	--surface-light: rgba(17, 19, 25, 0.82); // translucent dark chip for text/badges over cover art
 	--surface-hover: #f0f4ff;
 	--surface-elevated: #ffffff;
-	--box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
 
 	// Background & Surface
 	--bg-primary: #e7ebf3;
@@ -31,27 +29,19 @@
 
 	// Neutrals
 	--white: #ffffff;
-	--black: #000000;
 	--gray-50: #f8fafc;
-	--gray-100: #f1f5f9;
-	--gray-200: #e2e8f0;
 	--gray-300: #cbd5e1;
-	--gray-400: #94a3b8;
 	--gray-500: #64748b;
 	--gray-600: #475569;
-	--gray-700: #334155;
-	--gray-800: #1e293b;
 	--gray-900: #0f172a;
 
 	// Semantic Colors
 	--success: #059669;
 	--success-light: #d1fae5;
 	--warning: #d97706;
-	--warning-light: #fef3c7;
 	--error: #dc2626;
 	--error-light: #fee2e2;
 	--info: #0891b2;
-	--info-light: #cffafe;
 
 	// Border & Divider — more visible than before
 	--border: #cbd5e1;
@@ -62,53 +52,32 @@
 	// Interactive Elements
 	--interactive: var(--primary);
 	--interactive-hover: var(--primary-hover);
-	--interactive-active: var(--primary-light);
-	--interactive-disabled: var(--gray-300);
 
 	// Input & Form Elements
 	--input-bg: #ffffff;
 	--input-border: #cbd5e1;
 	--input-border-focus: var(--primary);
-	--input-text: var(--text-primary);
-	--input-placeholder: var(--gray-400);
 
 	// Cards & Components
-	--card-bg: #ffffff;
-	--card-border: var(--border-light);
 	--card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -12px rgba(15, 23, 42, 0.14);
-	--card-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.07), 0 16px 30px -14px rgba(15, 23, 42, 0.2);
 
 	// Header
-	--header-background: #d9e1ed;
-	--header-text: var(--text-primary);
 	--primary-color: var(--primary);
 	--primary-color-alpha: rgba(37, 99, 235, 0.15);
-	--primary-color-dark: var(--primary-hover);
-	--text-color: var(--text-primary);
 
 	// Header & control tokens
 	--header-bg: #d9e1ed;
 	--header-border: #c7d2e2;
-	--header-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -20px rgba(15, 23, 42, 0.45);
 	--control-bg: #eef2f8;
 	--control-border: #cbd5e1;
 	--control-hover-bg: #e2e8f0;
 	--control-hover-border: #94a3b8;
 	--control-text: #334155;
-	--segment-bg: #eef2f8;
-	--segment-active-bg: #ffffff;
-	--segment-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 	--menu-bg: #ffffff;
 	--menu-border: #e2e8f0;
 	--menu-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.22);
 	--focus-ring: rgba(37, 99, 235, 0.55);
-	--toggle-icon: #b45309;
 	--danger: #dc2626;
-	--danger-bg: rgba(220, 38, 38, 0.1);
 
 	// Primary CTA accent
-	--cta-gradient: linear-gradient(135deg, #1a9fff 0%, #1059c9 100%);
-	--cta-gradient-hover: linear-gradient(135deg, #0e90f5 0%, #0d4fbf 100%);
-	--cta-glow: rgba(26, 159, 255, 0.4);
-	--cta-divider: rgba(255, 255, 255, 0.32);
 }

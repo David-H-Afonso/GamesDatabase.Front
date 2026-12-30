@@ -1,5 +1,4 @@
 {
-	"steamTools": "Playtime and synchronization",
 	"tabs": {
 		"playthroughs": "Your playthroughs and DLC",
 		"addPlaythrough": "Add playthrough",
@@ -10,15 +9,12 @@
 		"artworkRemoved": "Artwork removed",
 		"artworkAdded": "Artwork added",
 		"artworkChanged": "Artwork changed",
-		"steamCache": "Your Steam cache",
-		"steamCacheHelp": "Saved data. Sync queries Steam and updates this game.",
 		"steamCurrent": "Current saved achievements",
 		"steamDateSearch": "Check Steam dates"
 	},
 	"create": {
 		"row": "Game {{number}}",
 		"removeRow": "Remove draft row {{number}}",
-		"steamQuery": "Find a game on Steam",
 		"moreOptions": "More options",
 		"rowOptions": "Options for game {{number}}",
 		"steamHelp": "Steam search is on. Choose a result to link it, or add this title manually.",
@@ -32,12 +28,9 @@
 		"settingsFailed": "Imported. Its selected settings could not be saved; retry to finish this row.",
 		"retryRemaining": "Retry unfinished ({{count}})",
 		"titleLabel": "Title",
-		"titlePlaceholder": "Which game would you like to add?",
 		"unspecified": "Not specified",
 		"manual": "Add without linking to Steam",
-		"more": "Steam and more options",
-		"searchSteam": "Search Steam",
-		"help": "Choose a status to start. You can complete the other details later."
+		"searchSteam": "Search Steam"
 	},
 	"statCopy": {
 		"finished": "Finish",
@@ -167,7 +160,6 @@
 		"editRules": "Edit filters",
 		"move": "Move to folder",
 		"listOrder": "Playlist order",
-		"organize": "Organize games",
 		"pin": "Pin to the top",
 		"place": "Order and folder",
 		"copyOrExport": "Duplicate or export",
@@ -202,8 +194,6 @@
 	},
 	"labels": {
 		"loadMore": "Show more games",
-		"statusPriorityUp": "Move status priority up",
-		"statusPriorityDown": "Move status priority down",
 		"played": "played",
 		"story": "story"
 	},
@@ -260,7 +250,6 @@
 		"cancel": "Cancel",
 		"back": "Back",
 		"edit": "Edit",
-		"remove": "Remove",
 		"viewAll": "View all",
 		"retry": "Try again",
 		"refresh": "Refresh",
@@ -278,8 +267,6 @@
 		"noTime": "No recorded time",
 		"noImage": "Image unavailable",
 		"noRating": "Not rated",
-		"saved": "Changes saved.",
-		"more": "More options",
 		"close": "Close",
 		"next": "Next",
 		"previous": "Previous",
@@ -306,19 +293,13 @@
 		"caseSensitive": "Match case",
 		"accentSensitive": "Match accents",
 		"termHelp": "Add each word or phrase with + or Enter. Any matching exclusion removes the result.",
-		"games": "Games",
 		"playlists": "Playlists",
-		"folders": "Folders",
-		"destinations": "Go to",
-		"noResults": "No results. Try another phrase or check the exclusions.",
-		"advancedName": "Name search options"
+		"folders": "Folders"
 	},
 	"home": {
 		"title": "Home",
-		"collection": "{{name}}, {{count}} games",
 		"personalize": "Customize",
 		"playingNow": "Playing now",
-		"atYourPace": "At your own pace",
 		"playlist": "Your playlist",
 		"filtered": "Made for you",
 		"statistics": "Your collection in numbers",
@@ -384,13 +365,10 @@
 		"search": "Search your library",
 		"select": "Select games",
 		"finishSelection": "Finish selection",
-		"selected": "{{count}} selected",
 		"selectVisible": "Select visible",
 		"advancedColumns": "More columns",
-		"advancedTools": "Selection and data tools",
 		"order": "Order",
 		"historyMaximum": "Maximum estimated story duration",
-		"hours": "hours",
 		"filteredCount": "{{count}} of {{total}} games",
 		"rowGame": "Game",
 		"rowStory": "Estimated story",
@@ -749,11 +727,8 @@
 	},
 	"focusPage": {
 		"manage": "Manage",
-		"spotlight": "In the spotlight",
 		"story": "Estimated story",
 		"shelf": "In your Focus",
-		"shelfHint": "Four slots. Your choice.",
-		"played": "{{value}} played",
 		"managerTitle": "Your Focus",
 		"occupied": "{{count}} of {{max}} slots occupied",
 		"addFromLibrary": "Add from your library",
@@ -767,8 +742,6 @@
 		"orderError": "Could not save the Focus order. Try again."
 	},
 	"shelves": {
-		"count_one": "{{count}} playlist",
-		"count_other": "{{count}} playlists",
 		"reviewRules": "Review its rules",
 		"title": "Shelves",
 		"viewLists": "View playlists",
@@ -812,7 +785,6 @@
 		"scoreHelp": "Critic ÷ (story hours + 10), rounded as in GDB. It changes only when critic or story duration changes.",
 		"notes": "Personal comment",
 		"metadata": "Game details",
-		"steamArtwork": "Steam and artwork",
 		"open": "View game",
 		"source": "Game details",
 		"gameOptions": "Game options",
@@ -841,7 +813,6 @@
 		"artworkPreviewLoading": "Loading preview…",
 		"searchProvider": "Search {{field}} on {{provider}} (opens in a new tab)",
 		"googleImages": "Google Images",
-		"delete": "Delete game",
 		"validation": "Check the highlighted fields before saving.",
 		"developerHelp": "Add the developer or studio name.",
 		"hours": "Hours",
@@ -851,7 +822,6 @@
 		"finishDate": "Finish date",
 		"people": "Who you play with",
 		"timeSource": "Time source",
-		"steamLifetime": "Steam lifetime",
 		"artworkHelp": "A logo, a wide background and a tall cover."
 	}
 }

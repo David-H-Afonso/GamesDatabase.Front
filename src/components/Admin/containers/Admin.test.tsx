@@ -13,7 +13,7 @@ vi.mock('@/store/features/auth/selector', () => ({
 import { Outlet } from 'react-router-dom'
 
 vi.mock('../AdminLayout', () => ({
-	default: () => {
+	AdminLayout: () => {
 		return (
 			<div data-testid='admin-layout'>
 				<Outlet />
@@ -22,14 +22,14 @@ vi.mock('../AdminLayout', () => ({
 	},
 }))
 
-vi.mock('../AdminPlatforms', () => ({ default: () => <div>AdminPlatforms</div> }))
-vi.mock('../AdminStatus', () => ({ default: () => <div>AdminStatus</div> }))
-vi.mock('../AdminPlayWith', () => ({ default: () => <div>AdminPlayWith</div> }))
-vi.mock('../AdminPlayedStatus', () => ({ default: () => <div>AdminPlayedStatus</div> }))
-vi.mock('../AdminDataExport', () => ({ default: () => <div>AdminDataExport</div> }))
-vi.mock('../AdminUsers', () => ({ default: () => <div>AdminUsers</div> }))
+vi.mock('../AdminPlatforms', () => ({ AdminPlatforms: () => <div>AdminPlatforms</div> }))
+vi.mock('../AdminStatus', () => ({ AdminStatus: () => <div>AdminStatus</div> }))
+vi.mock('../AdminPlayWith', () => ({ AdminPlayWith: () => <div>AdminPlayWith</div> }))
+vi.mock('../AdminPlayedStatus', () => ({ AdminPlayedStatus: () => <div>AdminPlayedStatus</div> }))
+vi.mock('../AdminDataExport', () => ({ AdminDataExport: () => <div>AdminDataExport</div> }))
+vi.mock('../AdminUsers', () => ({ AdminUsers: () => <div>AdminUsers</div> }))
 vi.mock('../AdminPreferences', () => ({ AdminPreferences: () => <div>AdminPreferences</div> }))
-vi.mock('../AdminReplayTypes', () => ({ default: () => <div>AdminReplayTypes</div> }))
+vi.mock('../AdminReplayTypes', () => ({ AdminReplayTypes: () => <div>AdminReplayTypes</div> }))
 vi.mock('../AdminAuditLog', () => ({ AdminAuditLog: () => <div>AdminAuditLog</div> }))
 vi.mock('../AdminBackupScheduleUsers', () => ({ default: () => <div>AdminBackupScheduleUsers</div> }))
 vi.mock('../AdminSteam', () => ({ AdminSteam: () => <div>AdminSteam</div> }))

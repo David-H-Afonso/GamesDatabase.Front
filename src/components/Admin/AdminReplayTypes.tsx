@@ -8,6 +8,7 @@ import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
 import { CrudDeleteError } from './components/CrudDeleteError'
+import './AdminCatalogs.scss'
 import './AdminReplayTypes.scss'
 
 const emptyForm: GameReplayTypeCreateDto = { name: '', isActive: true, color: '#ffffff', sortOrder: 0, isDefault: false, replayType: 'None' }
@@ -157,5 +158,3 @@ export const AdminReplayTypes: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminReplayTypes

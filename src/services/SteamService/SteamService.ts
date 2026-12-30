@@ -295,20 +295,6 @@ export interface SteamAchievementProgress {
 	achievements: SteamAchievement[]
 }
 
-export interface SteamAppMetadata {
-	appId: number
-	name?: string
-	developer?: string
-	publisher?: string
-	genres?: string[]
-	releaseDate?: string
-	metacriticScore?: number
-	headerImageUrl?: string
-	backgroundImageUrl?: string
-	price?: number
-	isFree: boolean
-}
-
 export interface SteamImportRequest {
 	appIds?: number[]
 	games?: SteamImportGameRequest[]
@@ -641,10 +627,6 @@ class SteamService {
 		}).then(collectionChanged)
 	}
 
-	async getAchievements(gameId: number): Promise<SteamAchievement[]> {
-		return customFetch<SteamAchievement[]>(base.achievements(gameId))
-	}
-
 	async startSyncJob(signal?: AbortSignal): Promise<SteamSyncJob> {
 		return validateSyncJob(await customFetch<SteamSyncJob>(base.syncJobs, { method: 'POST', signal, timeout: 15000 }))
 	}
@@ -661,10 +643,6 @@ class SteamService {
 
 	async getAchievementProgress(gameId: number, signal?: AbortSignal): Promise<SteamAchievementProgress> {
 		return customFetch<SteamAchievementProgress>(base.achievementProgress(gameId), { signal })
-	}
-
-	async getAppMetadata(appId: number): Promise<SteamAppMetadata> {
-		return customFetch<SteamAppMetadata>(base.appMetadata(appId))
 	}
 
 	async getAppArtwork(appId: number, signal?: AbortSignal, role?: GameArtworkRole): Promise<SteamArtwork> {

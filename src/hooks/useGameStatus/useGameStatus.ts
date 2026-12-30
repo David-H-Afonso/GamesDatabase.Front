@@ -11,7 +11,6 @@ import {
 import type { GameStatusCreateDto, GameStatusUpdateDto } from '@/models/api/GameStatus'
 import type { QueryParameters } from '@/models/api/Game'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { setLoading, setError, addStatus, removeStatus } from '@/store/features/gameStatus/gameStatusSlice'
 import { dispatchAndUnwrapAsync } from '@/utils'
 
 /**
@@ -32,13 +31,9 @@ export const useGameStatus = () => {
 	const fetchStatusList = useCallback(
 		async (params?: QueryParameters) => {
 			try {
-				dispatch(setLoading(true))
-				dispatch(setError(null))
 				return await dispatchAndUnwrapAsync(dispatch, fetchStatuses(params ?? {}))
-			} catch (err: any) {
-				dispatch(setError(err || 'Failed to load statuses'))
-			} finally {
-				dispatch(setLoading(false))
+			} catch {
+				return undefined
 			}
 		},
 		[dispatch]
@@ -47,14 +42,9 @@ export const useGameStatus = () => {
 	type ActiveStatusList = typeof activeStatusList
 	const fetchActiveStatusList = useCallback(async (): Promise<ActiveStatusList | undefined> => {
 		try {
-			dispatch(setLoading(true))
-			dispatch(setError(null))
 			return (await dispatchAndUnwrapAsync(dispatch, fetchActiveStatuses())) as ActiveStatusList
-		} catch (err: any) {
-			dispatch(setError(err || 'Failed to load active statuses'))
+		} catch {
 			return undefined
-		} finally {
-			dispatch(setLoading(false))
 		}
 	}, [dispatch])
 
@@ -62,52 +52,28 @@ export const useGameStatus = () => {
 	type SpecialStatusList = typeof specialStatusList
 	const fetchSpecialStatusList = useCallback(async (): Promise<SpecialStatusList | undefined> => {
 		try {
-			dispatch(setLoading(true))
-			dispatch(setError(null))
 			return (await dispatchAndUnwrapAsync(dispatch, fetchSpecialStatuses())) as SpecialStatusList
-		} catch (err: any) {
-			dispatch(setError(err || 'Failed to load special statuses'))
+		} catch {
 			return undefined
-		} finally {
-			dispatch(setLoading(false))
 		}
 	}, [dispatch])
 
 	const createNewStatus = useCallback(
 		async (payload: GameStatusCreateDto) => {
-			try {
-				dispatch(setLoading(true))
-				dispatch(setError(null))
-				const created = (await dispatchAndUnwrapAsync(dispatch, createStatusThunk(payload))) as any
-				dispatch(addStatus(created))
-				if ((created as any).isActive) await fetchActiveStatusList()
-				return created
-			} catch (err: any) {
-				dispatch(setError(err || 'Failed to create status'))
-				throw err
-			} finally {
-				dispatch(setLoading(false))
-			}
+			const created = (await dispatchAndUnwrapAsync(dispatch, createStatusThunk(payload))) as any
+			if ((created as any).isActive) await fetchActiveStatusList()
+			return created
 		},
 		[dispatch, fetchActiveStatusList]
 	)
 
 	const updateExistingStatus = useCallback(
 		async (id: number, payload: GameStatusUpdateDto) => {
-			try {
-				dispatch(setLoading(true))
-				dispatch(setError(null))
-				const updated = (await dispatchAndUnwrapAsync(dispatch, updateStatusThunk({ id, statusData: payload }))) as any
-				// refresh list and active statuses
-				await dispatchAndUnwrapAsync(dispatch, fetchStatuses({})).catch(() => undefined)
-				await fetchActiveStatusList()
-				return updated
-			} catch (err: any) {
-				dispatch(setError(err || 'Failed to update status'))
-				throw err
-			} finally {
-				dispatch(setLoading(false))
-			}
+			const updated = (await dispatchAndUnwrapAsync(dispatch, updateStatusThunk({ id, statusData: payload }))) as any
+			// refresh list and active statuses
+			await dispatchAndUnwrapAsync(dispatch, fetchStatuses({})).catch(() => undefined)
+			await fetchActiveStatusList()
+			return updated
 		},
 		[dispatch, fetchActiveStatusList]
 	)
@@ -115,43 +81,17 @@ export const useGameStatus = () => {
 	// Delete by id
 	const deleteById = useCallback(
 		async (id: number) => {
-			try {
-				dispatch(setLoading(true))
-				dispatch(setError(null))
-				await dispatchAndUnwrapAsync(dispatch, deleteStatusThunk(id))
-				dispatch(removeStatus(id))
-				return true
-			} catch (err: any) {
-				dispatch(setError(err || 'Failed to delete status'))
-				throw err
-			} finally {
-				dispatch(setLoading(false))
-			}
+			await dispatchAndUnwrapAsync(dispatch, deleteStatusThunk(id))
+			return true
 		},
 		[dispatch]
 	)
 
-	// Pagination helper (kept simple for now)
-	const setPagination = useCallback((updater: any) => {
-		if (typeof updater === 'function') {
-			// not implemented
-		}
-	}, [])
-
 	// Reassign special statuses (wraps thunk)
 	const reassignSpecial = useCallback(
 		async (payload: { newDefaultStatusId: number; statusType: string }) => {
-			try {
-				dispatch(setLoading(true))
-				dispatch(setError(null))
-				await dispatchAndUnwrapAsync(dispatch, reassignSpecialStatuses(payload))
-				return true
-			} catch (err: any) {
-				dispatch(setError(err || 'Failed to reassign special statuses'))
-				throw err
-			} finally {
-				dispatch(setLoading(false))
-			}
+			await dispatchAndUnwrapAsync(dispatch, reassignSpecialStatuses(payload))
+			return true
 		},
 		[dispatch]
 	)
@@ -164,21 +104,13 @@ export const useGameStatus = () => {
 		error: errorState,
 		pagination: paginationState,
 
-		fetchStatusList,
 		fetchActiveStatusList,
 		fetchSpecialStatusList,
-		createNewStatus,
-		updateExistingStatus,
-		deleteById,
 
-		// Backwards-compatible aliases
 		loadStatuses: fetchStatusList,
-		loadActiveStatuses: fetchActiveStatusList,
-		loadSpecialStatuses: fetchSpecialStatusList,
 		createStatus: createNewStatus,
 		updateStatus: updateExistingStatus,
 		deleteStatus: deleteById,
 		reassignSpecial,
-		setPagination,
 	}
 }

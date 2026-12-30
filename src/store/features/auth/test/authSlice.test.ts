@@ -12,7 +12,7 @@ import authReducer, {
 	steamLoginUser,
 } from '../authSlice'
 import type { AuthState } from '@/models/store/AuthState'
-import { selectAuth, selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading, selectAuthError, selectAuthToken } from '../selector'
+import { selectIsAuthenticated, selectIsAdmin } from '../selector'
 import { createTestStore } from '@/test/utils/createTestStore'
 
 const { mockLogin, mockLogout, mockGetUserById, mockUpdateUser } = vi.hoisted(() => ({
@@ -285,17 +285,6 @@ describe('authSlice — selectors', () => {
 	it('selectIsAdmin returns false when user is null', () => {
 		const store = createTestStore({ auth: initialState })
 		expect(selectIsAdmin(store.getState())).toBe(false)
-	})
-
-	it('selectCurrentUser, selectAuthToken, selectAuthLoading, selectAuthError, selectAuth work', () => {
-		const state = loggedInState()
-		const store = createTestStore({ auth: { ...state, loading: true, error: 'e' } })
-		const s = store.getState()
-		expect(selectCurrentUser(s)?.username).toBe('alice')
-		expect(selectAuthToken(s)).toBe('jwt-token')
-		expect(selectAuthLoading(s)).toBe(true)
-		expect(selectAuthError(s)).toBe('e')
-		expect(selectAuth(s).isAuthenticated).toBe(true)
 	})
 })
 

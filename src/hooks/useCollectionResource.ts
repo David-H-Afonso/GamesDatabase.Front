@@ -4,8 +4,6 @@ import { collectionVersion, subscribeCollection } from '@/services/CollectionSer
 
 // The last answer of the screens that ask for it, so going back to them shows it at once while it is read again.
 const kept = { userId: 0, values: new Map<string, unknown>() }
-export const forgetCollectionResources = () => kept.values.clear()
-
 export const useCollectionResource = <T>(key: string, loader: (signal: AbortSignal) => Promise<T>, enabled = true, keep = false) => {
 	const userId = useAppSelector((state) => state.auth.user?.id)
 	const version = useSyncExternalStore(subscribeCollection, collectionVersion, collectionVersion)

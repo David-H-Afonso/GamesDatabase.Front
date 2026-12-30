@@ -119,4 +119,3 @@ _persistorFlush = () => void persistor.flush()
 // { games: GamesState; ... } without the _persist noise from redux-persist.
 export type RootState = ReturnType<typeof rootReducer>
 export type AppDispatch = typeof store.dispatch
-export type AppStore = typeof store

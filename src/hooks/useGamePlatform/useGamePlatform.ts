@@ -67,33 +67,19 @@ export const useGamePlatform = () => {
 		[dispatch]
 	)
 
-	const setPagination = useCallback((updater: any) => {
-		if (typeof updater === 'function') {
-			// Not implemented in slice
-		}
-	}, [])
-
 	return {
-		items,
-		activeItems,
 		loading: isLoading,
 		error: errorState,
 		pagination: paginationState,
 
 		fetchList,
 		fetchActiveList,
-		createItem,
-		updateItem,
-		deleteItem,
 
-		// Backwards-compatible aliases
 		platforms: items,
 		activePlatforms: activeItems,
 		loadPlatforms: fetchList,
-		loadActivePlatforms: fetchActiveList,
 		createPlatform: createItem,
 		updatePlatform: updateItem,
 		deletePlatform: deleteItem,
-		setPagination,
 	}
 }

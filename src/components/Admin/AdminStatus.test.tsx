@@ -30,7 +30,7 @@ vi.mock('@/services/GameStatusService', () => ({
 	reorderGameStatuses: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('./AdminStatus.scss', () => ({}))
+vi.mock('./AdminCatalogs.scss', () => ({}))
 
 async function loadComponent() {
 	const mod = await import('./AdminStatus')

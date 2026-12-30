@@ -27,7 +27,7 @@ que existe, está bien configurado o permanece desactivado.
    de backup SQLite o una copia con el servicio parado y tratamiento correcto de WAL.
    Copiar solo el archivo principal de una base viva no es una copia consistente.
 3. Calcula hash, comprueba integridad/FKs y restaura a una ruta aislada. Revisa juegos,
-   catálogos, listas/capacidad/orden/carpetas, vistas, Replays/historial, preferencias
+   catálogos, listas/capacidad/orden/carpetas, Replays/historial, preferencias
    y un login representativo sin cambiar contraseñas.
 4. Conserva imagen anterior por digest, configuración y montajes. CSV/ZIP complementan,
    no sustituyen, una copia completa SQLite/auth/historial/caché. Backups, exports,

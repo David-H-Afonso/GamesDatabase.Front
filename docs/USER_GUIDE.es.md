@@ -6,7 +6,7 @@
 
 El perfil contiene apariencia, herramientas de datos, administración y guía.
 Los administradores también ven Usuarios. Cada cuenta tiene juegos, catálogos,
-vistas, playlists y preferencias propios.
+playlists y preferencias propios.
 
 La guía puede mostrarse a usuarios nuevos. Elige tu biblioteca o acepta seis
 ejemplos ficticios. Puedes pausar, reanudar o empezar de nuevo desde el perfil.
@@ -93,12 +93,10 @@ cancelación y refresco seguro de un rol de imagen.
 - Arriba están tus playlists fijadas o las últimas que abriste y **Filtrar por playlist**,
   con un buscador para encontrar cualquiera. Al elegir una ves sus juegos aquí mismo, y puedes
   seguir buscando, filtrando y ordenando; **Toda la biblioteca** vuelve a lo que tenías. En
-  Playlists también está **Ver en la biblioteca**. Las vistas guardadas ya no aparecen aquí: cada una se copió a
-  una playlist automática con los mismos juegos. Siguen en Administración.
+  Playlists también está **Ver en la biblioteca**.
 
-La guía permite añadir explícitamente vistas Favoritos, Sin valorar y Juegos cortos,
-con o sin juegos ficticios. Son vistas dinámicas normales que puedes editar;
-terminar la guía o borrar sus juegos ficticios no elimina las vistas.
+Si importas una copia antigua con vistas guardadas, cada una se convierte en una
+playlist automática.
 
 El favorito activo siempre se ve; el inactivo aparece al pasar el puntero, enfocar
 o usar touch. En modo selección se pulsa toda la tarjeta/fila o se usa su checkbox

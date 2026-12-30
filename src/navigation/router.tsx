@@ -6,7 +6,7 @@ import { Login, ProtectedRoute, PublicRoute, SteamCallback } from '@/components/
 import { RouteError, NotFound } from '@/components/errors'
 import AdminFallback from './AdminFallback'
 import GameDeepLink from '@/components/Games/GameDeepLink'
-import HouseholdConsent from '@/components/Integrations/HouseholdConsent'
+import { HouseholdConsent } from '@/components/Integrations/HouseholdConsent'
 import CollectionHome from '@/components/Collection/CollectionHome'
 import HomeRowLibrary from '@/components/Collection/HomeRowLibrary'
 import CollectionFallback from './CollectionFallback'

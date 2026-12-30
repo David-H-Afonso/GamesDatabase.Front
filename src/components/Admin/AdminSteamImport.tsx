@@ -147,5 +147,3 @@ export const AdminSteamImport = () => {
 		</div>
 	)
 }
-
-export default AdminSteamImport

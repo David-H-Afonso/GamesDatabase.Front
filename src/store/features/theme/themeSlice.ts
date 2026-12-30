@@ -67,16 +67,6 @@ const themeSlice = createSlice({
 			}
 			if (theme === state.currentTheme) applyBackground(theme, state.backgroundByTheme)
 		},
-		addTheme: (state, action: PayloadAction<string>) => {
-			if (!state.availableThemes.includes(action.payload)) {
-				state.availableThemes.push(action.payload)
-			}
-		},
-		removeTheme: (state, action: PayloadAction<string>) => {
-			if (action.payload !== state.currentTheme) {
-				state.availableThemes = state.availableThemes.filter((theme) => theme !== action.payload)
-			}
-		},
 		initializeTheme: (state) => {
 			// Re-sync with the source of truth in case persisted state predates a new theme.
 			state.availableThemes = [...AVAILABLE_THEMES]
@@ -107,10 +97,9 @@ const themeSlice = createSlice({
 		setCardColumns: (state, action: PayloadAction<3 | 4>) => {
 			if (action.payload === 3 || action.payload === 4) state.cardColumns = action.payload
 		},
-		reset: () => initialState,
 	},
 })
 
-export const { setTheme, setThemeBackground, addTheme, removeTheme, initializeTheme, setCardStyle, setCardColumns, reset } = themeSlice.actions
+export const { setTheme, setThemeBackground, initializeTheme, setCardStyle, setCardColumns } = themeSlice.actions
 
 export default themeSlice.reducer

@@ -8,7 +8,7 @@ import { useAdminCrud } from './hooks/useAdminCrud'
 import { AdminCrudTable } from './components/AdminCrudTable/AdminCrudTable'
 import { AdminCrudModal } from './components/AdminCrudModal/AdminCrudModal'
 import { CrudDeleteError } from './components/CrudDeleteError'
-import './AdminStatus.scss'
+import './AdminCatalogs.scss'
 
 const emptyForm: GameStatusCreateDto = {
 	name: '',
@@ -186,5 +186,3 @@ export const AdminStatus: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminStatus

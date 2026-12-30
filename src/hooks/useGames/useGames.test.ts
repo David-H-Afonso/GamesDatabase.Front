@@ -110,80 +110,6 @@ describe('useGames', () => {
 		expect(result.current.loading).toBe(false)
 		expect(result.current.error).toBeNull()
 		expect(result.current.pagination).toBeDefined()
-		expect(result.current.isDataFresh).toBe(false)
-		expect(result.current.currentGame).toBeNull()
-	})
-
-	// ── fetchGamesList ─────────────────────────────────────────────────────────
-
-	it('fetchGamesList() fetches games and updates store', async () => {
-		const games = createGameList(3)
-		server.use(http.get(`${BASE}/games`, () => HttpResponse.json(makePagedResult(games))))
-
-		const { result } = renderHook(() => useGames(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		await act(async () => {
-			await result.current.fetchGamesList()
-		})
-
-		expect(result.current.games).toHaveLength(3)
-		expect(result.current.loading).toBe(false)
-		expect(result.current.isDataFresh).toBe(true)
-	})
-
-	it('fetchGamesList() skips network call when data is fresh and filters match', async () => {
-		const games = createGameList(2)
-		server.use(http.get(`${BASE}/games`, () => HttpResponse.json(makePagedResult(games))))
-
-		const { result } = renderHook(() => useGames(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		// First fetch: puts data fresh
-		await act(async () => {
-			await result.current.fetchGamesList({})
-		})
-
-		const gamesAfterFirst = result.current.games.length
-
-		// Second fetch with same params: should skip (data is fresh)
-		let networkCallCount = 0
-		server.use(
-			http.get(`${BASE}/games`, () => {
-				networkCallCount++
-				return HttpResponse.json(makePagedResult(createGameList(5)))
-			})
-		)
-
-		await act(async () => {
-			await result.current.fetchGamesList({})
-		})
-
-		expect(networkCallCount).toBe(0)
-		expect(result.current.games).toHaveLength(gamesAfterFirst)
-	})
-
-	it('fetchGamesList() does NOT skip when data is stale', async () => {
-		const { result } = renderHook(() => useGames(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		// data is not fresh initially — should always fetch
-		let callCount = 0
-		server.use(
-			http.get(`${BASE}/games`, () => {
-				callCount++
-				return HttpResponse.json(makePagedResult(createGameList(2)))
-			})
-		)
-
-		await act(async () => {
-			await result.current.fetchGamesList()
-		})
-
-		expect(callCount).toBe(1)
 	})
 
 	// ── refreshGames ───────────────────────────────────────────────────────────
@@ -196,7 +122,7 @@ describe('useGames', () => {
 		// Put data in fresh state via a normal fetch
 		server.use(http.get(`${BASE}/games`, () => HttpResponse.json(makePagedResult(createGameList(1)))))
 		await act(async () => {
-			await result.current.fetchGamesList({})
+			await result.current.refreshGames({})
 		})
 
 		// Now refreshGames must bypass the cache
@@ -317,16 +243,5 @@ describe('useGames', () => {
 
 		// No error means thunk was dispatched successfully
 		expect(result.current.error).toBeNull()
-	})
-
-	// ── selectGameById helper ──────────────────────────────────────────────────
-
-	it('selectGameById helper returns a selector function', () => {
-		const { result } = renderHook(() => useGames(), {
-			wrapper: createWrapperWithStore(store),
-		})
-
-		const selector = result.current.selectGameById(1)
-		expect(typeof selector).toBe('function')
 	})
 })

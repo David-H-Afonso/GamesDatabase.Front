@@ -2,9 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import gamePlatformReducer from '../gamePlatformSlice'
 import type { GamePlatformState } from '@/models/store/GamePlatformState'
 import { fetchPlatforms, fetchActivePlatforms, createPlatform, updatePlatform, deletePlatform } from '../thunk'
-import { selectPlatforms, selectActivePlatforms, selectPlatformLoading, selectPlatformError, selectPlatformById } from '../selector'
 import { createGamePlatform, resetIdCounter } from '@/test/factories'
-import { createTestStore } from '@/test/utils/createTestStore'
 
 function makePagedResult(items = [createGamePlatform()]) {
 	return { data: items, page: 1, pageSize: 50, totalCount: items.length, totalPages: 1, hasNextPage: false, hasPreviousPage: false }
@@ -18,31 +16,6 @@ describe('gamePlatformSlice — initial state', () => {
 		expect(initialState.activePlatforms).toEqual([])
 		expect(initialState.loading).toBe(false)
 		expect(initialState.error).toBeNull()
-	})
-})
-
-describe('gamePlatformSlice — sync reducers', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('addPlatform adds to platforms list', () => {
-		const p = createGamePlatform({ id: 1, isActive: false })
-		const next = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		expect(next.platforms).toHaveLength(1)
-		expect(next.activePlatforms).toHaveLength(0)
-	})
-
-	it('addPlatform also adds to activePlatforms when isActive=true', () => {
-		const p = createGamePlatform({ id: 1, isActive: true })
-		const next = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		expect(next.activePlatforms).toHaveLength(1)
-	})
-
-	it('removePlatform removes from both lists', () => {
-		const p = createGamePlatform({ id: 3, isActive: true })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		state = gamePlatformReducer(state, { type: 'gamePlatform/removePlatform', payload: 3 })
-		expect(state.platforms.find((x) => x.id === 3)).toBeUndefined()
-		expect(state.activePlatforms.find((x) => x.id === 3)).toBeUndefined()
 	})
 })
 
@@ -173,66 +146,6 @@ describe('gamePlatformSlice — extraReducers', () => {
 	})
 })
 
-describe('gamePlatformSlice — sync reducers (extended)', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('setCurrentPlatform sets and clears', () => {
-		const p = createGamePlatform({ id: 1 })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/setCurrentPlatform', payload: p })
-		expect(state.currentPlatform).toEqual(p)
-		state = gamePlatformReducer(state, { type: 'gamePlatform/setCurrentPlatform', payload: null })
-		expect(state.currentPlatform).toBeNull()
-	})
-
-	it('updatePlatform reducer — updates existing active in place', () => {
-		const p = createGamePlatform({ id: 1, name: 'Old', isActive: true })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		const updated = { ...p, name: 'New', isActive: true }
-		state = gamePlatformReducer(state, { type: 'gamePlatform/updatePlatform', payload: updated })
-		expect(state.activePlatforms[0].name).toBe('New')
-	})
-
-	it('updatePlatform reducer — adds to active when newly activated', () => {
-		const p = createGamePlatform({ id: 1, isActive: false })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		const updated = { ...p, isActive: true }
-		state = gamePlatformReducer(state, { type: 'gamePlatform/updatePlatform', payload: updated })
-		expect(state.activePlatforms).toHaveLength(1)
-	})
-
-	it('updatePlatform reducer — removes from active when deactivated', () => {
-		const p = createGamePlatform({ id: 1, isActive: true })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		const updated = { ...p, isActive: false }
-		state = gamePlatformReducer(state, { type: 'gamePlatform/updatePlatform', payload: updated })
-		expect(state.activePlatforms).toHaveLength(0)
-	})
-
-	it('setFilters sets filters', () => {
-		const next = gamePlatformReducer(initialState, { type: 'gamePlatform/setFilters', payload: { search: 'PC' } })
-		expect(next.filters).toEqual({ search: 'PC' })
-	})
-
-	it('clearFilters clears filters', () => {
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/setFilters', payload: { search: 'x' } })
-		state = gamePlatformReducer(state, { type: 'gamePlatform/clearFilters' })
-		expect(state.filters).toEqual({})
-	})
-
-	it('setPagination merges pagination', () => {
-		const next = gamePlatformReducer(initialState, { type: 'gamePlatform/setPagination', payload: { page: 2 } })
-		expect(next.pagination.page).toBe(2)
-		expect(next.pagination.pageSize).toBe(initialState.pagination.pageSize)
-	})
-
-	it('reset returns to initial state', () => {
-		const p = createGamePlatform({ id: 1 })
-		let state = gamePlatformReducer(initialState, { type: 'gamePlatform/addPlatform', payload: p })
-		state = gamePlatformReducer(state, { type: 'gamePlatform/reset' })
-		expect(state).toEqual(initialState)
-	})
-})
-
 describe('gamePlatformSlice — updatePlatformThunk.fulfilled branches', () => {
 	beforeEach(() => resetIdCounter())
 
@@ -244,21 +157,5 @@ describe('gamePlatformSlice — updatePlatformThunk.fulfilled branches', () => {
 		state = gamePlatformReducer(state, updatePlatform.fulfilled(updated, '', { id: 1, data: { id: 1, name: 'New', isActive: true } }))
 		expect(state.activePlatforms).toHaveLength(1)
 		expect(state.activePlatforms[0].name).toBe('New')
-	})
-})
-
-describe('gamePlatformSlice — selectors', () => {
-	it('selectors read correct state', () => {
-		const items = [createGamePlatform({ id: 1 }), createGamePlatform({ id: 2 })]
-		const store = createTestStore({
-			gamePlatform: { ...initialState, platforms: items, activePlatforms: [items[0]], loading: true, error: 'err' },
-		})
-		const s = store.getState()
-		expect(selectPlatforms(s)).toHaveLength(2)
-		expect(selectActivePlatforms(s)).toHaveLength(1)
-		expect(selectPlatformLoading(s)).toBe(true)
-		expect(selectPlatformError(s)).toBe('err')
-		expect(selectPlatformById(s, 2)?.id).toBe(2)
-		expect(selectPlatformById(s, 99)).toBeNull()
 	})
 })

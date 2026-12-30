@@ -1,13 +1,3 @@
-@import './AdminPlatforms.scss';
-
-.admin-replay-types {
-	@extend .admin-platforms;
-}
-
-.replay-types-table {
-	@extend .platforms-table;
-}
-
 .special-badge {
 	display: inline-block;
 	margin-left: 8px;

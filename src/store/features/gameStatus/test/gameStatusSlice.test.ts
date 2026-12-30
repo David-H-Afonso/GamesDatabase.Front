@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import gameStatusReducer from '../gameStatusSlice'
 import { fetchStatuses, fetchActiveStatuses, fetchSpecialStatuses, createStatus, updateStatus, deleteStatus, reassignSpecialStatuses } from '../thunk'
-import { selectStatuses, selectActiveStatuses, selectStatusLoading, selectStatusError, selectStatusById } from '../selector'
 import { createGameStatus, resetIdCounter } from '@/test/factories'
-import { createTestStore } from '@/test/utils/createTestStore'
 
 function makePagedResult(items = [createGameStatus()]) {
 	return {
@@ -25,31 +23,6 @@ describe('gameStatusSlice — initial state', () => {
 		expect(initialState.activeStatuses).toEqual([])
 		expect(initialState.loading).toBe(false)
 		expect(initialState.error).toBeNull()
-	})
-})
-
-describe('gameStatusSlice — sync reducers', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('addStatus prepends to statuses', () => {
-		const s = createGameStatus({ id: 1, isActive: false })
-		const next = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		expect(next.statuses[0]).toEqual(s)
-		expect(next.pagination.totalCount).toBe(1)
-	})
-
-	it('addStatus also adds to activeStatuses when isActive=true', () => {
-		const s = createGameStatus({ id: 2, isActive: true })
-		const next = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		expect(next.activeStatuses.some((x) => x.id === 2)).toBe(true)
-	})
-
-	it('removeStatus removes from both lists', () => {
-		const s = createGameStatus({ id: 5, isActive: true })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/removeStatus', payload: 5 })
-		expect(state.statuses.find((x) => x.id === 5)).toBeUndefined()
-		expect(state.activeStatuses.find((x) => x.id === 5)).toBeUndefined()
 	})
 })
 
@@ -161,85 +134,6 @@ describe('gameStatusSlice — extraReducers', () => {
 	})
 })
 
-describe('gameStatusSlice — sync reducers (extended)', () => {
-	beforeEach(() => resetIdCounter())
-
-	it('setCurrentStatus sets currentStatus', () => {
-		const s = createGameStatus({ id: 1 })
-		const next = gameStatusReducer(initialState, { type: 'gameStatus/setCurrentStatus', payload: s })
-		expect(next.currentStatus).toEqual(s)
-	})
-
-	it('setCurrentStatus clears with null', () => {
-		const s = createGameStatus({ id: 1 })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/setCurrentStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/setCurrentStatus', payload: null })
-		expect(state.currentStatus).toBeNull()
-	})
-
-	it('updateStatus — updates existing active item in place', () => {
-		const s = createGameStatus({ id: 1, name: 'Old', isActive: true })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		const updated = { ...s, name: 'New', isActive: true }
-		state = gameStatusReducer(state, { type: 'gameStatus/updateStatus', payload: updated })
-		expect(state.statuses[0].name).toBe('New')
-		expect(state.activeStatuses.find((x) => x.id === 1)?.name).toBe('New')
-	})
-
-	it('updateStatus — adds to active list when newly activated', () => {
-		const s = createGameStatus({ id: 1, isActive: false })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		expect(state.activeStatuses).toHaveLength(0)
-		const updated = { ...s, isActive: true }
-		state = gameStatusReducer(state, { type: 'gameStatus/updateStatus', payload: updated })
-		expect(state.activeStatuses).toHaveLength(1)
-	})
-
-	it('updateStatus — removes from active list when deactivated', () => {
-		const s = createGameStatus({ id: 1, isActive: true })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		expect(state.activeStatuses).toHaveLength(1)
-		const updated = { ...s, isActive: false }
-		state = gameStatusReducer(state, { type: 'gameStatus/updateStatus', payload: updated })
-		expect(state.activeStatuses).toHaveLength(0)
-	})
-
-	it('updateStatus — updates currentStatus when matching', () => {
-		const s = createGameStatus({ id: 1, name: 'Old' })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/setCurrentStatus', payload: s })
-		const updated = { ...s, name: 'New' }
-		state = gameStatusReducer(state, { type: 'gameStatus/updateStatus', payload: updated })
-		expect(state.currentStatus?.name).toBe('New')
-	})
-
-	it('setFilters sets filters', () => {
-		const next = gameStatusReducer(initialState, { type: 'gameStatus/setFilters', payload: { search: 'test' } })
-		expect(next.filters).toEqual({ search: 'test' })
-	})
-
-	it('resetFilters clears filters', () => {
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/setFilters', payload: { search: 'test' } })
-		state = gameStatusReducer(state, { type: 'gameStatus/resetFilters' })
-		expect(state.filters).toEqual({})
-	})
-
-	it('resetState returns to initial state', () => {
-		const s = createGameStatus({ id: 1 })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/resetState' })
-		expect(state).toEqual(initialState)
-	})
-
-	it('removeStatus clears currentStatus when matching', () => {
-		const s = createGameStatus({ id: 5 })
-		let state = gameStatusReducer(initialState, { type: 'gameStatus/addStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/setCurrentStatus', payload: s })
-		state = gameStatusReducer(state, { type: 'gameStatus/removeStatus', payload: 5 })
-		expect(state.currentStatus).toBeNull()
-	})
-})
-
 describe('gameStatusSlice — updateStatusThunk.fulfilled branches', () => {
 	beforeEach(() => resetIdCounter())
 
@@ -268,36 +162,6 @@ describe('gameStatusSlice — updateStatusThunk.fulfilled branches', () => {
 		const updated = { ...original, isActive: false }
 		state = gameStatusReducer(state, updateStatus.fulfilled(updated, '', { id: 1, statusData: { id: 1, name: original.name, isActive: false } }))
 		expect(state.activeStatuses).toHaveLength(0)
-	})
-
-	it('updates currentStatus when matching', () => {
-		const original = createGameStatus({ id: 1, name: 'Old' })
-		let state = gameStatusReducer({ ...initialState, currentStatus: original, statuses: [original] }, { type: '@@NOOP' })
-		const updated = { ...original, name: 'New' }
-		state = gameStatusReducer(state, updateStatus.fulfilled(updated, '', { id: 1, statusData: { id: 1, name: 'New', isActive: true } }))
-		expect(state.currentStatus?.name).toBe('New')
-	})
-})
-
-describe('gameStatusSlice — selectors', () => {
-	it('selectors read correct state', () => {
-		const items = [createGameStatus({ id: 1 }), createGameStatus({ id: 2 })]
-		const store = createTestStore({
-			gameStatus: {
-				...initialState,
-				statuses: items,
-				activeStatuses: [items[0]],
-				loading: true,
-				error: 'err',
-			},
-		})
-		const s = store.getState()
-		expect(selectStatuses(s)).toHaveLength(2)
-		expect(selectActiveStatuses(s)).toHaveLength(1)
-		expect(selectStatusLoading(s)).toBe(true)
-		expect(selectStatusError(s)).toBe('err')
-		expect(selectStatusById(2)(s)?.id).toBe(2)
-		expect(selectStatusById(99)(s)).toBeUndefined()
 	})
 })
 

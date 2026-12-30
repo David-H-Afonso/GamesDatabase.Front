@@ -1,8 +1,6 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { createSlice } from '@reduxjs/toolkit'
 import type { GamePlayWithState } from '@/models/store/GamePlayWithState'
-import type { QueryParameters, PagedResult } from '@/models/api/Game'
 import { environment } from '@/environments'
-import type { GamePlayWith } from '@/models/api/GamePlayWith'
 import {
 	fetchPlayWithOptions,
 	fetchActivePlayWithOptions,
@@ -14,7 +12,6 @@ import {
 const initialState: GamePlayWithState = {
 	playWithOptions: [],
 	activePlayWithOptions: [],
-	currentPlayWith: null,
 	loading: false,
 	error: null,
 	pagination: {
@@ -25,66 +22,12 @@ const initialState: GamePlayWithState = {
 		hasNextPage: false,
 		hasPreviousPage: false,
 	},
-	filters: {},
 }
 
 const gamePlayWithSlice = createSlice({
 	name: 'gamePlayWith',
 	initialState,
-	reducers: {
-		setLoading: (state, action: PayloadAction<boolean>) => {
-			state.loading = action.payload
-		},
-		setError: (state, action: PayloadAction<string | null>) => {
-			state.error = action.payload
-		},
-		setPlayWithOptions: (state, action: PayloadAction<PagedResult<GamePlayWith>>) => {
-			state.playWithOptions = action.payload.data
-			state.pagination = {
-				page: action.payload.page,
-				pageSize: action.payload.pageSize,
-				totalCount: action.payload.totalCount,
-				totalPages: action.payload.totalPages,
-				hasNextPage: action.payload.hasNextPage,
-				hasPreviousPage: action.payload.hasPreviousPage,
-			}
-		},
-		setActivePlayWithOptions: (state, action: PayloadAction<GamePlayWith[]>) => {
-			state.activePlayWithOptions = action.payload
-		},
-		setCurrentPlayWith: (state, action: PayloadAction<GamePlayWith | null>) => {
-			state.currentPlayWith = action.payload
-		},
-		addPlayWith: (state, action: PayloadAction<GamePlayWith>) => {
-			state.playWithOptions.push(action.payload)
-			if (action.payload.isActive) {
-				state.activePlayWithOptions.push(action.payload)
-			}
-		},
-		updatePlayWith: (state, action: PayloadAction<GamePlayWith>) => {
-			const index = state.playWithOptions.findIndex((option) => option.id === action.payload.id)
-			if (index !== -1) state.playWithOptions[index] = action.payload
-
-			const activeIndex = state.activePlayWithOptions.findIndex((option) => option.id === action.payload.id)
-			if (action.payload.isActive && activeIndex === -1) state.activePlayWithOptions.push(action.payload)
-			else if (!action.payload.isActive && activeIndex !== -1) state.activePlayWithOptions.splice(activeIndex, 1)
-			else if (action.payload.isActive && activeIndex !== -1) state.activePlayWithOptions[activeIndex] = action.payload
-		},
-		removePlayWith: (state, action: PayloadAction<number>) => {
-			state.playWithOptions = state.playWithOptions.filter((option) => option.id !== action.payload)
-			state.activePlayWithOptions = state.activePlayWithOptions.filter((option) => option.id !== action.payload)
-		},
-		setFilters: (state, action: PayloadAction<Partial<QueryParameters>>) => {
-			state.filters = action.payload
-		},
-		clearFilters: (state) => {
-			state.filters = {}
-		},
-		setPagination: (state, action: PayloadAction<Partial<typeof initialState.pagination>>) => {
-			state.pagination = { ...state.pagination, ...action.payload }
-		},
-		reset: () => initialState,
-	},
+	reducers: {},
 	extraReducers: (builder) => {
 		builder
 			.addCase(fetchPlayWithOptions.pending, (state) => {
@@ -166,20 +109,5 @@ const gamePlayWithSlice = createSlice({
 			})
 	},
 })
-
-export const {
-	setLoading,
-	setError,
-	setPlayWithOptions,
-	setActivePlayWithOptions,
-	setCurrentPlayWith,
-	addPlayWith,
-	updatePlayWith,
-	removePlayWith,
-	setFilters,
-	clearFilters,
-	setPagination,
-	reset,
-} = gamePlayWithSlice.actions
 
 export default gamePlayWithSlice.reducer

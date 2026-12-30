@@ -109,7 +109,7 @@ describe('useGameStatus', () => {
 		})
 
 		await act(async () => {
-			await result.current.fetchStatusList()
+			await result.current.loadStatuses()
 		})
 
 		expect(result.current.statuses).toHaveLength(2)
@@ -162,7 +162,7 @@ describe('useGameStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createNewStatus({ name: 'New status', isActive: false, color: '#fff', sortOrder: 1 })
+			returnValue = await result.current.createStatus({ name: 'New status', isActive: false, color: '#fff', sortOrder: 1 })
 		})
 
 		expect(returnValue).toMatchObject({ id: 99, name: 'New status' })
@@ -180,7 +180,7 @@ describe('useGameStatus', () => {
 		})
 
 		await act(async () => {
-			await result.current.createNewStatus({ name: 'Active Status', isActive: true, color: '#fff', sortOrder: 1 })
+			await result.current.createStatus({ name: 'Active Status', isActive: true, color: '#fff', sortOrder: 1 })
 		})
 
 		expect(result.current.activeStatuses).toHaveLength(1)
@@ -202,7 +202,7 @@ describe('useGameStatus', () => {
 		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
 		let receipt: unknown
 		await act(async () => {
-			receipt = await result.current.updateExistingStatus(5, { id: 5, name: saved.name, isActive: true })
+			receipt = await result.current.updateStatus(5, { id: 5, name: saved.name, isActive: true })
 		})
 		expect(receipt).toMatchObject({ id: 5, name: saved.name })
 		expect(writes).toHaveBeenCalledOnce()
@@ -223,7 +223,7 @@ describe('useGameStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.updateExistingStatus(5, { id: 5, name: 'Updated Status', isActive: true })
+			returnValue = await result.current.updateStatus(5, { id: 5, name: 'Updated Status', isActive: true })
 		})
 
 		expect(returnValue).toMatchObject({ id: 5, name: 'Updated Status' })
@@ -240,7 +240,7 @@ describe('useGameStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.deleteById(7)
+			returnValue = await result.current.deleteStatus(7)
 		})
 
 		expect(returnValue).toBe(true)
@@ -256,7 +256,7 @@ describe('useGameStatus', () => {
 		})
 
 		await act(async () => {
-			await result.current.fetchStatusList()
+			await result.current.loadStatuses()
 		})
 
 		// Error is stored in state and loading is cleared
@@ -271,7 +271,7 @@ describe('useGameStatus', () => {
 		})
 
 		expect(typeof result.current.loadStatuses).toBe('function')
-		expect(result.current.loadStatuses).toBe(result.current.fetchStatusList)
+		expect(result.current.loadStatuses).toBe(result.current.loadStatuses)
 	})
 
 	// ── Error handling for each function ───────────────────────────────────────
@@ -306,7 +306,7 @@ describe('useGameStatus', () => {
 		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.createNewStatus({ name: 'Fail', isActive: true, color: '#f00', sortOrder: 1 })).rejects.toBeDefined()
+			await expect(result.current.createStatus({ name: 'Fail', isActive: true, color: '#f00', sortOrder: 1 })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -318,7 +318,7 @@ describe('useGameStatus', () => {
 		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.updateExistingStatus(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
+			await expect(result.current.updateStatus(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -330,7 +330,7 @@ describe('useGameStatus', () => {
 		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.deleteById(99)).rejects.toBeDefined()
+			await expect(result.current.deleteStatus(99)).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -346,19 +346,5 @@ describe('useGameStatus', () => {
 		})
 
 		expect(result.current.loading).toBe(false)
-	})
-
-	it('setPagination does not crash with function updater', () => {
-		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
-		act(() => {
-			result.current.setPagination(() => ({ page: 2 }))
-		})
-	})
-
-	it('setPagination does not crash with non-function value', () => {
-		const { result } = renderHook(() => useGameStatus(), { wrapper: createWrapperWithStore(store) })
-		act(() => {
-			result.current.setPagination({ page: 2 })
-		})
 	})
 })

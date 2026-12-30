@@ -47,55 +47,6 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.steam-date-suggestion {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 0.75rem;
-		align-items: center;
-		margin-bottom: 1rem;
-		padding: 0.75rem;
-		border: 1px solid rgba(74, 144, 217, 0.35);
-		border-radius: var(--gdb-radius-md);
-		background: color-mix(in srgb, var(--surface) 88%, #4a90d9 12%);
-
-		&--conflict {
-			border-color: rgba(216, 165, 54, 0.55);
-			background: color-mix(in srgb, var(--surface) 88%, #f8d46a 12%);
-		}
-	}
-
-	.steam-date-suggestion__copy {
-		display: flex;
-		flex-direction: column;
-		gap: 0.18rem;
-		min-width: 0;
-
-		strong {
-			font-size: 1.05rem;
-			color: var(--text-primary);
-		}
-
-		span {
-			font-size: 0.8rem;
-			color: var(--text-secondary);
-			line-height: 1.3;
-		}
-	}
-
-	.steam-date-suggestion__eyebrow {
-		font-size: 0.74rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		color: var(--text-tertiary);
-	}
-
-	.steam-date-suggestion__actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-	}
-
 	.achievement-summary {
 		margin-bottom: 1rem;
 		border: 1px solid var(--border-color-light);
@@ -123,13 +74,6 @@
 		overflow: hidden;
 	}
 
-	.achievement-progress-fill {
-		height: 100%;
-		background: linear-gradient(90deg, #4a90d9, #70b5f9);
-		border-radius: inherit;
-		transition: width 0.4s ease;
-	}
-
 	.achievement-progress-label {
 		font-size: 0.86rem;
 		font-weight: 600;
@@ -154,10 +98,6 @@
 		.achievement-summary {
 			border-color: rgba(216, 165, 54, 0.72);
 			box-shadow: 0 8px 22px rgba(216, 165, 54, 0.14);
-		}
-
-		.achievement-progress-fill {
-			background: linear-gradient(90deg, #b7791f, #f8d46a);
 		}
 	}
 
@@ -462,18 +402,6 @@
 			justify-content: center;
 		}
 
-		.steam-date-suggestion {
-			grid-template-columns: 1fr;
-		}
-
-		.steam-date-suggestion__actions {
-			justify-content: stretch;
-
-			.btn {
-				flex: 1 1 130px;
-			}
-		}
-
 		.steam-tab-stats {
 			grid-template-columns: 1fr;
 		}
@@ -485,11 +413,5 @@
 		.achievement-search-controls {
 			grid-template-columns: 1fr;
 		}
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.steam-tab .achievement-progress-fill {
-		transition: none;
 	}
 }

@@ -29,8 +29,7 @@ la revisión muestra horas originales y redondeo propuesto. Una estimación no e
 jugado ni prueba de completado.
 
 Los seis ejemplos ficticios incorporados en la guía son otra función opcional, no la
-colección Steam de las imágenes. Abrir la guía no crea juegos. Su captura muestra el
-capítulo de vistas retenidas sin aceptar un lote de juegos de ejemplo.
+colección Steam de las imágenes. Abrir la guía no crea juegos.
 
 ## Referencias públicas de catálogo
 

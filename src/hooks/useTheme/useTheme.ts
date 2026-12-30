@@ -7,7 +7,7 @@ import { initializeTheme, setTheme, setCardStyle } from '@/store/features/theme/
  * Uses CSS Custom Properties with data-theme attribute
  */
 export const useTheme = () => {
-	const { currentTheme, availableThemes, cardStyle } = useAppSelector((state) => state.theme)
+	const { currentTheme, cardStyle } = useAppSelector((state) => state.theme)
 	const dispatch = useAppDispatch()
 	const initialized = useRef(false)
 
@@ -52,7 +52,5 @@ export const useTheme = () => {
 
 	return {
 		currentTheme,
-		availableThemes,
-		cardStyle,
 	}
 }

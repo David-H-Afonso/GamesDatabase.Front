@@ -1,15 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-	selectReplayTypes,
-	selectActiveReplayTypes,
-	selectSpecialReplayType,
-	selectReplayTypesLoading,
-	selectReplayTypesError,
-	selectReplayTypesPagination,
-	selectReplayTypesFilters,
-	selectReplayTypeState,
-	selectReplayTypeById,
-} from '../selector'
+import { selectReplayTypes, selectSpecialReplayType, selectReplayTypesLoading, selectReplayTypesError, selectReplayTypesPagination } from '../selector'
 import type { RootState } from '@/store'
 
 const types = [
@@ -23,7 +13,6 @@ const makeState = (overrides: Partial<RootState['gameReplayType']> = {}): RootSt
 			replayTypes: types,
 			activeReplayTypes: [types[0]],
 			specialReplayType: null,
-			currentReplayType: null,
 			loading: false,
 			error: null,
 			pagination: { page: 1, pageSize: 50, totalCount: 2, totalPages: 1, hasNextPage: false, hasPreviousPage: false },
@@ -35,10 +24,6 @@ const makeState = (overrides: Partial<RootState['gameReplayType']> = {}): RootSt
 describe('gameReplayType selectors', () => {
 	it('selectReplayTypes returns all types', () => {
 		expect(selectReplayTypes(makeState())).toEqual(types)
-	})
-
-	it('selectActiveReplayTypes returns active types', () => {
-		expect(selectActiveReplayTypes(makeState())).toEqual([types[0]])
 	})
 
 	it('selectSpecialReplayType returns the special type', () => {
@@ -55,21 +40,5 @@ describe('gameReplayType selectors', () => {
 
 	it('selectReplayTypesPagination returns pagination', () => {
 		expect(selectReplayTypesPagination(makeState())).toEqual(expect.objectContaining({ totalCount: 2 }))
-	})
-
-	it('selectReplayTypesFilters returns filters', () => {
-		expect(selectReplayTypesFilters(makeState())).toEqual({})
-	})
-
-	it('selectReplayTypeState returns the full slice', () => {
-		expect(selectReplayTypeState(makeState())).toEqual(expect.objectContaining({ replayTypes: types }))
-	})
-
-	it('selectReplayTypeById finds a type', () => {
-		expect(selectReplayTypeById(2)(makeState())).toEqual(types[1])
-	})
-
-	it('selectReplayTypeById returns undefined for a missing id', () => {
-		expect(selectReplayTypeById(999)(makeState())).toBeUndefined()
 	})
 })

@@ -1,17 +1,12 @@
 import {
 	selectGames,
-	selectCurrentGame,
 	selectGamesLoading,
 	selectGamesError,
 	selectGamesPagination,
 	selectGamesFilters,
 	selectLastAppliedFilters,
-	selectIsDataFresh,
 	selectNeedsRefresh,
-	selectGamesState,
 	selectGameById,
-	selectGamesByStatus,
-	selectGamesByPlatform,
 } from '../selector'
 import type { RootState } from '@/store'
 
@@ -42,10 +37,6 @@ describe('games selectors', () => {
 		expect(selectGames(makeState())).toEqual(games)
 	})
 
-	it('selectCurrentGame returns null by default', () => {
-		expect(selectCurrentGame(makeState())).toBeNull()
-	})
-
 	it('selectGamesLoading returns loading flag', () => {
 		expect(selectGamesLoading(makeState({ loading: true }))).toBe(true)
 	})
@@ -66,16 +57,8 @@ describe('games selectors', () => {
 		expect(selectLastAppliedFilters(makeState())).toBeNull()
 	})
 
-	it('selectIsDataFresh returns isDataFresh', () => {
-		expect(selectIsDataFresh(makeState())).toBe(true)
-	})
-
 	it('selectNeedsRefresh returns needsRefresh', () => {
 		expect(selectNeedsRefresh(makeState({ needsRefresh: true }))).toBe(true)
-	})
-
-	it('selectGamesState returns full slice', () => {
-		expect(selectGamesState(makeState())).toEqual(expect.objectContaining({ games }))
 	})
 
 	it('selectGameById finds game by id', () => {
@@ -89,17 +72,5 @@ describe('games selectors', () => {
 	it('selectGameById falls back to currentGame when the game is not in the list', () => {
 		const currentGame = { id: 999, name: 'Imported only', statusId: 10 }
 		expect(selectGameById(999)(makeState({ currentGame: currentGame as any }))).toEqual(currentGame)
-	})
-
-	it('selectGamesByStatus filters by statusId', () => {
-		const result = selectGamesByStatus(10)(makeState())
-		expect(result).toHaveLength(2)
-		expect(result.map((g: any) => g.name)).toEqual(['Zelda', 'Mario'])
-	})
-
-	it('selectGamesByPlatform filters by platformId', () => {
-		const result = selectGamesByPlatform(20)(makeState())
-		expect(result).toHaveLength(2)
-		expect(result.map((g: any) => g.name)).toEqual(['Zelda', 'Halo'])
 	})
 })

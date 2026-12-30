@@ -1,11 +1,8 @@
 import {
 	downloadBlob,
 	parseCSVGameNames,
-	exportGamesCSV,
-	importGamesCSV,
 	exportFullDatabase,
 	importFullDatabase,
-	exportToZip,
 	startNetworkBackup,
 	getCurrentNetworkBackup,
 	cancelNetworkBackup,
@@ -106,20 +103,6 @@ describe('DataExportService', () => {
 	})
 
 	describe('API service functions', () => {
-		it('exportGamesCSV returns a Blob', async () => {
-			mockFetch.mockResolvedValue('csv,data\nrow1,row2')
-			const blob = await exportGamesCSV()
-			expect(blob).toBeInstanceOf(Blob)
-			expect(mockFetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'GET' }))
-		})
-
-		it('importGamesCSV sends FormData', async () => {
-			mockFetch.mockResolvedValue({ success: true })
-			const file = new File(['csv'], 'test.csv')
-			await importGamesCSV(file)
-			expect(mockFetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'POST', body: expect.any(FormData) }))
-		})
-
 		it('exportFullDatabase returns a Blob', async () => {
 			mockFetch.mockResolvedValue('full,data')
 			const blob = await exportFullDatabase()
@@ -133,18 +116,6 @@ describe('DataExportService', () => {
 			const body = mockFetch.mock.calls[0][1]!.body as FormData
 			expect(body.get('confirmation')).toBe('CODE')
 			expect(body.get('csvFile')).toBeInstanceOf(File)
-		})
-
-		it('exportToZip returns a Blob', async () => {
-			mockFetch.mockResolvedValue(new ArrayBuffer(8))
-			const blob = await exportToZip()
-			expect(blob).toBeInstanceOf(Blob)
-		})
-
-		it('exportToZip passes fullExport param', async () => {
-			mockFetch.mockResolvedValue(new ArrayBuffer(8))
-			await exportToZip(false)
-			expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('false'), expect.any(Object))
 		})
 
 		it('starts, reads and cancels a network backup job', async () => {

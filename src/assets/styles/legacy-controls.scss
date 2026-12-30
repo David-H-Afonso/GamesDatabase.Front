@@ -61,9 +61,6 @@ html[data-experience='gallery'] {
 			color: var(--gdb-text);
 			border-color: var(--gdb-control);
 		}
-		.import-panel__error {
-			color: var(--gdb-text);
-		}
 		.admin-users .badge:is(.badge-admin, .badge-standard, .badge-info) {
 			background: var(--gdb-input);
 			color: var(--gdb-text);
@@ -99,14 +96,6 @@ html[data-experience='gallery'] {
 				color: var(--gdb-green);
 			}
 		}
-		.admin-data-export {
-			.orphan-folder-list__reason {
-				color: var(--gdb-secondary);
-			}
-		}
-	}
-	.modal-content .warning-box strong {
-		color: var(--gdb-text);
 	}
 }
 // Centred dialogs share backdrop, surface, lines and title type with the sheets.

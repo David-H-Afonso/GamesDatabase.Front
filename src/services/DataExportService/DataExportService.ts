@@ -50,41 +50,6 @@ export interface DatabaseDuplicatesResult {
 }
 
 /**
- * Fetches games CSV from the API and returns it as a Blob.
- * @returns Blob containing CSV data
- */
-export const exportGamesCSV = async (): Promise<Blob> => {
-	const endpoint = environment.apiRoutes.dataExport.gamesCSV
-
-	const csvText = await customFetch<string>(endpoint, {
-		method: 'GET',
-		headers: { Accept: 'text/csv' },
-		baseURL: environment.baseUrl,
-		timeout: environment.api?.timeout,
-	})
-
-	return new Blob([csvText], { type: 'text/csv' })
-}
-
-/**
- * Uploads a CSV file to the API for import and returns the parsed response.
- * @param csvFile - The CSV file to upload
- * @returns Parsed response from the API
- */
-export const importGamesCSV = async (csvFile: File): Promise<any> => {
-	const endpoint = environment.apiRoutes.dataExport.gamesCSV
-	const formData = new FormData()
-	formData.append('csvFile', csvFile)
-
-	return await customFetch<any>(endpoint, {
-		method: 'POST',
-		body: formData,
-		baseURL: environment.baseUrl,
-		timeout: environment.api?.timeout,
-	}).then(collectionChanged)
-}
-
-/**
  * Fetches full database export (games + catalogs) from the API and returns it as a Blob.
  * @param onOmitted - Called with the number of stored rows the copy had to leave out, when there are any
  * @returns Blob containing CSV data with all database information
@@ -190,25 +155,6 @@ export const previewSafetyCopyRestore = async (id: string): Promise<ImportSummar
 /** Takes back the import that followed this copy. */
 export const restoreSafetyCopy = async (id: string, confirmation: string): Promise<{ safetyCopyId: string; summary: ImportSummary }> =>
 	await postForm<{ safetyCopyId: string; summary: ImportSummary }>(environment.apiRoutes.dataExport.restoreSafetyCopy(id), { confirmation }).then(collectionChanged)
-
-/**
- * Exports database to ZIP file (full or partial)
- * @param fullExport - If true, exports everything. If false, exports only updated data
- * @returns Blob containing ZIP file
- */
-export const exportToZip = async (fullExport: boolean = true): Promise<Blob> => {
-	const endpoint = `${environment.apiRoutes.dataExport.zip}?fullExport=${fullExport}`
-
-	const response = await customFetch<Blob | ArrayBuffer>(endpoint, {
-		method: 'GET',
-		headers: { Accept: 'application/zip' },
-		baseURL: environment.baseUrl,
-		// No timeout - let it take as long as needed
-	})
-
-	if (response instanceof Blob) return response
-	return new Blob([response], { type: 'application/zip' })
-}
 
 export interface NetworkBackupReport {
 	stats: {

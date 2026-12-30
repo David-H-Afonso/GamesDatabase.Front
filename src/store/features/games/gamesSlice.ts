@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { GamesState } from '@/models/store/GamesState'
-import type { Game, GameQueryParameters, PagedResult } from '@/models/api/Game'
+import type { GameQueryParameters } from '@/models/api/Game'
 import { fetchGames, fetchGameById, createGame, updateGame, updateGameStatus, deleteGame } from './thunk'
 import { DEFAULT_PAGE_SIZE, areFiltersEqual } from '@/utils'
 
@@ -30,59 +30,10 @@ const gamesSlice = createSlice({
 	name: 'games',
 	initialState,
 	reducers: {
-		setLoading: (state, action: PayloadAction<boolean>) => {
-			state.loading = action.payload
-		},
-		setError: (state, action: PayloadAction<string | null>) => {
-			state.error = action.payload
-		},
-		setGames: (state, action: PayloadAction<PagedResult<Game>>) => {
-			state.games = action.payload.data
-			state.pagination = {
-				page: action.payload.page,
-				pageSize: action.payload.pageSize,
-				totalCount: action.payload.totalCount,
-				totalPages: action.payload.totalPages,
-				hasNextPage: action.payload.hasNextPage,
-				hasPreviousPage: action.payload.hasPreviousPage,
-			}
-		},
-		setCurrentGame: (state, action: PayloadAction<Game | null>) => {
-			state.currentGame = action.payload
-		},
-		addGame: (state, action: PayloadAction<Game>) => {
-			state.games.unshift(action.payload)
-			state.pagination.totalCount += 1
-		},
-		updateGame: (state, action: PayloadAction<Game>) => {
-			const index = state.games.findIndex((game) => game.id === action.payload.id)
-			if (index !== -1) {
-				state.games[index] = action.payload
-			}
-			if (state.currentGame?.id === action.payload.id) {
-				state.currentGame = action.payload
-			}
-		},
-		removeGame: (state, action: PayloadAction<number>) => {
-			state.games = state.games.filter((game) => game.id !== action.payload)
-			state.pagination.totalCount -= 1
-			if (state.currentGame?.id === action.payload) {
-				state.currentGame = null
-			}
-		},
 		setFilters: (state, action: PayloadAction<GameQueryParameters>) => {
 			state.filters = action.payload
 			// Marcar datos como no frescos si los filtros cambiaron
 			state.isDataFresh = false
-		},
-		resetFilters: (state) => {
-			state.filters = {}
-			state.isDataFresh = false
-		},
-		// Nuevo reducer para marcar cuando los datos están actualizados
-		markDataAsFresh: (state, action: PayloadAction<GameQueryParameters>) => {
-			state.lastAppliedFilters = action.payload
-			state.isDataFresh = true
 		},
 		// Nuevo reducer para verificar si necesitamos hacer fetch
 		invalidateCache: (state) => {
@@ -95,7 +46,6 @@ const gamesSlice = createSlice({
 		clearGamesRefresh: (state) => {
 			state.needsRefresh = false
 		},
-		resetState: () => initialState,
 	},
 	extraReducers: (builder) => {
 		// Fetch games
@@ -238,21 +188,6 @@ const gamesSlice = createSlice({
 	},
 })
 
-export const {
-	setLoading,
-	setError,
-	setGames,
-	setCurrentGame,
-	addGame,
-	updateGame: updateGameAction,
-	removeGame,
-	setFilters,
-	resetFilters,
-	markDataAsFresh,
-	invalidateCache,
-	triggerGamesRefresh,
-	clearGamesRefresh,
-	resetState,
-} = gamesSlice.actions
+export const { setFilters, invalidateCache, triggerGamesRefresh, clearGamesRefresh } = gamesSlice.actions
 
 export default gamesSlice.reducer

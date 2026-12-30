@@ -92,13 +92,13 @@ describe('useGamePlayedStatus', () => {
 			wrapper: createWrapperWithStore(store),
 		})
 
-		expect(result.current.items).toEqual([])
-		expect(result.current.activeItems).toEqual([])
+		expect(result.current.playedStatuses).toEqual([])
+		expect(result.current.activePlayedStatuses).toEqual([])
 		expect(result.current.loading).toBe(false)
 		expect(result.current.error).toBeNull()
 		// Backwards-compatible aliases
-		expect(result.current.playedStatuses).toBe(result.current.items)
-		expect(result.current.activePlayedStatuses).toBe(result.current.activeItems)
+		expect(result.current.playedStatuses).toBe(result.current.playedStatuses)
+		expect(result.current.activePlayedStatuses).toBe(result.current.activePlayedStatuses)
 	})
 
 	// ── fetchList ──────────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ describe('useGamePlayedStatus', () => {
 			await result.current.fetchList()
 		})
 
-		expect(result.current.items).toHaveLength(2)
+		expect(result.current.playedStatuses).toHaveLength(2)
 		expect(result.current.loading).toBe(false)
 	})
 
@@ -133,7 +133,7 @@ describe('useGamePlayedStatus', () => {
 			await result.current.fetchActiveList()
 		})
 
-		expect(result.current.activeItems).toHaveLength(1)
+		expect(result.current.activePlayedStatuses).toHaveLength(1)
 	})
 
 	// ── createItem ─────────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ describe('useGamePlayedStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.createItem({ name: 'Finished', isActive: false, color: '#fff' })
+			returnValue = await result.current.createPlayedStatus({ name: 'Finished', isActive: false, color: '#fff' })
 		})
 
 		expect(returnValue).toMatchObject({ id: 99, name: 'Finished' })
@@ -164,10 +164,10 @@ describe('useGamePlayedStatus', () => {
 		})
 
 		await act(async () => {
-			await result.current.createItem({ name: 'Playing', isActive: true, color: '#fff' })
+			await result.current.createPlayedStatus({ name: 'Playing', isActive: true, color: '#fff' })
 		})
 
-		expect(result.current.activeItems).toHaveLength(1)
+		expect(result.current.activePlayedStatuses).toHaveLength(1)
 	})
 
 	// ── updateItem ─────────────────────────────────────────────────────────────
@@ -191,8 +191,8 @@ describe('useGamePlayedStatus', () => {
 		await act(async () => {
 			receipt =
 				operation === 'create'
-					? await result.current.createItem({ name: saved.name, isActive: true })
-					: await result.current.updateItem(100, { id: 100, name: saved.name, isActive: true })
+					? await result.current.createPlayedStatus({ name: saved.name, isActive: true })
+					: await result.current.updatePlayedStatus(100, { id: 100, name: saved.name, isActive: true })
 		})
 		expect(receipt).toMatchObject({ id: 100, name: saved.name })
 		expect(writes).toHaveBeenCalledOnce()
@@ -211,7 +211,7 @@ describe('useGamePlayedStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.updateItem(5, { id: 5, name: 'Updated Status', isActive: true })
+			returnValue = await result.current.updatePlayedStatus(5, { id: 5, name: 'Updated Status', isActive: true })
 		})
 
 		expect(returnValue).toMatchObject({ id: 5, name: 'Updated Status' })
@@ -228,7 +228,7 @@ describe('useGamePlayedStatus', () => {
 
 		let returnValue: any
 		await act(async () => {
-			returnValue = await result.current.deleteItem(7)
+			returnValue = await result.current.deletePlayedStatus(7)
 		})
 
 		expect(returnValue).toBe(true)
@@ -267,7 +267,7 @@ describe('useGamePlayedStatus', () => {
 		const { result } = renderHook(() => useGamePlayedStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.createItem({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
+			await expect(result.current.createPlayedStatus({ name: 'Fail', isActive: true, color: '#f00' })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -279,7 +279,7 @@ describe('useGamePlayedStatus', () => {
 		const { result } = renderHook(() => useGamePlayedStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.updateItem(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
+			await expect(result.current.updatePlayedStatus(5, { id: 5, name: 'Fail', isActive: true })).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)
@@ -291,7 +291,7 @@ describe('useGamePlayedStatus', () => {
 		const { result } = renderHook(() => useGamePlayedStatus(), { wrapper: createWrapperWithStore(store) })
 
 		await act(async () => {
-			await expect(result.current.deleteItem(99)).rejects.toBeDefined()
+			await expect(result.current.deletePlayedStatus(99)).rejects.toBeDefined()
 		})
 
 		expect(result.current.loading).toBe(false)

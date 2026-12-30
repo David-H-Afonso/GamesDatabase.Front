@@ -30,7 +30,7 @@ automatic-update service before pushing; do not assume it is absent or configure
    writes and use SQLite's backup API, or an agreed stopped-service copy with
    correct WAL handling. Copying only a live main DB is not a consistent backup.
 4. Hash the backup, check SQLite integrity/FKs and restore it to an isolated path.
-   Verify owned games, catalogs, playlists/order/folders, views, Replays/history,
+   Verify owned games, catalogs, playlists/order/folders, Replays/history,
    preferences and a representative login without changing passwords.
 5. Retain the prior image by digest with its configuration and mounts. CSV/ZIP is
    supplemental, not a complete SQLite/auth/history/cache backup. Keep backups,

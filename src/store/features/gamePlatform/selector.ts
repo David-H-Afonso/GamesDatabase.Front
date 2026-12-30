@@ -12,9 +12,3 @@ export const selectPlatformLoading = (state: RootState) => selectState(state).lo
 export const selectPlatformError = (state: RootState) => selectState(state).error
 
 export const selectPlatformPagination = (state: RootState) => selectState(state).pagination
-
-export const selectPlatformFilters = (state: RootState) => selectState(state).filters
-
-export const selectPlatformState = (state: RootState) => selectState(state)
-
-export const selectPlatformById = (state: RootState, id: number) => selectState(state).platforms.find((p) => p.id === id) || null

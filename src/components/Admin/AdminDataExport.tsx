@@ -71,5 +71,3 @@ export const AdminDataExport: React.FC = () => {
 		</div>
 	)
 }
-
-export default AdminDataExport

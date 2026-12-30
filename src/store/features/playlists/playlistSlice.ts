@@ -28,14 +28,10 @@ const playlistSlice = createSlice({
 		refreshCurrentPlaylist: (state, action: PayloadAction<Playlist>) => {
 			if (!state.currentPlaylistRequestId && state.currentPlaylist?.id === action.payload.id) state.currentPlaylist = action.payload
 		},
-		setPlaylists: (state, action: PayloadAction<PlaylistState['playlists']>) => {
-			state.playlists = action.payload
-		},
 		playlistPinned: (state, action: PayloadAction<{ id: number; pinned: boolean }>) => {
 			const { id, pinned } = action.payload
 			for (const playlist of [state.currentPlaylist, ...state.playlists]) if (playlist?.id === id) playlist.pinned = pinned
 		},
-		resetState: () => initialState,
 	},
 	extraReducers: (builder) => {
 		builder
@@ -125,5 +121,5 @@ const playlistSlice = createSlice({
 	},
 })
 
-export const { setCurrentPlaylist, refreshCurrentPlaylist, playlistPinned, setPlaylists, resetState } = playlistSlice.actions
+export const { setCurrentPlaylist, refreshCurrentPlaylist, playlistPinned } = playlistSlice.actions
 export default playlistSlice.reducer
