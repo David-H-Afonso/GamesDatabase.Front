@@ -45,6 +45,20 @@ export default defineConfig({
 			},
 		},
 		{
+			// An update removes these files from the server. The browser saves them while idle, so that a page
+			// left open keeps working. Prefetching does not run them nor apply their styles.
+			name: 'prefetch-lazy-parts',
+			transformIndexHtml: {
+				order: 'post',
+				handler(html, { bundle }) {
+					if (!bundle || process.env.ELECTRON === 'true') return html
+					return Object.keys(bundle)
+						.filter((file) => /\.(js|css)$/.test(file) && !html.includes(file))
+						.map((file) => ({ tag: 'link', attrs: { rel: 'prefetch', href: `/${file}` }, injectTo: 'head' as const }))
+				},
+			},
+		},
+		{
 			name: 'verify-static-chunk-order',
 			generateBundle(_options, bundle) {
 				const complete = new Set<string>(), active = new Set<string>()

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -45,8 +45,9 @@ import {
 } from '@/services/PlaylistService/PlaylistService'
 import { subscribeCollection } from '@/services/CollectionService/collectionEvents'
 import { PlaylistAddSheet } from './PlaylistAddSheet'
+import { lazyPart } from '@/utils/lazyPart'
 
-const BulkEditModal = lazy(() => import('@/components/Home/components/BulkEditModal'))
+const BulkEditModal = lazyPart(() => import('@/components/Home/components/BulkEditModal'))
 
 const Icon = ({ path }: { path: string }) => (
 	<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>

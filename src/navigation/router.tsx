@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { createBrowserRouter, createHashRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout, EmptyLayout } from '@/layouts'
 import Home from '@/components/Home/containers/Home'
@@ -11,13 +11,14 @@ import CollectionHome from '@/components/Collection/CollectionHome'
 import HomeRowLibrary from '@/components/Collection/HomeRowLibrary'
 import CollectionFallback from './CollectionFallback'
 import { adoptLegacyAddress, pathFromLegacyHash, usesHashAddresses } from './legacyHash'
+import { lazyPart } from '@/utils/lazyPart'
 
-const Admin = lazy(() => import('@/components/Admin/containers/Admin'))
-const WishlistPage = lazy(() => import('@/components/Admin/WishlistPage'))
-const Playlists = lazy(() => import('@/components/Playlists/Playlists'))
-const FocusMode = lazy(() => import('@/components/Focus/FocusMode'))
-const CollectionStatistics = lazy(() => import('@/components/Collection/CollectionStatistics'))
-const CollectionShelves = lazy(() => import('@/components/Collection/CollectionShelves'))
+const Admin = lazyPart(() => import('@/components/Admin/containers/Admin'))
+const WishlistPage = lazyPart(() => import('@/components/Admin/WishlistPage'))
+const Playlists = lazyPart(() => import('@/components/Playlists/Playlists'))
+const FocusMode = lazyPart(() => import('@/components/Focus/FocusMode'))
+const CollectionStatistics = lazyPart(() => import('@/components/Collection/CollectionStatistics'))
+const CollectionShelves = lazyPart(() => import('@/components/Collection/CollectionShelves'))
 
 const routes: RouteObject[] = [
 	{

@@ -9,6 +9,7 @@ import { router } from '@/navigation/router'
 import { ThemeProvider } from './providers'
 import { restoreAuth, forceLogout, setRefreshedTokens } from './store/features/auth/authSlice'
 import { initCustomFetch } from '@/utils/customFetch'
+import { followUpdates } from '@/utils/appVersion'
 import '@/assets/styles/index.scss'
 import '@/assets/styles/gallery-experience.scss'
 import { OnboardingProvider } from '@/components/Onboarding/OnboardingProvider'
@@ -61,3 +62,6 @@ createRoot(document.getElementById('root')!).render(
 		</Provider>
 	</StrictMode>
 )
+
+// A page can stay open for days while the app is updated behind it.
+if (import.meta.env.PROD) followUpdates(router)

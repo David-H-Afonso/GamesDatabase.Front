@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GameCard, GameCardSkeleton, ConfirmDialog, Toast } from '@/components/elements'
@@ -24,8 +24,9 @@ import './GalleryLibrary.scss'
 import { areFiltersEqual } from '@/utils/filterUtils/filterUtils'
 import { useBulkGameActions, type BulkNotice } from '@/hooks/useBulkGameActions'
 import { PlaylistAddSheet } from '@/components/Playlists/PlaylistAddSheet'
+import { lazyPart } from '@/utils/lazyPart'
 
-const BulkEditModal = lazy(() => import('./BulkEditModal'))
+const BulkEditModal = lazyPart(() => import('./BulkEditModal'))
 
 const rowHeaderColumns = [
 	{ className: 'gr-status', labelKey: 'home.columns.status', sortBy: 'status' },

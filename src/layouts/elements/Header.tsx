@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CommandPalette } from './CommandPalette'
@@ -25,10 +25,11 @@ import { useOnboarding } from '@/components/Onboarding/onboardingContext'
 import { useGameMetadata } from '@/components/Collection/gameMetadataContext'
 import { MetadataAutofillJobBanner, MetadataAutofillJobPanel } from '@/components/Collection/MetadataAutofillJobPanel'
 import { useDisplayedGamesScope } from '@/components/Collection/displayedGamesContext'
+import { lazyPart } from '@/utils/lazyPart'
 
-const OnboardingGuide = lazy(() => import('@/components/Onboarding/OnboardingGuide').then((module) => ({ default: module.OnboardingGuide })))
-const GameMetadataSheet = lazy(() => import('@/components/Collection/GameMetadataSheet').then((module) => ({ default: module.GameMetadataSheet })))
-const MetadataAutofillBatchSheet = lazy(() => import('@/components/Collection/MetadataAutofillBatchSheet').then((module) => ({ default: module.MetadataAutofillBatchSheet })))
+const OnboardingGuide = lazyPart(() => import('@/components/Onboarding/OnboardingGuide').then((module) => ({ default: module.OnboardingGuide })))
+const GameMetadataSheet = lazyPart(() => import('@/components/Collection/GameMetadataSheet').then((module) => ({ default: module.GameMetadataSheet })))
+const MetadataAutofillBatchSheet = lazyPart(() => import('@/components/Collection/MetadataAutofillBatchSheet').then((module) => ({ default: module.MetadataAutofillBatchSheet })))
 
 const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent)
 
