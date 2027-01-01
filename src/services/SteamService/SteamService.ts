@@ -80,7 +80,7 @@ export interface SteamWishlistDecision {
 	steamMinor?: number
 	keyMinor?: number
 	currency?: string
-	archive: 'available' | 'missing' | 'unknown'
+	alternative?: 'available' | 'missing' | 'unknown'
 	decidedAt: string
 }
 
@@ -125,7 +125,7 @@ export interface SteamWishlistAnalysisItem {
 	errorCode?: string
 	isDlc?: boolean
 	onlineHeavy?: boolean
-	sources?: Partial<Record<'akp' | 'archivedcatalog', SteamWishlistBrowserObservation>>
+	sources?: Partial<Record<string, SteamWishlistBrowserObservation>>
 	keyPrices?: SteamWishlistKeyPrices
 	/** Added here from the saved list, never sent by an analysis. */
 	decision?: SteamWishlistDecision | null
@@ -151,14 +151,37 @@ export interface SteamWishlistBrowserObservation {
 	edition?: string
 	region?: string
 	merchant?: string
-	variant?: 'with' | 'without' | 'standard' | 'unknown'
-	catalogSource?: string
+	badgeId?: string
+	size?: string
+	coverUrl?: string
+	tags?: string[]
+	links?: SteamWishlistSourceLink[]
+	alreadyAvailable?: boolean
 	unverifiedGift?: { finalMinor: number; currency: string; merchant: string }
-	archiveDetails?: { size?: string; archivelink?: string; coverUrl?: string; tags?: string[]; archivelinks?: string[] }
-	catalogCoverage?: 'catalogNoCandidate' | 'catalogNeedsReview'
 	correctionSource?: string
 	checkedAt?: string
 	previous?: SteamWishlistBrowserObservation
+}
+
+export interface SteamWishlistSourceLink {
+	id: string
+	labelEs: string
+	labelEn: string
+	href: string
+}
+
+export interface SteamWishlistSourceBadge {
+	id: string
+	labelEs: string
+	labelEn: string
+	tone: 'good' | 'caution' | 'bad'
+}
+
+export interface SteamWishlistSource {
+	id: string
+	name: string
+	skipsDlc: boolean
+	badges: SteamWishlistSourceBadge[]
 }
 
 export interface SteamWishlistAnalysisJob {
@@ -406,6 +429,50 @@ class SteamService {
 
 	async getWishlist(): Promise<SteamWishlistItem[]> {
 		return customFetch<SteamWishlistItem[]>(base.wishlist)
+	}
+
+	/** Link schemes the API allows, besides https. An older API has no endpoint: only https is shown. */
+	async getWishlistLinkSchemes(): Promise<string[]> {
+		try {
+			const schemes = await customFetch<string[]>(`${base.wishlist}/link-schemes`)
+			if (!Array.isArray(schemes)) return ['https']
+			const allowed = schemes
+				.filter((scheme): scheme is string => typeof scheme === 'string')
+				.map((scheme) => scheme.trim().toLowerCase())
+				.filter(Boolean)
+			return [...new Set(['https', ...allowed])]
+		} catch {
+			return ['https']
+		}
+	}
+
+	/** External sources loaded by the API. An older API has no endpoint: the list simply stays empty. */
+	async getWishlistSources(): Promise<SteamWishlistSource[]> {
+		try {
+			const sources = await customFetch<SteamWishlistSource[]>(`${base.wishlist}/sources`)
+			if (!Array.isArray(sources)) return []
+			return sources
+				.filter((source) => source && typeof source.id === 'string' && typeof source.name === 'string' && source.name.trim().length > 0)
+				.map((source) => ({
+					id: source.id,
+					name: source.name,
+					skipsDlc: source.skipsDlc === true,
+					badges: Array.isArray(source.badges)
+						? source.badges
+								.filter(
+									(badge) =>
+										badge &&
+										typeof badge.id === 'string' &&
+										typeof badge.labelEs === 'string' &&
+										typeof badge.labelEn === 'string' &&
+										(badge.tone === 'good' || badge.tone === 'caution' || badge.tone === 'bad')
+								)
+								.map((badge) => ({ id: badge.id, labelEs: badge.labelEs, labelEn: badge.labelEn, tone: badge.tone }))
+						: [],
+				}))
+		} catch {
+			return []
+		}
 	}
 
 	async importWishlist(

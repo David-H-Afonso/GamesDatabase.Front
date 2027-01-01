@@ -3,8 +3,9 @@ import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
 import { KeyPrices } from './KeyPrices'
 import { rowSummary } from './rowSummary'
+import { moduleObservation } from './sourceLinks'
 import type { WishlistData } from './useWishlistData'
-import { adviceLabelKey, formatDay, formatPrice, providerLabelKey, steamHeaderUrl } from './wishlistFormat'
+import { adviceLabel, formatDay, formatPrice, providerLabelKey, steamHeaderUrl } from './wishlistFormat'
 import { WishlistSource } from './WishlistSource'
 
 interface Props {
@@ -23,6 +24,7 @@ export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: P
 	const price = prices[item.appId]
 	const meta = analysis[item.appId]
 	const row = rowSummary(price, meta)
+	const verdict = adviceLabel(row.action, row.availableOn, data.sources)
 	const money = (minor: number) => formatPrice(minor, price!.currency!, i18n.language)
 	const steam = !price
 		? t('admin.steam.wishlist.notChecked')
@@ -70,7 +72,7 @@ export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: P
 			/>
 			<div className='wl-sheet__advice'>
 				<p className='wl-sheet__verdict' data-tone={row.tone}>
-					{row.unchecked ? t('admin.steam.wishlist.notChecked') : t(`admin.steam.wishlist.${adviceLabelKey(row.action)}`)}
+					{row.unchecked ? t('admin.steam.wishlist.notChecked') : 'name' in verdict ? t(verdict.key, { name: verdict.name }) : t(verdict.key)}
 				</p>
 				<button type='button' className='gdb-text-button' aria-haspopup='dialog' onClick={onMark}>
 					{t('admin.steam.wishlist.markChange')}
@@ -121,14 +123,18 @@ export function WishlistDetail({ item, data, onClose, onAdd, onOpen, onMark }: P
 			</section>
 			{meta?.keyPrices && <KeyPrices prices={meta.keyPrices} />}
 			<WishlistSource key={`akp:${country}`} item={item} provider='akp' observation={meta?.sources?.akp} country={country} refresh={refresh} />
-			<WishlistSource
-				key={`archivedcatalog:${country}`}
-				item={item}
-				provider='archivedcatalog'
-				observation={meta?.isDlc ? { status: 'skipped', reason: 'dlc' } : meta?.sources?.archivedcatalog}
-				country={country}
-				refresh={refresh}
-			/>
+			{data.sources.map((source) => (
+				<WishlistSource
+					key={`${source.id}:${country}`}
+					item={item}
+					provider={source.id}
+					module={source}
+					observation={moduleObservation(meta, source)}
+					allowedSchemes={data.linkSchemes}
+					country={country}
+					refresh={refresh}
+				/>
+			))}
 			<p className='wl-sheet__ids'>
 				{t('admin.steam.wishlist.identity', { position: item.position + 1, appId: item.appId })}
 				{item.gdbGameId && `, ${t('admin.steam.wishlist.inGdb', { id: item.gdbGameId })}`}

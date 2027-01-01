@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import type { SteamWishlistAnalysisItem, SteamWishlistItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
+import type { SteamWishlistAnalysisItem, SteamWishlistItem, SteamWishlistPrice, SteamWishlistSource } from '@/services/SteamService/SteamService'
 import { providerState, sortWishlist, wishlistAdvice, type WishlistSort } from '../wishlistSorting'
 import { BUY_ACTIONS } from './rowSummary'
 
 export const PAGE_SIZES = [25, 50, 100, 200]
 /** Orders whose natural start is the highest value. */
 const HIGH_FIRST: WishlistSort[] = ['discount', 'score', 'action']
-export const FILTERS = ['steam', 'akp', 'archivedcatalog', 'action'] as const
+export const FILTERS = ['steam', 'akp', 'action'] as const
 
-type Filters = Partial<Record<(typeof FILTERS)[number], string>>
+type Filters = Partial<Record<string, string>>
 type Kept = { sort: WishlistSort; descending: boolean; filters: Filters; onlyBuys: boolean; page: number; pageSize: number; search: string }
 export const VIEW_KEY = 'gdb.wishlist.view'
 const kept = (): Partial<Kept> => {
@@ -20,7 +20,12 @@ const kept = (): Partial<Kept> => {
 }
 
 /** Order, filters, pages and selection of the list. All but the selection last while the tab is open, to come back to the same place. */
-export function useWishlistView(items: SteamWishlistItem[], prices: Record<number, SteamWishlistPrice>, analysis: Record<number, SteamWishlistAnalysisItem>) {
+export function useWishlistView(
+	items: SteamWishlistItem[],
+	prices: Record<number, SteamWishlistPrice>,
+	analysis: Record<number, SteamWishlistAnalysisItem>,
+	sources: SteamWishlistSource[] = []
+) {
 	const [saved] = useState(kept)
 	const [sort, setSort] = useState<WishlistSort>(saved.sort ?? 'score')
 	const [descending, setDescending] = useState(saved.descending ?? false)
@@ -39,19 +44,20 @@ export function useWishlistView(items: SteamWishlistItem[], prices: Record<numbe
 	}, [sort, descending, filters, onlyBuys, page, pageSize, search])
 	const sortedItems = sortWishlist(items, prices, sort, analysis, descending)
 	const adviceFor = (id: number) => wishlistAdvice(prices[id], analysis[id]?.sources, analysis[id])
-	const filterValue = (column: (typeof FILTERS)[number], id: number) => {
+	const columns = [...FILTERS, ...sources.map((source) => source.id)]
+	const filterValue = (column: string, id: number) => {
 		if (column === 'steam') return prices[id]?.status ?? 'unchecked'
 		if (column === 'action') return adviceFor(id).action
 		return providerState(analysis[id]?.sources?.[column])
 	}
 	const query = search.trim().toLocaleLowerCase()
-	const activeFilterCount = FILTERS.filter((column) => filters[column]).length
+	const activeFilterCount = columns.filter((column) => filters[column]).length
 	const buyCount = items.filter((item) => BUY_ACTIONS.includes(adviceFor(item.appId).action)).length
 	const filteredItems = sortedItems.filter(
 		(item) =>
 			(!query || item.name.toLocaleLowerCase().includes(query) || String(item.appId) === query) &&
 			(!onlyBuys || BUY_ACTIONS.includes(adviceFor(item.appId).action)) &&
-			FILTERS.every((column) => !filters[column] || filters[column] === filterValue(column, item.appId))
+			columns.every((column) => !filters[column] || filters[column] === filterValue(column, item.appId))
 	)
 	const pageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize))
 	const visiblePage = Math.min(page, pageCount - 1)

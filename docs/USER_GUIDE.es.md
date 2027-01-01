@@ -186,7 +186,7 @@ enseña sus horas, sesiones y meses de cada año guardado.
 puntos de cada juego:
 
 - **Marcar como…** cambia la recomendación a mano. Se mantiene hasta que baja el precio en
-  Steam, la clave baja un 5 % o más, o cambia la disponibilidad en ArchivedCatalog. **Automático** la
+  Steam, la clave baja un 5 % o más, o cambia la disponibilidad de una fuente. **Automático** la
   devuelve al cálculo.
 - **Ya lo tengo** lo quita de la lista aunque Steam lo siga dando como deseado. Los juegos de
   tu biblioteca de Steam se quitan solos al actualizar. El menú de la lista permite verlos.

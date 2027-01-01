@@ -17,17 +17,18 @@ export const DECISION_SCORES: Record<string, number> = {
 const KEY_DROP = 0.95
 
 type Meta = Partial<Pick<SteamWishlistAnalysisItem, 'isDlc' | 'keyPrices' | 'sources'>>
-export type DecisionBasis = Pick<SteamWishlistDecision, 'steamMinor' | 'keyMinor' | 'currency' | 'archive'>
+export type DecisionBasis = Pick<SteamWishlistDecision, 'steamMinor' | 'keyMinor' | 'currency' | 'alternative'>
 
-function archive(meta?: Meta): DecisionBasis['archive'] {
-	const archivedcatalog = meta?.isDlc ? undefined : meta?.sources?.archivedcatalog
-	if (meta?.isDlc) return 'missing'
-	if (archivedcatalog?.reason === 'manualFound') return 'available'
-	if (archivedcatalog?.status === 'ok') return archivedcatalog.variant === 'with' ? 'missing' : 'available'
-	return ['noExactMatch', 'manualMissing'].includes(archivedcatalog?.reason ?? '') || archivedcatalog?.catalogCoverage === 'catalogNoCandidate' ? 'missing' : 'unknown'
+function alternative(meta?: Meta): DecisionBasis['alternative'] {
+	const sources = Object.entries(meta?.sources ?? {})
+		.filter(([id]) => id !== 'akp')
+		.map(([, source]) => source)
+	if (sources.some((source) => source?.status === 'ok' && source.alreadyAvailable)) return 'available'
+	if (sources.length && sources.every((source) => source && ['noExactMatch', 'manualMissing'].includes(source.reason ?? ''))) return 'missing'
+	return 'unknown'
 }
 
-/** The prices and the archive that a recommendation chosen now would be based on. */
+/** The prices and availability that a recommendation chosen now would be based on. */
 export function decisionBasis(price?: SteamWishlistPrice, meta?: Meta): DecisionBasis {
 	const steam = price?.status === 'ok' ? price : undefined
 	const key = bestKey(meta?.sources?.akp, meta?.keyPrices, price?.checkedAt)
@@ -36,12 +37,12 @@ export function decisionBasis(price?: SteamWishlistPrice, meta?: Meta): Decision
 		steamMinor: steam?.isFree ? 0 : steam?.finalMinor,
 		keyMinor: usable ? key.finalMinor : undefined,
 		currency: steam?.currency ?? (usable ? key.currency : undefined),
-		archive: archive(meta),
+		alternative: alternative(meta),
 	}
 }
 
 /**
- * A choice made by hand stays until Steam or the key gets cheaper, or the archive appears or disappears.
+ * A choice made by hand stays until Steam or the key gets cheaper, or availability changes.
  * A source that could not be read this time says nothing, so it changes nothing.
  */
 export function decisionHolds(decision: SteamWishlistDecision, price?: SteamWishlistPrice, meta?: Meta): boolean {
@@ -53,6 +54,7 @@ export function decisionHolds(decision: SteamWishlistDecision, price?: SteamWish
 		const before = decision.keyMinor ?? decision.steamMinor
 		if (before != null && now.keyMinor < before * KEY_DROP) return false
 	}
-	if (now.archive === 'unknown' || now.archive === decision.archive) return true
-	return decision.archive === 'unknown' && now.archive === 'missing'
+	const before = decision.alternative ?? 'unknown'
+	if (now.alternative === 'unknown' || now.alternative === before) return true
+	return before === 'unknown' && now.alternative === 'missing'
 }

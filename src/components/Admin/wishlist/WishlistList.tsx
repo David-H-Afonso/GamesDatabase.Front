@@ -2,14 +2,14 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
-import type { WishlistSort } from '../wishlistSorting'
+import type { SteamWishlistItem, SteamWishlistSource } from '@/services/SteamService/SteamService'
+import { providerState, type WishlistSort } from '../wishlistSorting'
 import { rowSummary, type RowSummary } from './rowSummary'
-import { sourceLinks } from './sourceLinks'
+import { moduleLinks, moduleObservation, sourceLinks } from './sourceLinks'
 import type { WishlistData } from './useWishlistData'
 import { PAGE_SIZES, type WishlistView } from './useWishlistView'
 import { WishlistArt } from './WishlistArt'
-import { adviceLabelKey, formatDay, formatPrice, PHONE, providerLabelKey, shortSize } from './wishlistFormat'
+import { adviceLabel, formatDay, formatPrice, PHONE, providerLabelKey, shortSize } from './wishlistFormat'
 import { WishlistMenu, type MenuEntry } from './WishlistMenu'
 
 interface Props {
@@ -25,7 +25,7 @@ interface Props {
 
 export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, onMark, onOwned }: Props) {
 	const { t, i18n } = useTranslation()
-	const { prices, analysis, active, startingAnalysis, startAnalysis } = data
+	const { prices, analysis, active, startingAnalysis, startAnalysis, sources, linkSchemes } = data
 	const { sort, highFirst, changeSort, visibleItems, selected, selectItems, allVisibleSelected, setPageCheckbox } = view
 	const phone = useMediaQuery(PHONE)
 	const list = useRef<HTMLDivElement>(null)
@@ -49,9 +49,17 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 			</>
 		) : (
 			<span className='wl-reason' title={state(value)}>
-				{['noExactMatch', 'catalogNoCandidate', 'manualMissing'].includes(value) ? t('admin.steam.wishlist.noMatch') : state(value)}
+				{['noExactMatch', 'manualMissing'].includes(value) ? t('admin.steam.wishlist.noMatch') : state(value)}
 			</span>
 		)
+	const verdictText = (action: string, availableOn?: string) => {
+		const value = adviceLabel(action, availableOn, sources)
+		return 'name' in value ? t(value.key, { name: value.name }) : t(value.key)
+	}
+	const badgeLabel = (source: SteamWishlistSource, badgeId?: string) => {
+		const badge = source.badges.find((entry) => entry.id === badgeId)
+		return badge ? (i18n.language.toLowerCase().startsWith('es') ? badge.labelEs : badge.labelEn) : undefined
+	}
 
 	/** The last price read, when the latest check failed. */
 	const last = (price: { minor: number; currency: string; date: string }, reason: string) => (
@@ -71,11 +79,23 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 	)
 
 	const entries = (item: SteamWishlistItem): MenuEntry[] => {
-		const sources = analysis[item.appId]?.sources
-		const akp = sourceLinks(item.name, 'akp', sources?.akp)
-		const archivedcatalog = sourceLinks(item.name, 'archivedcatalog', sources?.archivedcatalog)
-		const keyPage = analysis[item.appId]?.keyPrices?.sourceUrl
-		const isDlc = analysis[item.appId]?.isDlc
+		const meta = analysis[item.appId]
+		const akp = sourceLinks(item.name, 'akp', meta?.sources?.akp)
+		const akpHref = akp.pageUrl ?? akp.searchUrl
+		const keyPage = meta?.keyPrices?.sourceUrl
+		const moduleEntries: { label: string; href: string; hint?: string }[] = sources.flatMap((source) => {
+			const observation = moduleObservation(meta, source)
+			const pageUrl = sourceLinks(item.name, source.id, observation).pageUrl
+			const links = moduleLinks(observation?.links, i18n.language, linkSchemes)
+			return [
+				...(pageUrl ? [{ label: t('admin.steam.wishlist.openPage', { provider: source.name }), href: pageUrl }] : []),
+				...links.map((link) => ({
+					label: link.label,
+					href: link.href,
+					...(link.opensApp ? { hint: t('admin.steam.wishlist.opensApp', { scheme: link.scheme }) } : {}),
+				})),
+			]
+		})
 		return [
 			item.gdbGameId
 				? { label: t('admin.steam.wishlist.openInGdbShort'), onSelect: () => onOpen(item) }
@@ -89,16 +109,10 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 				entries: [
 					{ label: t('admin.steam.wishlist.openPage', { provider: 'Steam' }), href: prices[item.appId]?.sourceUrl ?? `https://store.steampowered.com/app/${item.appId}/` },
 					...(keyPage ? [{ label: t('admin.steam.wishlist.openPage', { provider: 'GG.deals' }), href: keyPage }] : []),
-					{ label: t(akp.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'AllKeyShop' }), href: akp.pageUrl ?? akp.searchUrl },
-					...(isDlc
-						? []
-						: [
-								{
-									label: t(archivedcatalog.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'ArchivedCatalog' }),
-									href: archivedcatalog.pageUrl ?? archivedcatalog.searchUrl,
-								},
-								...archivedcatalog.archivelinks.map((href, index) => ({ label: `${t('admin.steam.wishlist.downloadArchive')}${archivedcatalog.archivelinks.length > 1 ? ` ${index + 1}` : ''}`, href })),
-							]),
+					...(akpHref
+						? [{ label: t(akp.pageUrl ? 'admin.steam.wishlist.openPage' : 'admin.steam.wishlist.searchOn', { provider: 'AllKeyShop' }), href: akpHref }]
+						: []),
+					...moduleEntries,
 				],
 			},
 		]
@@ -136,34 +150,48 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 			nothing(row.keyState)
 		)
 
-	const archiveCell = (item: SteamWishlistItem, row: RowSummary) =>
-		row.archive ? (
-			<div className='wl-archive'>
-				{row.archive.pageUrl ? (
-					<a href={row.archive.pageUrl} target='_blank' rel='noreferrer' aria-label={`ArchivedCatalog ${row.archive.size ?? ''}: ${item.name}`}>
-						{shortSize(row.archive.size, i18n.language) ?? t('admin.steam.wishlist.archivePage')}
-					</a>
-				) : (
-					<span>{shortSize(row.archive.size, i18n.language) ?? state(row.archiveState)}</span>
-				)}
-				{row.archive.archivelinks[0] ? (
-					<a className='gdb-icon-button wl-archivelink' href={row.archive.archivelinks[0]} aria-label={`${t('admin.steam.wishlist.downloadArchive')}: ${item.name}`}>
-						<CollectionIcon name='archivelink' />
-					</a>
-				) : (
-					<span aria-hidden='true' />
-				)}
-				{row.variant ? (
-					<span className='wl-method wl-variant'>{t('admin.steam.wishlist.states.with')}</span>
-				) : row.archiveState === 'methodUnknown' ? (
-					<span className='wl-method' data-caution>
-						{t('admin.steam.wishlist.methodToReview')}
+	/** Show the result and the first allowed action; the detail and row menu retain all links. */
+	const moduleCell = (item: SteamWishlistItem, source: SteamWishlistSource) => {
+		const observation = moduleObservation(analysis[item.appId], source)
+		const value = providerState(observation)
+		if (observation?.status !== 'ok') return <span className='wl-quiet'>{nothing(value)}</span>
+		const { pageUrl } = sourceLinks(item.name, source.id, observation)
+		const badge = source.badges.find((entry) => entry.id === observation.badgeId)
+		const label = badgeLabel(source, observation.badgeId) ?? state(value)
+		const size = shortSize(observation.size, i18n.language)
+		const shown = size ?? label
+		const [link] = moduleLinks(observation.links, i18n.language, linkSchemes)
+		const linkLabel = link && `${link.label}: ${item.name}`
+		const notice = link?.opensApp ? t('admin.steam.wishlist.opensApp', { scheme: link.scheme }) : undefined
+		return (
+			<div className='wl-module'>
+				<div className='wl-module__actions'>
+					{pageUrl ? (
+						<a href={pageUrl} target='_blank' rel='noreferrer' aria-label={`${source.name} ${shown}: ${item.name}`}>
+							{size ?? t('admin.steam.wishlist.viewPage')}
+						</a>
+					) : (
+						<span>{shown}</span>
+					)}
+					{link && (
+						<a
+							className='gdb-icon-button wl-module__link'
+							href={link.href}
+							aria-label={notice ? `${linkLabel}. ${notice}` : linkLabel}
+							title={notice ? `${link.label} · ${notice}` : link.label}
+							{...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+							<CollectionIcon name={link.opensApp ? 'download' : 'external'} />
+						</a>
+					)}
+				</div>
+				{badge && (size || pageUrl) && (
+					<span className='wl-badge' data-tone={badge.tone}>
+						{label}
 					</span>
-				) : null}
+				)}
 			</div>
-		) : (
-			<span className='wl-quiet'>{nothing(row.archiveState)}</span>
 		)
+	}
 
 	const noteOf = (row: RowSummary) =>
 		row.manual
@@ -220,7 +248,7 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 										<button type='button' className='wl-name' aria-haspopup='dialog' onClick={() => onDetail(item)}>
 											{item.name}
 										</button>
-										<span className='wl-verdict'>{t(`admin.steam.wishlist.${row.unchecked ? 'notChecked' : adviceLabelKey(row.action)}`)}</span>
+										<span className='wl-verdict'>{row.unchecked ? t('admin.steam.wishlist.notChecked') : verdictText(row.action, row.availableOn)}</span>
 										{note && <small>{note}</small>}
 									</div>
 									<WishlistMenu label={t('admin.steam.wishlist.moreFor', { name: item.name })} title={item.name} entries={entries(item)} />
@@ -235,10 +263,12 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 											<dt>{t('admin.steam.wishlist.keys')}</dt>
 											<dd>{keyCell(row)}</dd>
 										</div>
-										<div>
-											<dt>ArchivedCatalog</dt>
-											<dd>{archiveCell(item, row)}</dd>
-										</div>
+										{sources.map((source) => (
+											<div key={source.id}>
+												<dt>{source.name}</dt>
+												<dd>{moduleCell(item, source)}</dd>
+											</div>
+										))}
 									</dl>
 								)}
 							</li>
@@ -277,12 +307,12 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 								</button>
 							</div>
 						</th>
-						{heading('discount', t('admin.steam.wishlist.discount'), 'wl-num')}
-						{heading('price', 'Steam', 'wl-num')}
-						{heading('akp', t('admin.steam.wishlist.keys'), 'wl-num')}
+						{heading('discount', t('admin.steam.wishlist.discount'))}
+						{heading('price', 'Steam')}
+						{heading('akp', t('admin.steam.wishlist.keys'))}
 						<th scope='col'>{t('admin.steam.wishlist.shop')}</th>
-						{heading('size', 'ArchivedCatalog', 'wl-col-archive')}
-						{heading('low', t('admin.steam.wishlist.low'), 'wl-num')}
+						{sources.map((source) => heading(`size:${source.id}`, source.name, 'wl-col-module'))}
+						{heading('low', t('admin.steam.wishlist.low'))}
 						{heading('score', t('admin.steam.wishlist.recommendation'))}
 						<th scope='col'>
 							<span className='sr-only'>{t('admin.steam.wishlist.actions')}</span>
@@ -304,20 +334,24 @@ export function WishlistList({ data, view, selecting, onDetail, onAdd, onOpen, o
 										</button>
 									</div>
 								</td>
-								<td className='wl-num wl-discount'>{row.discount > 0 && `−${row.discount} %`}</td>
-								<td className='wl-num' data-best={row.best === 'steam' || undefined}>
+								<td className='wl-discount'>{row.discount > 0 && `−${row.discount} %`}</td>
+								<td data-best={row.best === 'steam' || undefined}>
 									{steamCell(item, row)}
 								</td>
-								<td className='wl-num' data-best={row.best === 'key' || undefined}>
+								<td data-best={row.best === 'key' || undefined}>
 									{keyCell(row)}
 								</td>
 								<td className='wl-quiet wl-col-shop' title={row.merchant}>
 									{row.merchant}
 								</td>
-								<td className='wl-col-archive'>{archiveCell(item, row)}</td>
-								<td className='wl-num wl-quiet'>{row.observedLow && money(row.observedLow)}</td>
+								{sources.map((source) => (
+									<td key={source.id} className='wl-col-module'>
+										{moduleCell(item, source)}
+									</td>
+								))}
+								<td className='wl-quiet'>{row.observedLow && money(row.observedLow)}</td>
 								<td className='wl-col-advice'>
-									<span className='wl-verdict'>{t(`admin.steam.wishlist.${row.unchecked ? 'notChecked' : adviceLabelKey(row.action)}`)}</span>
+									<span className='wl-verdict'>{row.unchecked ? t('admin.steam.wishlist.notChecked') : verdictText(row.action, row.availableOn)}</span>
 									{note && <small>{note}</small>}
 								</td>
 								<td className='wl-col-actions'>

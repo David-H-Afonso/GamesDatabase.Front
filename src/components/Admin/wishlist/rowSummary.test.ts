@@ -10,6 +10,8 @@ const analysis = (value: object) => value as SteamWishlistAnalysisItem
 describe('rowSummary', () => {
 	it('shows nothing to act on for a game that was never looked up', () => {
 		expect(rowSummary(undefined, undefined, now)).toMatchObject({ unchecked: true, steam: undefined, key: undefined, best: undefined, missing: undefined })
+		expect(rowSummary(undefined, analysis({ sources: { other: { status: 'unknown', reason: 'unchecked' } } }), now).unchecked).toBe(true)
+		expect(rowSummary(undefined, analysis({ sources: { other: { status: 'unknown', reason: 'noExactMatch' } } }), now).unchecked).toBe(false)
 	})
 
 	it('keeps unavailable, failed and free apart', () => {
@@ -42,7 +44,7 @@ describe('rowSummary', () => {
 	})
 
 	it('keeps both prices apart, and marks neither when a key is only a bit cheaper', () => {
-		const row = rowSummary(price(), analysis({ sources: { akp: { status: 'ok', finalMinor: 1450, currency: 'EUR', merchant: 'Keyhouse' }, archivedcatalog: { status: 'notFound' } } }), now)
+		const row = rowSummary(price(), analysis({ sources: { akp: { status: 'ok', finalMinor: 1450, currency: 'EUR', merchant: 'Keyhouse' }, other: { status: 'unknown', reason: 'noExactMatch' } } }), now)
 		expect(row).toMatchObject({ action: 'keyshop', tone: 'quiet', best: undefined, merchant: 'Keyhouse', key: { minor: 1450 }, steam: { minor: 2999 } })
 	})
 
@@ -57,27 +59,19 @@ describe('rowSummary', () => {
 		expect(row).toMatchObject({ key: undefined, merchant: undefined, keyState: 'official' })
 	})
 
-	it('gives the key, the lowest price seen and the archive', () => {
-		const archivelink = `archivelink:?xt=urn:archiveid:${'a'.repeat(40)}`
+	it('gives the key and the lowest price seen, and names the module where the game is already available', () => {
 		const sources = {
 			akp: { status: 'ok', finalMinor: 3100, currency: 'EUR' },
-			archivedcatalog: {
-				status: 'ok',
-				variant: 'standard',
-				catalogSource: 'archivedcatalogDaily',
-				sourceUrl: 'https://archived-source.invalid/sample/',
-				archiveDetails: { size: '12 GB', archivelinks: [archivelink] },
-			},
+			other: { status: 'ok', badgeId: 'owned', alreadyAvailable: true },
 		}
 		const row = rowSummary(price({ observedLowMinor: 1999 }), analysis({ sources }), now)
-		expect(row).toMatchObject({ key: { minor: 3100 }, observedLow: { minor: 1999 }, archive: { size: '12 GB', archivelinks: [archivelink] } })
-		expect(rowSummary(price(), analysis({ sources, isDlc: true }), now).archive).toBeUndefined()
-		expect(rowSummary(price(), analysis({ sources: { archivedcatalog: { status: 'unknown' } } }), now).archive).toBeUndefined()
+		expect(row).toMatchObject({ key: { minor: 3100 }, observedLow: { minor: 1999 }, action: 'available', availableOn: 'other' })
+		expect(rowSummary(price(), analysis({ sources: { other: { status: 'ok', alreadyAvailable: false } } }), now).availableOn).toBeUndefined()
+		expect(rowSummary(price(), analysis({ sources: { other: { status: 'ok', alreadyAvailable: true }, second: { status: 'ok', alreadyAvailable: true } } }), now).availableOn).toBe('other')
 	})
 
-	it('warns about a variant only on games, not on DLC', () => {
-		const sources = { archivedcatalog: { status: 'ok', variant: 'with' } }
-		expect(rowSummary(price(), analysis({ sources }), now).variant).toBe(true)
-		expect(rowSummary(price(), analysis({ sources, isDlc: true }), now).variant).toBe(false)
+	it('marks a missing-source recommendation when every module says it does not have the game', () => {
+		const row = rowSummary(price({ finalMinor: 399, discountPercent: 20 }), analysis({ sources: { other: { status: 'unknown', reason: 'noExactMatch' } } }), now)
+		expect(row).toMatchObject({ action: 'smallBuy', tone: 'buy' })
 	})
 })

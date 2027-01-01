@@ -1,4 +1,4 @@
-import type { SteamWishlistAnalysisItem, SteamWishlistAnalysisJob } from '@/services/SteamService/SteamService'
+import type { SteamWishlistAnalysisItem, SteamWishlistAnalysisJob, SteamWishlistBrowserObservation } from '@/services/SteamService/SteamService'
 
 export const ACTIVE = ['queued', 'running', 'waiting', 'waitingBrowser', 'cancelling']
 
@@ -8,15 +8,15 @@ export function mergeAnalysis(observations: { country: string; items: SteamWishl
 	if (job?.country === country)
 		for (const item of job.items) {
 			const previous = analysis[item.appId]
-			const currentSources = Object.fromEntries(
-				Object.entries(item.sources ?? {}).filter(
-					// What was known stays on screen until its new check arrives.
-					([provider, source]) =>
-						source.status !== 'cancelled' && (source.status !== 'pending' || (ACTIVE.includes(job.state) && !previous?.sources?.[provider as keyof typeof previous.sources]))
-				)
-			)
+			const currentSources: Record<string, SteamWishlistBrowserObservation> = {}
+			for (const [provider, source] of Object.entries(item.sources ?? {})) {
+				if (!source || source.status === 'cancelled') continue
+				// What was known stays on screen until its new check arrives.
+				if (source.status === 'pending' && !(ACTIVE.includes(job.state) && !previous?.sources?.[provider])) continue
+				currentSources[provider] = source
+			}
 			for (const [provider, source] of Object.entries(previous?.sources ?? {})) {
-				if (source.correctionSource === 'manual') currentSources[provider] = source
+				if (source?.correctionSource === 'manual') currentSources[provider] = source
 			}
 			const freshAkp = currentSources.akp
 			const savedAkp = previous?.sources?.akp
@@ -31,19 +31,6 @@ export function mergeAnalysis(observations: { country: string; items: SteamWishl
 				Date.parse(priorAkp.checkedAt) <= Date.parse(freshAkp.checkedAt)
 			) {
 				currentSources.akp = { ...freshAkp, previous: priorAkp }
-			}
-			const freshArchivedCatalog = currentSources.archivedcatalog
-			const savedArchivedCatalog = previous?.sources?.archivedcatalog
-			if (
-				freshArchivedCatalog?.status === 'ok' &&
-				savedArchivedCatalog?.status === 'ok' &&
-				!freshArchivedCatalog.archiveDetails &&
-				savedArchivedCatalog.archiveDetails &&
-				freshArchivedCatalog.sourceUrl === savedArchivedCatalog.sourceUrl &&
-				((['standard', 'without'].includes(freshArchivedCatalog.variant ?? '') && ['standard', 'without'].includes(savedArchivedCatalog.variant ?? '')) ||
-					freshArchivedCatalog.variant === savedArchivedCatalog.variant)
-			) {
-				currentSources.archivedcatalog = { ...freshArchivedCatalog, catalogSource: savedArchivedCatalog.catalogSource, archiveDetails: savedArchivedCatalog.archiveDetails }
 			}
 			analysis[item.appId] = {
 				...item,

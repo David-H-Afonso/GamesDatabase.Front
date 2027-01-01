@@ -1,6 +1,6 @@
 // A price table: every game is one line of the same height, and the table scrolls by itself so the game and
 // the headings stay in view. Colour only where it means something
-// (green: worth buying, amber: check first, red: variant).
+// (green: worth buying, amber: check first, red: a warning).
 .wl,
 .wl-sheet {
 	font-family: var(--gdb-body);
@@ -78,23 +78,43 @@
 // Heading
 
 .wl-head {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-areas: 'title actions' 'status actions';
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 4px 18px;
-	margin-bottom: 14px;
+	gap: 2px 12px;
+	margin-bottom: 10px;
+
+	&__title {
+		grid-area: title;
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		min-width: 0;
+	}
 
 	h1 {
-		font-size: 30px;
+		margin: 0;
+		font-size: 27px;
 		letter-spacing: -0.6px;
+		line-height: 1.15;
+	}
+
+	&__title > span {
+		padding: 2px 7px;
+		border-radius: var(--gdb-radius-sm);
+		background: var(--gdb-surface-raised);
+		color: var(--gdb-quiet);
+		font-size: var(--gdb-font-xs);
+		white-space: nowrap;
 	}
 }
 
 .wl-actions {
+	grid-area: actions;
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	margin-left: auto;
 }
 
 // Toolbar
@@ -256,11 +276,13 @@
 // Market and analysis
 
 .wl-status {
+	grid-area: status;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0 20px;
-	font-size: var(--gdb-font-sm);
+	gap: 2px 8px;
+	min-width: 0;
+	font-size: var(--gdb-font-xs);
 	color: var(--gdb-quiet);
 
 	label {
@@ -270,12 +292,12 @@
 	}
 
 	.wl & select {
-		min-height: 36px;
-		padding: 4px 8px;
-		border-color: transparent;
-		background: transparent;
+		min-height: 30px;
+		padding: 2px 7px;
+		border-color: var(--gdb-subtle-line);
+		background: var(--gdb-surface);
 		color: var(--gdb-secondary);
-		font-size: var(--gdb-font-sm);
+		font-size: inherit;
 
 		option {
 			background: var(--gdb-surface);
@@ -287,22 +309,34 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px 14px;
+	gap: 2px 6px;
 	min-width: 0;
+
+	&__state + span::before {
+		content: '·';
+		margin-inline-end: 6px;
+	}
 }
 
 .wl-progress {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 0 12px;
+	gap: 4px 12px;
 	min-width: 0;
-	min-height: 36px;
-	margin: -6px 0 10px;
+	margin: 0 0 10px;
+	padding: 4px 12px 10px;
+	border: 1px solid var(--gdb-subtle-line);
+	border-radius: var(--gdb-radius-md);
+	background: var(--gdb-surface);
 	color: var(--gdb-secondary);
 	font-size: var(--gdb-font-sm);
 
-	> :not(.wl-progress__current, progress) {
-		flex-shrink: 0;
+	&__info {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 10px;
 	}
 
 	&__state {
@@ -318,15 +352,42 @@
 		white-space: nowrap;
 	}
 
+	&__meter {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 4ch;
+		align-items: center;
+		gap: 8px;
+		text-align: right;
+		font-size: var(--gdb-font-xs);
+	}
+
 	progress {
-		flex: 0 1 160px;
-		min-width: 60px;
+		appearance: none;
+		width: 100%;
 		height: 6px;
-		accent-color: var(--gdb-accent);
+		overflow: hidden;
+		border: 0;
+		border-radius: var(--gdb-radius-sm);
+		background: var(--gdb-control);
+
+		&::-webkit-progress-bar {
+			background: transparent;
+		}
+
+		&::-webkit-progress-value {
+			background: var(--gdb-accent);
+		}
+
+		&::-moz-progress-bar {
+			background: var(--gdb-accent);
+		}
 	}
 
 	button {
 		min-height: 36px;
+		max-width: 15ch;
+		text-align: right;
 	}
 }
 
@@ -413,10 +474,6 @@
 		line-height: 1.3;
 	}
 
-	.wl-num {
-		text-align: right;
-	}
-
 	small {
 		display: block;
 		color: var(--gdb-quiet);
@@ -456,14 +513,12 @@
 	}
 
 	.wl-discount {
-		padding-right: 0;
 		color: var(--gdb-secondary);
 		font-weight: 600;
 	}
 
 	.wl-col-shop {
 		max-width: 110px;
-		padding-left: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
@@ -544,7 +599,7 @@
 
 .wl-last {
 	display: inline-grid;
-	justify-items: end;
+	justify-items: start;
 	color: var(--gdb-quiet);
 
 	.wl-price {
@@ -571,13 +626,21 @@
 	vertical-align: middle;
 }
 
-.wl-archive {
-	display: grid;
-	grid-template-columns: 84px 40px auto;
+.wl-module {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px;
+	gap: 2px 8px;
+	max-width: 190px;
+	white-space: normal;
 
-	> :first-child {
+	&__actions {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	&__actions > :first-child {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
@@ -586,14 +649,21 @@
 		text-decoration-color: var(--gdb-control);
 	}
 
-	> .wl-method {
-		justify-self: start;
-		font-size: var(--gdb-font-sm);
+	&__link {
+		flex: none;
+		text-decoration: none;
+	}
+}
+
+.wl-table {
+	.wl-module {
+		flex-wrap: nowrap;
+		max-width: none;
 	}
 
-	.wl-archivelink .gdb-icon {
-		width: 18px;
-		height: 18px;
+	.wl-module__actions {
+		display: grid;
+		grid-template-columns: minmax(7ch, max-content) 44px;
 	}
 }
 
@@ -625,16 +695,34 @@ tr[data-tone='caution'] .wl-verdict {
 	}
 }
 
-// The one red warning; a solid block keeps it readable in every theme.
-.wl-variant,
-.wl-sheet [data-variant] {
+// Source labels: green when it can be used, amber to check, red to stop. A solid red block keeps it readable in every theme.
+.wl-badge,
+.wl-source__head [data-tone] {
 	justify-self: start;
 	width: fit-content;
+	max-width: 100%;
 	padding: 2px 7px;
 	border-radius: var(--gdb-radius-sm);
-	background: #9f1b2c;
-	color: #fff;
-	font-weight: 700;
+	background: var(--gdb-surface-raised);
+	color: var(--gdb-secondary);
+	font-size: var(--gdb-font-xs);
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+
+	&[data-tone='good'] {
+		color: var(--gdb-green);
+	}
+
+	&[data-tone='caution'] {
+		color: var(--gdb-favorite);
+	}
+
+	&[data-tone='bad'] {
+		background: #9f1b2c;
+		color: #fff;
+		font-weight: 700;
+	}
 }
 
 // Cards
@@ -728,7 +816,7 @@ tr[data-tone='caution'] .wl-verdict {
 
 .wl-card__prices {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1.15fr;
+	grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 	gap: 10px;
 	margin: 0;
 
@@ -757,19 +845,9 @@ tr[data-tone='caution'] .wl-verdict {
 		justify-items: start;
 	}
 
-	.wl-archive {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 4px;
+	.wl-module {
+		max-width: none;
 		font-size: var(--gdb-font-md);
-
-		> [aria-hidden]:empty {
-			display: none;
-		}
-
-		.wl-archivelink {
-			margin: 0 -8px;
-		}
 	}
 
 	[data-best] dd :is(strong, .wl-price) {
@@ -1042,15 +1120,42 @@ tr[data-tone='caution'] .wl-verdict {
 .wl-source__links {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0 18px;
+}
+
+.wl-link-item {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 6px;
+}
+
+.wl-opens-app {
+	color: var(--gdb-quiet);
+	font-size: var(--gdb-font-xs);
+	font-weight: 450;
+	white-space: nowrap;
+}
+
+.wl-link-label {
+	display: grid;
+	gap: 2px;
+	text-align: left;
 }
 
 .wl-source__link {
 	display: inline-flex;
 	align-items: center;
+	gap: 4px;
 	min-height: 44px;
 	color: var(--gdb-accent);
 	text-underline-offset: 3px;
+
+	.gdb-icon {
+		width: 15px;
+		height: 15px;
+	}
 }
 
 .wl-review {
@@ -1155,24 +1260,20 @@ tr[data-tone='caution'] .wl-verdict {
 	}
 
 	.wl-head {
-		position: relative;
+		grid-template-areas: 'title actions' 'status status';
+		gap: 4px 8px;
 		margin-bottom: 8px;
 
 		h1 {
-			flex: 1 1 100%;
-			padding-right: 158px;
 			overflow: hidden;
 			font-size: 22px;
 			text-overflow: ellipsis;
 			white-space: nowrap;
-			line-height: 44px;
 		}
-	}
 
-	.wl-actions {
-		position: absolute;
-		top: 0;
-		right: 0;
+		&__title > span {
+			display: none;
+		}
 	}
 
 	.wl-toolbar {
@@ -1230,36 +1331,8 @@ tr[data-tone='caution'] .wl-verdict {
 		clip-path: inset(50%);
 	}
 
-	// The number of games is already in the filter below.
-	.wl-status {
-		gap: 0 8px;
-
-		> span:first-child {
-			display: none;
-		}
-
-		label {
-			margin-left: -8px;
-		}
-	}
-
-	.wl-progress {
-		flex-wrap: wrap;
-		margin-top: 0;
-
-		progress {
-			flex: 1 1 40px;
-			min-width: 40px;
-		}
-
-		.wl-progress__current {
-			flex: 1 1 100%;
-			order: 1;
-		}
-
-		button {
-			margin-left: auto;
-		}
+	.wl .wl-status select {
+		min-height: 36px;
 	}
 
 	.wl-pagination {
@@ -1283,7 +1356,6 @@ tr[data-tone='caution'] .wl-verdict {
 // Narrow phones: the title and the filters keep to one row each.
 @media (max-width: 385px) {
 	.wl-head h1 {
-		padding-right: 162px;
 		font-size: 20px;
 	}
 	.wl-actions .gdb-button {

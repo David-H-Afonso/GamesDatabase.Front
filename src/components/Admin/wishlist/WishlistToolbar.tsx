@@ -14,17 +14,15 @@ const SORTS: [WishlistSort, string][] = [
 	['discount', 'admin.steam.wishlist.sortDiscount'],
 	['price', 'admin.steam.wishlist.sortPrice'],
 	['akp', 'admin.steam.wishlist.sortAkp'],
-	['size', 'admin.steam.wishlist.sortSize'],
 	['low', 'admin.steam.wishlist.sortLow'],
 	['name', 'admin.steam.wishlist.sortName'],
 	['original', 'admin.steam.wishlist.sortOriginal'],
 	['action', 'admin.steam.wishlist.sortAction'],
 	['steamState', 'admin.steam.wishlist.sortSteamState'],
 	['akpState', 'admin.steam.wishlist.sortAkpState'],
-	['archivedcatalog', 'admin.steam.wishlist.sortArchivedCatalogState'],
 	['appId', 'admin.steam.wishlist.sortAppId'],
 ]
-const AMOUNTS: WishlistSort[] = ['discount', 'price', 'akp', 'size', 'low']
+const AMOUNTS: WishlistSort[] = ['discount', 'price', 'akp', 'low']
 
 interface Props {
 	data: WishlistData
@@ -54,7 +52,7 @@ export function WishlistActions({ data, view, onImport, onDealForge }: { data: W
 		browserSources,
 		setBrowserSources,
 	} = data
-	const download = (format: 'json' | 'csv') => exportWishlist(format, country, view.sortedItems, prices, analysis)
+	const download = (format: 'json' | 'csv') => exportWishlist(format, country, view.sortedItems, prices, analysis, data.sources)
 	return (
 		<div className='wl-actions'>
 			<button
@@ -89,12 +87,12 @@ export function WishlistActions({ data, view, onImport, onDealForge }: { data: W
 
 /** Search, what to show and in which order. */
 export function WishlistToolbar({ data, view, selecting, onSelecting }: Props) {
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const [filtersOpen, setFiltersOpen] = useState(false)
 	const { items } = data
 	const { sort, setSort, descending, setDescending, highFirst, filterValue, filters, setFilters, search, setSearch, activeFilterCount, onlyBuys, setOnlyBuys, buyCount, setPage } =
 		view
-	const [first, reversed] = AMOUNTS.includes(sort)
+	const [first, reversed] = AMOUNTS.includes(sort) || sort.startsWith('size:')
 		? sort === 'discount'
 			? ['highFirst', 'lowFirst']
 			: ['lowFirst', 'highFirst']
@@ -154,6 +152,14 @@ export function WishlistToolbar({ data, view, selecting, onSelecting }: Props) {
 							{t(label)}
 						</option>
 					))}
+					{data.sources.flatMap((source) => [
+						<option key={`source:${source.id}`} value={`source:${source.id}`}>
+							{source.name} — {t('admin.steam.wishlist.sortState')}
+						</option>,
+						<option key={`size:${source.id}`} value={`size:${source.id}`}>
+							{source.name} — {t('admin.steam.wishlist.sortSize')}
+						</option>,
+					])}
 				</select>
 				<button
 					type='button'
@@ -177,16 +183,22 @@ export function WishlistToolbar({ data, view, selecting, onSelecting }: Props) {
 			</button>
 			{filtersOpen && (
 				<div className='wl-filters'>
-					{FILTERS.map((column, index) => {
-						const label = ['Steam', 'AllKeyShop', 'ArchivedCatalog', t('admin.steam.wishlist.recommendation')][index]
+					{[...FILTERS, ...data.sources.map((source) => source.id)].map((column) => {
+						const module = data.sources.find((source) => source.id === column)
+						const label = column === 'steam' ? 'Steam' : column === 'akp' ? 'AllKeyShop' : column === 'action' ? t('admin.steam.wishlist.recommendation') : module?.name
 						const values = [...new Set(items.map((item) => filterValue(column, item.appId)))]
 						if (column === 'action')
 							for (const tier of ['superDeal', 'steamOpportunity', 'smallBuy', 'keyDeal']) {
 								if (!values.includes(tier)) values.push(tier)
 							}
 						if (filters[column] && !values.includes(filters[column])) values.push(filters[column])
-						const text = (value: string) =>
-							t(`admin.steam.wishlist.${column === 'action' ? adviceLabelKey(value) : providerLabelKey(value)}`, { defaultValue: t('admin.steam.wishlist.states.unknown') })
+						const text = (value: string) => {
+							const badge = module?.badges.find((entry) => entry.id === value)
+							if (badge) return i18n.language.toLowerCase().startsWith('es') ? badge.labelEs : badge.labelEn
+							return t(`admin.steam.wishlist.${column === 'action' ? adviceLabelKey(value) : providerLabelKey(value)}`, {
+								defaultValue: t('admin.steam.wishlist.states.unknown'),
+							})
+						}
 						return (
 							<label key={column}>
 								{label}

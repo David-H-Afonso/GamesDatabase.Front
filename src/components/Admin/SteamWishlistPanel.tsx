@@ -23,7 +23,7 @@ export function SteamWishlistPanel() {
 	const { t } = useTranslation()
 	const data = useWishlistData()
 	const { items, allItems, loading, error, setError, setItems, refresh, prices, analysis, active, startingAnalysis, startAnalysis } = data
-	const view = useWishlistView(items, prices, analysis)
+	const view = useWishlistView(items, prices, analysis, data.sources)
 	const imports = useWishlistImport(setError, refresh)
 	const dealForge = useDealForge(setError)
 	const gdb = useAddToGdb(setItems, setError)
@@ -89,7 +89,10 @@ export function SteamWishlistPanel() {
 	return (
 		<section className='wl' aria-labelledby='steam-wishlist-title'>
 			<header className='wl-head'>
-				<h1 id='steam-wishlist-title'>{t('admin.steam.wishlist.resultsTitle')}</h1>
+				<div className='wl-head__title'>
+					<h1 id='steam-wishlist-title'>{t('admin.steam.wishlist.resultsTitle')}</h1>
+					{allItems.length > 0 && <span>{t('admin.steam.wishlist.jobSummary', { count: items.length })}</span>}
+				</div>
 				{allItems.length > 0 && (
 					<>
 						<WishlistStatus

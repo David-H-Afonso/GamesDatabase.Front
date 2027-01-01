@@ -2,7 +2,7 @@
 // Isolated local environment: temporary API and database, synthetic data and a
 // production build that can only reach that API. Ctrl+C removes everything.
 //
-//   node scripts/dev/isolated-env.mjs [--games 60] [--wishlist 24] [--journal WAL|DELETE] [--api <repo>] [--no-build]
+//   node scripts/dev/isolated-env.mjs [--games 60] [--wishlist 24] [--journal WAL|DELETE] [--api <repo>] [--no-build] [--no-sources]
 import { randomBytes, randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,7 +13,7 @@ import { seed } from './seed.mjs'
 import { seedReplays } from './replays.mjs'
 import { seedWishlist } from './wishlist.mjs'
 
-export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true, storage = false } = {}) {
+export async function startEnvironment({ games = 60, wishlist = 24, journal = 'WAL', api = resolve(FRONT, '../GamesDatabase.Api'), build = true, storage = false, sources = true } = {}) {
 	const root = mkdtempSync(join(tmpdir(), 'gdb-isolated-'))
 	const processes = []
 	const close = async () => {
@@ -27,6 +27,28 @@ export async function startEnvironment({ games = 60, wishlist = 24, journal = 'W
 
 		const bin = join(root, 'api')
 		await run('dotnet', ['build', join(api, 'GamesDatabase.Api.csproj'), '-c', 'Release', '-o', bin, '--nologo', '-v', 'q'], { label: 'api build' })
+		// A temporary folder with the example module already compiled, so the API loads a real module.
+		const sourcesDirectory = join(root, 'sources')
+		if (sources) {
+			const moduleDirectory = join(sourcesDirectory, 'OtherLibraries')
+			await run(
+				'dotnet',
+				['build', join(api, 'examples', 'OtherLibraries', 'OtherLibraries.csproj'), '-c', 'Release', '-o', moduleDirectory, '--nologo', '-v', 'q'],
+				{ label: 'module build' }
+			)
+			writeFileSync(join(moduleDirectory, 'module.json'), JSON.stringify({ assembly: 'OtherLibraries.dll' }))
+			writeFileSync(
+				join(moduleDirectory, 'games.json'),
+				JSON.stringify([
+					{ name: 'Amber Signal', store: 'Other store', url: 'https://example.test/other-libraries/amber-signal', size: '12.4 GB' },
+					{ name: 'Willow Protocol', store: 'Subscription', url: 'https://example.test/other-libraries/willow-protocol', size: '18 GB' },
+					{ name: 'Tundra Signal', store: 'Other store', url: 'https://example.test/other-libraries/tundra-signal', size: '28.7 GB' },
+					{ name: 'Meridian Signal', store: 'Subscription', url: 'https://example.test/other-libraries/meridian-signal', size: '3.2 GB' },
+					{ name: 'Cinder Garden', store: 'Other store', url: 'https://example.test/other-libraries/cinder-garden', size: '6.5 GB' },
+					{ name: 'Velvet Protocol', store: 'Subscription', url: 'https://example.test/other-libraries/velvet-protocol', size: '9.6 GB' },
+				])
+			)
+		}
 		processes.push(start('dotnet', [join(bin, 'GamesDatabase.Api.dll')], {
 			cwd: bin,
 			log: join(root, 'api.log'),
@@ -45,7 +67,7 @@ export async function startEnvironment({ games = 60, wishlist = 24, journal = 'W
 				// With storage, copies and their review work against a temporary folder.
 				NetworkSync__Enabled: String(storage),
 				...(storage ? { NetworkSync__NetworkPath: join(root, 'storage') } : {}),
-				Wishlist__ArchivedCatalog__Enabled: 'false',
+				...(sources ? { Sources__Directory: sourcesDirectory } : {}),
 				JWT_SECRET_KEY: randomBytes(48).toString('base64'),
 				HOUSEHOLD_REDIRECT_URIS: 'https://household.invalid/callback',
 			},
@@ -76,8 +98,24 @@ export async function startEnvironment({ games = 60, wishlist = 24, journal = 'W
 }
 
 if (import.meta.main) {
-	const { values } = parseArgs({ options: { games: { type: 'string' }, wishlist: { type: 'string' }, journal: { type: 'string' }, api: { type: 'string' }, 'no-build': { type: 'boolean' } } })
-	const environment = await startEnvironment({ games: values.games ? Number(values.games) : undefined, wishlist: values.wishlist ? Number(values.wishlist) : undefined, journal: values.journal, api: values.api, build: !values['no-build'] })
+	const { values } = parseArgs({
+		options: {
+			games: { type: 'string' },
+			wishlist: { type: 'string' },
+			journal: { type: 'string' },
+			api: { type: 'string' },
+			'no-build': { type: 'boolean' },
+			'no-sources': { type: 'boolean' },
+		},
+	})
+	const environment = await startEnvironment({
+		games: values.games ? Number(values.games) : undefined,
+		wishlist: values.wishlist ? Number(values.wishlist) : undefined,
+		journal: values.journal,
+		api: values.api,
+		build: !values['no-build'],
+		sources: !values['no-sources'],
+	})
 	console.log(`Web  ${environment.webUrl}\nAPI  ${environment.apiUrl}\nUser Admin (no password)\nData ${environment.root}\nCtrl+C stops and deletes everything.`)
 	for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => environment.close().then(() => process.exit(0)))
 }

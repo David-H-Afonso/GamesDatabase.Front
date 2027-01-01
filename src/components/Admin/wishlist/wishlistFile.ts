@@ -22,7 +22,7 @@ export function parseWishlistFile(text: string): WishlistFile {
 				? {
 						steam: item.steam,
 						akp: item.akp,
-						archivedcatalog: item.archivedcatalog,
+						sources: item.sources,
 						isDlc: item.isDlc,
 						onlineHeavy: item.onlineHeavy,
 					}

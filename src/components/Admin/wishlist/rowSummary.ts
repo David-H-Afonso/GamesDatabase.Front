@@ -1,11 +1,11 @@
 import type { SteamWishlistAnalysisItem, SteamWishlistPrice } from '@/services/SteamService/SteamService'
-import { providerState, SALE_DAYS, wishlistAdvice } from '../wishlistSorting'
+import { availableModule, providerState, SALE_DAYS, wishlistAdvice } from '../wishlistSorting'
 import { bestKey } from './bestKey'
 import { sourceLinks } from './sourceLinks'
 
 /** Recommendations that mean "buying it now makes sense". */
 export const BUY_ACTIONS = ['superDeal', 'steamOpportunity', 'smallBuy', 'keyDeal', 'free']
-const CAUTION = ['reviewGift', 'reviewArchivedCatalog', 'reviewKey', 'verifySources', 'archivedcatalogUnavailable', 'checking', 'recheck', 'beenCheaper']
+const CAUTION = ['reviewGift', 'reviewKey', 'verifySources', 'checking', 'recheck', 'beenCheaper']
 
 type Money = { minor: number; currency: string }
 /** An old price, shown with its date because the latest check failed. It never counts for the recommendation. */
@@ -13,6 +13,8 @@ type LastPrice = Money & { date: string }
 
 export type RowSummary = {
 	action: string
+	/** Module that already has the game when the recommendation is `available`. */
+	availableOn?: string
 	tone: 'buy' | 'caution' | 'quiet'
 	/** Nothing has been looked up for this game yet. */
 	unchecked: boolean
@@ -36,10 +38,6 @@ export type RowSummary = {
 	keyState: string
 	/** Which price the recommendation is about. */
 	best?: 'steam' | 'key'
-	/** The ArchivedCatalog archive of a game, when one was found. */
-	archive?: { size?: string; pageUrl?: string; archivelinks: string[] }
-	archiveState: string
-	variant: boolean
 	provisional: boolean
 	onlineAlternative: boolean
 }
@@ -50,7 +48,6 @@ const lastPrice = (minor?: number, currency?: string, date?: string): LastPrice 
 
 /** What one row shows. The recommendation itself comes from `wishlistAdvice`. */
 export function rowSummary(price: SteamWishlistPrice | undefined, analysis: SteamWishlistAnalysisItem | undefined, now = Date.now()): RowSummary {
-	const archivedcatalog = analysis?.sources?.archivedcatalog
 	const akp = bestKey(analysis?.sources?.akp, analysis?.keyPrices, price?.checkedAt)
 	const advice = wishlistAdvice(price, analysis?.sources, analysis, now)
 	const known = price?.status === 'ok' ? price : undefined
@@ -62,11 +59,11 @@ export function rowSummary(price: SteamWishlistPrice | undefined, analysis: Stea
 	const unread =
 		!!akp && (akp.reason === 'noKeys' ? !!akp.previous : ['blocked', 'unavailable', 'skipped'].includes(akp.status)) && !/^steam$/i.test(akp.previous?.merchant?.trim() ?? '')
 	const buy = BUY_ACTIONS.includes(advice.action)
-	const links = !analysis?.isDlc && archivedcatalog?.status === 'ok' ? sourceLinks('', 'archivedcatalog', archivedcatalog) : undefined
 	return {
 		action: advice.action,
+		availableOn: advice.action === 'available' ? availableModule(analysis?.sources) : undefined,
 		tone: buy ? 'buy' : CAUTION.includes(advice.action) ? 'caution' : 'quiet',
-		unchecked: !price && !akp && !archivedcatalog && !advice.manual,
+		unchecked: !price && !akp && !Object.values(analysis?.sources ?? {}).some((source) => source?.reason !== 'unchecked') && !advice.manual,
 		manual: !!advice.manual,
 		free,
 		steam,
@@ -81,9 +78,6 @@ export function rowSummary(price: SteamWishlistPrice | undefined, analysis: Stea
 		keyUrl: key ? sourceLinks('', 'akp', akp).pageUrl : undefined,
 		keyState: official ? 'official' : providerState(akp),
 		best: buy ? (advice.action === 'keyDeal' ? 'key' : 'steam') : undefined,
-		archive: links && { size: links.archive?.size, pageUrl: links.pageUrl, archivelinks: links.archivelinks },
-		archiveState: analysis?.isDlc ? 'dlc' : providerState(archivedcatalog),
-		variant: !analysis?.isDlc && providerState(archivedcatalog) === 'with',
 		provisional: !!advice.provisional,
 		onlineAlternative: !!advice.alternative,
 	}

@@ -186,7 +186,7 @@ sessions and months of every saved year.
 **Wishlist** is in the main bar when the account has Steam linked. In the three dots of each game:
 
 - **Mark as…** changes the recommendation by hand. It stays until Steam's price drops, the key
-  drops 5% or more, or the ArchivedCatalog availability changes. **Automatic** goes back to the calculated one.
+  drops 5% or more, or a source's availability changes. **Automatic** goes back to the calculated one.
 - **I already have it** takes it off the list even if Steam keeps it there. The games of your Steam
   library go away on their own when the list is updated. The list menu can show them.
 

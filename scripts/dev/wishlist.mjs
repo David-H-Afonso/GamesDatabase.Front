@@ -18,51 +18,56 @@ const akp = (finalMinor, extra = {}) => ({
 	sourceUrl: 'https://www.allkeyshop.com/blog/sample/',
 	...extra,
 })
-const archivedcatalog = (variant = 'standard', extra = {}) => ({ status: 'ok', variant, sourceUrl: 'https://archived-source.invalid/sample/', ...extra })
+// A found result of the example "Otras bibliotecas" module.
+const otherLibraries = (extra = {}) => ({
+	status: 'ok',
+	badgeId: 'owned',
+	alreadyAvailable: true,
+	sourceUrl: 'https://example.test/other-libraries/sample/',
+	size: 'from 12.4 GB',
+	tags: ['Adventure', 'Open world'],
+	...extra,
+})
 const none = (reason = 'noExactMatch') => ({ status: 'unknown', reason })
-const archive = {
-	catalogSource: 'archivedcatalogDaily',
-	archiveDetails: { size: 'from 12.4 GB', archivelinks: [`archivelink:?xt=urn:archiveid:${'a'.repeat(40)}&dn=sample`], tags: ['Adventure', 'Open world'] },
-}
 
-// A archive with its own size.
-const sized = (size) => archivedcatalog('standard', { ...archive, archiveDetails: { ...archive.archiveDetails, size } })
+// A found result with its own size.
+const sized = (size, extra = {}) => otherLibraries({ size, ...extra })
 
 // price: [finalMinor, discountPercent]; age: days since the check; before: the older price, as a factor of this one.
 const CASES = [
-	{ name: 'Amber Signal', price: [399, 85], before: 1.5, akp: akp(620), archivedcatalog: archivedcatalog('without', archive) },
-	{ name: 'Harbor Chronicle', price: [599, 75], before: 1.5, akp: akp(899), gg: 449, archivedcatalog: none() },
-	{ name: 'Willow Protocol', price: [2999, 25], akp: akp(1450), archivedcatalog: none(), gdb: true },
+	{ name: 'Amber Signal', price: [399, 85], before: 1.5, akp: akp(620), other: otherLibraries() },
+	{ name: 'Harbor Chronicle', price: [599, 75], before: 1.5, akp: akp(899), gg: 449, other: none() },
+	{ name: 'Willow Protocol', price: [2999, 25], akp: akp(1450), other: none(), gdb: true },
 	{ name: 'Quartz Odyssey', price: [0, 0], free: true },
 	{ name: 'Lantern Foundry', status: 'unavailable' },
-	{ name: 'Meridian Tides', price: [4999, 0], akp: akp(4200), archivedcatalog: archivedcatalog('with') },
+	{ name: 'Meridian Tides', price: [4999, 0], akp: akp(4200), other: otherLibraries({ size: '45 GB', alreadyAvailable: false }) },
 	{ name: 'Cinder Crossing' },
 	{ name: 'The Extraordinary and Unabridged Chronicle of the Lighthouse Keeper Who Refused to Leave: Definitive Anniversary Collection' },
 	{ name: 'Velvet Garden', status: 'error' },
-	{ name: 'Tundra Signal', price: [1999, 50], akp: akp(1800), archivedcatalog: sized('28.7 GB'), age: 400 },
-	{ name: 'Amber Odyssey', price: [3999, 20], akp: akp(2750, { previous: akp(2600) }), archivedcatalog: archivedcatalog('standard', archive) },
-	{ name: 'Harbor Garden', price: [899, 70], akp: { ...akp(1200), unverifiedGift: { finalMinor: 525, currency: 'EUR', merchant: 'Giftmart' } }, archivedcatalog: none() },
+	{ name: 'Tundra Signal', price: [1999, 50], akp: akp(1800), other: sized('28.7 GB'), age: 400 },
+	{ name: 'Amber Odyssey', price: [3999, 20], akp: akp(2750, { previous: akp(2600) }), other: otherLibraries() },
+	{ name: 'Harbor Garden', price: [899, 70], akp: { ...akp(1200), unverifiedGift: { finalMinor: 525, currency: 'EUR', merchant: 'Giftmart' } }, other: none() },
 	{ name: 'Orbit Foundry: Deep Field Expansion', price: [1499, 0], akp: akp(600), dlc: true },
-	{ name: 'Willow Tides', price: [2499, 10], akp: akp(2600), archivedcatalog: sized('from 41.3 GB'), gdb: true },
+	{ name: 'Willow Tides', price: [2499, 10], akp: akp(2600), other: sized('from 41.3 GB'), gdb: true },
 	{
 		name: 'Quartz Crossing',
 		price: [1599, 20],
 		failed: true,
 		gg: 1190,
 		akp: { status: 'blocked', reason: 'blocked', previous: akp(1290, { checkedAt: stamp(9) }) },
-		archivedcatalog: { status: 'unavailable', reason: 'timeout' },
+		other: { status: 'unavailable', reason: 'timeout' },
 	},
-	{ name: 'Lantern Protocol: A Name That Is Also Far Too Long For Any Narrow Column Or Phone Screen', price: [699, 65], akp: akp(540), archivedcatalog: archivedcatalog('unknown') },
-	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), archivedcatalog: sized('3.2 GB'), online: true },
-	{ name: 'Cinder Garden', price: [399, 20], before: 1.2, archivedcatalog: none() },
-	{ name: 'Orbit Chronicle', price: [5999, 0], akp: akp(4450), archivedcatalog: sized('from 74.8 GB') },
-	{ name: 'Velvet Protocol', price: [1999, 60], akp: akp(910), archivedcatalog: sized('9.6 GB') },
-	{ name: 'Tundra Foundry', price: [2499, 35], akp: akp(1710), archivedcatalog: archivedcatalog('without', archive) },
-	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), archivedcatalog: archivedcatalog('with', archive) },
-	{ name: 'Lantern Odyssey', price: [3499, 30], akp: akp(2400), archivedcatalog: archivedcatalog('with', archive) },
+	{ name: 'Lantern Protocol: A Name That Is Also Far Too Long For Any Narrow Column Or Phone Screen', price: [699, 65], akp: akp(540), other: otherLibraries({ badgeId: undefined, sourceUrl: undefined }) },
+	{ name: 'Meridian Signal', price: [2999, 0], akp: none('ambiguousOffer'), other: sized('3.2 GB'), online: true },
+	{ name: 'Cinder Garden', price: [399, 20], before: 1.2, other: none() },
+	{ name: 'Orbit Chronicle', price: [5999, 0], akp: akp(4450), other: sized('from 74.8 GB') },
+	{ name: 'Velvet Protocol', price: [1999, 60], akp: akp(910), other: sized('9.6 GB') },
+	{ name: 'Tundra Foundry', price: [2499, 35], akp: akp(1710), other: otherLibraries() },
+	{ name: 'Harbor Tides', price: [999, 80], akp: akp(450), other: otherLibraries() },
+	{ name: 'Lantern Odyssey', price: [3499, 30], akp: akp(2400), other: otherLibraries() },
 	// gg.deals answered: nobody sells a key.
-	{ name: 'Velvet Crossing', price: [167, 90], before: 1, gg: null, akp: { status: 'unavailable', reason: 'unreachable' }, archivedcatalog: none() },
-	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), archivedcatalog: sized('from 18.2 GB') },
+	{ name: 'Velvet Crossing', price: [167, 90], before: 1, gg: null, akp: { status: 'unavailable', reason: 'unreachable' }, other: none() },
+	{ name: 'Meridian Garden', price: [1499, 45], akp: akp(990), other: sized('from 18.2 GB') },
 ]
 const WORDS = ['Amber', 'Harbor', 'Orbit', 'Cinder', 'Willow', 'Quartz', 'Lantern', 'Meridian', 'Tundra', 'Velvet']
 const NOUNS = ['Signal', 'Chronicle', 'Crossing', 'Garden', 'Protocol', 'Odyssey', 'Foundry', 'Tides']
@@ -76,7 +81,7 @@ function filler(index) {
 		name,
 		price: [value, (index * 5) % 80],
 		akp: index % 2 ? akp(Math.round(value * 0.9)) : none(),
-		archivedcatalog: index % 4 ? sized(`${2 + (index % 37)}.5 GB`) : none(),
+		other: index % 4 ? sized(`${2 + (index % 37)}.5 GB`) : none(),
 		age: 1 + (index % 5),
 	}
 }
@@ -135,7 +140,14 @@ export function seedWishlist(database, { count = 24, username = 'Admin' } = {}) 
 				)
 				if (row.failed) price.run(user, appId, 'steam', 'ES', 'unknown', null, null, null, null, null, null, sql(0))
 			}
-			const sources = Object.fromEntries(['akp', 'archivedcatalog'].filter((provider) => row[provider]).map((provider) => [provider, { checkedAt: stamp(age), ...row[provider] }]))
+			const sources = Object.fromEntries(
+				[
+					['akp', row.akp],
+					['other-libraries', row.other],
+				]
+					.filter(([, value]) => value)
+					.map(([provider, value]) => [provider, { checkedAt: stamp(age), ...value }])
+			)
 			if (Object.keys(sources).length || row.dlc)
 				observations.push({
 					appId,

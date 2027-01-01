@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { steamService, type SteamWishlistAnalysisJob, type SteamWishlistAnalysisItem, type SteamWishlistItem, type SteamWishlistPrice } from '@/services/SteamService/SteamService'
+import {
+	steamService,
+	type SteamWishlistAnalysisJob,
+	type SteamWishlistAnalysisItem,
+	type SteamWishlistItem,
+	type SteamWishlistPrice,
+	type SteamWishlistSource,
+} from '@/services/SteamService/SteamService'
 import { decisionBasis, decisionHolds } from './decision'
 import { ACTIVE, mergeAnalysis } from './mergeAnalysis'
 
@@ -8,6 +15,9 @@ import { ACTIVE, mergeAnalysis } from './mergeAnalysis'
 export function useWishlistData() {
 	const { t } = useTranslation()
 	const [allItems, setItems] = useState<SteamWishlistItem[]>([])
+	const [sources, setSources] = useState<SteamWishlistSource[]>([])
+	const [linkSchemes, setLinkSchemes] = useState<string[]>(['https'])
+	const [sourcesLoaded, setSourcesLoaded] = useState(false)
 	const [showOwned, setShowOwned] = useState(false)
 	const artworkAsked = useRef(false)
 	const [loading, setLoading] = useState(true)
@@ -21,6 +31,16 @@ export function useWishlistData() {
 	const ownedCount = allItems.filter((item) => item.ownedAt).length
 	const items = allItems.filter((item) => !!item.ownedAt === (showOwned && ownedCount > 0))
 	const analysis = mergeAnalysis(observations, job, country)
+	for (const item of allItems) {
+		const previous = analysis[item.appId]
+		if (!previous && !sources.length) continue
+		// Only sources that the API says are loaded (plus AllKeyShop) are shown.
+		const known = Object.fromEntries(
+			Object.entries(previous?.sources ?? {}).filter(([id]) => id === 'akp' || sources.some((source) => source.id === id))
+		)
+		for (const source of sources) known[source.id] ??= { status: 'unknown', reason: 'unchecked' }
+		analysis[item.appId] = { ...(previous ?? { appId: item.appId, name: item.name, status: 'pending', attempts: 0 }), sources: known }
+	}
 	for (const { appId, name, decision } of allItems)
 		if (decision?.country === country) analysis[appId] = { ...(analysis[appId] ?? { appId, name, status: 'pending', attempts: 0 }), decision }
 	const active = !!job && ACTIVE.includes(job.state)
@@ -102,15 +122,56 @@ export function useWishlistData() {
 		)
 	}, [allItems])
 
-	// A price dropped or the archive changed: that choice is over, and it must not come back if the price goes up again.
+	// A price or availability changed: that choice is over, and it must not come back if the price goes up again.
 	useEffect(() => {
-		if (active || loading) return
+		if (active || loading || !sourcesLoaded) return
 		for (const { appId, decision } of allItems) {
 			if (decision?.country !== country || decisionHolds(decision, prices[appId], analysis[appId])) continue
 			update(appId, { decision: null })
 			void steamService.setWishlistDecision(appId, null).catch(() => undefined)
 		}
-	}, [active, loading, allItems, prices, observations, job])
+	}, [active, loading, sourcesLoaded, allItems, prices, observations, job])
+
+	useEffect(() => {
+		let cancelled = false
+		const request = (() => {
+			try {
+				return typeof steamService.getWishlistSources === 'function' ? Promise.resolve(steamService.getWishlistSources()) : Promise.resolve([])
+			} catch {
+				return Promise.resolve([])
+			}
+		})().then(
+			(result) => (Array.isArray(result) ? result : []),
+			() => []
+		)
+		const schemes = (() => {
+			try {
+				return typeof steamService.getWishlistLinkSchemes === 'function' ? Promise.resolve(steamService.getWishlistLinkSchemes()) : Promise.resolve(['https'])
+			} catch {
+				return Promise.resolve(['https'])
+			}
+		})().then(
+			(result) => {
+				const allowed = Array.isArray(result)
+					? result.filter((scheme): scheme is string => typeof scheme === 'string').map((scheme) => scheme.trim().toLowerCase()).filter(Boolean)
+					: []
+				return [...new Set(['https', ...allowed])]
+			},
+			() => ['https']
+		)
+		void request.then((result) => {
+			if (cancelled) return
+			setSources(result)
+			setSourcesLoaded(true)
+		})
+		void schemes.then((allowed) => {
+			if (cancelled) return
+			setLinkSchemes(allowed)
+		})
+		return () => {
+			cancelled = true
+		}
+	}, [])
 
 	useEffect(() => {
 		if (!job || !ACTIVE.includes(job.state)) return
@@ -142,6 +203,8 @@ export function useWishlistData() {
 
 	return {
 		items,
+		sources,
+		linkSchemes,
 		allItems,
 		ownedCount,
 		showOwned: showOwned && ownedCount > 0,

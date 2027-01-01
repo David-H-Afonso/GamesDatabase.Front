@@ -7,8 +7,8 @@ import { PHONE } from './wishlistFormat'
 
 export type MenuEntry =
 	| { label: string; onSelect: () => void; disabled?: boolean; checked?: boolean }
-	/** An external page, or a archivelink link that opens in the torrent client. */
-	| { label: string; href: string }
+	/** An external https page, or a safe link opened by another app. */
+	| { label: string; href: string; hint?: string }
 	/** More entries, which take the place of the menu while they are open. */
 	| { label: string; entries: MenuEntry[] }
 
@@ -54,9 +54,21 @@ function SheetMenu({ label, entries, footer, title }: Props) {
 								<CollectionIcon name='next' />
 							</button>
 						) : isLink(entry) ? (
-							<a key={entry.label} href={entry.href} {...(entry.href.startsWith('archivelink:') ? {} : { target: '_blank', rel: 'noreferrer' })} onClick={close}>
-								{entry.label}
-								<CollectionIcon name={entry.href.startsWith('archivelink:') ? 'archivelink' : 'external'} />
+							<a
+								key={entry.label}
+								href={entry.href}
+								title={entry.hint}
+								{...(entry.href.startsWith('https:') ? { target: '_blank', rel: 'noreferrer' } : {})}
+								onClick={close}>
+								<span className='wl-link-label'>
+									{entry.label}
+									{entry.hint && (
+										<small className='wl-opens-app' aria-hidden='true'>
+											{entry.hint}
+										</small>
+									)}
+								</span>
+								{entry.href.startsWith('https:') && <CollectionIcon name='external' />}
 							</a>
 						) : (
 							<button
@@ -202,10 +214,18 @@ function PopupMenu({ label, entries, footer }: Props) {
 								role='menuitem'
 								tabIndex={-1}
 								href={entry.href}
-								{...(entry.href.startsWith('archivelink:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+								title={entry.hint}
+								{...(entry.href.startsWith('https:') ? { target: '_blank', rel: 'noreferrer' } : {})}
 								onClick={() => close(false)}>
-								{entry.label}
-								<CollectionIcon name={entry.href.startsWith('archivelink:') ? 'archivelink' : 'external'} />
+								<span className='wl-link-label'>
+									{entry.label}
+									{entry.hint && (
+										<small className='wl-opens-app' aria-hidden='true'>
+											{entry.hint}
+										</small>
+									)}
+								</span>
+								{entry.href.startsWith('https:') && <CollectionIcon name='external' />}
 							</a>
 						) : (
 							<button
