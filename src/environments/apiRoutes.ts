@@ -210,6 +210,7 @@ export const apiRoutes = {
 		achievements: (gameId: number) => `/steam/achievements/${gameId}`,
 		achievementProgress: (gameId: number) => `/steam/achievements/${gameId}/progress`,
 		appArtwork: (appId: number) => `/steam/app/${appId}/artwork`,
+		steamDbRating: (appId: number) => `/steam/app/${appId}/steamdb-rating`,
 		linkGame: '/steam/link-game',
 		matchSuggestions: '/steam/match-suggestions',
 		storeMatchSuggestions: '/steam/store-match-suggestions',

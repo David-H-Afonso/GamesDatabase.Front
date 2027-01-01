@@ -10,7 +10,6 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setCardStyle } from '@/store/features/theme/themeSlice'
 import { usePlaylists, useRuleCatalogs } from '@/hooks'
 import { playlistPinned, refreshCurrentPlaylist, setCurrentPlaylist } from '@/store/features/playlists/playlistSlice'
-import { getGames } from '@/services/GamesService/GamesService'
 import { ConfirmDialog, Modal, OptimizedImage, Toast } from '@/components/elements'
 import { GameCard } from '@/components/elements/GameCard/GameCard'
 import type { Game } from '@/models/api/Game'
@@ -36,6 +35,7 @@ import { CollectionMenu } from '@/components/Collection/CollectionMenu'
 import { LibrarySelectionToolbar } from '@/components/Home/components/LibrarySelectionToolbar'
 import { useBulkGameActions, type BulkNotice } from '@/hooks/useBulkGameActions'
 import {
+	addPlaylistGames,
 	getPlaylistById,
 	getPlaylistFit,
 	recordPlaylistOpened,
@@ -45,6 +45,7 @@ import {
 } from '@/services/PlaylistService/PlaylistService'
 import { subscribeCollection } from '@/services/CollectionService/collectionEvents'
 import { PlaylistAddSheet } from './PlaylistAddSheet'
+import { GameChooserSheet } from './GameChooserSheet'
 import { lazyPart } from '@/utils/lazyPart'
 
 const BulkEditModal = lazyPart(() => import('@/components/Home/components/BulkEditModal'))
@@ -52,13 +53,6 @@ const BulkEditModal = lazyPart(() => import('@/components/Home/components/BulkEd
 const Icon = ({ path }: { path: string }) => (
 	<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
 		<path d={path} />
-	</svg>
-)
-
-const SearchIcon = () => (
-	<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-		<circle cx='10.8' cy='10.8' r='6.8' />
-		<path d='m16 16 4.2 4.2' />
 	</svg>
 )
 
@@ -211,15 +205,11 @@ export default function Playlists() {
 	const [deleteId, setDeleteId] = useState<number | null>(null)
 	const [deleting, setDeleting] = useState(false)
 	const deletePending = useRef(false)
-	const [gameQuery, setGameQuery] = useState('')
-	const [gameResults, setGameResults] = useState<Game[]>([])
-	const [searching, setSearching] = useState(false)
 	const [importOpen, setImportOpen] = useState(false)
 	const [importText, setImportText] = useState('')
 	const [exporting, setExporting] = useState<PlaylistTarget | null>(null)
 	const [transferError, setTransferError] = useState<string | null>(null)
 	const [importFileName, setImportFileName] = useState<string | null>(null)
-	const [searchOpen, setSearchOpen] = useState(false)
 	const [addOpen, setAddOpen] = useState(false),
 		[displayOrder, setDisplayOrder] = useState('position')
 	const [moveRequest, setMoveRequest] = useState<{ id: number }>()
@@ -234,7 +224,6 @@ export default function Playlists() {
 	const [removing, setRemoving] = useState(false)
 	const [notice, setNotice] = useState<BulkNotice | null>(null)
 	const orderPending = useRef(false)
-	const searchRef = useRef<HTMLDivElement>(null)
 	const importFileRef = useRef<HTMLInputElement>(null)
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
 	const isFull = currentPlaylist?.maxLength != null && currentPlaylist.items.length >= currentPlaylist.maxLength
@@ -270,7 +259,6 @@ export default function Playlists() {
 	useEffect(() => {
 		setDisplayOrder('position')
 		setAddOpen(false)
-		setGameQuery('')
 		setAddError(null)
 		setSelecting(false)
 		setChosenIds(new Set())
@@ -329,39 +317,6 @@ export default function Playlists() {
 			setEditRequest(null)
 		}
 	}, [editRequest, currentPlaylist?.id, playlistMatchesRoute])
-	useEffect(() => {
-		const term = gameQuery.trim()
-		if (!term || isFull) {
-			setGameResults([])
-			setSearching(false)
-			setSearchOpen(false)
-			return
-		}
-		let cancelled = false
-		setSearching(true)
-		const timer = window.setTimeout(async () => {
-			try {
-				const result = await getGames({ search: term, page: 1, pageSize: 12 })
-				if (!cancelled) setGameResults(result.data)
-			} catch {
-				if (!cancelled) setGameResults([])
-			} finally {
-				if (!cancelled) setSearching(false)
-			}
-		}, 250)
-		return () => {
-			cancelled = true
-			window.clearTimeout(timer)
-		}
-	}, [gameQuery, isFull])
-	useEffect(() => {
-		const handlePointerDown = (event: PointerEvent) => {
-			const target = event.target as Node
-			if (!searchRef.current?.contains(target)) setSearchOpen(false)
-		}
-		document.addEventListener('pointerdown', handlePointerDown)
-		return () => document.removeEventListener('pointerdown', handlePointerDown)
-	}, [])
 	const selectedGameIds = useMemo(() => new Set(currentPlaylist?.items.map((item) => item.gameId) ?? []), [currentPlaylist])
 	const selectedSummary = playlists.find((item) => item.id === selectedId)
 	const openEditor = (id: number) => {
@@ -465,9 +420,34 @@ export default function Playlists() {
 			setAdding(false)
 		}
 	}
+	const addSeveral = async (games: Game[]) => {
+		if (!currentPlaylist || adding || isFull) return false
+		setAdding(true)
+		setAddError(null)
+		try {
+			dispatch(
+				refreshCurrentPlaylist(
+					await addPlaylistGames(
+						currentPlaylist.id,
+						games.map((game) => game.id)
+					)
+				)
+			)
+			setNotice({ message: t('gallery.chooser.done', { count: games.length }), type: 'success' })
+			void fetchAll().catch(() => {
+				/* Only the count in the sidebar waits for the next read. */
+			})
+			return true
+		} catch {
+			setAddError(t('gallery.common.saveError'))
+			return false
+		} finally {
+			setAdding(false)
+		}
+	}
+	/** An automatic playlist has rules, so each game may need an answer. */
 	const requestAdd = async (game: Game) => {
 		if (!currentPlaylist || adding || isFull) return
-		if (!currentPlaylist.isAutomatic) return performAdd(game)
 		setAdding(true)
 		setAddError(null)
 		let fit: PlaylistFit
@@ -969,51 +949,19 @@ export default function Playlists() {
 				onConfirm={() => void removeChosen()}
 			/>
 			<Toast isOpen={notice !== null} message={notice?.message ?? ''} type={notice?.type} onClose={() => setNotice(null)} />
-			<CollectionSheet open={addOpen} onClose={() => setAddOpen(false)} title={t('playlists.addPlaceholder')} subtitle={currentPlaylist?.name} className='gdb-playlist-add-sheet'>
-				<div className='playlist-search-area' ref={searchRef}>
-					<label className='playlist-search'>
-						<SearchIcon />
-						<span className='sr-only'>{t('playlists.addPlaceholder')}</span>
-						<input
-							disabled={isFull || adding}
-							value={gameQuery}
-							onFocus={(event) => {
-								setSearchOpen(true)
-								event.target.select()
-							}}
-							onChange={(event) => {
-								setSearchOpen(true)
-								setGameQuery(event.target.value)
-							}}
-							placeholder={t(isFull ? 'playlists.listFull' : 'playlists.addPlaceholder')}
-						/>
-					</label>
-					{searchOpen && gameQuery && (
-						<div className='playlist-search-results' aria-live='polite'>
-							{searching ? (
-								<div className='playlist-search-results__status'>{t('common.loading')}</div>
-							) : gameResults.length ? (
-								gameResults.map((game) => (
-									<button key={game.id} type='button' disabled={selectedGameIds.has(game.id) || adding} onClick={() => void requestAdd(game)}>
-										<span className='gdb-mini-cover'>
-											<GameArtwork game={game} />
-										</span>
-										<span>{game.name}</span>
-										<small>{selectedGameIds.has(game.id) ? t('playlists.added') : t('playlists.add')}</small>
-									</button>
-								))
-							) : (
-								<div className='playlist-search-results__status'>{t('playlists.noSearchResults')}</div>
-							)}
-						</div>
-					)}
-					{addError && !pending && (
-						<p className='gdb-error' role='alert'>
-							{addError}
-						</p>
-					)}
-				</div>
-			</CollectionSheet>
+			{addOpen && currentPlaylist && (
+				<GameChooserSheet
+					key={currentPlaylist.id}
+					title={t('gallery.chooser.title')}
+					subtitle={currentPlaylist.name}
+					presentIds={selectedGameIds}
+					room={currentPlaylist.maxLength != null ? currentPlaylist.maxLength - currentPlaylist.items.length : undefined}
+					busy={adding}
+					error={pending ? null : addError}
+					onClose={() => setAddOpen(false)}
+					{...(currentPlaylist.isAutomatic ? { onPick: (game: Game) => void requestAdd(game) } : { onAdd: addSeveral })}
+				/>
+			)}
 			{pending && currentPlaylist && (
 				<PlaylistFitDialog
 					key={pending.game.id}

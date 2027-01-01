@@ -46,6 +46,23 @@ describe('critic provenance transport contracts, not live-source proof', () => {
 			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
 		}
 	})
+	it('accepts SteamDB’s rating only when it was calculated from Steam’s reviews', async () => {
+		const rating = {
+			...critic,
+			source: 'steamreviews',
+			value: 74,
+			url: 'https://store.steampowered.com/app/5711280/',
+			criticProvider: 'SteamDB',
+			criticScope: 'steam-edition',
+			criticUrl: 'https://steamdb.info/app/5711280/',
+		}
+		request.mockResolvedValueOnce({ ...preview, fields: [rating] })
+		expect((await previewGameMetadata(51, lookup)).fields).toEqual([rating])
+		for (const overrides of [{ source: 'steam' }, { criticProvider: 'Metacritic', criticUrl: null }, { field: 'developer', value: 'Studio' }]) {
+			request.mockResolvedValueOnce({ ...preview, fields: [{ ...rating, ...overrides }] })
+			await expect(previewGameMetadata(51, lookup)).rejects.toThrow('Invalid metadata preview')
+		}
+	})
 	it.each([
 		{ criticProvider: 'SteamDB' },
 		{ criticProvider: undefined },

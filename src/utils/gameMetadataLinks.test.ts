@@ -7,11 +7,13 @@ describe('public critic destinations are provider-bound, not arbitrary outbound 
 		['Metacritic', 'https://www.metacritic.com/game/pc/hades/'],
 		['Metacritic', 'https://www.metacritic.com/game/hades/critic-reviews/?platform=nintendo-switch-2'],
 		['OpenCritic', 'https://opencritic.com/game/10181/hades'],
+		['SteamDB', 'https://steamdb.info/app/1145360/'],
 	])('accepts a canonical %s page %s', (provider, url) => {
 		expect(metadataCriticUrl(provider, url)).toBe(true)
 	})
 	it.each([
-		['SteamDB', 'https://steamdb.info/app/1145360/'],
+		['SteamDB', 'https://steamdb.info/app/0/'],
+		['SteamDB', 'https://steamdb.info.evil.invalid/app/1145360/'],
 		[undefined, 'https://opencritic.com/game/10181/hades'],
 		['Metacritic', 'javascript:alert(1)'],
 		['Metacritic', 'https://www.metacritic.com.evil.invalid/game/hades/'],

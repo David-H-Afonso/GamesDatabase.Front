@@ -15,9 +15,9 @@ import { metadataCriticUrl, metadataSourceUrl } from '@/utils/gameMetadataLinks'
 
 const fields = new Set<MetadataField>(['name', 'released', 'developer', 'critic', 'logo', 'hero', 'cover', 'story', 'completion'])
 const scalar = (value: unknown) => value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
-const sources = ['steam', 'wikidata', 'wikipedia', 'dekudeals', 'steamgriddb', 'launchbox', 'nintendo']
+const sources = ['steam', 'steamreviews', 'wikidata', 'wikipedia', 'dekudeals', 'steamgriddb', 'launchbox', 'nintendo']
 const artworkOnlySources = new Set(['steamgriddb', 'launchbox', 'nintendo'])
-const criticScopes: Record<string, string> = { steam: 'steam-edition', wikipedia: 'own-platform' }
+const criticScopes: Record<string, string> = { steam: 'steam-edition', steamreviews: 'steam-edition', wikipedia: 'own-platform' }
 const criticProviders = ['Metacritic', 'OpenCritic', 'SteamDB']
 const artworkRoles = new Set<MetadataArtworkRole>(['logo', 'hero', 'cover'])
 const artworkCatalogHosts: Record<string, string> = {
@@ -87,15 +87,16 @@ const criticEvidence = (candidate: MetadataCandidate, reviewVersion?: number) =>
 		Number.isSafeInteger(candidate.value) &&
 		Number(candidate.value) >= 0 &&
 		Number(candidate.value) <= 100 &&
-		(provider === 'Metacritic' || provider === 'OpenCritic') &&
+		criticProviders.includes(provider ?? '') &&
+		(provider === 'SteamDB') === (candidate.source === 'steamreviews') &&
 		candidate.source !== 'wikidata' &&
-		(!criticScopes[candidate.source] || provider === 'Metacritic') &&
+		(!criticScopes[candidate.source] || candidate.source === 'steamreviews' || provider === 'Metacritic') &&
 		(candidate.source !== 'dekudeals' || metadataCriticUrl(provider, candidate.criticUrl)) &&
 		(candidate.criticUrl == null || metadataCriticUrl(provider, candidate.criticUrl)) &&
 		(candidate.currentCriticProvider == null || criticProviders.includes(candidate.currentCriticProvider)) &&
 		(candidate.criticScope == null || ['steam-edition', 'own-platform', 'listed-platform'].includes(candidate.criticScope)) &&
 		(reviewVersion !== 2 || (candidate.criticProvider != null && candidate.criticScope === (criticScopes[candidate.source] ?? 'listed-platform'))) &&
-		(!['dekudeals', 'wikipedia'].includes(candidate.source) || reviewVersion === 2) &&
+		(!['dekudeals', 'wikipedia', 'steamreviews'].includes(candidate.source) || reviewVersion === 2) &&
 		(!candidate.unchanged || reviewVersion !== 2 || candidate.currentCriticProvider === provider)
 	)
 }
@@ -162,7 +163,7 @@ export const previewGameMetadata = async (id: number, lookup: MetadataLookup, si
 				!scalar(candidate.current) ||
 				!sources.includes(candidate.source) ||
 				typeof candidate.url !== 'string' ||
-				(candidate.source === 'wikipedia' && candidate.field !== 'critic') ||
+				(['wikipedia', 'steamreviews'].includes(candidate.source) && candidate.field !== 'critic') ||
 				(artworkOnlySources.has(candidate.source) && !['logo', 'hero', 'cover'].includes(candidate.field)) ||
 				!criticEvidence(candidate, data.reviewVersion) ||
 				(candidate.unchanged != null && typeof candidate.unchanged !== 'boolean') ||

@@ -48,9 +48,12 @@ rating for the reliable matching edition; empty-only batches can accept all
 platform-only rating choices together from their results. Already-identical ratings
 never require another platform review. OpenCritic's
 attributed rating is identified as OpenCritic. SteamDB is not scraped or bypassed:
-its [FAQ](https://steamdb.info/faq/) prohibits automated scraping. No calculated
-Steam user-review percentage is newly written as a SteamDB critic rating by
-import/sync. Existing saved ratings are not silently erased or relabelled.
+its [FAQ](https://steamdb.info/faq/) prohibits automated scraping. When neither
+Metacritic nor OpenCritic has a score and Steam has at least ten reviews, its rating
+is calculated from Steam's public review figures with SteamDB's published formula.
+It never proposes replacing a saved Metacritic or OpenCritic score. The game editor
+calculates it on demand for any linked game. Import/sync do not write it, and
+existing saved ratings are not silently erased or relabelled.
 
 Optional story/completionist values are attributed HLTB estimates from the same
 public Deku page, not player time. Exact source hours and whole-hour rounding are

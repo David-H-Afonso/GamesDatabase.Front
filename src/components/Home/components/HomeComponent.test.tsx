@@ -136,6 +136,9 @@ vi.mock('./GameFiltersChips', () => ({
 
 // It has its own test and its own requests.
 vi.mock('./LibraryPlaylists', () => ({ LibraryPlaylists: () => null }))
+vi.mock('./BulkEditModal', () => ({
+	default: ({ isOpen, onSave }: any) => isOpen && <button data-testid='bulk-save' onClick={() => void onSave({ statusId: 2 })} />,
+}))
 vi.mock('./SelectiveExportModal', () => ({
 	default: () => null,
 }))
@@ -441,6 +444,27 @@ describe('HomeComponent', () => {
 
 		expect(mockDeleteGameById).not.toHaveBeenCalled()
 		expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+	})
+
+	it('keeps the games selected after a bulk edit, so that another change can follow', async () => {
+		let body: unknown
+		server.use(
+			http.patch('*/api/games/bulk', async ({ request }) => {
+				body = await request.json()
+				return HttpResponse.json({ updatedCount: 2, totalRequested: 2 })
+			})
+		)
+		const user = userEvent.setup()
+		const HomeComponent = await loadHomeComponent()
+		renderWithProviders(<HomeComponent />, { preloadedState: defaultState })
+
+		await user.click(screen.getByTestId('select-1'))
+		await user.click(screen.getByTestId('select-2'))
+		await user.click(screen.getByTestId('bulk-edit'))
+		await user.click(await screen.findByTestId('bulk-save'))
+
+		await waitFor(() => expect(body).toEqual({ gameIds: [1, 2], statusId: 2 }))
+		expect(screen.getByTestId('selected-count')).toHaveTextContent('2')
 	})
 
 	it('bulk deletes the selected games after confirming in the dialog', async () => {

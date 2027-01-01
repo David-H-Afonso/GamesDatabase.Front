@@ -289,20 +289,44 @@
 	align-items: center;
 	gap: 2px 14px;
 	min-width: 0;
+}
 
-	&[data-active] {
-		color: var(--gdb-secondary);
+.wl-progress {
+	display: flex;
+	align-items: center;
+	gap: 0 12px;
+	min-width: 0;
+	min-height: 36px;
+	margin: -6px 0 10px;
+	color: var(--gdb-secondary);
+	font-size: var(--gdb-font-sm);
 
-		.wl-job__state {
-			color: var(--gdb-text);
-			font-weight: 600;
-		}
+	> :not(.wl-progress__current, progress) {
+		flex-shrink: 0;
+	}
+
+	&__state {
+		color: var(--gdb-text);
+		font-weight: 550;
+	}
+
+	&__current {
+		min-width: 0;
+		overflow: hidden;
+		color: var(--gdb-quiet);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	progress {
-		width: 160px;
+		flex: 0 1 160px;
+		min-width: 60px;
 		height: 6px;
 		accent-color: var(--gdb-accent);
+	}
+
+	button {
+		min-height: 36px;
 	}
 }
 
@@ -1216,6 +1240,25 @@ tr[data-tone='caution'] .wl-verdict {
 
 		label {
 			margin-left: -8px;
+		}
+	}
+
+	.wl-progress {
+		flex-wrap: wrap;
+		margin-top: 0;
+
+		progress {
+			flex: 1 1 40px;
+			min-width: 40px;
+		}
+
+		.wl-progress__current {
+			flex: 1 1 100%;
+			order: 1;
+		}
+
+		button {
+			margin-left: auto;
 		}
 	}
 

@@ -50,9 +50,12 @@ atribuida de la edición con coincidencia fiable; los lotes de vacíos pueden ac
 juntas todas las notas cuya única duda sea la plataforma. Una nota que ya coincide
 no obliga a revisar otra vez. La nota
 atribuida a OpenCritic se identifica como OpenCritic. No se automatiza ni elude
-SteamDB: su [FAQ](https://steamdb.info/faq/) prohíbe scraping automatizado. Importar o
-sincronizar ya no guarda un porcentaje calculado de usuarios Steam como crítica
-SteamDB. No se borran ni reclasifican silenciosamente notas ya guardadas.
+SteamDB: su [FAQ](https://steamdb.info/faq/) prohíbe scraping automatizado. Si ni
+Metacritic ni OpenCritic tienen nota y Steam suma al menos diez reseñas, su nota se
+calcula con las cifras públicas de reseñas de Steam y la fórmula publicada por SteamDB.
+Nunca propone sustituir una nota guardada de Metacritic u OpenCritic. El editor del
+juego la calcula a petición en cualquier juego vinculado. Importar y sincronizar no la
+escriben, y no se borran ni reclasifican silenciosamente notas ya guardadas.
 
 Historia/completista usa estimaciones HLTB atribuidas en la misma página pública
 de Deku, no tiempo del jugador. La revisión manual enseña las horas originales y

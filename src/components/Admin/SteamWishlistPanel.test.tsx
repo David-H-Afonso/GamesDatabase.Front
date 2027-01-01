@@ -283,7 +283,11 @@ describe('SteamWishlistPanel: analysis', () => {
 		expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1')
 		expect(screen.getByRole('button', { name: 'Analizar lista' })).toBeDisabled()
 		expect(screen.getByRole('combobox', { name: 'Región de precios' })).toBeDisabled()
-		expect(screen.getByText('Consultando Harbor Tides')).toBeInTheDocument()
+		expect(screen.getByText('33 %')).toBeInTheDocument()
+		const line = document.querySelector<HTMLElement>('.wl-progress')!
+		expect(within(line).getByText('Harbor Tides')).toBeInTheDocument()
+		// Its own line: the title and the buttons do not move while it works.
+		expect(line.closest('.wl-head')).toBeNull()
 		await user.click(screen.getByRole('button', { name: 'Cancelar análisis' }))
 		expect(service.cancelWishlistAnalysis).toHaveBeenCalledWith('job-1')
 		expect(await screen.findByRole('button', { name: 'Cancelando…' })).toBeDisabled()
@@ -360,13 +364,7 @@ describe('SteamWishlistPanel: sources', () => {
 		expect(screen.getAllByRole('menuitem')).toHaveLength(6)
 		await user.click(screen.getByRole('menuitem', { name: 'Ver en tiendas y descargas' }))
 		const hrefs = screen.getAllByRole('menuitem').map((entry) => entry.getAttribute('href'))
-		expect(hrefs).toEqual([
-			null,
-			'https://store.steampowered.com/app/10/',
-			'https://www.allkeyshop.com/blog/amber',
-			'https://archived-source.invalid/amber/',
-			archivelink,
-		])
+		expect(hrefs).toEqual([null, 'https://store.steampowered.com/app/10/', 'https://www.allkeyshop.com/blog/amber', 'https://archived-source.invalid/amber/', archivelink])
 		expect(screen.getAllByRole('menuitem')[1]).toHaveFocus()
 		// Escape leaves the group first, back on the entry that opened it.
 		await user.keyboard('{Escape}')
@@ -417,7 +415,7 @@ describe('SteamWishlistPanel: import and export', () => {
 		expect(service.importWishlist).not.toHaveBeenCalled()
 		await user.click(screen.getByRole('button', { name: 'Reemplazar lista completa' }))
 		expect(service.importWishlist).toHaveBeenCalledWith([{ appId: 99, name: 'New', position: 0 }], true, '76561190000000000', undefined)
-		expect(await screen.findByText(/Importados 1 juegos/)).toBeInTheDocument()
+		expect(await screen.findByText('Lista actualizada: 1 juego añadido.')).toBeInTheDocument()
 		confirm.mockRestore()
 	})
 
@@ -467,7 +465,7 @@ describe('SteamWishlistPanel: import and export', () => {
 		const { user } = await ui.open()
 		await ui.importSheet(user)
 		await user.click(screen.getByRole('button', { name: 'Importar desde Steam' }))
-		expect(await screen.findByText(/Lectura parcial/)).toHaveTextContent('Páginas de Steam leídas: 2.')
+		expect(await screen.findByText(/Lectura parcial/)).toHaveTextContent(/^Lista actualizada: 1 juego añadido\. Lectura parcial/)
 	})
 
 	it('exports every game, in the current order and ignoring filters, as JSON and CSV', async () => {

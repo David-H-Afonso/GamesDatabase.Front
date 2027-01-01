@@ -12,7 +12,19 @@
 		"steamCurrent": "Logros actuales guardados",
 		"steamDateSearch": "Consultar fechas de Steam"
 	},
+	"chooser": {
+		"title": "Añadir juegos",
+		"add_one": "Añadir {{count}} juego",
+		"add_other": "Añadir {{count}} juegos",
+		"done_one": "{{count}} juego añadido",
+		"done_other": "{{count}} juegos añadidos",
+		"more": "Ver más",
+		"full_one": "En esta playlist solo cabe {{count}} juego más.",
+		"full_other": "En esta playlist solo caben {{count}} juegos más."
+	},
 	"create": {
+		"sameForAll": "Lo mismo para los {{count}} juegos",
+		"mixed": "Distintos",
 		"row": "Juego {{number}}",
 		"removeRow": "Quitar la fila {{number}} del borrador",
 		"moreOptions": "Más opciones",
@@ -141,7 +153,7 @@
 		"coverColumnsAuto": "Automático",
 		"draftGames": "Juegos seleccionados",
 		"draftGamesHelp": "Los juegos se guardan en el orden en que los elijas.",
-		"chooseDraftGame": "Elegir un juego",
+		"chooseDraftGame": "Elegir juegos",
 		"removeDraftGame": "Quitar {{name}} del borrador",
 		"draftCapacityError": "Quita juegos o aumenta el límite de la playlist antes de guardar.",
 		"itemOptions": "Acciones del juego en la playlist",
@@ -783,6 +795,13 @@
 		"critic": "Crítica sobre 100",
 		"score": "Puntuación calculada sobre 10",
 		"scoreHelp": "Crítica ÷ (horas de historia + 10), redondeada como en GDB. Solo cambia al modificar crítica o historia.",
+		"steamDb": {
+			"calculate": "Calcular nota de SteamDB",
+			"calculating": "Calculando…",
+			"done": "Nota calculada con {{count, number}} reseñas de Steam. Guarda el juego para conservarla.",
+			"tooFew": "Steam aún tiene muy pocas reseñas de este juego para calcular una nota.",
+			"failed": "No se ha podido consultar Steam. Prueba otra vez en un momento."
+		},
 		"notes": "Comentario personal",
 		"metadata": "Datos del juego",
 		"open": "Ver juego",

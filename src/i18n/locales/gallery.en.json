@@ -12,7 +12,19 @@
 		"steamCurrent": "Current saved achievements",
 		"steamDateSearch": "Check Steam dates"
 	},
+	"chooser": {
+		"title": "Add games",
+		"add_one": "Add {{count}} game",
+		"add_other": "Add {{count}} games",
+		"done_one": "{{count}} game added",
+		"done_other": "{{count}} games added",
+		"more": "Show more",
+		"full_one": "Only {{count}} more game fits in this playlist.",
+		"full_other": "Only {{count}} more games fit in this playlist."
+	},
 	"create": {
+		"sameForAll": "Same for the {{count}} games",
+		"mixed": "Different",
 		"row": "Game {{number}}",
 		"removeRow": "Remove draft row {{number}}",
 		"moreOptions": "More options",
@@ -141,7 +153,7 @@
 		"coverColumnsAuto": "Automatic",
 		"draftGames": "Selected games",
 		"draftGamesHelp": "Games are saved in the order you pick them.",
-		"chooseDraftGame": "Choose a game",
+		"chooseDraftGame": "Choose games",
 		"removeDraftGame": "Remove {{name}} from draft",
 		"draftCapacityError": "Remove games or raise the playlist limit before saving.",
 		"itemOptions": "Playlist item actions",
@@ -783,6 +795,13 @@
 		"critic": "Critics out of 100",
 		"score": "Calculated score out of 10",
 		"scoreHelp": "Critic ÷ (story hours + 10), rounded as in GDB. It changes only when critic or story duration changes.",
+		"steamDb": {
+			"calculate": "Calculate SteamDB rating",
+			"calculating": "Calculating…",
+			"done": "Rating calculated from {{count, number}} Steam reviews. Save the game to keep it.",
+			"tooFew": "Steam has too few reviews of this game to calculate a rating yet.",
+			"failed": "Steam could not be reached. Try again in a moment."
+		},
 		"notes": "Personal comment",
 		"metadata": "Game details",
 		"open": "View game",

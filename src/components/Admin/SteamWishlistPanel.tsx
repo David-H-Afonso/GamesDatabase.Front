@@ -15,7 +15,7 @@ import { useKeptScroll } from './wishlist/useKeptScroll'
 import { WishlistDetail } from './wishlist/WishlistDetail'
 import { WishlistList, WishlistPagination } from './wishlist/WishlistList'
 import { AddSheet, DealForgeSheet, ImportChoices, ImportSheet } from './wishlist/WishlistSheets'
-import { WishlistStatus } from './wishlist/WishlistStatus'
+import { WishlistProgress, WishlistStatus } from './wishlist/WishlistStatus'
 import { WishlistActions, WishlistToolbar } from './wishlist/WishlistToolbar'
 import './wishlist/Wishlist.scss'
 
@@ -79,6 +79,13 @@ export function SteamWishlistPanel() {
 		if (result) setSheet(undefined)
 	}, [result])
 
+	const changes =
+		result &&
+		(['added', 'updated', 'removed'] as const)
+			.filter((kind) => result[kind])
+			.map((kind) => t(`admin.steam.wishlist.changes.${kind}`, { count: result[kind] }))
+			.join(', ')
+
 	return (
 		<section className='wl' aria-labelledby='steam-wishlist-title'>
 			<header className='wl-head'>
@@ -96,6 +103,7 @@ export function SteamWishlistPanel() {
 					</>
 				)}
 			</header>
+			<WishlistProgress data={data} />
 			{error && !sheetOpen && (
 				<div role='alert' className='wl-error'>
 					<span>{error}</span>
@@ -106,10 +114,13 @@ export function SteamWishlistPanel() {
 			)}
 			{result && (
 				<p role='status' className='wl-result'>
-					{t('admin.steam.wishlist.imported', { total: result.total, added: result.added, updated: result.updated, removed: result.removed })}{' '}
-					{!!result.owned && `${t('admin.steam.wishlist.importedOwned', { count: result.owned })} `}
-					{result.readStatus && t(`admin.steam.wishlist.readStatus.${result.readStatus}`)}{' '}
-					{result.pagesRead != null && t('admin.steam.wishlist.pagesRead', { count: result.pagesRead })}
+					{[
+						changes ? t('admin.steam.wishlist.imported', { changes }) : t('admin.steam.wishlist.importedSame'),
+						result.owned ? t('admin.steam.wishlist.importedOwned', { count: result.owned }) : '',
+						result.readStatus && result.readStatus !== 'complete' ? t(`admin.steam.wishlist.readStatus.${result.readStatus}`) : '',
+					]
+						.filter(Boolean)
+						.join(' ')}
 				</p>
 			)}
 			{loading && !allItems.length && (

@@ -284,7 +284,7 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 	})
 	it('creates an event lineup with the selected games in one ordered import', async () => {
 		server.use(
-			http.get(`${API}/collection/games`, () => HttpResponse.json({ data: [first, second], page: 1, totalCount: 2, totalPages: 1 })),
+			http.get(`${API}/games`, () => HttpResponse.json({ data: [first, second], page: 1, pageSize: 40, totalCount: 2, totalPages: 1 })),
 			http.post(`${API}/playlists/import`, async ({ request }) => {
 				const body = await record(request)
 				data = fixture({ id: 20, name: body.name, items: [...data.items].reverse() })
@@ -297,12 +297,17 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 		await user.click(screen.getByRole('button', { name: 'Use Event template' }))
 		await user.type(screen.getByLabelText(i18n.t('playlists.name')), 'The Game Awards 2026')
 		expect(screen.getByRole('button', { name: 'Save playlist' })).toBeDisabled()
-		await user.click(screen.getByRole('button', { name: 'Choose a game' }))
-		const picker = () => within(screen.getByRole('dialog', { name: 'Choose a game' }))
-		await user.click(await picker().findByRole('button', { name: /Second game/ }))
-		await user.click(screen.getByRole('button', { name: 'Choose a game' }))
-		expect(await picker().findByRole('button', { name: /Second game/ })).toBeDisabled()
-		await user.click(picker().getByRole('button', { name: /First game/ }))
+		await user.click(screen.getByRole('button', { name: 'Choose games' }))
+		const picker = () => within(screen.getByRole('dialog', { name: 'Choose games' }))
+		await user.click(await picker().findByRole('checkbox', { name: /Second game/ }))
+		await user.click(picker().getByRole('button', { name: 'Add 1 game' }))
+		await user.click(screen.getByRole('button', { name: 'Choose games' }))
+		expect(await picker().findByRole('checkbox', { name: /Second game/ })).toBeDisabled()
+		await user.click(picker().getByRole('checkbox', { name: /First game/ }))
+		// Applying a filter here must not save the playlist behind it.
+		await user.click(picker().getByRole('button', { name: 'Filters' }))
+		await user.click(screen.getByRole('button', { name: i18n.t('gallery.library.viewGames') }))
+		await user.click(picker().getByRole('button', { name: 'Add 1 game' }))
 		expect(writes).toEqual([])
 		await user.click(screen.getByRole('button', { name: 'Save playlist' }))
 		await waitFor(() =>
@@ -315,18 +320,53 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 			])
 		)
 	})
-	it('adds a searched outside game explicitly and disables existing games', async () => {
+	it('marks several games with the search and filters of the Library and adds them at once', async () => {
+		const third = createGame({ id: 54, name: 'Another outside game' })
+		const asked: URLSearchParams[] = []
+		data = fixture({ maxLength: null })
+		server.use(
+			http.get(`${API}/games`, ({ request }) => {
+				asked.push(new URL(request.url).searchParams)
+				return HttpResponse.json({ data: [first, outside, third], page: 1, pageSize: 40, totalCount: 3, totalPages: 1 })
+			}),
+			http.post(`${API}/playlists/:id/items/batch`, async ({ request }) => {
+				const body = await record(request)
+				const added = [outside, third].filter((game) => body.gameIds.includes(game.id))
+				data = { ...data, items: [...data.items, ...added.map((game, index) => ({ id: 110 + index, gameId: game.id, position: data.items.length + index, game }))] }
+				return HttpResponse.json(data)
+			})
+		)
 		await renderPlaylist()
 		const user = userEvent.setup()
 		await user.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
-		const sheet = within(screen.getByRole('dialog', { name: i18n.t('playlists.addPlaceholder') }))
-		await user.type(sheet.getByRole('textbox'), 'Outside')
-		expect(await sheet.findByRole('button', { name: /First game/ })).toBeDisabled()
-		await user.click(await sheet.findByRole('button', { name: /Outside game/ }))
-		await waitFor(() => expect(writes).toContainEqual({ method: 'POST', path: '/api/playlists/7/items', body: { gameId: 53 } }))
-		expect(writes).toHaveLength(1)
-		// The results stay open, so the next game is one tap away.
-		expect(await sheet.findByRole('button', { name: /Outside game.*Already added/ })).toBeDisabled()
+		const sheet = within(screen.getByRole('dialog', { name: 'Add games' }))
+		// Ready to type, and there are games to choose from before typing.
+		expect(sheet.getByRole('searchbox')).toHaveFocus()
+		expect(await sheet.findByRole('checkbox', { name: /First game.*Already added/ })).toBeDisabled()
+		await user.keyboard('outside')
+		await waitFor(() => expect(asked.at(-1)?.get('nameSearchJson')).toContain('outside'))
+		expect(sheet.getByRole('button', { name: 'Filters' })).toBeInTheDocument()
+		await user.click(await sheet.findByRole('checkbox', { name: /Outside game/ }))
+		await user.click(sheet.getByRole('checkbox', { name: /Another outside game/ }))
+		expect(writes).toEqual([])
+		await user.click(sheet.getByRole('button', { name: 'Add 2 games' }))
+		await waitFor(() => expect(writes).toEqual([{ method: 'POST', path: '/api/playlists/7/items/batch', body: { gameIds: [53, 54] } }]))
+		// The sheet stays open for more, with nothing marked.
+		expect(await sheet.findByRole('checkbox', { name: /Outside game.*Already added/ })).toBeDisabled()
+	})
+	it('does not let more games be marked than the playlist has room for', async () => {
+		data = fixture({ maxLength: 3 })
+		server.use(
+			http.get(`${API}/games`, () =>
+				HttpResponse.json({ data: [outside, createGame({ id: 54, name: 'Another outside game' })], page: 1, pageSize: 40, totalCount: 2, totalPages: 1 })
+			)
+		)
+		await renderPlaylist()
+		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
+		const sheet = within(screen.getByRole('dialog', { name: 'Add games' }))
+		await userEvent.click(await sheet.findByRole('checkbox', { name: /Outside game/ }))
+		expect(sheet.getByRole('checkbox', { name: /Another outside game/ })).toBeDisabled()
+		expect(sheet.getByText('Only 1 more game fits in this playlist.')).toBeInTheDocument()
 	})
 	it('autofills, copies and removes several chosen games', async () => {
 		const openBatch = vi.fn().mockReturnValue(true)
@@ -392,12 +432,14 @@ describe('playlist journeys with isolated HTTP fixtures and real Redux state', (
 	})
 	const addToAutomatic = async (fit: object) => {
 		data = fixture({ isAutomatic: true, name: 'Backlog', rules: { ...blankPlaylistRules(), statusIds: [1], favorite: true } })
-		server.use(http.get(`${API}/playlists/7/fit/53`, () => HttpResponse.json(fit)))
+		server.use(
+			http.get(`${API}/playlists/7/fit/53`, () => HttpResponse.json(fit)),
+			http.get(`${API}/gamestatus/active`, () => HttpResponse.json([{ id: 1, name: 'Eligible backlog', color: '#647b91', isActive: true }]))
+		)
 		const { store } = await renderPlaylist()
 		act(() => store.dispatch({ type: 'gameStatus/fetchActiveStatuses/fulfilled', payload: [{ id: 1, name: 'Eligible backlog', color: '#647b91', isActive: true }] }))
 		await userEvent.click(screen.getByRole('button', { name: i18n.t('playlists.add') }))
-		const sheet = within(screen.getByRole('dialog', { name: i18n.t('playlists.addPlaceholder') }))
-		await userEvent.type(sheet.getByRole('textbox'), 'Outside')
+		const sheet = within(screen.getByRole('dialog', { name: 'Add games' }))
 		await userEvent.click(await sheet.findByRole('button', { name: /Outside game/ }))
 	}
 	const fitDialog = async () => within(await screen.findByRole('dialog', { name: i18n.t('gallery.fit.title') }))

@@ -88,6 +88,23 @@ html[data-experience='gallery'] {
 		.gdb-detail-status > select::picker-icon {
 			display: none;
 		}
+		// These lists line up with the box that is seen, not with the text inside it.
+		.game-filters-chips__field--sort {
+			anchor-name: --gdb-library-sort;
+		}
+		.game-filters-chips__field--sort > select::picker(select) {
+			position-anchor: --gdb-library-sort;
+		}
+		.playlist-display-order {
+			anchor-scope: --gdb-playlist-order;
+			anchor-name: --gdb-playlist-order;
+		}
+		.playlist-display-order > select::picker(select) {
+			position-anchor: --gdb-playlist-order;
+		}
+		.playlist-library__sort > select::picker(select) {
+			min-inline-size: 190px;
+		}
 	}
 }
 @media (max-width: 650px) {

@@ -47,6 +47,8 @@ export const CollectionSheet = ({
 		const element = dialog.current
 		if (!open || !element) return
 		const opener = document.activeElement as HTMLElement | null
+		const root = document.documentElement
+		if (!document.querySelector('dialog.gdb-sheet[open]')) root.style.setProperty('--gdb-scrollbar', `${Math.max(0, window.innerWidth - root.clientWidth)}px`)
 		if (!element.open) element.showModal()
 		// A title input inside a native dialog cannot reliably receive focus until
 		// showModal has made the top layer interactive. Never defer a focus steal.
@@ -76,12 +78,7 @@ export const CollectionSheet = ({
 			className={`gdb-sheet ${wide ? 'gdb-sheet--wide' : ''} ${className}`}
 			aria-labelledby={titleId}
 			onKeyDown={(event) => {
-				if (
-					event.defaultPrevented ||
-					!(event.target instanceof Element) ||
-					event.target.closest('dialog[open], [role="dialog"][aria-modal="true"]') !== event.currentTarget
-				)
-					return
+				if (event.defaultPrevented || !(event.target instanceof Element) || event.target.closest('dialog[open], [role="dialog"][aria-modal="true"]') !== event.currentTarget) return
 				if (event.key === 'Escape' && holdEscape) {
 					// An open native picker takes this Escape.
 					try {

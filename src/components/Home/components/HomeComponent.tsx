@@ -8,7 +8,6 @@ import { setCardStyle } from '@/store/features/theme/themeSlice'
 import { setFilters as setGamesFilters, clearGamesRefresh } from '@/store/features/games/gamesSlice'
 import { selectGamesFilters, selectNeedsRefresh } from '@/store/features/games/selector'
 import type { GameQueryParameters } from '@/models/api/Game'
-import type { BulkEditData } from './BulkEditModal'
 import GameFiltersChips from './GameFiltersChips'
 import SelectiveExportModal from './SelectiveExportModal'
 import { LibraryPlaylists } from './LibraryPlaylists'
@@ -146,6 +145,7 @@ const HomeComponent = () => {
 					}
 				}
 				setSelectedGames([])
+				setSelecting(false)
 			} else {
 				await deleteGameById(target.id)
 			}
@@ -190,10 +190,6 @@ const HomeComponent = () => {
 		)
 	}
 
-	const handleBulkEdit = async (updates: BulkEditData) => {
-		await bulk.edit(updates)
-		setSelectedGames([])
-	}
 	const libraryCountLabel =
 		summary.data && !loading && pagination.totalCount !== summary.data.totalGames
 			? t('gallery.library.filteredCount', { count: pagination.totalCount, total: summary.data.totalGames })
@@ -337,7 +333,7 @@ const HomeComponent = () => {
 			</div>
 
 			<Suspense fallback={null}>
-				<BulkEditModal isOpen={bulkEditOpen} onClose={() => setBulkEditOpen(false)} selectedCount={selectedGames.length} onSave={handleBulkEdit} />
+				<BulkEditModal isOpen={bulkEditOpen} onClose={() => setBulkEditOpen(false)} selectedCount={selectedGames.length} onSave={bulk.edit} />
 			</Suspense>
 			{addingToPlaylist && <PlaylistAddSheet gameIds={selectedGames} onClose={() => setAddingToPlaylist(false)} />}
 			<SelectiveExportModal isOpen={exportModalOpen} onClose={() => setExportModalOpen(false)} preSelectedGames={exportPreSelected} />

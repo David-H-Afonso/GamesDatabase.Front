@@ -255,6 +255,23 @@
 		&__actions {
 			margin-inline-start: 31px;
 		}
+		// Finished: a single line, as it stays on every page until it is closed.
+		&[data-finished] {
+			flex-wrap: nowrap;
+			align-items: center;
+			padding-block: 4px;
+
+			.gdb-metadata-job-notice__copy {
+				flex-basis: 0;
+			}
+			.gdb-metadata-job-notice__copy p {
+				font-size: var(--gdb-font-md);
+			}
+			.gdb-metadata-job-notice__actions {
+				flex-wrap: nowrap;
+				margin-inline-start: 0;
+			}
+		}
 	}
 	.gdb-metadata-job-sheet {
 		select {

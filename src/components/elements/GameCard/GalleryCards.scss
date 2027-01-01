@@ -40,9 +40,6 @@
 		outline: 0;
 		box-shadow: none;
 	}
-	.game-card.is-selecting.is-selected .game-cover-view__art-frame img {
-		opacity: 0.72;
-	}
 	.game-card.is-selecting.is-selected .gdb-card-caption {
 		--gdb-card-ink: var(--gdb-text);
 		--gdb-card-secondary: var(--gdb-secondary);
@@ -57,9 +54,12 @@
 	z-index: 12;
 	display: block;
 	margin: 0;
-	border: 1px solid var(--gdb-control);
+	border: 1px solid var(--gdb-subtle-line);
 	border-radius: var(--gdb-radius-lg);
 	cursor: pointer;
+}
+.is-selecting:has(.game-cover-view) > .gdb-game-select-target {
+	border-radius: var(--gdb-radius-md);
 }
 .gdb-game-select-target > input {
 	position: absolute;
@@ -71,9 +71,10 @@
 	accent-color: var(--gdb-accent);
 	cursor: pointer;
 }
+// The same box with or without the mark: only its colour changes.
 .is-selected > .gdb-game-select-target {
-	border: 2px solid var(--gdb-accent);
-	background: color-mix(in srgb, var(--gdb-accent) 7%, transparent);
+	border-color: var(--gdb-accent);
+	box-shadow: inset 0 0 0 1px var(--gdb-accent);
 }
 .gdb-game-select-target:has(input:focus-visible) {
 	outline: 2px solid var(--gdb-accent);
@@ -85,7 +86,6 @@
 @media (hover: hover) and (pointer: fine) {
 	.gdb-game-select-target:hover {
 		border-color: var(--gdb-accent);
-		background: color-mix(in srgb, var(--gdb-accent) 7%, transparent);
 	}
 }
 .gdb-art-hover {
@@ -210,7 +210,18 @@
 	}
 }
 
-// The selection frame needs air between its edge and the cover text.
+// While selecting, every card of a line is as tall as the tallest one and its cover reaches the frame.
+.gallery-app .home-component-games-cover:has(> .is-selecting),
+.gallery-app .playlists-page.is-selecting .playlist-games--cover {
+	align-items: stretch;
+}
+.gallery-app .game-card.is-selecting :is(.game-cover-view, .game-cover-view__art-frame) {
+	border-radius: var(--gdb-radius-md) var(--gdb-radius-md) 0 0;
+}
+.gallery-app .game-card.is-selecting .gdb-image-open::after {
+	display: none;
+}
+// The frame needs air between its edge and the cover text.
 .gallery-app .game-card.is-selecting .game-cover-view__meta {
 	padding-inline: 10px;
 	padding-bottom: 8px;

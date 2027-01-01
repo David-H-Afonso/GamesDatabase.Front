@@ -22,6 +22,8 @@ import { matchesNameSearch } from '@/utils/nameSearch'
 import { LibraryMatches } from './LibraryMatches'
 import { readCreateSteamPreference, saveCreateSteamPreference } from '@/utils/createGamePreferences'
 import { useGameMetadata } from '@/components/Collection/gameMetadataContext'
+import { DiscardDialog } from '@/components/elements/DiscardChanges/DiscardChanges'
+import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 
 const STEAM_ICON_URL = `${import.meta.env.BASE_URL}platform-icons/steam.png`
 const STEAM_SEARCH_DEBOUNCE_MS = 350
@@ -42,6 +44,7 @@ type ManualGameRow = {
 	showExtraFields?: boolean
 	steamSearchEnabled: boolean
 	platformId?: number
+	playWithIds?: number[]
 }
 
 type SteamGameRow = {
@@ -59,10 +62,13 @@ type SteamGameRow = {
 	price?: string
 	metascore?: number
 	playtimeForever?: number
+	playWithIds?: number[]
 	manualDraft?: ManualGameRow
 }
 
 type GameRow = ManualGameRow | SteamGameRow
+/** What can be set once for every game being added. */
+type SharedSettings = Partial<Pick<ManualGameRow, 'statusId' | 'platformId' | 'cheaperBy' | 'playWithIds'>>
 
 type SteamSuggestion = {
 	appId: number
@@ -137,14 +143,32 @@ const getLibrarySuggestions = (library: SteamLibraryGame[], query: string, selec
 		}))
 }
 
-const applyStoreCoversToLibrarySuggestions = (librarySuggestions: SteamSuggestion[], storeResults: SteamStoreSearchResult[]) => {
-	const storeHeroByAppId = new Map(storeResults.filter((game) => game.heroUrl || game.coverUrl).map((game) => [game.appId, game.heroUrl ?? game.coverUrl]))
-	const storeCoverByAppId = new Map(storeResults.filter((game) => game.coverUrl).map((game) => [game.appId, game.coverUrl]))
-	return librarySuggestions.map((suggestion) => ({
-		...suggestion,
-		heroUrl: storeHeroByAppId.get(suggestion.appId) ?? suggestion.heroUrl,
-		coverUrl: storeCoverByAppId.get(suggestion.appId) ?? suggestion.coverUrl,
-	}))
+/** What is already on screen keeps its place: nothing may move under the pointer. */
+const keepShownResults = (
+	shown: SteamSuggestion[],
+	library: SteamLibraryGame[],
+	query: string,
+	selectedAppIds: Set<number>,
+	storeResults: SteamStoreSearchResult[] = []
+): SteamSuggestion[] => {
+	const owned = new Map(library.map((game) => [game.appId, game]))
+	const store = new Map(storeResults.map((game) => [game.appId, game]))
+	const kept = shown.map((suggestion) => {
+		const game = owned.get(suggestion.appId),
+			art = store.get(suggestion.appId)
+		return {
+			...suggestion,
+			gdbGameId: game?.gdbGameId ?? suggestion.gdbGameId,
+			gdbGameName: game?.gdbGameName ?? suggestion.gdbGameName,
+			heroUrl: art?.heroUrl ?? art?.coverUrl ?? suggestion.heroUrl,
+			coverUrl: art?.coverUrl ?? suggestion.coverUrl,
+		}
+	})
+	const used = new Set(kept.map((suggestion) => suggestion.appId))
+	const added = getLibrarySuggestions(library, query, selectedAppIds).filter((suggestion) => !used.has(suggestion.appId))
+	added.forEach((suggestion) => used.add(suggestion.appId))
+	const results = [...kept, ...added]
+	return [...results, ...getStoreSuggestions(storeResults, library, selectedAppIds, used, Math.max(0, MAX_STEAM_RESULTS - results.length))]
 }
 
 const getStoreSuggestions = (
@@ -197,6 +221,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 	const lastSteamSearchEnabled = useRef<boolean | undefined>(undefined)
 	if (lastSteamSearchEnabled.current === undefined) lastSteamSearchEnabled.current = readCreateSteamPreference(authUser?.id)
 	const initialTitleFocus = useRef<HTMLElement | null>(null)
+	const playWithOptions = useAppSelector((state) => state.gamePlayWith.activePlayWithOptions)
 	const platforms = useAppSelector((state) => (state.gamePlatform.platforms.length ? state.gamePlatform.platforms : state.gamePlatform.activePlatforms))
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
@@ -211,6 +236,9 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 	const [touchedRows, setTouchedRows] = useState<Set<string>>(new Set())
 	const [steamSearchByRowId, setSteamSearchByRowId] = useState<Record<string, SteamSearchState>>({})
 	const searchSequenceByRowId = useRef<Record<string, number>>({})
+	const [confirmClose, setConfirmClose] = useState(false)
+	const sharedSettings = useRef<SharedSettings>({})
+	const pointerHeld = useRef(false)
 	const [activeSearchRowId, setActiveSearchRowId] = useState<string | null>(null)
 	const [searchRevision, setSearchRevision] = useState(0)
 	const [outcomes, setOutcomes] = useState<Record<string, { state: 'saving' | 'saved' | 'error'; message?: string }>>({})
@@ -237,6 +265,8 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 		[catalogError, setCatalogError] = useState(false)
 	const [defaultStatusId, setDefaultStatusId] = useState<number | undefined>(undefined)
 	const [rows, setRows] = useState<GameRow[]>(() => [createManualRow('', lastSteamSearchEnabled.current)])
+	const latest = useRef({ rows, library })
+	latest.current = { rows, library }
 	const focusTargetRowId = lastAddedRowId ?? rows.find((row) => row.type === 'manual' && !savedRows.current.has(row.id))?.id ?? rows[0]?.id
 	const rememberSteamSearch = (enabled: boolean) => {
 		lastSteamSearchEnabled.current = enabled
@@ -318,24 +348,21 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 				const controller = new AbortController()
 				controllers.push(controller)
 				const selectedAppIds = new Set(rows.filter((candidate): candidate is SteamGameRow => candidate.type === 'steam').map((candidate) => candidate.appId))
-				const librarySuggestions = getLibrarySuggestions(library, query, selectedAppIds)
-				setSteamSearchByRowId((current) => ({ ...current, [row.id]: { loading: true, query, results: librarySuggestions } }))
+				setSteamSearchByRowId((current) => ({
+					...current,
+					[row.id]: { loading: true, query, results: getLibrarySuggestions(latest.current.library, query, selectedAppIds) },
+				}))
 				return window.setTimeout(async () => {
 					try {
 						const storeResults = await steamService.searchStore(query, controller.signal)
 						if (controller.signal.aborted || searchSequenceByRowId.current[row.id] !== requestId) return
-
-						const enrichedLibrarySuggestions = applyStoreCoversToLibrarySuggestions(librarySuggestions, storeResults)
-						const usedAppIds = new Set(enrichedLibrarySuggestions.map((suggestion) => suggestion.appId))
-						const storeLimit = librarySuggestions.length >= MAX_LIBRARY_RESULTS ? MAX_LIBRARY_RESULTS : MAX_STEAM_RESULTS - librarySuggestions.length
-						const storeSuggestions = getStoreSuggestions(storeResults, library, selectedAppIds, usedAppIds, storeLimit)
 
 						setSteamSearchByRowId((current) => ({
 							...current,
 							[row.id]: {
 								loading: false,
 								query,
-								results: [...enrichedLibrarySuggestions, ...storeSuggestions].slice(0, MAX_STEAM_RESULTS),
+								results: keepShownResults(current[row.id]?.results ?? [], latest.current.library, query, selectedAppIds, storeResults),
 							},
 						}))
 					} catch {
@@ -345,7 +372,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 							[row.id]: {
 								loading: false,
 								query,
-								results: librarySuggestions,
+								results: current[row.id]?.results ?? [],
 								error: t('game.createModal.steamSearchError'),
 							},
 						}))
@@ -362,7 +389,42 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 				if (timer) window.clearTimeout(timer)
 			})
 		}
-	}, [gallery, activeSearchRowId, isModalOpen, isSteamLinked, library, rowsSearchKey, searchRevision, t])
+	}, [gallery, activeSearchRowId, isModalOpen, isSteamLinked, rowsSearchKey, searchRevision, t])
+
+	// The Steam library can arrive after the results: it only adds to them.
+	useEffect(() => {
+		const selected = new Set(latest.current.rows.flatMap((row) => (row.type === 'steam' ? [row.appId] : [])))
+		setSteamSearchByRowId((current) =>
+			Object.fromEntries(Object.entries(current).map(([id, search]) => [id, { ...search, results: keepShownResults(search.results, library, search.query, selected) }]))
+		)
+	}, [library])
+
+	useEffect(() => {
+		if (!isModalOpen) return
+		const press = () => {
+			pointerHeld.current = true
+		}
+		const release = () => {
+			pointerHeld.current = false
+		}
+		window.addEventListener('pointerdown', press, true)
+		window.addEventListener('pointerup', release, true)
+		window.addEventListener('pointercancel', release, true)
+		return () => {
+			release()
+			window.removeEventListener('pointerdown', press, true)
+			window.removeEventListener('pointerup', release, true)
+			window.removeEventListener('pointercancel', release, true)
+		}
+	}, [isModalOpen])
+	/** Hiding the results moves what is below, so a click in progress ends first. */
+	const hideResults = (rowId: string) => {
+		const hide = () => {
+			if (mounted.current) setActiveSearchRowId((current) => (current === rowId ? null : current))
+		}
+		if (!pointerHeld.current) return hide()
+		window.addEventListener('pointerup', () => window.setTimeout(hide), { once: true })
+	}
 
 	useEffect(() => {
 		if (gallery && isModalOpen && lastAddedRowId) (document.getElementById(`${lastAddedRowId}-name`) ?? document.getElementById(`${lastAddedRowId}-source`))?.focus()
@@ -381,6 +443,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 		savedRows.current.clear()
 		setAutofillAfterImport(false)
 		setActiveSearchRowId(null)
+		sharedSettings.current = {}
 	}
 
 	const openAddGameModal = () => {
@@ -388,12 +451,18 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 		setIsModalOpen(true)
 	}
 
-	/** Closing by accident keeps what was typed; only Cancel throws it away. */
-	const closeModal = (discard = false) => {
-		if (submission.current) return
+	const discardDraft = () => {
+		setConfirmClose(false)
 		setIsModalOpen(false)
-		const typed = rows.some((row) => row.type === 'steam' || row.name.trim())
-		if ((discard || !typed) && !createdRows.current.size && !importedRows.current.size && !savedRows.current.size) resetRows()
+		resetRows()
+	}
+
+	/** The next time it opens empty. Several titles, or a row that failed, are worth a question first. */
+	const closeModal = () => {
+		if (submission.current) return
+		const unfinished = rows.filter((row) => !savedRows.current.has(row.id) && (row.type === 'steam' || row.name.trim()))
+		if (gallery && (unfinished.length > 1 || unfinished.some((row) => outcomes[row.id]?.state === 'error'))) setConfirmClose(true)
+		else discardDraft()
 	}
 
 	const confirmDeleteCreatedGame = async () => {
@@ -407,7 +476,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 	}
 
 	const addRow = () => {
-		const newRow = createManualRow(defaultStatusId ?? '', lastSteamSearchEnabled.current)
+		const newRow = { ...createManualRow(defaultStatusId ?? '', lastSteamSearchEnabled.current), ...sharedSettings.current }
 		setRows((currentRows) => [...currentRows, newRow])
 		setLastAddedRowId(newRow.id)
 	}
@@ -432,6 +501,12 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 
 	const updateSteamRow = (rowId: string, patch: Partial<Omit<SteamGameRow, 'id' | 'type'>>) => {
 		setRows((currentRows) => currentRows.map((row) => (row.id === rowId && row.type === 'steam' ? { ...row, ...patch } : row)))
+	}
+
+	const updateEveryRow = (settings: SharedSettings) => {
+		sharedSettings.current = { ...sharedSettings.current, ...settings }
+		const { platformId: _, ...steamSettings } = settings
+		setRows((currentRows) => currentRows.map((row) => (savedRows.current.has(row.id) ? row : row.type === 'steam' ? { ...row, ...steamSettings } : { ...row, ...settings })))
 	}
 
 	const updateRowStatus = (rowId: string, statusId: RowStatusId) => {
@@ -469,6 +544,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 			name: suggestion.name,
 			statusId: getValidStatusId(row.statusId, defaultStatusId) ?? '',
 			cheaperBy: row.cheaperBy,
+			playWithIds: row.playWithIds,
 			showExtraFields: row.showExtraFields,
 			source: suggestion.source,
 			heroUrl: suggestion.heroUrl,
@@ -498,6 +574,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 			name: row.name,
 			statusId: row.statusId,
 			cheaperBy: row.cheaperBy,
+			playWithIds: row.playWithIds,
 			showExtraFields: row.showExtraFields,
 			steamSearchEnabled: false,
 		}
@@ -518,19 +595,16 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 			const isCheaperByKey = mapCheaperByToBoolean(row.cheaperBy)
 			if (!imported?.gdbGameId || !statusId) return updates
 
-			const key = `${statusId}:${isCheaperByKey ?? 'unset'}`
-			const patch = updates.get(key) ?? { gameIds: [], statusId, ...(isCheaperByKey !== undefined ? { isCheaperByKey } : {}) }
+			const playWithIds = row.playWithIds?.length ? row.playWithIds : undefined
+			const key = `${statusId}:${isCheaperByKey ?? 'unset'}:${playWithIds?.join() ?? ''}`
+			const patch = updates.get(key) ?? { gameIds: [], statusId, ...(isCheaperByKey !== undefined ? { isCheaperByKey } : {}), ...(playWithIds ? { playWithIds } : {}) }
 			patch.gameIds.push(imported.gdbGameId)
 			updates.set(key, patch)
 			return updates
-		}, new Map<string, { gameIds: number[]; statusId: number; isCheaperByKey?: boolean }>())
+		}, new Map<string, { gameIds: number[]; statusId: number; isCheaperByKey?: boolean; playWithIds?: number[] }>())
 
 		for (const patch of updatesByPatch.values()) {
-			const result = await bulkUpdateGamesById({
-				gameIds: patch.gameIds,
-				statusId: patch.statusId,
-				...(patch.isCheaperByKey !== undefined ? { isCheaperByKey: patch.isCheaperByKey } : {}),
-			})
+			const result = await bulkUpdateGamesById(patch)
 			if (result.updatedCount !== patch.gameIds.length) throw new Error('Incomplete import settings update')
 		}
 	}
@@ -574,6 +648,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 					statusId: getValidStatusId(row.statusId, defaultStatusId)!,
 					isCheaperByKey: mapCheaperByToBoolean(row.cheaperBy),
 					...(row.platformId ? { platformId: row.platformId } : {}),
+					...(row.playWithIds?.length ? { playWithIds: row.playWithIds } : {}),
 					creationRequestId: row.creationRequestId,
 				}
 				try {
@@ -741,7 +816,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 		return (
 			<div
 				id={rowId ? `${rowId}-results` : undefined}
-				className='steam-suggestions'
+				className={`steam-suggestions${!search.results.length && !search.loading && !libraryLoading ? ' is-empty' : ''}`}
 				role='group'
 				aria-label={t('game.createModal.steamResults')}
 				onKeyDown={(event) => {
@@ -757,7 +832,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 					{(search.loading || libraryLoading) && <span role='status'>{t('game.createModal.searchingSteam')}</span>}
 				</div>
 
-				{search.results.length === 0 && !search.loading && !search.error ? (
+				{search.results.length === 0 && !search.loading && !libraryLoading && !search.error ? (
 					<div className='steam-suggestions__empty' role='status'>
 						{t('game.createModal.noSteamResults')}
 					</div>
@@ -920,6 +995,71 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 	useImperativeHandle(ref, () => ({ open: openAddGameModal }))
 	const pendingCount = rows.filter((row) => !savedRows.current.has(row.id)).length
 	const retrying = rows.some((row) => outcomes[row.id]?.state === 'error')
+	const pendingRows = rows.filter((row) => !savedRows.current.has(row.id))
+	const pendingManual = pendingRows.filter((row): row is ManualGameRow => row.type === 'manual')
+	const common = <T,>(values: T[]) => (values.every((value) => value === values[0]) ? (values[0] ?? '') : 'mixed')
+	const sharedStatus = common(pendingRows.map((row) => row.statusId)),
+		sharedPlatform = common(pendingManual.map((row) => row.platformId)),
+		sharedCheaper = common(pendingRows.map((row) => row.cheaperBy)),
+		sharedTags = common(pendingRows.map((row) => (row.playWithIds ?? []).join()))
+	const mixedOption = (value: unknown) =>
+		value === 'mixed' && (
+			<option value='mixed' disabled>
+				{t('gallery.create.mixed')}
+			</option>
+		)
+	const sharedFields = pendingRows.length > 1 && (
+		<details className='gdb-create-shared'>
+			<summary>
+				{t('gallery.create.sameForAll', { count: pendingRows.length })}
+				<CollectionIcon name='down' />
+			</summary>
+			<div className='gdb-create-options'>
+				<label>
+					{t('game.details.fieldStatus')}
+					<select value={sharedStatus} onChange={(event) => updateEveryRow({ statusId: Number(event.target.value) })}>
+						{mixedOption(sharedStatus)}
+						{statusOptions.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
+					</select>
+				</label>
+				{pendingManual.length > 0 && (
+					<label>
+						{t('game.details.fieldPlatform')}
+						<select value={sharedPlatform} onChange={(event) => updateEveryRow({ platformId: event.target.value ? Number(event.target.value) : undefined })}>
+							{mixedOption(sharedPlatform)}
+							<option value=''>{t('gallery.create.unspecified')}</option>
+							{platforms.map((platform) => (
+								<option key={platform.id} value={platform.id}>
+									{platform.name}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
+				<label>
+					{t('game.cheaperBy')}
+					<select value={sharedCheaper} onChange={(event) => updateEveryRow({ cheaperBy: event.target.value ? (event.target.value as CheaperBy) : undefined })}>
+						{mixedOption(sharedCheaper)}
+						<option value=''>{t('common.none')}</option>
+						<option value='key'>{t('game.cheaperByKey')}</option>
+						<option value='store'>{t('game.cheaperByStore')}</option>
+					</select>
+				</label>
+				{playWithOptions.length > 0 && (
+					<EditableMultiSelect
+						label={t('game.details.fieldPlayWith')}
+						options={playWithOptions}
+						values={sharedTags === 'mixed' ? [] : (pendingRows[0].playWithIds ?? [])}
+						onChange={(playWithIds) => updateEveryRow({ playWithIds })}
+					/>
+				)}
+			</div>
+		</details>
+	)
 	const galleryContent = (
 		<form
 			id='gdb-create-game-form'
@@ -954,7 +1094,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 							key={row.id}
 							className={`gdb-create-row${saved ? ' is-saved' : ''}`}
 							onBlur={(event) => {
-								if (!event.currentTarget.contains(event.relatedTarget)) setActiveSearchRowId((current) => (current === row.id ? null : current))
+								if (!event.currentTarget.contains(event.relatedTarget)) hideResults(row.id)
 							}}
 							onKeyDown={(event) => {
 								if (event.key === 'Escape' && searchVisible) {
@@ -1124,6 +1264,15 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 												<option value='store'>{t('game.cheaperByStore')}</option>
 											</select>
 										</label>
+										{playWithOptions.length > 0 && (
+											<EditableMultiSelect
+												className='gdb-create-tags'
+												label={t('game.details.fieldPlayWith')}
+												options={playWithOptions}
+												values={row.playWithIds ?? []}
+												onChange={(playWithIds) => (row.type === 'manual' ? updateManualRow(row.id, { playWithIds }) : updateSteamRow(row.id, { playWithIds }))}
+											/>
+										)}
 									</div>
 									{row.type === 'manual' && touchedRows.has(row.id) && !row.name.trim() && <p className='gdb-error'>{t('gallery.create.titleRequired')}</p>}
 									{outcomes[row.id]?.state === 'error' && (
@@ -1146,6 +1295,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 				<CollectionIcon name='plus' />
 				{t('game.addAnotherRow')}
 			</button>
+			{sharedFields}
 			<label className='gdb-check-label gdb-create-autofill'>
 				<input
 					type='checkbox'
@@ -1175,9 +1325,10 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 						className='gdb-create-game-sheet'
 						initialFocusRef={initialTitleFocus}
 						closeDisabled={isSubmitting}
+						holdEscape
 						footer={
 							<>
-								<button type='button' className='gdb-button' disabled={isSubmitting} onClick={() => closeModal(true)}>
+								<button type='button' className='gdb-button' disabled={isSubmitting} onClick={closeModal}>
 									{t('common.cancel')}
 								</button>
 								<button type='submit' form='gdb-create-game-form' className='gdb-button gdb-button--primary' disabled={isSubmitting || catalogLoading || catalogError}>
@@ -1197,7 +1348,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 						{galleryContent}
 					</CollectionSheet>
 				) : (
-					<Modal isOpen={isModalOpen} onClose={() => closeModal(true)} title={t('game.addGames')} bodyPadding='0' hideBorders={true} headerPaddingBottom='14px' maxWidth='820px'>
+					<Modal isOpen={isModalOpen} onClose={closeModal} title={t('game.addGames')} bodyPadding='0' hideBorders={true} headerPaddingBottom='14px' maxWidth='820px'>
 						<div className='create-game-modal'>
 							{submitError && <div className='create-game-modal__error'>{submitError}</div>}
 							<div className='create-game-modal__rows'>{rows.map((row) => (row.type === 'steam' ? renderSteamRow(row) : renderManualRow(row)))}</div>
@@ -1238,6 +1389,7 @@ const OwnedCreateGame = forwardRef<CreateGameHandle, CreateGameProps>(({ classNa
 					/>
 				))}
 
+			<DiscardDialog isOpen={confirmClose} onKeep={() => setConfirmClose(false)} onDiscard={discardDraft} />
 			<ConfirmDialog
 				isOpen={deleteTarget !== null}
 				title={t('common.confirmDeleteTitle')}

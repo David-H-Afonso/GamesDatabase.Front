@@ -9,7 +9,11 @@ export function mergeAnalysis(observations: { country: string; items: SteamWishl
 		for (const item of job.items) {
 			const previous = analysis[item.appId]
 			const currentSources = Object.fromEntries(
-				Object.entries(item.sources ?? {}).filter(([, source]) => source.status !== 'cancelled' && (source.status !== 'pending' || ACTIVE.includes(job.state)))
+				Object.entries(item.sources ?? {}).filter(
+					// What was known stays on screen until its new check arrives.
+					([provider, source]) =>
+						source.status !== 'cancelled' && (source.status !== 'pending' || (ACTIVE.includes(job.state) && !previous?.sources?.[provider as keyof typeof previous.sources]))
+				)
 			)
 			for (const [provider, source] of Object.entries(previous?.sources ?? {})) {
 				if (source.correctionSource === 'manual') currentSources[provider] = source

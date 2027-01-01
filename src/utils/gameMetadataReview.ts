@@ -107,6 +107,7 @@ export const failedSources = (preview: MetadataPreview) => [...new Set(preview.n
 
 export const metadataSourceNames: Record<string, string> = {
 	steam: 'Steam',
+	steamreviews: 'Steam',
 	wikidata: 'Wikidata',
 	dekudeals: 'Deku Deals',
 	wikipedia: 'Wikipedia',

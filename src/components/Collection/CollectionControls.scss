@@ -64,8 +64,14 @@
 	outline: 2px solid var(--gdb-accent);
 	outline-offset: 3px;
 }
-body:has(dialog.gdb-sheet[open]) {
+// The page scrolls on the root element, so that is where an open sheet stops it.
+html:has(dialog.gdb-sheet[open]),
+html:has(> body[style*='overflow: hidden']) {
 	overflow: hidden;
+}
+// The room the scroll bar leaves, so the page does not widen behind the sheet.
+html:has(dialog.gdb-sheet[open]) > body {
+	padding-right: var(--gdb-scrollbar, 0);
 }
 .gdb-sheet {
 	position: fixed;
@@ -184,6 +190,20 @@ body:has(dialog.gdb-sheet[open]) {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 20px;
+}
+.gdb-editor-rating {
+	display: contents;
+
+	button {
+		align-self: end;
+		justify-self: start;
+		min-height: 46px;
+		text-align: left;
+	}
+	p {
+		grid-column: 1 / -1;
+		margin: -8px 0 0;
+	}
 }
 .gdb-form .gdb-check-label,
 .gdb-check-options > label {

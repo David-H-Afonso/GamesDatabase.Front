@@ -645,6 +645,11 @@ class SteamService {
 		return customFetch<SteamAchievementProgress>(base.achievementProgress(gameId), { signal })
 	}
 
+	/** SteamDB's rating, calculated from Steam's reviews. Null when the game has too few of them. */
+	async getSteamDbRating(appId: number, signal?: AbortSignal): Promise<{ rating: number | null; reviewCount: number }> {
+		return customFetch(base.steamDbRating(appId), { signal, timeout: 15000 })
+	}
+
 	async getAppArtwork(appId: number, signal?: AbortSignal, role?: GameArtworkRole): Promise<SteamArtwork> {
 		if (!Number.isSafeInteger(appId) || appId <= 0 || appId > 2147483647) throw new RangeError('Invalid Steam App ID')
 		const result = await customFetch<SteamArtwork>(base.appArtwork(appId), { signal, timeout: 15000, ...(role ? { params: { role } } : {}) })

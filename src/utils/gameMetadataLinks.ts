@@ -4,7 +4,9 @@ export const metadataCriticUrl = (provider: string | null | undefined, url: unkn
 	url.length <= 600 &&
 	(provider === 'Metacritic'
 		? /^https:\/\/www\.metacritic\.com\/game\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/){1,2}(?:\?platform=[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(url)
-		: provider === 'OpenCritic' && /^https:\/\/opencritic\.com\/game\/[1-9][0-9]*\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url))
+		: provider === 'SteamDB'
+			? /^https:\/\/steamdb\.info\/app\/[1-9]\d*\/$/.test(url)
+			: provider === 'OpenCritic' && /^https:\/\/opencritic\.com\/game\/[1-9][0-9]*\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url))
 
 /** Public provenance pages, never API endpoints or credential-bearing URLs. */
 export const metadataSourceUrl = (url: string): string | undefined =>

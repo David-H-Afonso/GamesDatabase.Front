@@ -117,7 +117,7 @@ describe('Reported collection UI regressions', () => {
 	it('keeps only the outer focus ring in playlist search', () => {
 		cy.visit('/playlists/7')
 		cy.get('.playlist-add').click()
-		expectSingleSearchRing('.playlist-search>input')
+		expectSingleSearchRing('.gdb-game-chooser .game-filters-chips__search-control>input')
 	})
 
 	for (const width of [1440, 390])

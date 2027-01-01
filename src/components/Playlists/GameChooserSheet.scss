@@ -1,0 +1,126 @@
+.gdb-game-chooser__filters {
+	// The same search and filters as the Library, always at hand while the list scrolls.
+	position: sticky;
+	top: var(--gdb-sheet-head-height, 0);
+	z-index: 2;
+	margin: -24px -24px 0;
+	padding: 20px 24px 12px;
+	background: var(--gdb-surface);
+
+	.game-filters-chips {
+		margin: 0;
+	}
+	.game-filters-chips__top {
+		gap: 10px;
+	}
+	.game-filters-chips__search-control > kbd {
+		display: none;
+	}
+}
+.gdb-game-chooser__list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0 -12px;
+	padding: 0;
+	list-style: none;
+
+	:is(label, button) {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		min-height: 68px;
+		margin: 0;
+		padding: 8px 12px;
+		border: 0;
+		border-radius: var(--gdb-radius-md);
+		background: transparent;
+		color: var(--gdb-text);
+		font: 450 14px/1.45 var(--gdb-body);
+		text-align: left;
+		cursor: pointer;
+	}
+	label:has(input:checked:not(:disabled)) {
+		background: var(--gdb-accent-soft);
+	}
+	:is(label[data-disabled], button:disabled) {
+		cursor: default;
+
+		> :not(em) {
+			opacity: 0.5;
+		}
+	}
+	:is(label:has(input:focus-visible), button:focus-visible) {
+		outline: 2px solid var(--gdb-accent);
+		outline-offset: -2px;
+	}
+	input {
+		flex-shrink: 0;
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		outline: 0;
+		accent-color: var(--gdb-accent);
+		cursor: inherit;
+	}
+	em {
+		flex-shrink: 0;
+		color: var(--gdb-accent);
+		font: 450 13px/1.5 var(--gdb-body);
+	}
+	:is([data-disabled], :disabled) > em {
+		color: var(--gdb-secondary);
+	}
+}
+@media (max-width: 800px) {
+	.gdb-game-chooser__filters {
+		margin: -22px -20px 0;
+		padding: 20px 20px 12px;
+
+		// On a phone the order fills its line, as there is no view to choose beside it.
+		&.gallery-app .game-filters-chips__top.game-filters-chips__top .game-filters-chips__field--sort {
+			grid-column: 2 / -1;
+			max-width: none;
+		}
+		&.gallery-app .game-filters-chips__field--sort > .game-filters-chips__select-pill {
+			max-width: none;
+		}
+	}
+	.gdb-game-chooser__list {
+		margin: 0 -10px;
+
+		:is(label, button) {
+			padding: 8px 10px;
+		}
+	}
+}
+.gdb-game-chooser__name {
+	flex: 1;
+	min-width: 0;
+
+	strong {
+		display: block;
+		font-weight: 550;
+		overflow-wrap: anywhere;
+	}
+	small {
+		color: var(--gdb-secondary);
+		font-size: var(--gdb-font-sm);
+	}
+}
+.gdb-game-chooser__status {
+	padding: 24px 0;
+	color: var(--gdb-secondary);
+	font: 450 14px/1.6 var(--gdb-body);
+}
+.gdb-game-chooser__more {
+	display: flex;
+	justify-content: center;
+	padding: 12px 0;
+}
+@media (hover: hover) and (pointer: fine) {
+	.gdb-game-chooser__list :is(label:not([data-disabled]), button:not(:disabled)):hover {
+		background: var(--gdb-raised);
+	}
+}

@@ -118,19 +118,74 @@ describe('compact multi-create drafts and retry receipts', () => {
 		expect(calls.import).not.toHaveBeenCalled()
 		expect(calls.autofill).not.toHaveBeenCalled()
 	})
-	it('keeps the typed titles when the sheet is closed without cancelling', async () => {
+	it('opens empty after closing with one title', async () => {
+		const { user, sheet } = await open()
+		await user.type(sheet().getByRole('textbox', { name: 'Title' }), 'Left behind')
+		await user.click(sheet().getByRole('button', { name: 'Close' }))
+		await user.click(screen.getByRole('button', { name: 'Add game' }))
+		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('')
+	})
+	it('asks before throwing away several titles, and opens empty afterwards', async () => {
 		const { user, sheet } = await open()
 		await user.type(sheet().getByRole('textbox', { name: 'Title' }), 'First title')
 		await user.click(sheet().getByRole('button', { name: 'Add another row' }))
 		await user.type(sheet().getAllByRole('textbox', { name: 'Title' })[1], 'Second title')
 		await user.click(sheet().getByRole('button', { name: 'Close' }))
-		await user.click(screen.getByRole('button', { name: 'Add game' }))
+		await user.click(screen.getByRole('button', { name: i18n.t('common.keepEditing') }))
 		expect(
 			sheet()
 				.getAllByRole('textbox', { name: 'Title' })
 				.map((input) => (input as HTMLInputElement).value)
 		).toEqual(['First title', 'Second title'])
+		await user.click(sheet().getByRole('button', { name: 'Cancel' }))
+		await user.click(screen.getByRole('button', { name: i18n.t('common.discard') }))
+		await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add game' })).not.toBeInTheDocument())
+		await user.click(screen.getByRole('button', { name: 'Add game' }))
+		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('')
 		expect(calls.create).not.toHaveBeenCalled()
+	})
+	it('keeps the results already shown in their place when the store answers', async () => {
+		let resolve!: (value: unknown[]) => void
+		calls.library.mockResolvedValue([{ appId: 10, name: 'Imported from my library', playtimeForever: 60 }])
+		calls.search.mockImplementation(() => new Promise((yes) => (resolve = yes)))
+		const { user, sheet } = await open()
+		await user.click(sheet().getByRole('button', { name: 'Search Steam' }))
+		await user.type(sheet().getByRole('textbox', { name: 'Title' }), 'Imported')
+		const mine = await sheet().findByRole('button', { name: /Imported from my library/ })
+		await waitFor(() => expect(calls.search).toHaveBeenCalled())
+		await act(async () =>
+			resolve([
+				{ appId: 570, name: 'Imported' },
+				{ appId: 10, name: 'Imported from my library' },
+			])
+		)
+		const names = within(sheet().getByRole('group', { name: 'Steam results' }))
+			.getAllByRole('button')
+			.map((button) => button.textContent)
+		expect(names[0]).toMatch(/^Imported from my library/)
+		expect(names[1]).toMatch(/^Imported/)
+		expect(names).toHaveLength(2)
+		expect(mine).toBeInTheDocument()
+	})
+	it('sets the same status and tags for every game of the batch, also the ones added later', async () => {
+		const { user, sheet, store } = await open()
+		act(() => {
+			store.dispatch({ type: 'gamePlayWith/fetchActivePlayWithOptions/fulfilled', payload: [{ id: 3, name: 'Friends', color: '#888888', isActive: true }] })
+		})
+		await user.type(sheet().getByRole('textbox', { name: 'Title' }), 'First fixture')
+		expect(sheet().queryByText(/Same for/)).not.toBeInTheDocument()
+		await user.click(sheet().getByRole('button', { name: 'Add another row' }))
+		await user.type(sheet().getAllByRole('textbox', { name: 'Title' })[1], 'Second fixture')
+		await user.click(sheet().getByText('Same for the 2 games'))
+		const shared = within(document.querySelector<HTMLElement>('.gdb-create-shared')!)
+		await user.selectOptions(shared.getByRole('combobox', { name: 'Status' }), '1')
+		await user.click(shared.getByRole('button', { name: /Play with/ }))
+		await user.click(await screen.findByText('Friends'))
+		await user.click(sheet().getByRole('button', { name: 'Add another row' }))
+		await user.type(sheet().getAllByRole('textbox', { name: 'Title' })[2], 'Third fixture')
+		await user.click(sheet().getByRole('button', { name: 'Add 3 games' }))
+		await waitFor(() => expect(calls.create).toHaveBeenCalledTimes(3))
+		calls.create.mock.calls.forEach(([payload]) => expect(payload).toMatchObject({ statusId: 1, playWithIds: [3] }))
 	})
 	it('cancels a late Steam search when switched off and retains the manual title', async () => {
 		let resolve!: (value: unknown[]) => void
@@ -209,7 +264,7 @@ describe('compact multi-create drafts and retry receipts', () => {
 		await user.click(sheet.getByRole('button', { name: 'Add game' }))
 		await waitFor(() => expect(calls.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Keep my draft', statusId: 8 })))
 	})
-	it('preserves a closed draft, partial success and the failed row UUID; retries only unfinished rows', async () => {
+	it('asks before closing with a failed row, preserves partial success and the failed row UUID; retries only unfinished rows', async () => {
 		let secondAttempt = 0
 		calls.create.mockImplementation(async ({ name }) => {
 			if (name === 'Second fixture' && ++secondAttempt === 1) throw new Error('Fixture failure')
@@ -224,7 +279,7 @@ describe('compact multi-create drafts and retry receipts', () => {
 		expect(sheet().getByText('First fixture', { selector: 'strong' })).toBeInTheDocument()
 		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('Second fixture')
 		await user.click(sheet().getByRole('button', { name: 'Cancel' }))
-		await user.click(screen.getByRole('button', { name: 'Add game' }))
+		await user.click(screen.getByRole('button', { name: i18n.t('common.keepEditing') }))
 		expect(sheet().getByRole('textbox', { name: 'Title' })).toHaveValue('Second fixture')
 		await user.click(sheet().getByRole('button', { name: 'Retry unfinished (1)' }))
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add game' })).not.toBeInTheDocument())

@@ -41,7 +41,7 @@ describe('Game CRUD journeys — unified editor', () => {
 		})
 		cy.get('dialog.gdb-game-sheet[open]').should('contain.text', 'Compact fixture')
 	})
-	it('retains the successful batch receipt and retries only the unfinished UUID after reopening', () => {
+	it('retains the successful batch receipt and asks before closing, and retries only the unfinished UUID', () => {
 		const payloads: Array<{ name: string; creationRequestId: string }> = []
 		let secondAttempts = 0
 		cy.intercept('POST', `${API}/games`, (request) => {
@@ -65,7 +65,7 @@ describe('Game CRUD journeys — unified editor', () => {
 		cy.get('dialog.gdb-create-game-sheet')
 			.contains('button', /^Cancel$/)
 			.click()
-		cy.get('.gdb-header__add').click()
+		cy.contains('button', 'Keep editing').click()
 		cy.get('.gdb-create-name').should('have.value', 'Second batch fixture')
 		cy.get('dialog.gdb-create-game-sheet')
 			.contains('button', /^Retry unfinished \(1\)$/)

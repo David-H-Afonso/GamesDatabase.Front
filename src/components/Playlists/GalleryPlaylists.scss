@@ -442,76 +442,6 @@
 	color: var(--gdb-secondary);
 	margin: 0 0 18px !important;
 }
-.playlist-search-area {
-	position: relative;
-	min-width: 0;
-}
-.playlist-search {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	min-height: 46px;
-	padding: 0 12px;
-	border: 1px solid var(--gdb-control);
-	border-radius: var(--gdb-radius-md);
-	background: var(--gdb-input);
-	color: var(--gdb-secondary);
-}
-.playlist-search > svg {
-	height: 18px;
-	width: 18px;
-	flex-shrink: 0;
-}
-.playlist-search > input {
-	width: 100%;
-	min-width: 0;
-	min-height: 44px;
-	padding: 0;
-	border: 0;
-	outline: 0;
-	background: transparent;
-	color: var(--gdb-text);
-	font: 450 16px/1.5 var(--gdb-body);
-}
-.playlist-search-results {
-	display: flex;
-	flex-direction: column;
-	margin-top: 16px;
-	color: var(--gdb-text);
-}
-.playlist-search-results > button {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-height: 70px;
-	width: 100%;
-	margin: 0;
-	padding: 10px 0;
-	border: 0;
-	border-bottom: 1px solid var(--gdb-subtle-line);
-	background: transparent;
-	color: inherit;
-	text-align: left;
-	cursor: pointer;
-	font: 550 14px/1.5 var(--gdb-body);
-}
-.playlist-search-results > button > span:nth-child(2) {
-	min-width: 0;
-	flex: 1;
-}
-.playlist-search-results small {
-	font: 450 12px var(--gdb-body);
-	color: var(--gdb-accent);
-}
-.playlist-search-results > button:disabled {
-	opacity: 0.5;
-	cursor: default;
-}
-.playlist-search-results__status {
-	padding: 24px 0;
-	font: 450 14px/1.6 var(--gdb-body);
-	color: var(--gdb-secondary);
-}
 .gdb-playlist-editor {
 	width: min(650px, 100vw);
 }
@@ -563,8 +493,8 @@
 	overflow-wrap: anywhere;
 }
 @media (hover: hover) and (pointer: fine) {
-	.playlist-search-results > button:not(:disabled):hover {
-		background: var(--gdb-raised);
+	.playlist-game--row:hover {
+		background: var(--gdb-surface);
 	}
 	.playlist-game__toolbar {
 		opacity: 0;

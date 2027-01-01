@@ -41,6 +41,8 @@ interface Props {
 	selecting?: boolean
 	onToggleSelection?: () => void
 	onToggleColumns?: () => void
+	/** The list loads more as it scrolls, so it has no page size to choose. */
+	endless?: boolean
 }
 
 type PopoverKey = 'platform' | 'playWith' | 'status' | 'playedStatus' | 'grades' | 'years' | 'replay' | 'duration' | 'steam' | 'price' | 'favorite' | 'criticProvider' | 'excluded'
@@ -101,6 +103,7 @@ const GameFiltersChips: React.FC<Props> = ({
 	onBulkExport,
 	selecting = false,
 	onToggleSelection,
+	endless = false,
 }) => {
 	const [openPopover, setOpenPopover] = useState<PopoverKey | null>(null)
 	const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
@@ -796,23 +799,25 @@ const GameFiltersChips: React.FC<Props> = ({
 								<span>{t('gallery.library.hoursUnit')}</span>
 							</span>
 						</label>
-						<label>
-							{t('home.filters.pageSize')}
-							<select
-								aria-label={t('home.filters.pageSize')}
-								value={filters.pageSize ?? ''}
-								onChange={(event) => setFilters({ pageSize: event.target.value ? Number(event.target.value) : undefined })}>
-								<option value=''>{t('home.filters.defaultPageSize', { size: GALLERY_PAGE_SIZE })}</option>
-								{filters.pageSize && ![10, 25, 50, 100, 200].includes(filters.pageSize) && (
-									<option value={filters.pageSize}>{t('home.filters.gamesPerPage', { size: filters.pageSize })}</option>
-								)}
-								{[10, 25, 50, 100, 200].map((size) => (
-									<option key={size} value={size}>
-										{t('home.filters.gamesPerPage', { size })}
-									</option>
-								))}
-							</select>
-						</label>
+						{!endless && (
+							<label>
+								{t('home.filters.pageSize')}
+								<select
+									aria-label={t('home.filters.pageSize')}
+									value={filters.pageSize ?? ''}
+									onChange={(event) => setFilters({ pageSize: event.target.value ? Number(event.target.value) : undefined })}>
+									<option value=''>{t('home.filters.defaultPageSize', { size: GALLERY_PAGE_SIZE })}</option>
+									{filters.pageSize && ![10, 25, 50, 100, 200].includes(filters.pageSize) && (
+										<option value={filters.pageSize}>{t('home.filters.gamesPerPage', { size: filters.pageSize })}</option>
+									)}
+									{[10, 25, 50, 100, 200].map((size) => (
+										<option key={size} value={size}>
+											{t('home.filters.gamesPerPage', { size })}
+										</option>
+									))}
+								</select>
+							</label>
+						)}
 						<label className='gdb-check-label gdb-filter-favorites gdb-star-toggle'>
 							<input type='checkbox' checked={filters.favorite === true} onChange={(event) => setFilters({ favorite: event.target.checked ? true : undefined })} />
 							<span>{t('gallery.library.onlyFavorites')}</span>

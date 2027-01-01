@@ -9,6 +9,7 @@ import { DiscardDialog, LeaveGuard } from '@/components/elements/DiscardChanges/
 import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 import { CollectionIcon } from './CollectionIcon'
 import { GameResearchLink } from './GameResearchLink'
+import { SteamDbRating } from './SteamDbRating'
 import { GameArtworkPreview } from './GameArtworkPreview'
 import { GameArtworkAlternativeSearch } from './GameArtworkAlternativeSearch'
 import { useSteamArtworkDraft } from '@/hooks/useSteamArtworkDraft'
@@ -467,6 +468,9 @@ export const CollectionGameEditor = ({
 									))}
 								</select>
 							</label>
+							{validAppId && (
+								<SteamDbRating appId={Number(draft.steamAppId)} onRating={(rating) => setDraft((current) => ({ ...current, critic: String(rating), criticProvider: 'SteamDB' }))} />
+							)}
 							{input('story', t('gallery.detail.story'), 'number', { min: 0, step: 1 })}
 							{input('completion', t('gallery.detail.completionist'), 'number', { min: 0, step: 1 })}
 							<div className='gdb-editor-readonly'>

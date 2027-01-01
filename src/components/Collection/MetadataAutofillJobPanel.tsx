@@ -17,25 +17,28 @@ export const MetadataAutofillJobBanner = ({ observer }: { observer: MetadataJobO
 	if (observer.noticeHidden) return null
 	if (!job && !observer.busy && !observer.error) return null
 	if (!job && observer.error === 'unsupported') return null // Account activity exposes the upgrade message on demand.
+	// Once it ends, one line is enough: the details are one tap away.
+	const help =
+		observer.error && observer.error !== 'unsupported'
+			? t('metadata.jobs.connectionHint')
+			: job?.state === 'cancelling'
+				? t('metadata.jobs.cancellingHelp')
+				: job?.active
+					? t('metadata.jobs.backgroundHelp')
+					: ''
 	return (
-		<section className='gdb-metadata-job-notice' aria-label={t('metadata.jobs.activity')} data-state={job?.state ?? 'starting'}>
+		<section className='gdb-metadata-job-notice' aria-label={t('metadata.jobs.activity')} data-state={job?.state ?? 'starting'} data-finished={(job && !job.active) || undefined}>
 			<CollectionIcon name={job?.active ? 'auto' : job ? 'check' : 'clock'} />
 			<div className='gdb-metadata-job-notice__copy'>
 				<p role='status' aria-live='polite' aria-atomic='true'>
 					<strong>{t('metadata.jobs.activity')}</strong>
-					<span>{job ? t(`metadata.jobs.states.${job.state}`) : t(observer.starting ? 'metadata.jobs.starting' : 'metadata.jobs.statusUnknown')}</span>
+					{job?.state !== 'completed' && (
+						<span>{job ? t(`metadata.jobs.states.${job.state}`) : t(observer.starting ? 'metadata.jobs.starting' : 'metadata.jobs.statusUnknown')}</span>
+					)}
 					{job && <b>{t('metadata.jobs.progress', progressValues(job))}</b>}
 				</p>
-				<small>
-					{observer.error && observer.error !== 'unsupported'
-						? t('metadata.jobs.connectionHint')
-						: job?.state === 'cancelling'
-							? t('metadata.jobs.cancellingHelp')
-							: job?.active
-								? t('metadata.jobs.backgroundHelp')
-								: t('metadata.jobs.finishedHelp')}
-				</small>
-				{job && <progress max={job.totalGames} value={job.processedGames} aria-label={t('metadata.jobs.progress', progressValues(job))} />}
+				{help && <small>{help}</small>}
+				{job?.active && <progress max={job.totalGames} value={job.processedGames} aria-label={t('metadata.jobs.progress', progressValues(job))} />}
 			</div>
 			<div className='gdb-metadata-job-notice__actions'>
 				<button

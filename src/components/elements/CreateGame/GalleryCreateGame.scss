@@ -1,19 +1,17 @@
 .gdb-sheet.gdb-create-game-sheet {
+	// Hung from the top: when the results arrive it only grows downwards.
+	--gdb-create-top: 9dvh;
 	inset: 0;
-	margin: auto;
+	margin: var(--gdb-create-top) auto auto;
 	width: min(620px, calc(100vw - 40px));
 	height: fit-content;
-	max-height: calc(100dvh - 48px);
+	max-height: calc(100dvh - var(--gdb-create-top) - 24px);
 	border: 1px solid var(--gdb-line);
 	border-radius: var(--gdb-radius-lg);
-	overflow: hidden;
-}
-.gdb-create-game-sheet[open] {
-	display: flex;
-	flex-direction: column;
+	// The whole sheet scrolls, with the pointer anywhere on it.
+	overflow: auto;
 }
 .gdb-create-game-sheet > .gdb-sheet__head {
-	position: static;
 	align-items: center;
 	padding: 12px 20px;
 	gap: 12px;
@@ -25,12 +23,8 @@
 }
 .gdb-create-game-sheet > .gdb-sheet__body {
 	padding: 20px;
-	min-height: 0;
-	overflow: auto;
-	overscroll-behavior: contain;
 }
 .gdb-create-game-sheet > .gdb-sheet__footer {
-	position: static;
 	padding: 12px 20px;
 	gap: 12px;
 }
@@ -260,7 +254,45 @@
 	background: var(--gdb-input);
 	max-width: 100%;
 	min-width: 0;
-	max-height: min(310px, 40dvh);
+	max-height: none;
+	overflow: visible;
+}
+// Room for the results from the first moment, so nothing below moves when they arrive.
+.gdb-create-game-sheet .steam-suggestions:not(.is-empty) {
+	min-height: 274px;
+}
+.gdb-create-shared {
+	border: 1px solid var(--gdb-subtle-line);
+	border-radius: var(--gdb-radius-md);
+}
+.gdb-create-shared > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 44px;
+	padding: 0 14px;
+	color: var(--gdb-text);
+	font: 500 14px/1.5 var(--gdb-body);
+	list-style: none;
+	cursor: pointer;
+}
+.gdb-create-shared > summary::-webkit-details-marker {
+	display: none;
+}
+.gdb-create-shared > summary > .gdb-icon {
+	width: 17px;
+	height: 17px;
+	color: var(--gdb-secondary);
+}
+.gdb-create-shared[open] > summary > .gdb-icon {
+	transform: rotate(180deg);
+}
+.gdb-create-shared > .gdb-create-options {
+	margin: 0;
+	padding-top: 4px;
+	border: 0;
+	background: transparent;
 }
 .gdb-create-game-sheet .steam-suggestion {
 	min-height: 60px;
@@ -311,10 +343,8 @@
 }
 @media (max-width: 650px) {
 	.gdb-sheet.gdb-create-game-sheet {
-		inset: 0;
-		margin: auto;
+		--gdb-create-top: 12px;
 		width: calc(100vw - 24px);
-		height: fit-content;
 		max-height: calc(100dvh - 24px);
 		border-radius: var(--gdb-radius-lg);
 	}
@@ -353,5 +383,13 @@
 	}
 	.gdb-create-game-sheet .steam-suggestion__meta {
 		font-size: var(--gdb-font-md);
+	}
+}
+// The tags picker looks like the fields next to it.
+.gdb-create-game-sheet .gdb-create-options .gdb-picker__label {
+	font-size: var(--gdb-font-sm);
+
+	@media (max-width: 650px) {
+		font-size: var(--gdb-font-lg);
 	}
 }

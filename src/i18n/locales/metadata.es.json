@@ -23,7 +23,6 @@
 	"artworkPreferenceFailed": "No se ha podido guardar esta preferencia. La alternativa no se ha ocultado.",
 	"criticPlatformScope": "Es la nota que publica Deku Deals para su edición; la plataforma puede diferir de tu copia. Revísala antes de sustituir una nota específica de plataforma.",
 	"accountDefault": "Predeterminado de la cuenta",
-	"steamDbNotAutomated": "SteamDB no permite scraping automatizado. Se omite sin eludir restricciones y se usa OpenCritic atribuido cuando está disponible.",
 	"criticUnavailable": "No hay una nota de crítica verificada en las fuentes admitidas. Se conserva la guardada.",
 	"platformCriticSourceUnavailable": "No se ha podido consultar Wikipedia para la nota de tu plataforma. Se conserva la guardada.",
 	"criticSourceUnavailable": "La fuente de crítica no está disponible. Se conserva la nota guardada y no se eluden restricciones de acceso.",
@@ -38,6 +37,7 @@
 	"chooseDurationIdentity": "Elige el juego o la edición correspondientes de Deku Deals para consultar sus datos. No se selecciona automáticamente un título parecido.",
 	"looking": "Buscando información…",
 	"review": {
+		"steamDbRating": "Calculada con la fórmula de SteamDB y las reseñas de Steam",
 		"looking": "Buscando en Steam, Wikipedia, Wikidata y Deku Deals…",
 		"mode": "Qué rellenar",
 		"onlyMissing": "Solo lo que falta",
@@ -135,7 +135,6 @@
 		"progress": "{{done}} de {{total}} procesados",
 		"backgroundHelp": "Continúa en el servidor aunque cierres esta página. Puedes seguir usando la aplicación.",
 		"connectionHint": "No se ha podido actualizar el estado. Un lote ya aceptado continúa en el servidor.",
-		"finishedHelp": "Puedes cerrar u ocultar el aviso aunque queden juegos por revisar. Los resultados siguen en el historial.",
 		"cancellingHelp": "Se detendrá sin deshacer lo guardado; una escritura que ya haya comenzado puede terminar.",
 		"details": "Ver detalles",
 		"cancel": "Cancelar autorrellenado",
