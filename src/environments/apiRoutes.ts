@@ -6,6 +6,7 @@ export const apiRoutes = {
 	home: { config: '/home/config', resolve: '/home/rows/resolve', games: (id: string) => `/home/rows/${encodeURIComponent(id)}/games` },
 	collection: {
 		statistics: '/collection/statistics',
+		playSessions: '/collection/play-sessions',
 		games: '/collection/games',
 		goty: '/collection/goty',
 		gotyYear: (year: number) => `/collection/goty/${year}`,
@@ -27,6 +28,7 @@ export const apiRoutes = {
 		base: '/games',
 		summary: '/games/summary',
 		byId: (id: number) => `/games/${id}`,
+		playSessions: (id: number) => `/games/${id}/play-sessions`,
 		status: (id: number) => `/games/${id}/status`,
 		create: '/games',
 		update: (id: number) => `/games/${id}`,

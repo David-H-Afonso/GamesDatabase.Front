@@ -15,12 +15,13 @@ import { CollectionSegmentedControl } from './CollectionSegmentedControl'
 import { CollectionGamePicker, type CollectionPickerQuery } from './CollectionGamePicker'
 import { GameArtwork } from './GameArtwork'
 import { SteamReplay } from './SteamReplay'
+import { PlaySessionStatistics } from './PlaySessionStatistics'
 import { PlaylistAddSheet } from '@/components/Playlists/PlaylistAddSheet'
 import { collectionMonth, effectivePlaytime, formatCollectionDate, formatCollectionNumber, playtimeSourceKey } from '@/utils/collectionFormatting'
 import './CollectionStatistics.scss'
 import { useCollectionDetails } from './collectionDetailsContext'
 
-const tabs = ['overview', 'year', 'replay', 'achievements', 'completion', 'time', 'ranking', 'developers'] as const
+const tabs = ['overview', 'sessions', 'year', 'replay', 'achievements', 'completion', 'time', 'ranking', 'developers'] as const
 type Tab = (typeof tabs)[number]
 interface Picker {
 	title: string
@@ -36,7 +37,7 @@ export default function CollectionStatistics() {
 	const username = useAppSelector((state) => state.auth.user?.username)
 	const tab = tabs.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : 'overview'
 	const rawYear = Number(params.get('year')),
-		year = Number.isInteger(rawYear) && rawYear >= 1900 && rawYear <= 2100 ? rawYear : new Date().getUTCFullYear()
+		year = Number.isInteger(rawYear) && rawYear >= 1900 && rawYear <= 2100 ? rawYear : tab === 'sessions' ? new Date().getFullYear() : new Date().getUTCFullYear()
 	const rawMonth = Number(params.get('month')),
 		month = Number.isInteger(rawMonth) && rawMonth >= 1 && rawMonth <= 12 ? rawMonth : undefined
 	const dateKind = params.get('dates') === 'started' ? 'started' : 'finished',
@@ -74,10 +75,12 @@ export default function CollectionStatistics() {
 	const dataMonth = tab === 'overview' ? undefined : month,
 		dataDateKind = dateKind,
 		dataAllRanking = tab === 'ranking' && allRanking
-	const resource = useCollectionResource(`statistics:${year}:${dataMonth ?? ''}:${dataDateKind}:${dataAllRanking}`, (signal) =>
-		getCollectionStatistics({ year, month: dataMonth, dateKind: dataDateKind, allRanking: dataAllRanking }, signal)
+	const resource = useCollectionResource(
+		`statistics:${year}:${dataMonth ?? ''}:${dataDateKind}:${dataAllRanking}`,
+		(signal) => getCollectionStatistics({ year, month: dataMonth, dateKind: dataDateKind, allRanking: dataAllRanking }, signal),
+		tab !== 'sessions'
 	)
-	const selections = useCollectionResource('personal-goty', (signal) => getGotySelections(signal))
+	const selections = useCollectionResource('personal-goty', (signal) => getGotySelections(signal), tab !== 'sessions')
 	const gotyId = selections.data?.selections[year]
 	const goty = useCollectionResource(`goty-game:${gotyId}`, (signal) => getGameById(gotyId!, signal), Boolean(gotyId))
 	const completion = useCollectionResource(
@@ -805,7 +808,7 @@ export default function CollectionStatistics() {
 	)
 	const dated = tab === 'overview' || tab === 'year' || tab === 'achievements' || (tab === 'ranking' && !allRanking)
 	return (
-		<section className='gdb-page gdb-statistics-page' aria-busy={resource.loading || (tab === 'completion' && completion.loading)}>
+		<section className='gdb-page gdb-statistics-page' aria-busy={(tab !== 'sessions' && resource.loading) || (tab === 'completion' && completion.loading)}>
 			<div className='gdb-page-heading'>
 				<div className='gdb-page-title'>
 					<h1>{t('gallery.statistics.title')}</h1>
@@ -832,7 +835,7 @@ export default function CollectionStatistics() {
 			<nav ref={navigation} className='gdb-statistics-navigation' aria-label={t('gallery.statistics.title')}>
 				{tabs.map((value) => (
 					<button type='button' key={value} aria-current={tab === value ? 'page' : undefined} onClick={() => changeTab(value)}>
-						{t(`gallery.statistics.${value}`)}
+						{t(value === 'sessions' ? 'entryflows.playSessions.tab' : `gallery.statistics.${value}`)}
 					</button>
 				))}
 			</nav>
@@ -846,7 +849,7 @@ export default function CollectionStatistics() {
 					)}
 				</div>
 			)}
-			{tab !== 'replay' && resource.error && data && (
+			{tab !== 'replay' && tab !== 'sessions' && resource.error && data && (
 				<p className='gdb-error' role='alert'>
 					{t('gallery.common.loadError')}{' '}
 					<button type='button' className='gdb-text-button' onClick={invalidateCollection}>
@@ -854,7 +857,14 @@ export default function CollectionStatistics() {
 					</button>
 				</p>
 			)}
-			{tab === 'replay' ? (
+			{tab === 'sessions' ? (
+				<PlaySessionStatistics
+					year={year}
+					month={month ?? (year === new Date().getFullYear() ? new Date().getMonth() + 1 : 12)}
+					setMonth={(nextYear, nextMonth) => setQuery({ year: nextYear, month: nextMonth })}
+					onOpen={setGame}
+				/>
+			) : tab === 'replay' ? (
 				<SteamReplay onOpen={setGame} />
 			) : resource.error && !data ? (
 				<div className='gdb-empty'>

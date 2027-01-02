@@ -8,6 +8,8 @@ const API_BASE = 'https://localhost:7245/api'
  * Override in individual tests with `server.use(...)` for specific scenarios.
  */
 export const handlers = [
+	http.get(`${API_BASE}/games/:id/play-sessions`, () => HttpResponse.json({ totalSeconds: 0, sessions: [] })),
+	http.get(`${API_BASE}/collection/play-sessions`, () => HttpResponse.json({ totalSeconds: 0, playedDays: 0, sessionCount: 0, longest: null, firstMonth: null, days: [], games: [] })),
 	// GDB Companion is off by default.
 	http.get(/\/api\/integrations\/companion\/v1\/devices$/, () => new HttpResponse(null, { status: 404 })),
 	// ─── Games ───────────────────────────────────────────────

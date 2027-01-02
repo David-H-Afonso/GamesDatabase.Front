@@ -1,4 +1,28 @@
 {
+	"playSessions": {
+		"tab": "Sessions",
+		"empty": "No sessions yet. GDB Companion sends them from your PC.",
+		"played": "Played in sessions",
+		"last": "Last played",
+		"today": "Today",
+		"yesterday": "Yesterday",
+		"underMinute": "less than 1 min",
+		"noEnd": "No end time",
+		"steamShortcut": "Steam shortcut",
+		"merged": "Seen by {{sources}}, counted once",
+		"previousMonth": "Previous month",
+		"nextMonth": "Next month",
+		"steamNote": "These hours are not added to Steam's.",
+		"timePlayed": "Time played",
+		"playedDays": "Days played",
+		"longest": "Longest session",
+		"chart": "See the time of each day",
+		"more": "See more sessions",
+		"emptyMonth": "No sessions this month.",
+		"monthGames": "Games this month",
+		"sessionCount_one": "{{count}} session",
+		"sessionCount_other": "{{count}} sessions"
+	},
 	"steam": {
 		"processing": "Processing Steam sign-in…",
 		"failed": "Steam sign-in could not be completed. Try again.",

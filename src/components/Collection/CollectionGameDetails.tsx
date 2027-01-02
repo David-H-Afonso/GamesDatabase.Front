@@ -7,6 +7,7 @@ import { useCollectionResource } from '@/hooks/useCollectionResource'
 import { getGameById, deleteGame } from '@/services/GamesService/GamesService'
 import { GameReplaysTab } from '@/components/elements/GameDetails/GameReplaysTab'
 import { GameHistoryTab } from '@/components/elements/GameDetails/GameHistoryTab'
+import { GameSessionsTab } from '@/components/elements/GameDetails/GameSessionsTab'
 import { SteamTab } from '@/components/elements/GameDetails/SteamTab'
 import { ConfirmDialog } from '@/components/elements/ConfirmDialog/ConfirmDialog'
 import { CollectionSheet } from './CollectionSheet'
@@ -31,7 +32,7 @@ interface Props {
 	closeDetails: () => void
 	onDelete?: (game: Game) => void
 }
-type Tab = 'info' | 'replays' | 'history' | 'steam'
+type Tab = 'info' | 'sessions' | 'replays' | 'history' | 'steam'
 
 export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }: Props) => {
 	const { t, i18n } = useTranslation(),
@@ -286,9 +287,9 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 					/>
 				)}
 				<nav className='gdb-detail-tabs' aria-label={t('gallery.detail.yourGame')}>
-					{(['info', 'replays', 'history', ...(game.steamAppId ? ['steam'] : [])] as Tab[]).map((value) => (
+					{(['info', 'sessions', 'replays', 'history', ...(game.steamAppId ? ['steam'] : [])] as Tab[]).map((value) => (
 						<button type='button' key={value} aria-current={activeTab === value ? 'page' : undefined} onClick={() => setTab(value)}>
-							{value === 'steam' ? 'Steam' : t(`game.details.tab${value[0].toUpperCase()}${value.slice(1)}`)}
+							{value === 'steam' ? 'Steam' : value === 'sessions' ? t('entryflows.playSessions.tab') : t(`game.details.tab${value[0].toUpperCase()}${value.slice(1)}`)}
 						</button>
 					))}
 				</nav>
@@ -432,6 +433,8 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 								</div>
 							</section>
 						</>
+					) : activeTab === 'sessions' ? (
+						<GameSessionsTab key={game.id} gameId={game.id} />
 					) : activeTab === 'replays' ? (
 						<GameReplaysTab gameId={game.id} gallery />
 					) : activeTab === 'history' ? (

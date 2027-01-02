@@ -1,0 +1,148 @@
+.gdb-play-sessions {
+	display: grid;
+	gap: 1.25rem;
+	min-width: 0;
+}
+
+.gdb-session-navigation {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	h2 {
+		margin: 0;
+	}
+	h2::first-letter {
+		text-transform: uppercase;
+	}
+}
+
+.gdb-session-metrics {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	> div {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+	span {
+		order: -1;
+		font-size: var(--gdb-font-sm);
+		color: var(--gdb-secondary);
+	}
+	strong {
+		margin-top: auto;
+		font: 500 20px/1.25 var(--gdb-display);
+	}
+}
+
+.gdb-session-month {
+	h3,
+	p,
+	details li {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin: 0;
+	}
+	h3 span::first-letter {
+		text-transform: uppercase;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	> ul > li {
+		display: grid;
+		grid-template-columns: 4rem minmax(0, 1fr);
+		gap: 1rem;
+		padding: 0.8rem 0;
+		border-bottom: 1px solid var(--gdb-line);
+		> strong::first-letter {
+			text-transform: uppercase;
+		}
+	}
+	b {
+		flex: none;
+		font-weight: 500;
+	}
+	div > small,
+	summary,
+	details li {
+		font-size: var(--gdb-font-sm);
+		color: var(--gdb-secondary);
+	}
+	details li {
+		padding: 0.25rem 0;
+	}
+}
+
+.gdb-session-month,
+.gdb-session-days {
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		cursor: pointer;
+		.gdb-icon {
+			flex: none;
+			width: 1rem;
+			height: 1rem;
+		}
+	}
+	details[open] > summary .gdb-icon,
+	&[open] > summary .gdb-icon {
+		transform: rotate(180deg);
+	}
+}
+
+.gdb-session-chart {
+	display: flex;
+	gap: 2px;
+	height: 10rem;
+	min-width: 0;
+	> div {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: end;
+		align-items: center;
+	}
+	i {
+		width: 100%;
+		min-height: 3px;
+		background: var(--gdb-accent);
+	}
+	i.is-empty {
+		min-height: 2px;
+		background: var(--gdb-line);
+	}
+	span {
+		flex: none;
+		height: 1.5rem;
+		font-size: var(--gdb-font-xs);
+	}
+}
+.gdb-play-sessions .gdb-period-metrics {
+	margin-bottom: 0;
+	small {
+		margin-inline: 0;
+	}
+}
+.gdb-session-days {
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.4rem 0;
+	}
+}
