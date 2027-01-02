@@ -14,6 +14,47 @@
 	"game": {
 		"loading": "Loading…"
 	},
+	"companion": {
+		"eyebrow": "Device connection",
+		"title": "Connect GDB Companion",
+		"deviceLabel": "PC requesting access:",
+		"connectingAs": "Connecting as",
+		"explanation": "Only the permissions listed below are requested for this PC.",
+		"permissionsTitle": "Requested permissions",
+		"securityNote": "Your password is not shared. This PC stays connected until it goes unused for a year or you remove it in Preferences.",
+		"deniedEyebrow": "Invalid request",
+		"invalidTitle": "This PC cannot be connected",
+		"restartNote": "Return to Companion and start the connection again.",
+		"deny": "Deny",
+		"allow": "Allow connection",
+		"denying": "Cancelling…",
+		"approving": "Connecting…",
+		"submitFailed": "The connection is unavailable or could not be completed. No redirect was made. Try again when Companion is enabled.",
+		"errors": {
+			"invalidRequest": "The connection request is incomplete or invalid.",
+			"invalidRedirect": "The return address must belong to this PC.",
+			"unsupportedScope": "The request includes an unsupported permission."
+		},
+		"scopes": {
+			"write": { "title": "Send play sessions", "description": "Allow this PC to send its play sessions to this account." },
+			"read": { "title": "Read play sessions", "description": "Allow this PC to read your session backup for restoration." },
+			"catalog": { "title": "Match games", "description": "Allow this PC to read the minimum catalogue information needed to identify games." },
+			"create": { "title": "Create games", "description": "Allow this PC to add a missing game to your library, only when you ask for it in the program." }
+		},
+		"devices": {
+			"title": "Connected PCs",
+			"description": "They send your play sessions with GDB Companion. Each one stays connected until it goes unused for a year or you remove it here.",
+			"empty": "No PC is connected. Open GDB Companion on your PC and press Connect.",
+			"dates": "Connected on {{connected}}, last used on {{used}}",
+			"remove": "Remove",
+			"removeNamed": "Remove {{name}}",
+			"confirmTitle": "Remove {{name}}?",
+			"confirmMessage": "That PC will stop sending sessions. Those already in GDB are kept, and you can connect it again.",
+			"removed": "{{name}} is no longer connected",
+			"removeError": "It could not be removed. Try again.",
+			"loadError": "The connected PCs could not be loaded."
+		}
+	},
 	"household": {
 		"connectionEyebrow": "Account connection",
 		"title": "Household wants to access games Database",

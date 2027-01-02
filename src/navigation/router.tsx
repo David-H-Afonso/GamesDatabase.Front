@@ -7,6 +7,7 @@ import { RouteError, NotFound } from '@/components/errors'
 import AdminFallback from './AdminFallback'
 import GameDeepLink from '@/components/Games/GameDeepLink'
 import { HouseholdConsent } from '@/components/Integrations/HouseholdConsent'
+import { CompanionConsent } from '@/components/Integrations/CompanionConsent'
 import CollectionHome from '@/components/Collection/CollectionHome'
 import HomeRowLibrary from '@/components/Collection/HomeRowLibrary'
 import CollectionFallback from './CollectionFallback'
@@ -132,6 +133,17 @@ const routes: RouteObject[] = [
 			<ProtectedRoute>
 				<EmptyLayout>
 					<HouseholdConsent />
+				</EmptyLayout>
+			</ProtectedRoute>
+		),
+		errorElement: <RouteError />,
+	},
+	{
+		path: '/integrations/companion/authorize',
+		element: (
+			<ProtectedRoute>
+				<EmptyLayout>
+					<CompanionConsent />
 				</EmptyLayout>
 			</ProtectedRoute>
 		),

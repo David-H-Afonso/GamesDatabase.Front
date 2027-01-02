@@ -627,7 +627,7 @@
 				"Game": "Games",
 				"GamePlayWithMapping": "Play with links",
 				"GameReplay": "Replays",
-				"GameHistoryEntry": "History",
+				"GameHistoryEntry": "History", "CompanionSession": "Play sessions",
 				"PlaylistGroup": "Playlist folders",
 				"Playlist": "Playlists",
 				"PlaylistItem": "Games in playlists",

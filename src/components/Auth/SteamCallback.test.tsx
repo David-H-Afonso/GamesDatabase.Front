@@ -16,6 +16,7 @@ vi.mock('@/navigation/router', () => ({ router: { navigate: vi.fn() } }))
 const BASE = 'https://localhost:7245/api'
 const CODE = '00000000-0000-4000-8000-000000000001'
 const HOUSEHOLD = '/integrations/household/authorize?client_id=household&state=synthetic-return-state'
+const COMPANION = '/integrations/companion/authorize?client_id=gdb-companion&state=synthetic-return-state&device_name=Fixture'
 const user = { id: 7, username: 'Synthetic Player', role: 'Standard' as const, isDefault: false, hasPassword: true }
 const labels = {
 	en: {
@@ -132,6 +133,25 @@ describe.each(['en', 'es'] as const)('SteamCallback entry flow (%s)', (language)
 		expect(store.getState().auth.isAuthenticated).toBe(true)
 		expect(store.getState().auth.user?.id).toBe(7)
 		expect(sessionStorage.getItem('householdAuthorizationReturnTo')).toBeNull()
+	})
+
+	it('returns to the Companion request after the real Steam exchange', async () => {
+		server.use(
+			http.get(`${BASE}/auth/steam/exchange/${CODE}`, () => HttpResponse.json({ token: 'fixture-session', refreshToken: null, userId: 7, username: user.username, role: user.role })),
+			http.get(`${BASE}/users/7`, () => HttpResponse.json(user))
+		)
+		sessionStorage.setItem('companionAuthorizationReturnTo', COMPANION)
+		renderCallback(`?code=${CODE}`)
+		await waitFor(() => expect(destination()).toBe(COMPANION))
+		expect(sessionStorage.getItem('companionAuthorizationReturnTo')).toBeNull()
+	})
+
+	it('does not forward a prefix lookalike or secret-bearing Companion return on Steam failure', async () => {
+		sessionStorage.setItem('companionAuthorizationReturnTo', '/integrations/companion/authorize?code_verifier=synthetic-secret')
+		sessionStorage.setItem('householdAuthorizationReturnTo', '/integrations/household/authorize-other?state=fixture')
+		renderCallback('?error=invalid_nonce')
+		await waitFor(() => expect(destination()).toMatch(/^\/login\?/))
+		expect(new URLSearchParams(destination().split('?')[1]).has('returnTo')).toBe(false)
 	})
 
 	it('links the synthetic profile without exchanging a login code and retains the settings destination', async () => {

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAppSelector } from '@/store/hooks'
 import { selectIsAuthenticated, selectCurrentUser } from '@/store/features/auth/selector'
+import { safeCompanionReturn } from './integrationReturn'
 
 interface ProtectedRouteProps {
 	children: ReactNode
@@ -16,7 +17,7 @@ export const ProtectedRoute = ({ children, adminOnly = false }: ProtectedRoutePr
 
 	if (!isAuthenticated) {
 		// Redirect to login, preserving the intended destination
-		const returnTo = `${location.pathname}${location.search}`
+		const returnTo = safeCompanionReturn(location.pathname, location.search)
 		return <Navigate to={`/login?${new URLSearchParams({ returnTo })}`} state={{ from: location }} replace />
 	}
 

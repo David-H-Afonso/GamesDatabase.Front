@@ -8,6 +8,7 @@ import { selectRecentUsers } from '@/store/features/recentUsers/selector'
 import { RecentUsersList } from './RecentUsersList'
 import { environment } from '@/environments'
 import { userService } from '@/services/UserService/UserService'
+import { companionConsentPath, safeCompanionReturn, saveIntegrationReturn } from './integrationReturn'
 import './Login.scss'
 
 const STEAM_ICON_URL = `${import.meta.env.BASE_URL}platform-icons/steam.png`
@@ -34,7 +35,10 @@ export const Login = () => {
 	const queryReturnTo = searchParams.get('returnTo')
 	const stateReturnTo = routeState?.from?.pathname ? `${routeState.from.pathname}${routeState.from.search ?? ''}` : null
 	const requestedReturnTo = queryReturnTo ?? stateReturnTo
-	const returnTo = requestedReturnTo?.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/'
+	const candidate = requestedReturnTo?.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/'
+	const returnTo = candidate.split('?')[0] === companionConsentPath
+		? safeCompanionReturn(companionConsentPath, candidate.includes('?') ? candidate.slice(candidate.indexOf('?')) : '')
+		: candidate
 
 	// Hide default hint if there are recent users
 	const hasRecentUsers = recentUsers.length > 0
@@ -124,9 +128,7 @@ export const Login = () => {
 	}
 
 	const handleSteamLogin = () => {
-		if (returnTo.startsWith('/integrations/household/authorize')) {
-			sessionStorage.setItem('householdAuthorizationReturnTo', returnTo)
-		}
+		saveIntegrationReturn(returnTo)
 		const frontendUrl = window.location.origin
 		const steamLoginUrl = `${environment.baseUrl}${environment.apiRoutes.steam.authLogin}?mode=login&frontend_url=${encodeURIComponent(frontendUrl)}`
 		window.location.href = steamLoginUrl

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setSteamProfile, steamLoginUser } from '@/store/features/auth/authSlice'
 import { selectIsAuthenticated } from '@/store/features/auth/selector'
+import { takeIntegrationReturn } from './integrationReturn'
 
 const steamErrorKeys = new Map([
 	['invalid_nonce', 'entryflows.steam.errors.invalidNonce'],
@@ -45,10 +46,9 @@ export const SteamCallback = () => {
 			const steamAvatarUrl = searchParams.get('steamAvatarUrl')
 
 			if (error) {
-				const storedReturnTo = sessionStorage.getItem('householdAuthorizationReturnTo')
-				sessionStorage.removeItem('householdAuthorizationReturnTo')
+				const storedReturnTo = takeIntegrationReturn()
 				const params = new URLSearchParams({ steamError: translate.current(steamErrorKeys.get(error) ?? 'entryflows.steam.failed') })
-				if (storedReturnTo?.startsWith('/integrations/household/authorize')) params.set('returnTo', storedReturnTo)
+				if (storedReturnTo) params.set('returnTo', storedReturnTo)
 				navigate(`/login?${params}`, { replace: true })
 				return
 			}
@@ -71,15 +71,12 @@ export const SteamCallback = () => {
 				// The code expires in 5 minutes and is consumed on first use.
 				try {
 					await dispatch(steamLoginUser({ code })).unwrap()
-					const storedReturnTo = sessionStorage.getItem('householdAuthorizationReturnTo')
-					sessionStorage.removeItem('householdAuthorizationReturnTo')
-					const returnTo = storedReturnTo?.startsWith('/integrations/household/authorize') ? storedReturnTo : '/'
+					const returnTo = takeIntegrationReturn() ?? '/'
 					if (!cancelled) navigate(returnTo, { replace: true })
 				} catch {
-					const storedReturnTo = sessionStorage.getItem('householdAuthorizationReturnTo')
-					sessionStorage.removeItem('householdAuthorizationReturnTo')
+					const storedReturnTo = takeIntegrationReturn()
 					const params = new URLSearchParams({ steamError: translate.current('entryflows.steam.failed') })
-					if (storedReturnTo?.startsWith('/integrations/household/authorize')) params.set('returnTo', storedReturnTo)
+					if (storedReturnTo) params.set('returnTo', storedReturnTo)
 					if (!cancelled) navigate(`/login?${params}`, { replace: true })
 				}
 				return

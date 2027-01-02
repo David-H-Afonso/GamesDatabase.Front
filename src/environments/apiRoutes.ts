@@ -174,6 +174,11 @@ export const apiRoutes = {
 	householdIntegration: {
 		authorize: '/integrations/household/v1/authorize',
 	},
+	companionIntegration: {
+		authorize: '/integrations/companion/v1/authorize',
+		devices: '/integrations/companion/v1/devices',
+		device: (id: string) => `/integrations/companion/v1/devices/${encodeURIComponent(id)}`,
+	},
 
 	backupSchedule: {
 		base: '/backupschedule',

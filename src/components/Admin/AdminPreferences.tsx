@@ -5,6 +5,7 @@ import { updateUserPreferences, fetchUserPreferences } from '@/store/features/au
 import { userService } from '@/services/UserService'
 import { UserAvatarField } from '@/components/Collection/UserAvatarField'
 import { AccountAccess } from './AccountAccess'
+import { ConnectedPcs } from './ConnectedPcs'
 import './AdminPreferences.scss'
 
 const SCORE_PROVIDER_OPTIONS = ['Metacritic', 'OpenCritic', 'SteamDB'] as const
@@ -246,6 +247,7 @@ export const AdminPreferences = () => {
 					</div>
 				)}
 				<AccountAccess userId={user.id} />
+				<ConnectedPcs key={user.id} />
 			</div>
 		</div>
 	)

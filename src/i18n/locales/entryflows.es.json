@@ -14,6 +14,47 @@
 	"game": {
 		"loading": "Cargando…"
 	},
+	"companion": {
+		"eyebrow": "Conexión de dispositivo",
+		"title": "Conectar GDB Companion",
+		"deviceLabel": "PC que solicita acceso:",
+		"connectingAs": "Conectando como",
+		"explanation": "Solo se solicitan para este PC los permisos indicados abajo.",
+		"permissionsTitle": "Permisos solicitados",
+		"securityNote": "Tu contraseña no se comparte. Este PC seguirá conectado hasta que pase un año sin usarse o lo quites en Preferencias.",
+		"deniedEyebrow": "Solicitud no válida",
+		"invalidTitle": "No se puede conectar este PC",
+		"restartNote": "Vuelve a Companion e inicia la conexión otra vez.",
+		"deny": "Denegar",
+		"allow": "Permitir conexión",
+		"denying": "Cancelando…",
+		"approving": "Conectando…",
+		"submitFailed": "La conexión no está disponible o no se pudo completar. No se ha redirigido. Inténtalo cuando Companion esté activado.",
+		"errors": {
+			"invalidRequest": "La solicitud de conexión está incompleta o no es válida.",
+			"invalidRedirect": "La dirección de retorno debe pertenecer a este PC.",
+			"unsupportedScope": "La solicitud incluye un permiso no admitido."
+		},
+		"scopes": {
+			"write": { "title": "Enviar sesiones de juego", "description": "Permitir a este PC enviar sus sesiones de juego a esta cuenta." },
+			"read": { "title": "Leer sesiones de juego", "description": "Permitir a este PC leer tu copia de sesiones para restaurarla." },
+			"catalog": { "title": "Identificar juegos", "description": "Permitir a este PC leer la información mínima del catálogo necesaria para identificar juegos." },
+			"create": { "title": "Crear juegos", "description": "Permitir a este PC añadir a tu biblioteca un juego que falta, solo cuando tú lo pidas en el programa." }
+		},
+		"devices": {
+			"title": "PCs conectados",
+			"description": "Envían tus sesiones de juego con GDB Companion. Cada uno sigue conectado hasta que pase un año sin usarse o lo quites aquí.",
+			"empty": "Ningún PC está conectado. Abre GDB Companion en tu PC y pulsa Conectar.",
+			"dates": "Conectado el {{connected}}, última conexión el {{used}}",
+			"remove": "Quitar",
+			"removeNamed": "Quitar {{name}}",
+			"confirmTitle": "¿Quitar {{name}}?",
+			"confirmMessage": "Ese PC dejará de enviar sesiones. Las que ya están en GDB se conservan y podrás volver a conectarlo.",
+			"removed": "{{name}} ya no está conectado",
+			"removeError": "No se ha podido quitar. Inténtalo de nuevo.",
+			"loadError": "No se han podido cargar los PCs conectados."
+		}
+	},
 	"household": {
 		"connectionEyebrow": "Conexión de cuenta",
 		"title": "Household quiere acceder a games Database",
