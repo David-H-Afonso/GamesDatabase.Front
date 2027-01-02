@@ -35,7 +35,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: node scripts/versioning/cli.mjs check-range --from "$BASE_SHA" --to "$HEAD_SHA"
+          # A forced push replaces the commit in github.event.before. Pull requests stay strict.
+          REWRITTEN_BASE: ${{ github.event_name == 'push' && '--allow-rewritten-base' || '' }}
+        run: node scripts/versioning/cli.mjs check-range --from "$BASE_SHA" --to "$HEAD_SHA" $REWRITTEN_BASE
       - name: Verify the lock contains every native platform target
         run: node scripts/ci/native-lock.mjs
       - name: Install dependencies

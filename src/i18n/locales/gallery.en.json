@@ -803,6 +803,8 @@
 			"failed": "Steam could not be reached. Try again in a moment."
 		},
 		"notes": "Personal comment",
+		"addNote": "Add comment",
+		"noNote": "No comment yet.",
 		"metadata": "Game details",
 		"open": "View game",
 		"source": "Game details",

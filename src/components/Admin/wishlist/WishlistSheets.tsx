@@ -99,20 +99,28 @@ export function DealForgeSheet({ dealForge, error, onClose }: { dealForge: Retur
 
 export function AddSheet({ gdb, error }: { gdb: ReturnType<typeof useAddToGdb>; error: string }) {
 	const { t } = useTranslation()
-	const { addItem, setAddItem, statuses, statusId, setStatusId, adding, saveToGdb } = gdb
-	if (!addItem) return null
+	const { addItems, setAddItems, statuses, statusId, setStatusId, adding, current, saveToGdb, stopAdding } = gdb
+	if (!addItems.length) return null
+	const several = addItems.length > 1
 	return (
 		<CollectionSheet
 			open
 			className='wl-sheet'
 			title={t('admin.steam.wishlist.addToGdb')}
-			subtitle={addItem.name}
+			subtitle={several ? t('admin.steam.wishlist.jobSummary', { count: addItems.length }) : addItems[0].name}
 			closeDisabled={adding}
-			onClose={() => setAddItem(undefined)}
+			onClose={() => setAddItems([])}
 			footer={
-				<button type='button' className='gdb-button gdb-button--primary' disabled={!statusId || adding} onClick={() => void saveToGdb()}>
-					{adding ? t('admin.steam.wishlist.adding') : t('admin.steam.wishlist.confirmAdd')}
-				</button>
+				<>
+					{adding && several && (
+						<button type='button' className='gdb-button' onClick={stopAdding}>
+							{t('admin.steam.wishlist.stopAdding')}
+						</button>
+					)}
+					<button type='button' className='gdb-button gdb-button--primary' disabled={!statusId || adding} onClick={() => void saveToGdb()}>
+						{adding ? t('admin.steam.wishlist.adding') : t('admin.steam.wishlist.confirmAdd')}
+					</button>
+				</>
 			}>
 			<Failure error={error} />
 			<label className='wl-field'>
@@ -126,6 +134,9 @@ export function AddSheet({ gdb, error }: { gdb: ReturnType<typeof useAddToGdb>; 
 					))}
 				</select>
 			</label>
+			{adding && several && (
+				<p role='status'>{t('admin.steam.wishlist.addingProgress', { current: current + 1, total: addItems.length, name: addItems[current]?.name })}</p>
+			)}
 		</CollectionSheet>
 	)
 }

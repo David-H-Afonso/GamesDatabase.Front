@@ -190,6 +190,9 @@ sessions and months of every saved year.
 - **I already have it** takes it off the list even if Steam keeps it there. The games of your Steam
   library go away on their own when the list is updated. The list menu can show them.
 
+**Select games** (the check box button) works on several at once: **Add to GDB** adds the ones you do not
+have and keeps them selected, and **Edit** changes the ones already in GDB together.
+
 
 Link Steam and run player synchronization only when desired. Bulk sync starts an
 explicit server job; progress/recovery does not resubmit it. Restarting the API

@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
 import { useCollectionDetails } from '@/components/Collection/collectionDetailsContext'
-import { getGameById } from '@/services/GamesService/GamesService'
+import { Toast } from '@/components/elements/Toast/Toast'
+import type { BulkEditData } from '@/components/Home/components/BulkEditModal'
+import { bulkUpdateGames, getGameById } from '@/services/GamesService/GamesService'
 import type { SteamWishlistItem } from '@/services/SteamService/SteamService'
+import { lazyPart } from '@/utils/lazyPart'
 import { useAddToGdb } from './wishlist/useAddToGdb'
 import { useDealForge } from './wishlist/useDealForge'
 import { useWishlistData } from './wishlist/useWishlistData'
@@ -19,6 +22,8 @@ import { WishlistProgress, WishlistStatus } from './wishlist/WishlistStatus'
 import { WishlistActions, WishlistToolbar } from './wishlist/WishlistToolbar'
 import './wishlist/Wishlist.scss'
 
+const BulkEditModal = lazyPart(() => import('@/components/Home/components/BulkEditModal'))
+
 export function SteamWishlistPanel() {
 	const { t } = useTranslation()
 	const data = useWishlistData()
@@ -32,12 +37,17 @@ export function SteamWishlistPanel() {
 	const [detailId, setDetailId] = useState<number>()
 	const [markId, setMarkId] = useState<number>()
 	const [hidden, setHidden] = useState<SteamWishlistItem>()
+	const [editing, setEditing] = useState(false)
+	const [edited, setEdited] = useState('')
 	const gameDetails = useCollectionDetails()
 	const navigate = useNavigate()
 	const detail = allItems.find((item) => item.appId === detailId)
 	const marking = allItems.find((item) => item.appId === markId)
 	const { result } = imports
-	const sheetOpen = !!sheet || !!detail || !!marking || !!gdb.addItem
+	const sheetOpen = !!sheet || !!detail || !!marking || gdb.addItems.length > 0
+	const chosen = items.filter((item) => view.selected.has(item.appId))
+	const chosenInGdb = chosen.flatMap((item) => item.gdbGameId ?? [])
+	const chosenToAdd = chosen.filter((item) => !item.gdbGameId)
 	const empty = !loading && !allItems.length
 	useKeptScroll(items.length > 0)
 
@@ -47,7 +57,7 @@ export function SteamWishlistPanel() {
 	}
 	const add = (item: SteamWishlistItem) => {
 		setDetailId(undefined)
-		void gdb.prepareAdd(item)
+		void gdb.prepareAdd([item])
 	}
 	/** The game opens over the list, so closing it comes back to the same place. */
 	const openGame = async (item: SteamWishlistItem) => {
@@ -69,6 +79,10 @@ export function SteamWishlistPanel() {
 		} catch {
 			setError(t('admin.steam.wishlist.saveError'))
 		}
+	}
+	const editChosen = async (updates: BulkEditData) => {
+		const { updatedCount, totalRequested } = await bulkUpdateGames({ gameIds: chosenInGdb, ...updates })
+		setEdited(t('home.bulkUpdateSuccess', { updated: updatedCount, total: totalRequested }))
 	}
 	const changeSelecting = (next: boolean) => {
 		setSelecting(next)
@@ -175,6 +189,16 @@ export function SteamWishlistPanel() {
 					{view.selectedIds.length > 0 && (
 						<div className='wl-selection' role='region' aria-label={t('admin.steam.wishlist.selection')}>
 							<strong>{t('admin.steam.wishlist.selectedCount', { count: view.selectedIds.length })}</strong>
+							{chosenToAdd.length > 0 && (
+								<button type='button' className='gdb-button' aria-haspopup='dialog' onClick={() => void gdb.prepareAdd(chosenToAdd)}>
+									{t('admin.steam.wishlist.addSelection', { count: chosenToAdd.length })}
+								</button>
+							)}
+							{chosenInGdb.length > 0 && (
+								<button type='button' className='gdb-button' aria-haspopup='dialog' onClick={() => open(() => setEditing(true))}>
+									{t(`admin.steam.wishlist.${chosenToAdd.length ? 'editInGdb' : 'editSelection'}`, { count: chosenInGdb.length })}
+								</button>
+							)}
 							<button type='button' className='gdb-button' disabled={active || startingAnalysis} onClick={() => void startAnalysis(view.selectedIds)}>
 								{t('admin.steam.wishlist.analyzeSelection', { count: view.selectedIds.length })}
 							</button>
@@ -210,6 +234,12 @@ export function SteamWishlistPanel() {
 				</div>
 			)}
 			<AddSheet gdb={gdb} error={error} />
+			{editing && (
+				<Suspense fallback={null}>
+					<BulkEditModal isOpen onClose={() => setEditing(false)} selectedCount={chosenInGdb.length} onSave={editChosen} />
+				</Suspense>
+			)}
+			<Toast isOpen={!!edited} message={edited} type='success' onClose={() => setEdited('')} />
 		</section>
 	)
 }

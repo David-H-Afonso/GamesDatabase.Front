@@ -191,6 +191,9 @@ puntos de cada juego:
 - **Ya lo tengo** lo quita de la lista aunque Steam lo siga dando como deseado. Los juegos de
   tu biblioteca de Steam se quitan solos al actualizar. El menú de la lista permite verlos.
 
+**Seleccionar juegos** (el botón de la casilla) sirve para varios a la vez: **Añadir a GDB** añade
+los que no tienes y los deja marcados, y **Editar** cambia juntos los que ya están en GDB.
+
 
 Vincula Steam y sincroniza jugadores solo cuando quieras. El lote inicia un job
 explícito; recuperar progreso no lo repite. Reiniciar API pierde estado temporal,

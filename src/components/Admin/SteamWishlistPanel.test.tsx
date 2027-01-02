@@ -25,6 +25,13 @@ const service = vi.hoisted(() => ({
 	addStoreGame: vi.fn(),
 }))
 vi.mock('@/services/SteamService/SteamService', () => ({ steamService: service }))
+const bulkUpdateGames = vi.hoisted(() => vi.fn())
+vi.mock('@/services/GamesService/GamesService', () => ({ getGameById: vi.fn(), bulkUpdateGames }))
+vi.mock('@/components/Home/components/BulkEditModal', () => ({
+	default: ({ selectedCount, onSave, onClose }: { selectedCount: number; onSave: (updates: object) => Promise<void>; onClose: () => void }) => (
+		<button type='button' onClick={() => void onSave({ platformId: 3 }).then(onClose)}>{`Guardar ${selectedCount}`}</button>
+	),
+}))
 vi.mock('@/services/GameStatusService/GameStatusService', () => ({
 	getActiveGameStatuses: vi.fn(async () => [
 		{ id: 4, name: 'Jugando' },
@@ -618,6 +625,64 @@ describe('SteamWishlistPanel: sources', () => {
 		expect(await screen.findByRole('button', { name: 'Abrir Orbit Garden en GDB' })).toBeVisible()
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		expect(screen.queryByRole('button', { name: 'Añadir Harbor Tides a GDB' })).not.toBeInTheDocument()
+	})
+
+	it('edits only the chosen games that are in GDB, or adds the rest and then edits them all', async () => {
+		service.addStoreGame.mockImplementation(async (appId: number) => ({ gdbGameId: appId + 100 }))
+		bulkUpdateGames.mockImplementation(async ({ gameIds }: { gameIds: number[] }) => ({ updatedCount: gameIds.length, totalRequested: gameIds.length }))
+		const { user } = await ui.open()
+		await ui.select(user, 'Harbor Tides')
+		expect(screen.getByRole('button', { name: 'Editar (1)' })).toBeVisible()
+		expect(screen.queryByRole('button', { name: /^Añadir a GDB/ })).not.toBeInTheDocument()
+		await ui.select(user, 'Amber Signal')
+		await ui.select(user, 'Orbit Garden')
+
+		await user.click(screen.getByRole('button', { name: 'Editar los de GDB (1)' }))
+		await user.click(await screen.findByRole('button', { name: 'Guardar 1' }))
+		expect(bulkUpdateGames).toHaveBeenLastCalledWith({ gameIds: [7], platformId: 3 })
+		expect(await screen.findByText('1 de 1 juegos actualizados')).toBeVisible()
+
+		await user.click(screen.getByRole('button', { name: 'Añadir a GDB (2)' }))
+		await user.click(within(await screen.findByRole('dialog', { name: 'Añadir a GDB' })).getByRole('button', { name: 'Añadir a GDB' }))
+		expect(service.addStoreGame.mock.calls).toEqual([
+			[10, { wishlistStatusId: 9 }],
+			[30, { wishlistStatusId: 9 }],
+		])
+		await user.click(await screen.findByRole('button', { name: 'Editar (3)' }))
+		for (const name of ['Amber Signal', 'Harbor Tides', 'Orbit Garden']) expect(screen.getByRole('checkbox', { name: `Seleccionar ${name}` })).toBeChecked()
+		await user.click(await screen.findByRole('button', { name: 'Guardar 3' }))
+		expect(bulkUpdateGames).toHaveBeenLastCalledWith({ gameIds: [110, 7, 130], platformId: 3 })
+	})
+
+	it('keeps the games that could not be added in the sheet and retries only those', async () => {
+		service.addStoreGame.mockResolvedValueOnce({ gdbGameId: 110 }).mockRejectedValueOnce(new Error('Steam')).mockResolvedValueOnce({ gdbGameId: 130 })
+		const { user } = await ui.open()
+		await ui.select(user, 'Amber Signal')
+		await ui.select(user, 'Orbit Garden')
+		await user.click(screen.getByRole('button', { name: 'Añadir a GDB (2)' }))
+		const sheet = await screen.findByRole('dialog', { name: 'Añadir a GDB' })
+		await user.click(within(sheet).getByRole('button', { name: 'Añadir a GDB' }))
+		expect(await within(sheet).findByRole('alert')).toHaveTextContent('No se pudo añadir Orbit Garden.')
+		await user.click(within(sheet).getByRole('button', { name: 'Añadir a GDB' }))
+		expect(await screen.findByRole('button', { name: 'Editar (2)' })).toBeVisible()
+		expect(service.addStoreGame.mock.calls.map(([appId]) => appId)).toEqual([10, 30, 30])
+	})
+
+	it('stops a long add after the game in progress', async () => {
+		let finish!: (game: { gdbGameId: number }) => void
+		service.addStoreGame.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)))
+		const { user } = await ui.open()
+		await ui.select(user, 'Amber Signal')
+		await ui.select(user, 'Orbit Garden')
+		await user.click(screen.getByRole('button', { name: 'Añadir a GDB (2)' }))
+		const sheet = await screen.findByRole('dialog', { name: 'Añadir a GDB' })
+		await user.click(within(sheet).getByRole('button', { name: 'Añadir a GDB' }))
+		expect(within(sheet).getByText('Añadiendo 1 de 2: Amber Signal')).toBeVisible()
+		await user.click(within(sheet).getByRole('button', { name: 'Parar' }))
+		await act(async () => finish({ gdbGameId: 110 }))
+		expect(service.addStoreGame).toHaveBeenCalledOnce()
+		expect(screen.getByRole('button', { name: 'Editar los de GDB (1)' })).toBeVisible()
+		expect(screen.getByRole('button', { name: 'Añadir a GDB (1)' })).toBeVisible()
 	})
 })
 

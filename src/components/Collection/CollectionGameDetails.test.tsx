@@ -61,6 +61,14 @@ describe('Gallery game details and explicit editor', () => {
 		expect(editor.getByLabelText('Hero image')).toHaveFocus()
 		expect(mocks.update).not.toHaveBeenCalled()
 	})
+	it('offers the personal comment when the game has none', async () => {
+		const noComment = { ...game, comment: undefined }
+		mocks.get.mockResolvedValue(noComment)
+		renderWithProviders(<CollectionGameDetails game={noComment} closeDetails={vi.fn()} />, { preloadedState: { auth } })
+		expect(screen.getByRole('heading', { name: 'Personal comment' })).toBeInTheDocument()
+		await userEvent.click(screen.getByRole('button', { name: 'Add comment' }))
+		expect(within(screen.getByRole('dialog', { name: 'Edit game' })).getByLabelText('Personal comment')).toHaveFocus()
+	})
 	it('retains the direct favorite operation without opening a second editor', async () => {
 		renderDetails()
 		await userEvent.click(screen.getByRole('button', { name: 'Mark as favorite' }))

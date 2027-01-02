@@ -803,6 +803,8 @@
 			"failed": "No se ha podido consultar Steam. Prueba otra vez en un momento."
 		},
 		"notes": "Comentario personal",
+		"addNote": "Añadir comentario",
+		"noNote": "Sin comentario.",
 		"metadata": "Datos del juego",
 		"open": "Ver juego",
 		"source": "Datos del juego",

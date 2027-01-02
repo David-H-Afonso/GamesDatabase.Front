@@ -349,18 +349,16 @@ export const CollectionGameDetails = ({ game: initial, closeDetails, onDelete }:
 									)}
 								</dl>
 							</section>
-							{game.comment && (
-								<section className='gdb-detail-section'>
-									<div className='gdb-detail-section-title'>
-										<h3>{t('gallery.detail.notes')}</h3>
-										<button type='button' className='gdb-text-button' onClick={() => edit('personal', 'comment')}>
-											<CollectionIcon name='edit' />
-											{t('gallery.common.edit')}
-										</button>
-									</div>
-									<p className='gdb-detail-comment'>{game.comment}</p>
-								</section>
-							)}
+							<section className='gdb-detail-section'>
+								<div className='gdb-detail-section-title'>
+									<h3>{t('gallery.detail.notes')}</h3>
+									<button type='button' className='gdb-text-button' onClick={() => edit('personal', 'comment')}>
+										<CollectionIcon name='edit' />
+										{t(game.comment ? 'gallery.common.edit' : 'gallery.detail.addNote')}
+									</button>
+								</div>
+								<p className='gdb-detail-comment'>{game.comment || t('gallery.detail.noNote')}</p>
+							</section>
 							<section className='gdb-detail-section'>
 								<div className='gdb-detail-section-title'>
 									<h3>{t('gallery.detail.estimated')}</h3>
