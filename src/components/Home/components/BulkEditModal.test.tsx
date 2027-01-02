@@ -164,6 +164,18 @@ describe('BulkEditModal', () => {
 		expect(onSave).toHaveBeenCalledWith({ grade: 85, favorite: true, clear: ['platformId'] })
 	})
 
+	it('adds a comment below the existing ones, or replaces them when chosen', async () => {
+		const BulkEditModal = await loadComponent()
+		const user = userEvent.setup()
+		render(<BulkEditModal isOpen={true} onClose={onClose} selectedCount={3} onSave={onSave} />)
+		await screen.findByText('Finished')
+		await user.type(screen.getByLabelText(i18n.t('gallery.detail.notes')), 'Coop')
+		expect(screen.getByRole('radio', { name: i18n.t('home.bulk.commentModes.append') })).toBeChecked()
+		await user.click(screen.getByRole('radio', { name: i18n.t('home.bulk.commentModes.replace') }))
+		await user.click(screen.getByRole('button', { name: i18n.t('home.bulk.saveCount', { count: 1 }) }))
+		expect(onSave).toHaveBeenCalledWith({ comment: 'Coop', commentMode: 'replace' })
+	})
+
 	it('asks before closing with unsaved changes', async () => {
 		const BulkEditModal = await loadComponent()
 		const user = userEvent.setup()

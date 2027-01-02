@@ -1584,6 +1584,11 @@
 			"fieldDeveloper": "Developer",
 			"favoriteAdd": "Mark",
 			"favoriteRemove": "Unmark",
+			"commentMode": "What to do with existing comments",
+			"commentModes": {
+				"append": "Add at the end",
+				"replace": "Replace"
+			},
 			"peopleMode": "What to do with the chosen people",
 			"peopleModes": { "add": "Add", "replace": "Replace", "remove": "Remove" },
 			"optionsError": "Not every option could be loaded. Close and open this again to retry."

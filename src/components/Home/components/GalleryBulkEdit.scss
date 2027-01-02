@@ -22,7 +22,8 @@
 	gap: 8px;
 	min-width: 0;
 }
-.bulk-edit-modal__people-mode {
+.bulk-edit-modal__mode,
+.bulk-edit-modal__field:has(> textarea) {
 	grid-column: 1 / -1;
 }
 // Native date fields are 2px taller and would break the shared line.
@@ -53,7 +54,7 @@
 .bulk-edit-modal__field:not([data-changed]) .gdb-text-button {
 	color: var(--gdb-secondary);
 }
-.bulk-edit-modal.gdb-sheet .bulk-edit-modal__field[data-changed] > :is(select, input),
+.bulk-edit-modal.gdb-sheet .bulk-edit-modal__field[data-changed] > :is(select, input, textarea),
 .bulk-edit-modal.gdb-sheet .bulk-edit-modal__field[data-changed] .gdb-picker__trigger.gdb-picker__trigger {
 	border-color: var(--gdb-accent);
 }

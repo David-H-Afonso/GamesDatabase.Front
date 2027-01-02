@@ -260,11 +260,23 @@ const BulkEditModal = ({ isOpen, onClose, selectedCount, onSave }: Props) => {
 							</Field>
 							{Boolean(draft.playWithIds?.length) && (
 								<CollectionSegmentedControl
-									className='bulk-edit-modal__people-mode'
+									className='bulk-edit-modal__mode'
 									label={t('home.bulk.peopleMode')}
 									value={draft.playWithMode}
 									options={(['add', 'replace', 'remove'] as const).map((value) => ({ value, label: t(`home.bulk.peopleModes.${value}`) }))}
 									onChange={(playWithMode) => change({ playWithMode })}
+								/>
+							)}
+							{row('comment', t('gallery.detail.notes'), (props) => (
+								<textarea rows={3} placeholder={t('home.bulk.noChange')} {...props} />
+							))}
+							{Boolean(draft.comment?.trim()) && (
+								<CollectionSegmentedControl
+									className='bulk-edit-modal__mode'
+									label={t('home.bulk.commentMode')}
+									value={draft.commentMode}
+									options={(['append', 'replace'] as const).map((value) => ({ value, label: t(`home.bulk.commentModes.${value}`) }))}
+									onChange={(commentMode) => change({ commentMode })}
 								/>
 							)}
 						</div>

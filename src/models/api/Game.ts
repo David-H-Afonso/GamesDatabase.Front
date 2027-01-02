@@ -100,6 +100,8 @@ export interface BulkUpdateGameDto {
 	playWithIds?: number[]
 	/** What to do with playWithIds. The API replaces them when it is missing. */
 	playWithMode?: 'add' | 'replace' | 'remove'
+	comment?: string
+	commentMode?: 'append' | 'replace'
 	playedStatusId?: number
 	isCheaperByKey?: boolean
 	favorite?: boolean

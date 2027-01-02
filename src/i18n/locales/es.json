@@ -1584,6 +1584,11 @@
 			"fieldDeveloper": "Desarrollador",
 			"favoriteAdd": "Marcar",
 			"favoriteRemove": "Quitar",
+			"commentMode": "Qué hacer con los comentarios que ya existen",
+			"commentModes": {
+				"append": "Añadir al final",
+				"replace": "Sustituir"
+			},
 			"peopleMode": "Qué hacer con las personas elegidas",
 			"peopleModes": { "add": "Añadir", "replace": "Sustituir", "remove": "Quitar" },
 			"optionsError": "No se han podido cargar todas las opciones. Cierra y vuelve a abrir para intentarlo de nuevo."

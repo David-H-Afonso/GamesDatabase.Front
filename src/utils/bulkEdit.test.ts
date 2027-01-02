@@ -34,4 +34,11 @@ describe('bulkEdit', () => {
 		expect(bulkEditChanges({ ...emptyBulkEditDraft, grade: null, playWithIds: null })).toEqual({ clear: ['grade', 'playWithIds'] })
 		expect(bulkEditChanges({ ...emptyBulkEditDraft, playWithIds: [4], playWithMode: 'remove' })).toEqual({ playWithIds: [4], playWithMode: 'remove' })
 	})
+
+	it('keeps the comments that exist unless replacing them is chosen', () => {
+		expect(bulkEditChanges({ ...emptyBulkEditDraft, comment: ' Coop ' })).toEqual({ comment: 'Coop', commentMode: 'append' })
+		expect(bulkEditChanges({ ...emptyBulkEditDraft, comment: 'Coop', commentMode: 'replace' })).toEqual({ comment: 'Coop', commentMode: 'replace' })
+		expect(bulkEditChanges({ ...emptyBulkEditDraft, comment: null })).toEqual({ clear: ['comment'] })
+		expect(bulkEditChanges({ ...emptyBulkEditDraft, comment: '  ' })).toEqual({})
+	})
 })
