@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGamePlatform, useGamePlayWith, useGamePlayedStatus } from '@/hooks'
 import { useGameStatus } from '@/hooks/useGameStatus/useGameStatus'
 import { CollectionSheet } from '@/components/Collection/CollectionSheet'
 import { CollectionIcon } from '@/components/Collection/CollectionIcon'
+import { CollectionSegmentedControl } from '@/components/Collection/CollectionSegmentedControl'
+import { DiscardDialog, LeaveGuard } from '@/components/elements/DiscardChanges/DiscardChanges'
 import { EditableMultiSelect } from '@/components/elements/EditableMultiSelect/EditableMultiSelect'
 import { SavingNotice } from '@/components/elements/SavingNotice/SavingNotice'
 import { saveErrorKey } from '@/components/elements/SaveFailure/saveErrorKey'
+import type { BulkUpdateGameDto } from '@/models/api/Game'
+import { bulkEditChanges, bulkEditCount, emptyBulkEditDraft, type BulkEditDraft, type BulkTextField } from '@/utils/bulkEdit'
 import './GalleryBulkEdit.scss'
 
 interface Props {
@@ -16,208 +20,276 @@ interface Props {
 	onSave: (updates: BulkEditData) => Promise<void>
 }
 
-export interface BulkEditData {
-	statusId?: number
-	platformId?: number
-	playWithIds?: number[]
-	playedStatusId?: number
-	isCheaperByKey?: boolean
+export type BulkEditData = Omit<BulkUpdateGameDto, 'gameIds'>
+type Option = { id: number; name: string }
+type Catalog = 'statuses' | 'platforms' | 'played' | 'people'
+
+const listOf = (result: unknown): Option[] => {
+	const list = Array.isArray(result) ? result : (result as { data?: unknown } | undefined)?.data
+	return Array.isArray(list) ? list.map(({ id, name }: Option) => ({ id, name })) : []
 }
 
-const BulkEditModal: React.FC<Props> = ({ isOpen, onClose, selectedCount, onSave }) => {
+/** One row: what it is, its control and the way back. Only the rows marked as changed are saved. */
+const Field = ({
+	id,
+	label,
+	changed,
+	cleared = false,
+	onClear,
+	onUndo,
+	children,
+}: {
+	/** Missing when the control brings its own label. */
+	id?: string
+	label: string
+	changed: boolean
+	cleared?: boolean
+	onClear?: () => void
+	onUndo: () => void
+	children: ReactNode
+}) => {
 	const { t } = useTranslation()
+	const action = changed ? 'undo' : onClear ? 'clear' : null
+	return (
+		<div className='bulk-edit-modal__field' data-changed={changed || undefined}>
+			<div className='bulk-edit-modal__heading'>
+				{id && !cleared ? <label htmlFor={id}>{label}</label> : <span>{label}</span>}
+				{action && (
+					<button type='button' className='gdb-text-button' aria-label={t(`home.bulk.${action}Named`, { field: label })} onClick={changed ? onUndo : onClear}>
+						{t(`home.bulk.${action}`)}
+					</button>
+				)}
+			</div>
+			{cleared ? (
+				<p className='bulk-edit-modal__cleared' role='status'>
+					{t('home.bulk.willBeEmpty')}
+				</p>
+			) : (
+				children
+			)}
+		</div>
+	)
+}
+
+const BulkEditModal = ({ isOpen, onClose, selectedCount, onSave }: Props) => {
+	const { t } = useTranslation()
+	const id = useId()
 	const { fetchActiveStatusList } = useGameStatus()
 	const { fetchList: fetchPlatforms } = useGamePlatform()
-	const { fetchOptions: fetchPlayWithList } = useGamePlayWith()
-	const { fetchActiveList: fetchPlayedStatusList } = useGamePlayedStatus()
+	const { fetchOptions: fetchPeople } = useGamePlayWith()
+	const { fetchActiveList: fetchPlayed } = useGamePlayedStatus()
 
-	const [statusId, setStatusId] = useState<number | undefined>()
-	const [platformId, setPlatformId] = useState<number | undefined>()
-	const [playWithIds, setPlayWithIds] = useState<number[]>([])
-	const [playedStatusId, setPlayedStatusId] = useState<number | undefined>()
-	const [isCheaperByKey, setIsCheaperByKey] = useState<boolean | undefined>()
-
-	const [statusOptions, setStatusOptions] = useState<{ value: number; label: string }[]>([])
-	const [platformOptions, setPlatformOptions] = useState<{ value: number; label: string }[]>([])
-	const [playWithOptions, setPlayWithOptions] = useState<{ value: number; label: string }[]>([])
-	const [playedStatusOptions, setPlayedStatusOptions] = useState<{ value: number; label: string }[]>([])
-
+	const [draft, setDraft] = useState<BulkEditDraft>(emptyBulkEditDraft)
+	const [catalogs, setCatalogs] = useState<Record<Catalog, Option[]>>({ statuses: [], platforms: [], played: [], people: [] })
 	const [isSaving, setIsSaving] = useState(false)
-	const [toast, setToast] = useState<{ message: string; type: 'warning' | 'error' } | null>(null)
+	const [confirmClose, setConfirmClose] = useState(false)
+	const [notice, setNotice] = useState<{ message: string; role: 'status' | 'alert' } | null>(null)
+	const count = bulkEditCount(draft)
 
 	useEffect(() => {
 		if (!isOpen) return
-
-		const normalize = (res: any) => {
-			if (!res) return []
-			if (Array.isArray(res)) return res
-			if (res.data && Array.isArray(res.data)) return res.data
-			return []
-		}
-
-		void (async () => {
+		let current = true
+		const load = async (key: Catalog, read: () => Promise<unknown>) => {
 			try {
-				const st = await fetchActiveStatusList()
-				const stList = normalize(st)
-				setStatusOptions(stList.map((s: any) => ({ value: s.id as number, label: String(s.name) })))
-
-				const plat = await fetchPlatforms()
-				const platList = normalize(plat)
-				setPlatformOptions(platList.map((p: any) => ({ value: p.id as number, label: String(p.name) })))
-
-				const pw = await fetchPlayWithList()
-				const pwList = normalize(pw)
-				setPlayWithOptions(pwList.map((p: any) => ({ value: p.id as number, label: String(p.name) })))
-
-				const ps = await fetchPlayedStatusList()
-				const psList = normalize(ps)
-				setPlayedStatusOptions(psList.map((p: any) => ({ value: p.id as number, label: String(p.name) })))
-			} catch (err) {
-				console.error('Error loading options', err)
+				const options = listOf(await read())
+				if (current) setCatalogs((known) => ({ ...known, [key]: options }))
+			} catch {
+				if (current) setNotice({ message: t('home.bulk.optionsError'), role: 'alert' })
 			}
-		})()
-	}, [isOpen, fetchActiveStatusList, fetchPlatforms, fetchPlayWithList, fetchPlayedStatusList])
+		}
+		void load('statuses', fetchActiveStatusList)
+		void load('platforms', () => fetchPlatforms())
+		void load('played', () => fetchPlayed())
+		void load('people', () => fetchPeople())
+		return () => {
+			current = false
+		}
+	}, [isOpen, fetchActiveStatusList, fetchPlatforms, fetchPeople, fetchPlayed, t])
 
-	const handleSave = async () => {
+	if (!isOpen) return null
+
+	const change = (patch: Partial<BulkEditDraft>) => {
+		setDraft((current) => ({ ...current, ...patch }))
+		setNotice(null)
+	}
+	const close = () => {
+		setDraft(emptyBulkEditDraft)
+		setNotice(null)
+		setConfirmClose(false)
+		onClose()
+	}
+	const requestClose = () => {
 		if (isSaving) return
-		const updates: BulkEditData = {}
-		if (statusId !== undefined) updates.statusId = statusId
-		if (platformId !== undefined) updates.platformId = platformId
-		if (playWithIds.length > 0) updates.playWithIds = playWithIds
-		if (playedStatusId !== undefined) updates.playedStatusId = playedStatusId
-		if (isCheaperByKey !== undefined) updates.isCheaperByKey = isCheaperByKey
-
-		if (Object.keys(updates).length === 0) {
-			setToast({ message: t('home.bulk.alertNoChanges'), type: 'warning' })
+		if (count) setConfirmClose(true)
+		else close()
+	}
+	const save = async () => {
+		if (isSaving) return
+		if (!count) {
+			setNotice({ message: t('home.bulk.alertNoChanges'), role: 'status' })
 			return
 		}
-
 		setIsSaving(true)
+		setNotice(null)
 		try {
-			await onSave(updates)
-			handleClose()
-		} catch (err) {
-			console.error('Error saving bulk edit', err)
-			const reason = saveErrorKey(err)
-			setToast({ message: t(reason === 'gallery.common.databaseBusy' ? reason : 'home.bulk.alertError'), type: 'error' })
+			await onSave(bulkEditChanges(draft))
+			close()
+		} catch (error) {
+			const reason = saveErrorKey(error)
+			setNotice({ message: t(reason === 'gallery.common.databaseBusy' ? reason : 'home.bulk.alertError'), role: 'alert' })
 		} finally {
 			setIsSaving(false)
 		}
 	}
 
-	const handleClose = () => {
-		setStatusId(undefined)
-		setPlatformId(undefined)
-		setPlayWithIds([])
-		setPlayedStatusId(undefined)
-		setIsCheaperByKey(undefined)
-		setToast(null)
-		onClose()
-	}
-
-	if (!isOpen) return null
+	const row = (
+		key: BulkTextField,
+		label: string,
+		control: (props: { id: string; value: string; onChange: (event: { target: { value: string } }) => void }) => ReactNode,
+		clearable = true
+	) => (
+		<Field
+			id={`${id}-${key}`}
+			label={label}
+			changed={draft[key] !== ''}
+			cleared={draft[key] === null}
+			onClear={clearable ? () => change({ [key]: null }) : undefined}
+			onUndo={() => change({ [key]: '' })}>
+			{control({ id: `${id}-${key}`, value: draft[key] ?? '', onChange: (event) => change({ [key]: event.target.value }) })}
+		</Field>
+	)
+	const choice = (key: BulkTextField, label: string, options: Array<[value: string | number, label: string]>, clearable = true) =>
+		row(
+			key,
+			label,
+			(props) => (
+				<select {...props}>
+					<option value=''>{t('home.bulk.noChange')}</option>
+					{options.map(([value, name]) => (
+						<option key={value} value={value}>
+							{name}
+						</option>
+					))}
+				</select>
+			),
+			clearable
+		)
+	const named = (options: Option[]) => options.map(({ id, name }): [number, string] => [id, name])
 
 	return (
-		<CollectionSheet
-			open={isOpen}
-			onClose={() => {
-				if (!isSaving) handleClose()
-			}}
-			title={t('home.bulk.title')}
-			subtitle={t('home.bulk.editing', { count: selectedCount })}
-			className='bulk-edit-modal'
-			footer={
-				<>
-					<button type='button' className='gdb-button' onClick={handleClose} disabled={isSaving}>
-						{t('home.bulk.cancel')}
-					</button>
-					<button type='submit' form='gdb-bulk-edit-form' className='gdb-button gdb-button--primary' disabled={isSaving}>
-						{t(isSaving ? 'home.bulk.saving' : 'home.bulk.save')}
-						<CollectionIcon name='check' />
-					</button>
-				</>
-			}>
-			<form
-				id='gdb-bulk-edit-form'
-				className='gdb-form'
-				onSubmit={(event) => {
-					event.preventDefault()
-					void handleSave()
-				}}>
-				{toast && (
-					<p className='gdb-error' role={toast.type === 'error' ? 'alert' : 'status'}>
-						{toast.message}
-					</p>
-				)}
-				{isSaving && <SavingNotice />}
-				<fieldset disabled={isSaving} className='bulk-edit-modal__fields'>
-					<div className='bulk-edit-modal__field'>
-						<label htmlFor='bulk-status'>{t('home.bulk.fieldStatus')}</label>
-						<select id='bulk-status' value={statusId ?? ''} onChange={(e) => setStatusId(e.target.value ? Number(e.target.value) : undefined)}>
-							<option value=''>{t('home.bulk.noChange')}</option>
-							{statusOptions.map((s) => (
-								<option key={s.value} value={s.value}>
-									{s.label}
-								</option>
+		<>
+			<CollectionSheet
+				open
+				onClose={requestClose}
+				holdEscape={count > 0}
+				title={t('home.bulk.title')}
+				subtitle={t('home.bulk.editing', { count: selectedCount })}
+				className='bulk-edit-modal'
+				footer={
+					<>
+						<button type='button' className='gdb-button' onClick={requestClose} disabled={isSaving}>
+							{t('home.bulk.cancel')}
+						</button>
+						<button type='submit' form='gdb-bulk-edit-form' className='gdb-button gdb-button--primary' disabled={isSaving}>
+							{isSaving ? t('home.bulk.saving') : count ? t('home.bulk.saveCount', { count }) : t('home.bulk.save')}
+							<CollectionIcon name='check' />
+						</button>
+					</>
+				}>
+				<form
+					id='gdb-bulk-edit-form'
+					className='gdb-form'
+					onSubmit={(event) => {
+						event.preventDefault()
+						event.stopPropagation()
+						void save()
+					}}>
+					{notice && (
+						<p className='gdb-error' role={notice.role}>
+							{notice.message}
+						</p>
+					)}
+					{isSaving && <SavingNotice />}
+					<fieldset disabled={isSaving} className='bulk-edit-modal__section'>
+						<legend>{t('gallery.detail.personal')}</legend>
+						<div className='gdb-form-grid'>
+							{choice('statusId', t('home.bulk.fieldStatus'), named(catalogs.statuses), false)}
+							{choice('playedStatusId', t('home.bulk.fieldPlayedStatus'), named(catalogs.played))}
+							{row('started', t('gallery.detail.startDate'), (props) => (
+								<input type='date' {...props} />
 							))}
-						</select>
-					</div>
-
-					<div className='bulk-edit-modal__field'>
-						<label htmlFor='bulk-platform'>{t('home.bulk.fieldPlatform')}</label>
-						<select id='bulk-platform' value={platformId ?? ''} onChange={(e) => setPlatformId(e.target.value ? Number(e.target.value) : undefined)}>
-							<option value=''>{t('home.bulk.noChange')}</option>
-							{platformOptions.map((p) => (
-								<option key={p.value} value={p.value}>
-									{p.label}
-								</option>
+							{row('finished', t('gallery.detail.finishDate'), (props) => (
+								<input type='date' {...props} />
 							))}
-						</select>
-					</div>
-
-					<div className='bulk-edit-modal__field'>
-						<label htmlFor='bulk-played-status'>{t('home.bulk.fieldPlayedStatus')}</label>
-						<select id='bulk-played-status' value={playedStatusId ?? ''} onChange={(e) => setPlayedStatusId(e.target.value ? Number(e.target.value) : undefined)}>
-							<option value=''>{t('home.bulk.noChange')}</option>
-							{playedStatusOptions.map((ps) => (
-								<option key={ps.value} value={ps.value}>
-									{ps.label}
-								</option>
+							{row('grade', t('gallery.detail.grade'), (props) => (
+								<input type='number' min={0} max={100} step={1} placeholder={t('home.bulk.noChange')} {...props} />
 							))}
-						</select>
-					</div>
-
-					<div className='bulk-edit-modal__field'>
-						<label htmlFor='bulk-cheaper-by'>{t('home.bulk.fieldCheaperBy')}</label>
-						<select
-							id='bulk-cheaper-by'
-							value={isCheaperByKey === undefined ? '' : isCheaperByKey ? 'key' : 'store'}
-							onChange={(e) => {
-								const val = e.target.value
-								setIsCheaperByKey(val === '' ? undefined : val === 'key')
-							}}>
-							<option value=''>{t('home.bulk.noChange')}</option>
-							<option value='key'>{t('home.bulk.cheaperKey')}</option>
-							<option value='store'>{t('home.bulk.cheaperStore')}</option>
-						</select>
-					</div>
-
-					<div className='bulk-edit-modal__field'>
-						<EditableMultiSelect
-							label={t('home.bulk.fieldPlayWith')}
-							options={playWithOptions.map((pw) => ({ id: pw.value, name: pw.label }))}
-							values={playWithIds}
-							onChange={setPlayWithIds}
-						/>
-						{playWithIds.length > 0 && (
-							<button type='button' className='gdb-text-button' onClick={() => setPlayWithIds([])}>
-								{t('home.bulk.clearSelection')}
-							</button>
-						)}
-					</div>
-				</fieldset>
-			</form>
-		</CollectionSheet>
+							{choice(
+								'manualCompletion',
+								t('gallery.detail.manualCompleted'),
+								[
+									['none', t('gallery.detail.manualCompletionNone')],
+									['completed', t('gallery.detail.manualCompletionCompleted')],
+									['full', t('gallery.detail.manualCompletionFull')],
+								],
+								false
+							)}
+							{choice(
+								'favorite',
+								t('home.filters.favorite'),
+								[
+									['true', t('home.bulk.favoriteAdd')],
+									['false', t('home.bulk.favoriteRemove')],
+								],
+								false
+							)}
+							<Field
+								label={t('home.bulk.fieldPlayWith')}
+								changed={draft.playWithIds === null || draft.playWithIds.length > 0}
+								cleared={draft.playWithIds === null}
+								onClear={() => change({ playWithIds: null })}
+								onUndo={() => change({ playWithIds: [] })}>
+								<EditableMultiSelect
+									label={t('home.bulk.fieldPlayWith')}
+									hideLabel
+									emptyLabel={t('home.bulk.noChange')}
+									options={catalogs.people}
+									values={draft.playWithIds ?? []}
+									onChange={(playWithIds) => change({ playWithIds })}
+								/>
+							</Field>
+							{Boolean(draft.playWithIds?.length) && (
+								<CollectionSegmentedControl
+									className='bulk-edit-modal__people-mode'
+									label={t('home.bulk.peopleMode')}
+									value={draft.playWithMode}
+									options={(['add', 'replace', 'remove'] as const).map((value) => ({ value, label: t(`home.bulk.peopleModes.${value}`) }))}
+									onChange={(playWithMode) => change({ playWithMode })}
+								/>
+							)}
+						</div>
+					</fieldset>
+					<fieldset disabled={isSaving} className='bulk-edit-modal__section'>
+						<legend>{t('gallery.detail.game')}</legend>
+						<div className='gdb-form-grid'>
+							{choice('platformId', t('home.bulk.fieldPlatform'), named(catalogs.platforms))}
+							{choice('isCheaperByKey', t('home.bulk.fieldCheaperBy'), [
+								['true', t('home.bulk.cheaperKey')],
+								['false', t('home.bulk.cheaperStore')],
+							])}
+							{row('developer', t('home.bulk.fieldDeveloper'), (props) => (
+								<input type='text' maxLength={150} placeholder={t('home.bulk.noChange')} {...props} />
+							))}
+							{row('released', t('game.details.fieldReleased'), (props) => (
+								<input type='date' {...props} />
+							))}
+						</div>
+					</fieldset>
+				</form>
+			</CollectionSheet>
+			<DiscardDialog isOpen={confirmClose} onDiscard={close} onKeep={() => setConfirmClose(false)} />
+			<LeaveGuard when={count > 0 && !isSaving} />
+		</>
 	)
 }
 

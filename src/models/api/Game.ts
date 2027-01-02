@@ -98,9 +98,19 @@ export interface BulkUpdateGameDto {
 	statusId?: number
 	platformId?: number
 	playWithIds?: number[]
+	/** What to do with playWithIds. The API replaces them when it is missing. */
+	playWithMode?: 'add' | 'replace' | 'remove'
 	playedStatusId?: number
 	isCheaperByKey?: boolean
 	favorite?: boolean
+	grade?: number
+	started?: string
+	finished?: string
+	released?: string
+	developer?: string
+	manualCompletion?: ManualCompletion
+	/** Fields to empty. A missing value leaves the field as it is. */
+	clear?: string[]
 }
 
 export interface BulkUpdateResult {

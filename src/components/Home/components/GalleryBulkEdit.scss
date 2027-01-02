@@ -1,14 +1,20 @@
 .bulk-edit-modal.gdb-sheet {
-	width: min(560px, 100vw);
+	width: min(600px, 100vw);
 }
-.bulk-edit-modal__fields {
-	display: flex;
-	flex-direction: column;
-	gap: 21px;
+.bulk-edit-modal .gdb-form {
+	gap: 34px;
+}
+.bulk-edit-modal__section {
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
+}
+.bulk-edit-modal__section > legend {
+	margin: 0 0 14px;
+	padding: 0;
+	font: 600 16px/1.4 var(--gdb-body);
+	color: var(--gdb-text);
 }
 .bulk-edit-modal__field {
 	display: flex;
@@ -16,8 +22,63 @@
 	gap: 8px;
 	min-width: 0;
 }
+.bulk-edit-modal__people-mode {
+	grid-column: 1 / -1;
+}
+// Native date fields are 2px taller and would break the shared line.
+.bulk-edit-modal .gdb-form input[type='date'] {
+	height: 46px;
+}
+.bulk-edit-modal__heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-width: 0;
+	min-height: 20px;
+}
+.bulk-edit-modal__heading > :is(label, span) {
+	flex: 1;
+	font: 550 var(--gdb-font-sm) / 1.5 var(--gdb-body);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+// The touch area stays at 44px without making the row taller.
+.bulk-edit-modal__heading > .gdb-text-button {
+	flex: none;
+	margin-block: -12px;
+	font-size: var(--gdb-font-xs);
+}
+.bulk-edit-modal__field:not([data-changed]) .gdb-text-button {
+	color: var(--gdb-secondary);
+}
+.bulk-edit-modal.gdb-sheet .bulk-edit-modal__field[data-changed] > :is(select, input),
+.bulk-edit-modal.gdb-sheet .bulk-edit-modal__field[data-changed] .gdb-picker__trigger.gdb-picker__trigger {
+	border-color: var(--gdb-accent);
+}
+.bulk-edit-modal__cleared {
+	display: flex;
+	align-items: center;
+	min-height: 46px;
+	margin: 0;
+	padding: 10px 12px;
+	box-sizing: border-box;
+	border: 1px dashed var(--gdb-accent);
+	border-radius: var(--gdb-radius-md);
+	color: var(--gdb-secondary);
+	font: 450 16px/1.4 var(--gdb-body);
+}
 @media (max-width: 650px) {
 	.bulk-edit-modal.gdb-sheet {
 		width: 100vw;
+	}
+	.bulk-edit-modal .gdb-form-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+	}
+	.bulk-edit-modal__heading > :is(label, span),
+	.bulk-edit-modal__heading > .gdb-text-button {
+		font-size: var(--gdb-font-md);
 	}
 }

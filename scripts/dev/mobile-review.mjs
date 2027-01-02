@@ -50,6 +50,16 @@ const SCREENS = {
 	'library-covers': ['/library', click('.game-filters-chips__view-btn', 2)],
 	'library-filters': ['/library', click('.game-filters-chips__advanced-btn')],
 	'library-selection': ['/library', click('.gdb-count-select')],
+	'library-bulk-edit': [
+		'/library',
+		async (page) => (
+			await click('.gdb-count-select')(page),
+			await click('.gdb-game-select-target')(page),
+			await click('.gdb-game-select-target', 1)(page),
+			await click('.gdb-bulk-toolbar .gdb-context-menu>button')(page),
+			await click('[data-bulk-action="edit"]:visible')(page)
+		),
+	],
 	'add-game': ['/library', click('.gdb-header__add:visible')],
 	'profile': ['/library', click('.gdb-profile-button')],
 	'search': ['/library', click('.app-header__cmdk')],

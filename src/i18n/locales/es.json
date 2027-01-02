@@ -627,7 +627,8 @@
 				"Game": "Juegos",
 				"GamePlayWithMapping": "«Jugar con» de los juegos",
 				"GameReplay": "Rejugadas",
-				"GameHistoryEntry": "Historial", "CompanionSession": "Sesiones de juego",
+				"GameHistoryEntry": "Historial",
+				"CompanionSession": "Sesiones de juego",
 				"PlaylistGroup": "Carpetas de listas",
 				"Playlist": "Listas",
 				"PlaylistItem": "Juegos en listas",
@@ -1558,7 +1559,7 @@
 			"yearPlaceholder": "Año"
 		},
 		"bulk": {
-			"title": "Edición masiva de juegos",
+			"title": "Editar varios juegos",
 			"editing_one": "Editando {{count}} juego",
 			"editing_other": "Editando {{count}} juegos",
 			"fieldStatus": "Estado",
@@ -1570,11 +1571,22 @@
 			"cheaperKey": "Clave de otra tienda",
 			"cheaperStore": "Tienda oficial",
 			"cancel": "Cancelar",
-			"clearSelection": "Limpiar selección",
 			"save": "Guardar cambios",
 			"saving": "Guardando…",
 			"alertNoChanges": "No hay cambios que guardar",
-			"alertError": "No se pudieron guardar los cambios"
+			"alertError": "No se pudieron guardar los cambios",
+			"saveCount": "Guardar ({{count}})",
+			"clear": "Vaciar",
+			"clearNamed": "Vaciar {{field}}",
+			"undo": "Deshacer",
+			"undoNamed": "Deshacer el cambio de {{field}}",
+			"willBeEmpty": "Se quedará vacío",
+			"fieldDeveloper": "Desarrollador",
+			"favoriteAdd": "Marcar",
+			"favoriteRemove": "Quitar",
+			"peopleMode": "Qué hacer con las personas elegidas",
+			"peopleModes": { "add": "Añadir", "replace": "Sustituir", "remove": "Quitar" },
+			"optionsError": "No se han podido cargar todas las opciones. Cierra y vuelve a abrir para intentarlo de nuevo."
 		},
 		"exportModal": {
 			"title": "Exportar juegos",

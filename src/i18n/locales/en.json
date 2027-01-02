@@ -627,7 +627,8 @@
 				"Game": "Games",
 				"GamePlayWithMapping": "Play with links",
 				"GameReplay": "Replays",
-				"GameHistoryEntry": "History", "CompanionSession": "Play sessions",
+				"GameHistoryEntry": "History",
+				"CompanionSession": "Play sessions",
 				"PlaylistGroup": "Playlist folders",
 				"Playlist": "Playlists",
 				"PlaylistItem": "Games in playlists",
@@ -1558,7 +1559,7 @@
 			"yearPlaceholder": "Year"
 		},
 		"bulk": {
-			"title": "Bulk edit games",
+			"title": "Edit several games",
 			"editing_one": "Editing {{count}} game",
 			"editing_other": "Editing {{count}} games",
 			"fieldStatus": "Status",
@@ -1570,11 +1571,22 @@
 			"cheaperKey": "Key from another shop",
 			"cheaperStore": "Official store",
 			"cancel": "Cancel",
-			"clearSelection": "Clear selection",
 			"save": "Save changes",
 			"saving": "Saving…",
 			"alertNoChanges": "No changes to save",
-			"alertError": "Could not save changes"
+			"alertError": "Could not save changes",
+			"saveCount": "Save ({{count}})",
+			"clear": "Clear",
+			"clearNamed": "Clear {{field}}",
+			"undo": "Undo",
+			"undoNamed": "Undo the change to {{field}}",
+			"willBeEmpty": "Will be left empty",
+			"fieldDeveloper": "Developer",
+			"favoriteAdd": "Mark",
+			"favoriteRemove": "Unmark",
+			"peopleMode": "What to do with the chosen people",
+			"peopleModes": { "add": "Add", "replace": "Replace", "remove": "Remove" },
+			"optionsError": "Not every option could be loaded. Close and open this again to retry."
 		},
 		"exportModal": {
 			"title": "Export games",

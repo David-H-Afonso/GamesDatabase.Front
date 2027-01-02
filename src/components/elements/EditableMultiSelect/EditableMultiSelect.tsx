@@ -22,6 +22,8 @@ interface EditableMultiSelectProps {
 	/** Keeps saves of one field in order even if the menu hosting the selector is reopened. */
 	saveKey?: string
 	hideLabel?: boolean
+	/** Shown while nothing is chosen. */
+	emptyLabel?: string
 	disabled?: boolean
 	className?: string
 }
@@ -39,6 +41,7 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 	fallbackNames = [],
 	saveKey,
 	hideLabel = false,
+	emptyLabel,
 	disabled = false,
 	className = '',
 }) => {
@@ -57,7 +60,7 @@ export const EditableMultiSelect: React.FC<EditableMultiSelectProps> = ({
 	const chosen = options.filter((option) => selected.includes(option.id)).map((option) => option.name)
 	const unknown = selected.length - chosen.length
 	const names = unknown > 0 ? [...chosen, ...fallbackNames.filter((name) => !options.some((option) => option.name === name)).slice(0, unknown)] : chosen
-	const summary = names.join(', ') || t('gallery.multiSelect.none')
+	const summary = names.join(', ') || (emptyLabel ?? t('gallery.multiSelect.none'))
 
 	const settle = useCallback((done: Queue['done']) => {
 		void done.then((result) => {

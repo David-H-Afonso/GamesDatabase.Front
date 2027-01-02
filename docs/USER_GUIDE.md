@@ -101,7 +101,11 @@ Active favourite stars remain visible; inactive stars appear on hover/focus or
 touch. In selection mode, click/tap anywhere on a card or row, or use its checkbox
 with the keyboard. Its detail/metadata controls cannot intercept selection.
 The selection bar holds Autofill/Replace, Edit and separate role-only artwork refresh;
-less frequent actions overflow only when necessary. Review scope before deletion.
+less frequent actions overflow only when necessary. **Edit** changes status, played status,
+dates, grade, manual completion, favourite, who you play with, platform, where it is cheaper,
+developer and release date of every chosen game. "No change" leaves a field alone, **Clear**
+empties it in all of them and **Undo** puts it back. For "Play with" you choose whether to
+add, replace or remove. Each game records the change in its history. Review scope before deletion.
 Changing page/query clears selection and replacement permission. Image refresh does
 not clear URLs first or run player sync.
 

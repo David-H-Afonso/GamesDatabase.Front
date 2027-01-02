@@ -102,6 +102,10 @@ El favorito activo siempre se ve; el inactivo aparece al pasar el puntero, enfoc
 o usar touch. En modo selección se pulsa toda la tarjeta/fila o se usa su checkbox
 con teclado, sin abrir ficha ni metadatos. La barra reúne Autorrellenar/Reemplazar,
 Editar y refresco independiente de un rol; desborda acciones cuando no caben.
+**Editar** cambia a la vez estado, estado jugado, fechas, nota, completado manual, favorito,
+con quién juegas, plataforma, dónde es más barato, desarrollador y lanzamiento. Lo que dejas en
+«Sin cambios» no se toca; **Vaciar** borra ese dato en todos y **Deshacer** lo deja como estaba.
+En «Jugar con» eliges si añadir, sustituir o quitar. Cada juego lo apunta en su historial.
 Revisa el ámbito antes de borrar. Cambiar página/consulta limpia selección y permiso
 de reemplazo. Refrescar imágenes no vacía URLs primero ni sincroniza jugadores.
 
