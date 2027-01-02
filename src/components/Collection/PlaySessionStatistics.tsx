@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCollectionResource } from '@/hooks/useCollectionResource'
 import type { Game } from '@/models/api/Game'
@@ -21,7 +21,8 @@ export const PlaySessionStatistics = ({
 }) => {
 	const { t, i18n } = useTranslation()
 	const language = i18n.resolvedLanguage ?? i18n.language
-	const [limit, setLimit] = useState(12)
+	const [limit, setLimit] = useState(8)
+	const [selected, setSelected] = useState<string | null>(null)
 	const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
 	const resource = useCollectionResource(`play-sessions:${year}:${month}:${zone}`, (signal) => getCollectionPlaySessions(year, month, zone, signal))
 	const duration = (seconds: number) => sessionDuration(seconds, t, language)
@@ -29,12 +30,29 @@ export const PlaySessionStatistics = ({
 	const key = sessionMonthKey(date)
 	const move = (offset: number) => {
 		const next = new Date(year, month - 1 + offset, 1)
-		setLimit(12)
+		setLimit(8)
+		setSelected(null)
 		setMonth(next.getFullYear(), next.getMonth() + 1)
 	}
 	const data = resource.data
-	const max = Math.max(1, ...(data?.days.map((day) => day.seconds) ?? []))
-	const dayLabel = (day: string) => new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(new Date(`${day}T12:00:00`))
+	const ranking = useRef<HTMLHeadingElement>(null)
+	useEffect(() => {
+		// On a narrow screen the chosen day is listed below the calendar, out of sight.
+		if (selected && ranking.current && ranking.current.getBoundingClientRect().top > window.innerHeight * 0.7) ranking.current.scrollIntoView({ block: 'center' })
+	}, [selected])
+	const gamesById = new Map(data?.games.map((entry) => [entry.game.id, entry.game]))
+	const dayDate = (day: string) => new Date(`${day}T12:00:00`)
+	const selectedDay = data?.days.find((day) => day.day === selected)
+	const entries = selectedDay
+		? selectedDay.games.flatMap(({ gameId, seconds }) => {
+				const game = gamesById.get(gameId)
+				return game ? [{ game, seconds, sessions: 0 }] : []
+			})
+		: (data?.games ?? [])
+	const mostPlayed = Math.max(1, entries[0]?.seconds ?? 0)
+	// Monday first. 1 January 2024 was a Monday.
+	const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(language, { weekday: 'short' }).format(new Date(2024, 0, 1 + index)))
+	const offset = (date.getDay() + 6) % 7
 	return (
 		<div className='gdb-play-sessions'>
 			<div className='gdb-session-navigation'>
@@ -51,7 +69,6 @@ export const PlaySessionStatistics = ({
 					<CollectionIcon name='next' />
 				</button>
 			</div>
-			<p className='gdb-hint'>{t('entryflows.playSessions.steamNote')}</p>
 			{resource.error && (
 				<p role='alert' className='gdb-error'>
 					{t('gallery.common.loadError')}{' '}
@@ -66,74 +83,91 @@ export const PlaySessionStatistics = ({
 				<p>{t('entryflows.playSessions.empty')}</p>
 			) : (
 				<>
-					<div className='gdb-period-metrics'>
-						<div>
-							<strong>{duration(data.totalSeconds)}</strong>
-							<span>{t('entryflows.playSessions.timePlayed')}</span>
-						</div>
-						<div>
-							<strong>{new Intl.NumberFormat(language).format(data.playedDays)}</strong>
-							<span>{t('entryflows.playSessions.playedDays')}</span>
-						</div>
-						<div>
-							<strong>{data.longest ? duration(data.longest.seconds) : '—'}</strong>
-							<span>{t('entryflows.playSessions.longest')}</span>
-							{data.longest && <small>{data.longest.gameName}</small>}
-						</div>
-					</div>
-					{data.sessionCount === 0 ? <p>{t('entryflows.playSessions.emptyMonth')}</p> : null}
-					<div className='gdb-session-chart' aria-hidden='true'>
-						{data.days.map((day, index) => (
-							<div key={day.day} title={`${dayLabel(day.day)}: ${duration(day.seconds)}`}>
-								<i className={day.seconds ? undefined : 'is-empty'} style={{ height: `${(day.seconds / max) * 100}%` }} />
-								<span>{index === 0 || (index + 1) % 5 === 0 ? index + 1 : ''}</span>
-							</div>
-						))}
-					</div>
-					{data.sessionCount > 0 && (
-						<details className='gdb-session-days'>
-							<summary>
-								{t('entryflows.playSessions.chart')}
-								<CollectionIcon name='down' />
-							</summary>
-							<ul>
-								{data.days
-									.filter((day) => day.seconds > 0)
-									.map((day) => (
-										<li key={day.day}>
-											<span>{dayLabel(day.day)}</span>
-											<b>{duration(day.seconds)}</b>
-										</li>
-									))}
-							</ul>
-						</details>
-					)}
-					{data.games.length > 0 && (
-						<section>
-							<h3>{t('entryflows.playSessions.monthGames')}</h3>
-							<div className='gdb-period-game-grid'>
-								{data.games.slice(0, limit).map((entry) => (
-									<button type='button' className='gdb-period-game' key={entry.game.id} onClick={() => onOpen(entry.game)}>
-										<span className='gdb-period-game__cover'>
-											<GameArtwork game={entry.game} width={84} />
+					<p className='gdb-session-total'>
+						<strong>{duration(data.totalSeconds)}</strong>
+						<span>
+							{data.sessionCount === 0 ? (
+								t('entryflows.playSessions.emptyMonth')
+							) : (
+								<>
+									{t('entryflows.playSessions.playedDays', { count: data.playedDays })}{' '}
+									{data.longest && t('entryflows.playSessions.longest', { time: duration(data.longest.seconds), game: data.longest.gameName })}
+								</>
+							)}
+						</span>
+					</p>
+					<div className='gdb-session-board'>
+						<div className='gdb-session-calendar'>
+							{weekdays.map((weekday) => (
+								<span key={weekday} className='gdb-session-calendar__weekday' aria-hidden='true'>
+									{weekday}
+								</span>
+							))}
+							{data.days.map((day, index) => {
+								const style = index === 0 ? { gridColumnStart: offset + 1 } : undefined
+								const game = gamesById.get(day.games[0]?.gameId)
+								if (!game)
+									return (
+										<span key={day.day} className='gdb-session-calendar__day is-empty' style={style} aria-hidden='true'>
+											<b>{index + 1}</b>
 										</span>
-										<span className='gdb-period-game__info'>
-											<strong>{entry.game.name}</strong>
-											<small>{t('entryflows.playSessions.sessionCount', { count: entry.sessions })}</small>
+									)
+								return (
+									<button
+										key={day.day}
+										type='button'
+										className='gdb-session-calendar__day'
+										style={style}
+										aria-pressed={selected === day.day}
+										aria-label={`${new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(dayDate(day.day))}: ${duration(day.seconds)}, ${day.games.map((entry) => gamesById.get(entry.gameId)?.name).join(', ')}`}
+										onClick={() => setSelected(selected === day.day ? null : day.day)}>
+										<GameArtwork game={game} width={160} decorative />
+										<span>
+											<b>{index + 1}</b>
+											<small>{duration(day.seconds)}</small>
 										</span>
-										<strong>{duration(entry.seconds)}</strong>
 									</button>
-								))}
-							</div>
-							{data.games.length > limit && (
-								<button type='button' className='gdb-button gdb-stats-more' onClick={() => setLimit((value) => value + 12)}>
+								)
+							})}
+						</div>
+						<section className='gdb-session-ranking' aria-live='polite'>
+							<h3 ref={ranking}>
+								<span>
+									{selectedDay
+										? new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(dayDate(selectedDay.day))
+										: t('entryflows.playSessions.monthGames')}
+								</span>
+								{selectedDay && (
+									<button type='button' className='gdb-text-button' onClick={() => setSelected(null)}>
+										{t('entryflows.playSessions.wholeMonth')}
+									</button>
+								)}
+							</h3>
+							{entries.slice(0, limit).map((entry) => (
+								<button type='button' className='gdb-session-game' key={entry.game.id} onClick={() => onOpen(entry.game)}>
+									<span className='gdb-period-game__cover'>
+										<GameArtwork game={entry.game} width={84} decorative />
+									</span>
+									<span className='gdb-session-game__info'>
+										<strong>{entry.game.name}</strong>
+										<i style={{ width: `${(entry.seconds / mostPlayed) * 100}%` }} aria-hidden='true' />
+										<span>
+											<b>{duration(entry.seconds)}</b>
+											{entry.sessions > 0 && <small>{t('entryflows.playSessions.sessionCount', { count: entry.sessions })}</small>}
+										</span>
+									</span>
+								</button>
+							))}
+							{entries.length > limit && (
+								<button type='button' className='gdb-button gdb-stats-more' onClick={() => setLimit((value) => value + 8)}>
 									{t('gallery.labels.loadMore')}
 								</button>
 							)}
 						</section>
-					)}
+					</div>
 				</>
 			)}
+			<p className='gdb-hint'>{t('entryflows.playSessions.steamNote')}</p>
 		</div>
 	)
 }

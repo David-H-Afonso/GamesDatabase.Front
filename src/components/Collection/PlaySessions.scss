@@ -1,148 +1,342 @@
 .gdb-play-sessions {
 	display: grid;
-	gap: 1.25rem;
+	gap: 28px;
 	min-width: 0;
 }
 
 .gdb-session-navigation {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: 1rem;
+	gap: 12px;
 	h2 {
 		margin: 0;
+		min-width: 9.5em;
+		text-align: center;
 	}
 	h2::first-letter {
 		text-transform: uppercase;
 	}
 }
 
-.gdb-session-metrics {
+.gdb-session-total {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1rem;
-	> div {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
+	gap: 6px;
+	margin: 0;
+	strong {
+		font: 500 clamp(34px, 5vw, 48px)/1 var(--gdb-display);
+		letter-spacing: -0.03em;
+		font-variant-numeric: tabular-nums;
 	}
 	span {
-		order: -1;
-		font-size: var(--gdb-font-sm);
 		color: var(--gdb-secondary);
-	}
-	strong {
-		margin-top: auto;
-		font: 500 20px/1.25 var(--gdb-display);
+		line-height: 1.5;
 	}
 }
 
-.gdb-session-month {
-	h3,
-	p,
-	details li {
+// The month as a wall of covers: what was played most each day.
+.gdb-session-board {
+	display: grid;
+	grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+	align-items: start;
+	gap: 40px;
+}
+.gdb-session-calendar {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 8px;
+}
+.gdb-session-calendar__weekday {
+	font-size: var(--gdb-font-xs);
+	color: var(--gdb-quiet);
+}
+.gdb-session-calendar__weekday::first-letter {
+	text-transform: uppercase;
+}
+.gdb-session-calendar__day {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--gdb-radius-md);
+	overflow: hidden;
+	background: var(--gdb-surface);
+	color: var(--gdb-text);
+	font: inherit;
+	text-align: left;
+	&.is-empty {
+		padding: 6px 8px;
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--gdb-subtle-line);
+		color: var(--gdb-quiet);
+	}
+	&:not(.is-empty) {
+		cursor: pointer;
+	}
+	&[aria-pressed='true'] {
+		outline: 3px solid var(--gdb-accent);
+		outline-offset: 2px;
+	}
+	&:focus-visible {
+		outline: 3px solid var(--gdb-text);
+		outline-offset: 2px;
+	}
+	.optimized-image-container,
+	.gdb-art-empty {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		height: auto;
+		overflow: hidden;
+	}
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	> span:last-child {
 		display: flex;
+		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
-		margin: 0;
+		flex-wrap: wrap;
+		gap: 0 6px;
+		padding: 6px 8px;
 	}
-	h3 span::first-letter {
-		text-transform: uppercase;
+	b {
+		font: 550 var(--gdb-font-sm) / 1.4 var(--gdb-display);
 	}
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	small {
+		font-size: var(--gdb-font-xs);
+		color: var(--gdb-secondary);
+		font-variant-numeric: tabular-nums;
 	}
-	> ul > li {
-		display: grid;
-		grid-template-columns: 4rem minmax(0, 1fr);
-		gap: 1rem;
-		padding: 0.8rem 0;
-		border-bottom: 1px solid var(--gdb-line);
-		> strong::first-letter {
+}
+
+.gdb-session-ranking {
+	h3 {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		margin: 0 0 12px;
+		font: 550 18px/1.3 var(--gdb-display);
+		> span::first-letter {
 			text-transform: uppercase;
 		}
 	}
-	b {
-		flex: none;
-		font-weight: 500;
-	}
-	div > small,
-	summary,
-	details li {
-		font-size: var(--gdb-font-sm);
-		color: var(--gdb-secondary);
-	}
-	details li {
-		padding: 0.25rem 0;
-	}
 }
-
-.gdb-session-month,
-.gdb-session-days {
-	summary {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 44px;
-		cursor: pointer;
-		.gdb-icon {
-			flex: none;
-			width: 1rem;
-			height: 1rem;
-		}
-	}
-	details[open] > summary .gdb-icon,
-	&[open] > summary .gdb-icon {
-		transform: rotate(180deg);
-	}
-}
-
-.gdb-session-chart {
+.gdb-session-game {
 	display: flex;
-	gap: 2px;
-	height: 10rem;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
 	min-width: 0;
-	> div {
-		flex: 1 1 0;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: end;
-		align-items: center;
+	padding: 8px;
+	margin-inline: -8px;
+	box-sizing: content-box;
+	border: 0;
+	border-radius: var(--gdb-radius-md);
+	background: none;
+	color: var(--gdb-text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.gdb-session-game__info {
+	display: grid;
+	gap: 6px;
+	flex: 1;
+	min-width: 0;
+	strong {
+		font-size: var(--gdb-font-sm);
+		line-height: 1.35;
 	}
 	i {
-		width: 100%;
-		min-height: 3px;
+		height: 6px;
+		min-width: 6px;
+		border-radius: 3px;
 		background: var(--gdb-accent);
 	}
-	i.is-empty {
-		min-height: 2px;
-		background: var(--gdb-line);
-	}
-	span {
-		flex: none;
-		height: 1.5rem;
+	> span {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
 		font-size: var(--gdb-font-xs);
 	}
-}
-.gdb-play-sessions .gdb-period-metrics {
-	margin-bottom: 0;
+	b {
+		font-weight: 550;
+	}
 	small {
-		margin-inline: 0;
+		font-size: inherit;
+		color: var(--gdb-secondary);
 	}
 }
-.gdb-session-days {
+
+// One game: each day is a strip of 24 hours with the time played where it happened.
+.gdb-session-month {
+	--session-columns: 64px minmax(0, 1fr) 92px;
+	h3 {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		margin: 0 0 10px;
+		font: 550 18px/1.3 var(--gdb-display);
+		> span::first-letter {
+			text-transform: uppercase;
+		}
+		small {
+			font: 500 var(--gdb-font-sm) var(--gdb-body);
+			color: var(--gdb-secondary);
+		}
+	}
+}
+.gdb-session-hours {
+	display: flex;
+	justify-content: space-between;
+	margin: 0 104px 2px 76px;
+	font-size: var(--gdb-font-xs);
+	color: var(--gdb-quiet);
+	span {
+		width: 0;
+		display: flex;
+		justify-content: center;
+	}
+}
+.gdb-session-day {
+	border-radius: var(--gdb-radius-md);
+	summary {
+		display: grid;
+		grid-template-columns: var(--session-columns);
+		align-items: center;
+		gap: 12px;
+		min-height: 44px;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:focus-visible {
+		outline: 3px solid var(--gdb-accent);
+		outline-offset: 2px;
+		border-radius: var(--gdb-radius-sm);
+	}
+	summary > strong {
+		font-size: var(--gdb-font-sm);
+		font-weight: 550;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
 	ul {
 		list-style: none;
-		margin: 0;
+		margin: 0 0 12px 76px;
 		padding: 0;
 	}
 	li {
-		display: flex;
+		display: grid;
+		grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+		gap: 2px 14px;
+		padding: 6px 0;
+		font-size: var(--gdb-font-sm);
+		small {
+			font-size: inherit;
+			color: var(--gdb-secondary);
+		}
+		b {
+			font-weight: 500;
+		}
+	}
+}
+.gdb-session-day__date {
+	font-size: var(--gdb-font-sm);
+	color: var(--gdb-secondary);
+	b {
+		display: inline-block;
+		min-width: 1.35em;
+		font: 550 17px/1 var(--gdb-display);
+		color: var(--gdb-text);
+	}
+}
+.gdb-session-day__track {
+	position: relative;
+	height: 22px;
+	border-radius: 4px;
+	overflow: hidden;
+	// A mark every six hours.
+	background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--gdb-line) calc(25% - 1px) 25%) var(--gdb-accent-soft);
+	i {
+		position: absolute;
+		inset-block: 0;
+		min-width: 4px;
+		border-radius: 4px;
+		background: var(--gdb-accent);
+	}
+	i.is-overnight {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+	}
+	i.is-open {
+		background: none;
+		border: 2px solid var(--gdb-accent);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.gdb-session-game:hover,
+	.gdb-session-day summary:hover .gdb-session-day__date b {
+		color: var(--gdb-accent);
+	}
+}
+
+@media (max-width: 1000px) {
+	.gdb-session-board {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+}
+@media (max-width: 650px) {
+	.gdb-play-sessions {
+		gap: 22px;
+	}
+	.gdb-session-navigation {
 		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.4rem 0;
+		h2 {
+			min-width: 0;
+		}
+	}
+	.gdb-session-calendar {
+		gap: 4px;
+	}
+	.gdb-session-calendar__day {
+		border-radius: var(--gdb-radius-sm);
+		&.is-empty,
+		> span:last-child {
+			padding: 3px 5px;
+		}
+		// The time of a day is in the list below; here there is only room for the cover.
+		small {
+			display: none;
+		}
+	}
+	.gdb-session-month {
+		--session-columns: 54px minmax(0, 1fr) 78px;
+	}
+	.gdb-session-hours {
+		margin: 0 86px 2px 62px;
+	}
+	.gdb-session-day {
+		summary {
+			gap: 8px;
+		}
+		ul {
+			margin-left: 62px;
+		}
+		li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			small {
+				grid-row: 2;
+				grid-column: 1 / -1;
+			}
+		}
 	}
 }

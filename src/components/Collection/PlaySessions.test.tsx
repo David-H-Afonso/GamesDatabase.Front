@@ -22,8 +22,8 @@ const monthResult = {
 	longest: { gameId: 42, gameName: game.name, startUtc: session.startUtc, seconds: 8700 },
 	firstMonth: '2026-11',
 	days: [
-		{ day: '2026-12-01', seconds: 8700 },
-		{ day: '2026-12-02', seconds: 0 },
+		{ day: '2026-12-01', seconds: 8700, games: [{ gameId: 42, seconds: 8700 }] },
+		{ day: '2026-12-02', seconds: 0, games: [] },
 	],
 	games: [{ game, seconds: 8700, sessions: 1 }],
 }
@@ -43,28 +43,48 @@ describe('play sessions', () => {
 			)
 		)
 		render(<GameSessionsTab gameId={42} />)
-		expect(await screen.findByText('22:10 – 00:35')).toBeInTheDocument()
-		expect(screen.getByText(/diciembre de 2026/i)).toBeInTheDocument()
-		expect(screen.getByText(/noviembre de 2026/i)).toBeInTheDocument()
-		fireEvent.click(screen.getByText('Visto por Steam y Playnite, contado una vez'))
-		expect(screen.getByText('Steam, 22:10 – 00:35')).toBeVisible()
+		expect(await screen.findByText(/^2 sesiones\. La última, /)).toBeInTheDocument()
+		expect(screen.getByRole('heading', { name: /diciembre de 2026/i })).toBeInTheDocument()
+		expect(screen.getByRole('heading', { name: /noviembre de 2026/i })).toBeInTheDocument()
+		const day = screen.getByText('22:10 – 00:35').closest('details')!
+		expect(day).not.toHaveAttribute('open')
+		fireEvent.click(day.querySelector('summary')!)
+		expect(within(day).getByText('Visto por Steam y Playnite')).toBeVisible()
+		const bar = day.querySelector<HTMLElement>('i')!
+		expect(bar).toHaveClass('is-overnight')
+		expect(parseFloat(bar.style.left) + parseFloat(bar.style.width)).toBeCloseTo(100)
 		expect(screen.getByText(/Sin hora de fin/)).toBeInTheDocument()
-		expect(screen.getByText('Acceso directo de Steam')).toBeInTheDocument()
+		expect(screen.getByText('Visto por Acceso directo de Steam')).toBeInTheDocument()
+	})
+
+	it('joins the sessions of a day in one row, in the order they were played', async () => {
+		const at = (start: string, end: string) => ({ startUtc: start, endUtc: end, seconds: 3600, records: [record('steam', start, end)] })
+		server.use(
+			http.get(`${api}/games/:id/play-sessions`, () =>
+				HttpResponse.json({ totalSeconds: 7200, sessions: [at('2026-12-01T17:00:00Z', '2026-12-01T18:00:00Z'), at('2026-12-01T11:00:00Z', '2026-12-01T12:00:00Z')] })
+			)
+		)
+		const { container } = render(<GameSessionsTab gameId={42} />)
+		await screen.findByText('12:00 – 13:00')
+		const days = container.querySelectorAll('details')
+		expect(days).toHaveLength(1)
+		expect([...days[0].querySelectorAll('i')].map((bar) => bar.style.left)).toEqual(['50%', '75%'])
+		expect(days[0].querySelector('summary')).toHaveTextContent('2 h')
 	})
 
 	it('loads more without changing the full month total', async () => {
-		const sessions = Array.from({ length: 51 }, (_, index) => ({
+		const sessions = Array.from({ length: 31 }, (_, index) => ({
 			...session,
-			startUtc: `2026-12-01T${String(index % 20).padStart(2, '0')}:00:00Z`,
+			startUtc: `2026-12-${String(31 - index).padStart(2, '0')}T12:00:00Z`,
 			seconds: 60,
 			records: [record('steam')],
 		}))
-		server.use(http.get(`${api}/games/:id/play-sessions`, () => HttpResponse.json({ totalSeconds: 3060, sessions })))
+		server.use(http.get(`${api}/games/:id/play-sessions`, () => HttpResponse.json({ totalSeconds: 1860, sessions })))
 		render(<GameSessionsTab gameId={42} />)
 		const month = await screen.findByRole('heading', { name: /diciembre de 2026/i })
-		expect(month).toHaveTextContent('51 min')
+		expect(month).toHaveTextContent('31 min')
 		fireEvent.click(screen.getByRole('button', { name: i18n.t('entryflows.playSessions.more') }))
-		expect(month).toHaveTextContent('51 min')
+		expect(month).toHaveTextContent('31 min')
 		expect(screen.queryByRole('button', { name: i18n.t('entryflows.playSessions.more') })).not.toBeInTheDocument()
 	})
 
@@ -91,7 +111,11 @@ describe('play sessions', () => {
 		expect(await screen.findByRole('heading', { name: /diciembre de 2026/i })).toBeInTheDocument()
 		expect(requests[0]).toBe('2026-12-Europe/Madrid')
 		expect(screen.queryByText(i18n.t('gallery.common.loadError'))).not.toBeInTheDocument()
-		fireEvent.click(screen.getByRole('button', { name: /Synthetic game/ }))
+		fireEvent.click(screen.getByRole('button', { name: /^1 de diciembre de 2026: 2 h 25 min, Synthetic game/ }))
+		expect(screen.getByRole('heading', { name: /martes, 1 de diciembre/i })).toBeInTheDocument()
+		fireEvent.click(screen.getByRole('button', { name: 'Ver todo el mes' }))
+		expect(screen.getByRole('heading', { name: 'Juegos del mes' })).toBeInTheDocument()
+		fireEvent.click(screen.getByRole('button', { name: /Synthetic game.*1 sesión/ }))
 		expect(await screen.findByRole('dialog')).toBeInTheDocument()
 	})
 
@@ -101,9 +125,6 @@ describe('play sessions', () => {
 		render(<CollectionStatistics />, '/statistics?tab=sessions&year=2026&month=11')
 		fireEvent.click(await screen.findByRole('button', { name: i18n.t('gallery.common.retry') }))
 		expect(await screen.findByRole('button', { name: 'Mes anterior' })).toBeDisabled()
-		const days = screen.getByText('Ver el tiempo de cada día').closest('details')!
-		expect(within(days).getByText(/1 dic 2026/)).toBeInTheDocument()
-		expect(within(days).getAllByRole('listitem', { hidden: true })).toHaveLength(1)
 		fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
 		expect(await screen.findByRole('heading', { name: /diciembre de 2026/i })).toBeInTheDocument()
 	})
@@ -137,13 +158,13 @@ describe('play sessions', () => {
 	})
 
 	it('loads more games in the monthly ranking', async () => {
-		const games = Array.from({ length: 13 }, (_, index) => ({ game: createGame({ id: 100 + index, name: `Game ${index + 1}` }), seconds: 60, sessions: 2 }))
+		const games = Array.from({ length: 9 }, (_, index) => ({ game: createGame({ id: 100 + index, name: `Game ${index + 1}` }), seconds: 60, sessions: 2 }))
 		server.use(http.get(`${api}/collection/play-sessions`, () => HttpResponse.json({ ...monthResult, games })))
 		render(<CollectionStatistics />, '/statistics?tab=sessions&year=2026&month=12')
-		expect(await screen.findByText('Game 12', { selector: 'strong' })).toBeInTheDocument()
-		expect(screen.queryByText('Game 13')).not.toBeInTheDocument()
+		expect(await screen.findByText('Game 8', { selector: 'strong' })).toBeInTheDocument()
+		expect(screen.queryByText('Game 9')).not.toBeInTheDocument()
 		fireEvent.click(screen.getByRole('button', { name: i18n.t('gallery.labels.loadMore') }))
-		expect(screen.getByText('Game 13', { selector: 'strong' })).toBeInTheDocument()
-		expect(screen.getAllByText('2 sesiones')).toHaveLength(13)
+		expect(screen.getByText('Game 9', { selector: 'strong' })).toBeInTheDocument()
+		expect(screen.getAllByText('2 sesiones')).toHaveLength(9)
 	})
 })
